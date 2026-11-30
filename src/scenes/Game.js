@@ -1,5 +1,5 @@
 import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
-import { TILE, charKeys, IDLE_FRAMES, IDLE_FRAME_DOWN, SIT_FRAMES, RUN_FRAMES, STATION_KEYS, tableSeats, CHAIRS, CHAIR_DROP, STOOL_DROP } from '../data/catalog.js';
+import { TILE, charKeys, IDLE_FRAMES, IDLE_FRAME_DOWN, SIT_FRAMES, RUN_FRAMES, STATION_KEYS, tableSeats, CHAIRS, CHAIR_DROP, STOOL_DROP, FX } from '../data/catalog.js';
 
 // All character sprites are 48×96 on a 48px grid. Origin Y=0.75 puts feet at tile bottom.
 const CHAR_ORIGIN_Y = 0.75;
@@ -195,6 +195,9 @@ export class GameScene extends Phaser.Scene {
     this.setupZoomControls();
     this.setupTargetUI();
     this.setupOffscreenArrows();
+    this.loadFx();
+    this.cooking = {};         // stationKey -> dishes on the stove right now (drives the steam)
+    this.steam = {};           // stationKey -> particle emitter
 
     this.time.addEvent({ delay: 1000, loop: true, callback: this.tickShift, callbackScope: this });
     // Audio can only start after a gesture; any press in the game will do.
@@ -823,7 +826,11 @@ export class GameScene extends Phaser.Scene {
    */
   setupCamera() {
     const cam = this.cameras.main;
-    cam.setBounds(0, 0, this.worldW, this.worldH);
+    // Let the camera go a HUD's height above the map: the two HUD rows sit
+    // over the top of the screen, and without this the kitchen's back line
+    // could never be seen from under them.
+    const hudPad = this.hudBarHeight() * 2;
+    cam.setBounds(0, -hudPad, this.worldW, this.worldH + hudPad);
     // Default zoom: enough of the floor to see the tables you're working
     // (~22 tiles across on desktop, ~9 on a phone held upright), never so
     // far out the pixel art turns to mush or so close you're flying blind.
@@ -1321,7 +1328,9 @@ export class GameScene extends Phaser.Scene {
     const stationKey = this.menuById.get(food)?.station || 'grill';
     const stationPost = this.plan.stations?.[stationKey] || this.plan.kitchen;
     const ms = PREP_MS * this.mods.prepMult * Phaser.Math.FloatBetween(0.85, 1.2);
+    this.setCooking(stationKey, +1);
     this.time.delayedCall(ms, () => {
+      this.setCooking(stationKey, -1);
       if (g.state !== 'ordered_food' || !this.guests.includes(g)) return; // left angry meanwhile
       this.readyFood.push({ guest: g, item: food, stationPost });
       Sfx.play('blip');
@@ -1983,6 +1992,7 @@ export class GameScene extends Phaser.Scene {
     const take = this.readyFood.splice(0, room);
     for (const o of take) this.carrying.push({ type: 'food', item: o.item, guest: o.guest });
     Sfx.play('pickup');
+    if (this.plan.kitchen) this.playFx('burst', this.plan.kitchen.x * TILE + TILE / 2, this.plan.kitchen.y * TILE + TILE / 2);
     this.events.emit('tut', 'foodPicked');
     this.hint(`Picked up ${take.length} dish${take.length > 1 ? 'es' : ''}.`);
   }
@@ -1994,6 +2004,7 @@ export class GameScene extends Phaser.Scene {
     const take = this.readyDrinks.splice(0, room);
     for (const o of take) this.carrying.push({ type: 'drink', item: o.item, guest: o.guest });
     Sfx.play('pickup');
+    if (this.plan.bar) this.playFx('burst', this.plan.bar.x * TILE + TILE / 2, this.plan.bar.y * TILE + TILE / 2);
     this.events.emit('tut', 'drinksPicked');
     this.hint(`Picked up ${take.length} drink${take.length > 1 ? 's' : ''}.`);
   }
@@ -2214,6 +2225,7 @@ export class GameScene extends Phaser.Scene {
     if (g.orderBubble) { g.orderBubble.destroy(); g.orderBubble = null; }
     this.showPlate(g, g.food);
     Sfx.play('serve');
+    this.playFx('burst', g.sprite.x, g.sprite.y - 10, 0.7);
     this.events.emit('tut', 'foodServed');
     if (g.allergyRisk) {
       // They eat it anyway — and it goes about how you'd expect.
@@ -2270,11 +2282,93 @@ export class GameScene extends Phaser.Scene {
     this.satisfaction.push(ratio);
     this.addMoney(bill + tip);
     this.popText(g.sprite.x, g.sprite.y - 70, `+$${bill + tip}`, '#ffe9a8');
-    if (!g.table?.isBar) { Sfx.play('cash'); this.events.emit('tut', 'check'); }
+    if (!g.table?.isBar) {
+      Sfx.play('cash');
+      this.playFx('burstGold', g.sprite.x, g.sprite.y - 10, 0.8);
+      this.events.emit('tut', 'check');
+    }
+    const table = g.table;
     this.finalizeGuestVisit(g);
+    // A whole table paid and they were happy: confetti for turning it well.
+    if (table && !table.isBar && !this.guests.some(o => o.table === table && o.state !== 'served')) {
+      const party = g.group || [g];
+      const avg = party.reduce((n, p) => n + Phaser.Math.Clamp(p.patience / p.maxPatience, 0, 1), 0) / party.length;
+      if (avg >= 0.6 && party.length >= 2) {
+        const c = this.tableCenter(table);
+        this.playFx('confetti', c.x * TILE + TILE / 2, (c.y + (table.h || 1) / 2) * TILE + TILE / 2);
+        Sfx.play('fanfare');
+      }
+    }
   }
 
   addMoney(n) { this.score = Math.max(0, this.score + n); }
+
+  /** Background-load the effect sheets; effects simply don't play until they're in. */
+  loadFx() {
+    let queued = 0;
+    for (const [key, f] of Object.entries(FX)) {
+      const tex = `fx_${key}`;
+      if (this.textures.exists(tex)) continue;
+      this.load.spritesheet(tex, f.path, { frameWidth: f.w, frameHeight: f.h });
+      queued++;
+    }
+    const makeAnims = () => {
+      for (const [key, f] of Object.entries(FX)) {
+        const tex = `fx_${key}`;
+        if (!this.textures.exists(tex) || this.anims.exists(tex)) continue;
+        this.anims.create({ key: tex, frames: this.anims.generateFrameNumbers(tex, { start: 0, end: f.frames - 1 }), frameRate: 30 });
+      }
+    };
+    if (!queued) { makeAnims(); return; }
+    this.load.once('complete', makeAnims);
+    this.load.start();
+  }
+
+  /** Play a one-shot effect with its ground point at (x, y), world space. */
+  playFx(key, x, y, scale = 1) {
+    const tex = `fx_${key}`, f = FX[key];
+    if (!f || !this.anims.exists(tex)) return;
+    const spr = this.add.sprite(x, y, tex, 0)
+      .setOrigin(f.pivot[0] / f.w, f.pivot[1] / f.h).setScale(scale).setDepth(70);
+    this.worldOnly(spr);
+    spr.play(tex);
+    spr.once('animationcomplete', () => spr.destroy());
+  }
+
+  /**
+   * Steam over a station while something's cooking on it — so you can see
+   * the kitchen working, and which dishes are close.
+   */
+  setCooking(stationKey, delta) {
+    this.cooking[stationKey] = Math.max(0, (this.cooking[stationKey] || 0) + delta);
+    let em = this.steam[stationKey];
+    if (!em) {
+      const post = this.plan.stations?.[stationKey] || this.plan.kitchen;
+      if (!post) return;
+      if (!this.textures.exists('steam_puff')) {
+        // A soft puff with a grey rim, so it still reads against the
+        // white-tiled kitchen wall it rises in front of.
+        const gfx = this.make.graphics({ x: 0, y: 0 }, false);
+        gfx.fillStyle(0x8a90a0, 0.35).fillCircle(10, 10, 10);
+        for (let r = 9; r > 0; r--) gfx.fillStyle(0xf4f6fb, 0.1 + (9 - r) * 0.07).fillCircle(10, 10, r);
+        gfx.generateTexture('steam_puff', 20, 20);
+        gfx.destroy();
+      }
+      // The appliance is the solid tile the cook faces; steam rises off its top.
+      const dir = this.facingToward(post);
+      const ax = post.x + (dir === 'left' ? -1 : dir === 'right' ? 1 : 0);
+      const ay = post.y + (dir === 'up' ? -2 : dir === 'down' ? 1 : -1);
+      em = this.add.particles(ax * TILE + TILE / 2, ay * TILE + TILE * 0.7, 'steam_puff', {
+        x: { min: -16, max: 16 }, speedY: { min: -42, max: -26 }, speedX: { min: -8, max: 8 },
+        scale: { start: 0.7, end: 2 }, alpha: { start: 0.85, end: 0 },
+        lifespan: 1500, frequency: 120, quantity: 1, emitting: false
+      }).setDepth(40);
+      this.worldOnly(em);
+      this.steam[stationKey] = em;
+    }
+    if (this.cooking[stationKey] > 0) { if (!em.emitting) em.start(); }
+    else em.stop();
+  }
 
   /**
    * Someone left: bin their drinks/dishes waiting at the bar or the pass and
@@ -2355,6 +2449,7 @@ export class GameScene extends Phaser.Scene {
     this.clearGuestUI(g);
     this.dropOrdersFor(g);
     this.popText(g.sprite.x, g.sprite.y - 70, `-$${penalty}  left angry`, '#ff8a8a');
+    this.playFx('poof', g.sprite.x, g.sprite.y + 10, 0.8);
     this.cameras.main.shake(120, 0.002);
     if (wasWaiting && g.group) {
       const i = g.group.indexOf(g);
