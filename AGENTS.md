@@ -29,7 +29,9 @@ src/
   main.js               Phaser game config + scene registration + SW registration
   scenes/
     Boot.js             Asset loading with progress bar, creates __pixel texture, warms default-menu cache
-    Menu.js             Main menu: Play / Floor Plan Editor / Components / Guests & Staff / Menu Editor (each editor owns its own Import/Export now)
+    Menu.js             Main menu: Continue/Start Career, New Career, Free Shift, Settings; the four editors below
+    Shop.js             Between career days: yesterday's report, upgrade shop, Start Day N
+    Overlay.js          Modal card over a paused scene: pause menu, settings (volumes), allergy check, day results
     FloorPlanEditor.js  Tile-based floor plan editor: scrollable toolbar strips + Palette/Grid tabs on narrow
                         screens; the grid renders on its own zoomable/pannable camera (own Import/Export too);
                         Component tool paints a Components-catalog sprite + its collision default in one click
@@ -40,13 +42,14 @@ src/
                         lists, own Export/Import, responsive narrow-screen layout (resize-reactive)
     MenuEditor.js       Menu item editor: sprite picker (any sheet), category/station/tint/allergens,
                         scrollable list, responsive narrow-screen layout
-    Game.js             Core gameplay: seat guests, take orders, deliver food, score
+    Game.js             Core gameplay: seat guests, take orders, deliver, checks, money (career or free mode)
   data/
     catalog.js          Spritesheet definitions, tile size, ALLERGENS, STATION_KEYS
     defaults.js         Default floor plan + guest roster + staff roster + component catalog (playable without editing)
     assetIndex.js       Loads the generated asset index; on-demand sheet/detail fetch
     characterGenerator.js  Layered character-generator manifest + frame geometry (see below)
     menu.js             Loads game-assets/default-menu.json; Storage.loadMenu() takes priority
+    career.js           Career rules: UPGRADES, dayConfig(), modsFor(), rating/stars, finishDay(), saves
   core/
     Storage.js          localStorage + JSON export/import helpers (plan/guests/npcs/menu/components), pickImage()
     Palette.js          Frame picker; `only` option renders just non-empty frames
@@ -54,6 +57,10 @@ src/
     AppearanceCompositor.js  Bakes layered guest appearances into charKeys()-shaped textures
     ComponentSprites.js Registers a Components catalog's uploaded images as Phaser textures (addBase64);
                         shared by ComponentEditor.js, FloorPlanEditor.js, and Game.js
+    GuestGen.js         Generates a career day's parties (arrival times, sizes, orders, allergies)
+    Sfx.js              WebAudio-synthesised sound effects + generated music loop (no audio files)
+    Settings.js         Player settings (music/sfx volume, tutorialDone) in localStorage
+    Tutorial.js         First-shift tips + arrow, driven by the Game scene's 'tut' events
 tools/
   index_assets.py       Generates the asset index + docs (run from repo root)
 docs/
@@ -69,6 +76,7 @@ game-assets/
   characters/           20 premade character sheets (48x48)
   characters/generator/ Layered body/eyes/outfit/hairstyle/accessory sheets (+ _kids)
   ui/                   UI spritesheet + generated PWA icon
+  fx/                   pixelfx effect sprite sheets (burst, gold burst, poof, confetti) + NOTICE.md
 ```
 
 ## Asset Index (read this before picking frame numbers)
@@ -144,14 +152,12 @@ How the pack's pieces fit together (learned the hard way):
 - **Chairs** are not painted into the grid (a chair is two tiles tall, so a
   chair's back would collide with the chair behind it) — see "Tables and
   seats".
-- **Menu icons**: `kitchen` f:1 (burger), f:2 (salad), f:6 (coffee), f:7 (cake),
-  f:400 (a green glass bottle, used for both beer and wine — the pack has no
-  dedicated wine glass sprite, so wine reuses the bottle with a burgundy
-  `tint` on its `game-assets/default-menu.json` entry, applied to the
-  order-bubble icon in `Game.showOrderBubble()`), f:384 (fries — closest
-  available plated-dish icon, not a literal fries sprite), f:385 (stir fry),
-  f:354 (stack of plates — reused both as the dish-return tile and the
-  dirty-table indicator icon). These are just the *default* menu's choices —
+- **Menu icons**: `kitchen` f:778 (burger), f:385 (salad), f:368 (stir
+  fry), f:744 (cake), f:780 (fries), f:569 (a glass, tinted brown for iced
+  coffee — there's no mug in the preloaded sheets), f:400 (a bottle: beer,
+  and wine with a burgundy `tint`), f:354 (stack of plates — the dish
+  return and the dirty-table icon). The menu used to point at f:1/2/6/7,
+  which are flat **colour swatches**, not food. These are just the *default* menu's choices —
   see "Menu Editor & Allergies" below for the data-driven system.
 
 ## Character Sprites
@@ -225,9 +231,61 @@ why tables default to side seating (below).
 - Tips, bussing points and angry walk-outs pop up as floating text over the
   person (`popText()`), not as hints, so NPC activity never stomps on the
   hint the player just got. `hint()` keeps a single timer for the same reason.
-- When the shift ends a **results card** (`showResults()`) shows score,
+- When a Free Shift ends a **results card** (`showResults()`) shows money,
   served/angry and a best score (`localStorage` `waiting-game.best-score`)
-  with Play again (`scene.restart()`) / Menu; Enter or Space restarts.
+  with Play again (`scene.restart()`) / Menu; Enter or Space restarts. A
+  career day ends with `showDayResults()` instead (see "Career mode").
+- Dine-in guests who've eaten and want to pay show a green **"$"**
+  (`needsAttention()` → `'check'`); edge arrows show "$" jobs too.
+- The HUD tray row shows an **icon per item** (`updateTray()`).
+
+### Career mode vs Free Shift
+
+`scene.start('Game', { mode })` — `'career'` (default) or `'free'`.
+
+- **Free Shift** plays the Guests & Staff roster exactly as written
+  (`this.queue`, a party every 8 s), 180 s, full staff (`FREE_MODS`: two
+  runners, tray 4, 3 tables).
+- **Career** (`data/career.js`, saved under `waiting-game.career`):
+  `dayConfig(career)` sets the day — shift length (150 s + 15 s/day, max
+  240), number of parties (more each day, ± the restaurant's rating), a
+  patience multiplier that tightens, bar share, allergy chance; day 1 is the
+  gentle tutorial day. `GuestGen.generateDay()` turns that into
+  `this.schedule` — `[{ at, party }]` with a lunch-and-dinner arrival curve,
+  random names/looks (some borrowed from the roster), menu picks and
+  allergies (about half the allergic guests pick something they can't
+  have). `handleSpawning()` spawns each party when `this.elapsed` reaches
+  its `at`.
+- When the clock runs out, `closeDoors()`: no more arrivals, parties still
+  waiting for a table go home (no penalty), and the day ends when the last
+  table has paid (`checkShiftEnd()`). The HUD shows "Doors close m:ss" then
+  "Last call".
+- `showDayResults()` → `finishDay()` records stars (`shiftStars()`: mostly
+  share of happy guests, partly average patience left), banks the money,
+  advances the day; the card leads to the **Shop** scene.
+- **Upgrades** (`UPGRADES`, bought in Shop, applied by `modsFor()` into
+  `this.mods`): runners (0→2), tray (+1/level), kitchen prep speed (×0.8/
+  level), comfort (patience +10%/level), shoes (speed +10%/level), section
+  (max active tables +1/level).
+- `rating()` is the average of the last five days' stars (3 before day 1).
+
+### Sound, effects, tutorial
+
+- `core/Sfx.js` synthesises every sound with WebAudio (no files) and a quiet
+  generated music loop; `Sfx.unlock()` runs on the first press (browsers
+  block audio before a gesture). Volumes live in `core/Settings.js`.
+- Effects (`FX` in `catalog.js`, sheets in `game-assets/fx/` rendered from
+  pixelfx — see its NOTICE) are loaded in the background by `loadFx()` and
+  played with `playFx(key, x, y)`. Steam rises off a station while a dish
+  is cooking on it (`setCooking()`, a Phaser particle emitter per station).
+- `core/Tutorial.js`: ten tips with a bouncing arrow, shown in career until
+  `Settings.tutorialDone`. Each tip completes on a `'tut'` event the Game
+  scene emits at that service step (`order`, `drinksPicked`, `drinkServed`,
+  `foodOrder`, `foodPicked`, `foodServed`, `check`, `dropped`…) — even if it
+  happened before the tip showed — so it never blocks or nags. Replay from
+  pause or Settings.
+- The camera's bounds extend a HUD's height above the map, so the top row
+  (the kitchen's back line) can be seen below the HUD.
 
 ### Table cap: the server juggles at most 3 tables
 
@@ -253,8 +311,17 @@ in one interaction (`handleTableInteraction()`), not just the faced guest:
    guest whose drink step 1 *just* delivered, so a table can go from "just
    sat down" to "food on the way" in one visit if the tray has what it needs.
 
-Per-guest state machine (unchanged shape, just driven per-table now):
-`seated` → `ordered_drink` → `drink_served` → `ordered_food` → `served`.
+Per-guest state machine:
+`seated` → `ordered_drink` → `drink_served` → `ordered_food` → `eating` →
+`wants_check` → `served` (walking out). A visit also does step 0: drop the
+check for anyone in `wants_check` (`payCheck()`). Food arriving
+(`serveFood()`, from the waiter or a runner) puts the dish on the table
+(`showPlate()`) and starts an `EAT_MS` timer; then a green **"$"** marker
+appears and patience restarts at 80% — the check is the player's job, runners
+never bring it. `payCheck()` = bill (menu `price`s) + tip of 8-30% by
+patience left (+$3 for a caught allergy) → `addMoney()`, gold burst, then
+`finalizeGuestVisit()` (served count, walk out). If every guest at a table
+has paid and they were happy on average, confetti.
 
 **Patience resets on every table visit.** `handleTableInteraction()` sets
 `g.patience = g.maxPatience` for every guest at the table before doing
@@ -315,14 +382,13 @@ data" below), posted at `plan.bar`, with two independent jobs:
    (guest gone, path failed), the next tick retries them instead of
    leaving that guest stranded with an order taken and nobody coming back.
 
-`finalizeGuestVisit()` is the shared tip/leave finale (score, `served` count,
-walk to the door). It's called from three places — the bartender's
-autonomous bar finale, a food runner's autonomous food finale, and the
-player delivering a table's food order by hand (`handleTableInteraction`,
-which removes the tray item first) — and deliberately does **not** touch
-`this.carrying`/the queues itself, so whichever of the three finalizes one
-guest can never clobber items still on the tray or in flight for someone
-else.
+`finalizeGuestVisit()` is the shared leave finale (`served` count, walk to
+the door), reached only through `payCheck()` — the waiter's check at a table,
+or the bartender settling a bar tab after `serveBarDrink()` + `DRINK_MS` of
+sipping. It deliberately does **not** touch `this.carrying`/the queues, so
+finishing one guest can never clobber items in flight for someone else.
+When a guest leaves *angry*, `dropOrdersFor()` scraps their drinks/dishes
+at the bar, the pass and on the tray, so nothing for a ghost clogs the tray.
 
 The bar counter and any bar-area dining tables are regular `tables` entries
 flagged `isBar: true`, which auto-derive seats the same way every other table
@@ -360,12 +426,13 @@ every async boundary (prep complete, delivery) so a guest who left angry
 mid-flight is dropped cleanly instead of crashing.
 
 **Food runners** (two `npcDefs` entries with `kind: 'runner'` and `slot` 0/1,
-posts at `plan.runnerPosts`) are
+posts at `plan.runnerPosts`; only `mods.runners` of them are spawned — none
+at the start of a career, both in Free Shift) are
 the only kitchen NPCs that walk — they reuse `walkActorTo()` exactly like
 the host does — and have two jobs, checked in priority order each tick for
 every idle runner (`updateFoodRunners()`):
 1. **Deliver ready food** (`dispatchRunnerToFood`) — walk to the station,
-   then the guest's seat, then `finalizeGuestVisit()`. Guest-state guarded at
+   then the guest's seat, then `serveFood()`. Guest-state guarded at
    both legs, same pattern as `updateBartender()`.
 2. **Bus a dirty table** (`dispatchRunnerToBus`), only when there's no food
    waiting — walk to any tile in the table's seat ring, then to `plan.dish`,
@@ -630,8 +697,17 @@ that Boot didn't preload — same on-demand pattern as `ensurePlanSheets()`.
 `ALLERGENS` (`catalog.js`) is a fixed 8-item vocabulary — Dairy, Egg, Fish,
 Gluten, Nuts, Shellfish, Soy, Other — shared by menu items (Menu Editor) and
 guests (the Guests & Staff Editor's Allergies checklist, `guest.allergies: string[]`).
-Guest allergies are **metadata only**: they don't affect order generation,
-serving, or any other gameplay logic yet.
+Guest allergies **matter now**. When the waiter takes a food order whose
+dish contains something that guest is allergic to (`allergyClash()`), that
+dish is held back and `promptAllergies()` pauses the game with a choice:
+suggest a safe dish (swapped in, guest says thanks, +$3 tip) or send it as
+ordered (they eat it, react, and leave unhappy: −$15, counts as unhappy and
+as an incident on the day report). Career guests get allergies from
+`GuestGen` (only allergens something on the menu contains); Free Shift uses
+the roster's own `allergies`.
+
+Items also have a **`price`** (dollars; Menu Editor field, defaults by
+category when missing) — the bill part of a check.
 
 ## Key Design Decisions
 
@@ -918,7 +994,8 @@ would drop focus from the DOM `<input>` being typed into.
   the host stand, reports front-of-house status (the host seats parties itself)
 - **Scroll wheel** — zoom in/out (desktop)
 - **Pinch** — zoom in/out (mobile)
-- **ESC** — return to menu (from any scene)
+- **ESC** or **P** — pause (Resume, Restart, tutorial tips, Quit to menu,
+  music/sound volume); on the results card Esc goes to the menu
 
 ### On-Screen Controls (always visible in Game)
 
@@ -936,7 +1013,7 @@ they stay pinned to the screen regardless of the main camera's position or zoom.
   not part of a two-finger gesture) interacts, as does the "E" button. Taps
   used to fire on *press* on the right half, so starting a pinch served tables.
 - **Zoom +/−** (right side, above action button) — tap to zoom in/out by 0.25x.
-- **Menu button** (top-right, ≡) — tap to return to menu.
+- **Menu button** (top-right, ≡) — tap to pause.
 - **Clearish UI** — all visual buttons render at 40% opacity to minimize interference
   with gameplay visibility.
 - **Safe-area insets** — controls read CSS `env(safe-area-inset-*)` and offset
