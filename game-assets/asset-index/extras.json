@@ -1,0 +1,1099 @@
+{
+ "key": "extras",
+ "cols": 16,
+ "rows": 5,
+ "frames": {
+  "0": {
+   "col": 0,
+   "row": 0,
+   "fill": 0.875,
+   "name": "Deep fryer, two baskets (left) \u2014 front is extras#2",
+   "tags": [
+    "kitchen",
+    "appliance"
+   ],
+   "solid": true
+  },
+  "1": {
+   "col": 1,
+   "row": 0,
+   "fill": 0.875,
+   "name": "Deep fryer (right) \u2014 front is extras#3",
+   "tags": [
+    "kitchen",
+    "appliance"
+   ],
+   "solid": true
+  },
+  "2": {
+   "col": 2,
+   "row": 0,
+   "fill": 0.945,
+   "name": "Fryer cabinet front (left)",
+   "tags": [
+    "kitchen",
+    "appliance"
+   ],
+   "solid": true
+  },
+  "3": {
+   "col": 3,
+   "row": 0,
+   "fill": 0.945,
+   "name": "Fryer cabinet front (right)",
+   "tags": [
+    "kitchen",
+    "appliance"
+   ],
+   "solid": true
+  },
+  "4": {
+   "col": 4,
+   "row": 0,
+   "fill": 1.0,
+   "name": "Liquor shelf A (top) \u2014 bottom is extras#5",
+   "tags": [
+    "bar",
+    "decor"
+   ],
+   "solid": true
+  },
+  "5": {
+   "col": 5,
+   "row": 0,
+   "fill": 0.945,
+   "name": "Liquor shelf A (bottom, cabinet)",
+   "tags": [
+    "bar",
+    "decor"
+   ],
+   "solid": true
+  },
+  "6": {
+   "col": 6,
+   "row": 0,
+   "fill": 1.0,
+   "name": "Liquor shelf B (top) \u2014 bottom is extras#7",
+   "tags": [
+    "bar",
+    "decor"
+   ],
+   "solid": true
+  },
+  "7": {
+   "col": 7,
+   "row": 0,
+   "fill": 0.945,
+   "name": "Liquor shelf B (bottom, cabinet)",
+   "tags": [
+    "bar",
+    "decor"
+   ],
+   "solid": true
+  },
+  "8": {
+   "col": 8,
+   "row": 0,
+   "fill": 1.0,
+   "name": "Liquor shelf C (top) \u2014 bottom is extras#9",
+   "tags": [
+    "bar",
+    "decor"
+   ],
+   "solid": true
+  },
+  "9": {
+   "col": 9,
+   "row": 0,
+   "fill": 0.945,
+   "name": "Liquor shelf C (bottom, cabinet)",
+   "tags": [
+    "bar",
+    "decor"
+   ],
+   "solid": true
+  },
+  "10": {
+   "col": 10,
+   "row": 0,
+   "fill": 1.0,
+   "name": "Bar counter with beer taps (left)",
+   "tags": [
+    "bar",
+    "counter"
+   ],
+   "solid": true
+  },
+  "11": {
+   "col": 11,
+   "row": 0,
+   "fill": 1.0,
+   "name": "Bar counter with beer taps (right)",
+   "tags": [
+    "bar",
+    "counter"
+   ],
+   "solid": true
+  },
+  "12": {
+   "col": 12,
+   "row": 0,
+   "fill": 1.0,
+   "name": "Bar counter with glasses (left)",
+   "tags": [
+    "bar",
+    "counter"
+   ],
+   "solid": true
+  },
+  "13": {
+   "col": 13,
+   "row": 0,
+   "fill": 1.0,
+   "name": "Bar counter with glasses (right)",
+   "tags": [
+    "bar",
+    "counter"
+   ],
+   "solid": true
+  },
+  "16": {
+   "col": 0,
+   "row": 1,
+   "fill": 0.32,
+   "name": "Coffee mug",
+   "tags": [
+    "drink",
+    "menu-icon"
+   ],
+   "solid": false
+  },
+  "17": {
+   "col": 1,
+   "row": 1,
+   "fill": 0.375,
+   "name": "Hot tea, cup and saucer",
+   "tags": [
+    "drink",
+    "menu-icon"
+   ],
+   "solid": false
+  },
+  "18": {
+   "col": 2,
+   "row": 1,
+   "fill": 0.352,
+   "name": "Cola with ice and straw",
+   "tags": [
+    "drink",
+    "menu-icon"
+   ],
+   "solid": false
+  },
+  "19": {
+   "col": 3,
+   "row": 1,
+   "fill": 0.344,
+   "name": "Lemonade",
+   "tags": [
+    "drink",
+    "menu-icon"
+   ],
+   "solid": false
+  },
+  "20": {
+   "col": 4,
+   "row": 1,
+   "fill": 0.336,
+   "name": "Orange juice",
+   "tags": [
+    "drink",
+    "menu-icon"
+   ],
+   "solid": false
+  },
+  "21": {
+   "col": 5,
+   "row": 1,
+   "fill": 0.34,
+   "name": "Milkshake",
+   "tags": [
+    "drink",
+    "menu-icon"
+   ],
+   "solid": false
+  },
+  "22": {
+   "col": 6,
+   "row": 1,
+   "fill": 0.398,
+   "name": "Draft beer mug",
+   "tags": [
+    "drink",
+    "menu-icon"
+   ],
+   "solid": false
+  },
+  "23": {
+   "col": 7,
+   "row": 1,
+   "fill": 0.281,
+   "name": "Red wine glass",
+   "tags": [
+    "drink",
+    "menu-icon"
+   ],
+   "solid": false
+  },
+  "24": {
+   "col": 8,
+   "row": 1,
+   "fill": 0.281,
+   "name": "White wine glass",
+   "tags": [
+    "drink",
+    "menu-icon"
+   ],
+   "solid": false
+  },
+  "25": {
+   "col": 9,
+   "row": 1,
+   "fill": 0.297,
+   "name": "Martini",
+   "tags": [
+    "drink",
+    "menu-icon"
+   ],
+   "solid": false
+  },
+  "26": {
+   "col": 10,
+   "row": 1,
+   "fill": 0.383,
+   "name": "Whiskey on the rocks",
+   "tags": [
+    "drink",
+    "menu-icon"
+   ],
+   "solid": false
+  },
+  "27": {
+   "col": 11,
+   "row": 1,
+   "fill": 0.336,
+   "name": "Glass of water",
+   "tags": [
+    "drink",
+    "menu-icon"
+   ],
+   "solid": false
+  },
+  "32": {
+   "col": 0,
+   "row": 2,
+   "fill": 1.0,
+   "name": "Burgundy tablecloth, 1x1 / top",
+   "tags": [
+    "table"
+   ],
+   "solid": true
+  },
+  "33": {
+   "col": 1,
+   "row": 2,
+   "fill": 1.0,
+   "name": "Burgundy tablecloth, middle row",
+   "tags": [
+    "table"
+   ],
+   "solid": true
+  },
+  "34": {
+   "col": 2,
+   "row": 2,
+   "fill": 0.352,
+   "name": "Burgundy tablecloth, hem (tile below)",
+   "tags": [
+    "table"
+   ],
+   "solid": false
+  },
+  "35": {
+   "col": 3,
+   "row": 2,
+   "fill": 1.0,
+   "name": "Burgundy tablecloth, 2-wide top-left",
+   "tags": [
+    "table"
+   ],
+   "solid": true
+  },
+  "36": {
+   "col": 4,
+   "row": 2,
+   "fill": 1.0,
+   "name": "Burgundy tablecloth, 2-wide top-right",
+   "tags": [
+    "table"
+   ],
+   "solid": true
+  },
+  "37": {
+   "col": 5,
+   "row": 2,
+   "fill": 1.0,
+   "name": "Burgundy tablecloth, 2-wide middle-left",
+   "tags": [
+    "table"
+   ],
+   "solid": true
+  },
+  "38": {
+   "col": 6,
+   "row": 2,
+   "fill": 1.0,
+   "name": "Burgundy tablecloth, 2-wide middle-right",
+   "tags": [
+    "table"
+   ],
+   "solid": true
+  },
+  "39": {
+   "col": 7,
+   "row": 2,
+   "fill": 0.348,
+   "name": "Burgundy tablecloth, 2-wide hem-left (tile below)",
+   "tags": [
+    "table"
+   ],
+   "solid": false
+  },
+  "40": {
+   "col": 8,
+   "row": 2,
+   "fill": 0.348,
+   "name": "Burgundy tablecloth, 2-wide hem-right (tile below)",
+   "tags": [
+    "table"
+   ],
+   "solid": false
+  },
+  "41": {
+   "col": 9,
+   "row": 2,
+   "fill": 1.0,
+   "name": "White linen tablecloth, 1x1 / top",
+   "tags": [
+    "table"
+   ],
+   "solid": true
+  },
+  "42": {
+   "col": 10,
+   "row": 2,
+   "fill": 1.0,
+   "name": "White linen tablecloth, middle row",
+   "tags": [
+    "table"
+   ],
+   "solid": true
+  },
+  "43": {
+   "col": 11,
+   "row": 2,
+   "fill": 0.352,
+   "name": "White linen tablecloth, hem (tile below)",
+   "tags": [
+    "table"
+   ],
+   "solid": false
+  },
+  "44": {
+   "col": 12,
+   "row": 2,
+   "fill": 1.0,
+   "name": "White linen tablecloth, 2-wide top-left",
+   "tags": [
+    "table"
+   ],
+   "solid": true
+  },
+  "45": {
+   "col": 13,
+   "row": 2,
+   "fill": 1.0,
+   "name": "White linen tablecloth, 2-wide top-right",
+   "tags": [
+    "table"
+   ],
+   "solid": true
+  },
+  "46": {
+   "col": 14,
+   "row": 2,
+   "fill": 1.0,
+   "name": "White linen tablecloth, 2-wide middle-left",
+   "tags": [
+    "table"
+   ],
+   "solid": true
+  },
+  "47": {
+   "col": 15,
+   "row": 2,
+   "fill": 1.0,
+   "name": "White linen tablecloth, 2-wide middle-right",
+   "tags": [
+    "table"
+   ],
+   "solid": true
+  },
+  "48": {
+   "col": 0,
+   "row": 3,
+   "fill": 0.348,
+   "name": "White linen tablecloth, 2-wide hem-left (tile below)",
+   "tags": [
+    "table"
+   ],
+   "solid": false
+  },
+  "49": {
+   "col": 1,
+   "row": 3,
+   "fill": 0.348,
+   "name": "White linen tablecloth, 2-wide hem-right (tile below)",
+   "tags": [
+    "table"
+   ],
+   "solid": false
+  },
+  "50": {
+   "col": 2,
+   "row": 3,
+   "fill": 1.0,
+   "name": "Red check tablecloth, 1x1 / top",
+   "tags": [
+    "table"
+   ],
+   "solid": true
+  },
+  "51": {
+   "col": 3,
+   "row": 3,
+   "fill": 1.0,
+   "name": "Red check tablecloth, middle row",
+   "tags": [
+    "table"
+   ],
+   "solid": true
+  },
+  "52": {
+   "col": 4,
+   "row": 3,
+   "fill": 0.352,
+   "name": "Red check tablecloth, hem (tile below)",
+   "tags": [
+    "table"
+   ],
+   "solid": false
+  },
+  "53": {
+   "col": 5,
+   "row": 3,
+   "fill": 1.0,
+   "name": "Red check tablecloth, 2-wide top-left",
+   "tags": [
+    "table"
+   ],
+   "solid": true
+  },
+  "54": {
+   "col": 6,
+   "row": 3,
+   "fill": 1.0,
+   "name": "Red check tablecloth, 2-wide top-right",
+   "tags": [
+    "table"
+   ],
+   "solid": true
+  },
+  "55": {
+   "col": 7,
+   "row": 3,
+   "fill": 1.0,
+   "name": "Red check tablecloth, 2-wide middle-left",
+   "tags": [
+    "table"
+   ],
+   "solid": true
+  },
+  "56": {
+   "col": 8,
+   "row": 3,
+   "fill": 1.0,
+   "name": "Red check tablecloth, 2-wide middle-right",
+   "tags": [
+    "table"
+   ],
+   "solid": true
+  },
+  "57": {
+   "col": 9,
+   "row": 3,
+   "fill": 0.348,
+   "name": "Red check tablecloth, 2-wide hem-left (tile below)",
+   "tags": [
+    "table"
+   ],
+   "solid": false
+  },
+  "58": {
+   "col": 10,
+   "row": 3,
+   "fill": 0.348,
+   "name": "Red check tablecloth, 2-wide hem-right (tile below)",
+   "tags": [
+    "table"
+   ],
+   "solid": false
+  },
+  "59": {
+   "col": 11,
+   "row": 3,
+   "fill": 1.0,
+   "name": "Pink check tablecloth, 1x1 / top",
+   "tags": [
+    "table"
+   ],
+   "solid": true
+  },
+  "60": {
+   "col": 12,
+   "row": 3,
+   "fill": 1.0,
+   "name": "Pink check tablecloth, middle row",
+   "tags": [
+    "table"
+   ],
+   "solid": true
+  },
+  "61": {
+   "col": 13,
+   "row": 3,
+   "fill": 0.352,
+   "name": "Pink check tablecloth, hem (tile below)",
+   "tags": [
+    "table"
+   ],
+   "solid": false
+  },
+  "62": {
+   "col": 14,
+   "row": 3,
+   "fill": 1.0,
+   "name": "Pink check tablecloth, 2-wide top-left",
+   "tags": [
+    "table"
+   ],
+   "solid": true
+  },
+  "63": {
+   "col": 15,
+   "row": 3,
+   "fill": 1.0,
+   "name": "Pink check tablecloth, 2-wide top-right",
+   "tags": [
+    "table"
+   ],
+   "solid": true
+  },
+  "64": {
+   "col": 0,
+   "row": 4,
+   "fill": 1.0,
+   "name": "Pink check tablecloth, 2-wide middle-left",
+   "tags": [
+    "table"
+   ],
+   "solid": true
+  },
+  "65": {
+   "col": 1,
+   "row": 4,
+   "fill": 1.0,
+   "name": "Pink check tablecloth, 2-wide middle-right",
+   "tags": [
+    "table"
+   ],
+   "solid": true
+  },
+  "66": {
+   "col": 2,
+   "row": 4,
+   "fill": 0.348,
+   "name": "Pink check tablecloth, 2-wide hem-left (tile below)",
+   "tags": [
+    "table"
+   ],
+   "solid": false
+  },
+  "67": {
+   "col": 3,
+   "row": 4,
+   "fill": 0.348,
+   "name": "Pink check tablecloth, 2-wide hem-right (tile below)",
+   "tags": [
+    "table"
+   ],
+   "solid": false
+  }
+ },
+ "objects": [
+  {
+   "id": "extras/obj_001",
+   "originFrame": 0,
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "tiles": {
+    "w": 14,
+    "h": 1
+   },
+   "px": {
+    "x": 0,
+    "y": 0,
+    "w": 672,
+    "h": 48
+   },
+   "fill": 0.963,
+   "colors": [
+    "#333355",
+    "#cc8855",
+    "#bb5533"
+   ],
+   "footprint": "wide furniture",
+   "solidGuess": true
+  },
+  {
+   "id": "extras/obj_002",
+   "originFrame": 21,
+   "frames": [
+    21
+   ],
+   "tiles": {
+    "w": 1,
+    "h": 1
+   },
+   "px": {
+    "x": 249,
+    "y": 48,
+    "w": 27,
+    "h": 45
+   },
+   "fill": 0.644,
+   "colors": [
+    "#333355",
+    "#ffaabb",
+    "#ffffff"
+   ],
+   "footprint": "small prop",
+   "solidGuess": false
+  },
+  {
+   "id": "extras/obj_003",
+   "originFrame": 18,
+   "frames": [
+    18
+   ],
+   "tiles": {
+    "w": 1,
+    "h": 1
+   },
+   "px": {
+    "x": 108,
+    "y": 51,
+    "w": 24,
+    "h": 39
+   },
+   "fill": 0.865,
+   "colors": [
+    "#333355",
+    "#332211",
+    "#ddeeff"
+   ],
+   "footprint": "small prop",
+   "solidGuess": false
+  },
+  {
+   "id": "extras/obj_004",
+   "originFrame": 19,
+   "frames": [
+    19
+   ],
+   "tiles": {
+    "w": 1,
+    "h": 1
+   },
+   "px": {
+    "x": 153,
+    "y": 51,
+    "w": 27,
+    "h": 39
+   },
+   "fill": 0.752,
+   "colors": [
+    "#333355",
+    "#ffeeaa",
+    "#ddeeff"
+   ],
+   "footprint": "small prop",
+   "solidGuess": false
+  },
+  {
+   "id": "extras/obj_005",
+   "originFrame": 25,
+   "frames": [
+    25
+   ],
+   "tiles": {
+    "w": 1,
+    "h": 1
+   },
+   "px": {
+    "x": 438,
+    "y": 51,
+    "w": 36,
+    "h": 42
+   },
+   "fill": 0.452,
+   "colors": [
+    "#333355",
+    "#66aaee",
+    "#bbddee"
+   ],
+   "footprint": "small prop",
+   "solidGuess": false
+  },
+  {
+   "id": "extras/obj_006",
+   "originFrame": 16,
+   "frames": [
+    16
+   ],
+   "tiles": {
+    "w": 1,
+    "h": 1
+   },
+   "px": {
+    "x": 9,
+    "y": 54,
+    "w": 30,
+    "h": 36
+   },
+   "fill": 0.683,
+   "colors": [
+    "#333355",
+    "#ffffff",
+    "#442211"
+   ],
+   "footprint": "small prop",
+   "solidGuess": false
+  },
+  {
+   "id": "extras/obj_007",
+   "originFrame": 17,
+   "frames": [
+    17
+   ],
+   "tiles": {
+    "w": 1,
+    "h": 1
+   },
+   "px": {
+    "x": 66,
+    "y": 54,
+    "w": 6,
+    "h": 9
+   },
+   "fill": 0.5,
+   "colors": [
+    "#eeeeff"
+   ],
+   "footprint": "small prop",
+   "solidGuess": false
+  },
+  {
+   "id": "extras/obj_008",
+   "originFrame": 17,
+   "frames": [
+    17
+   ],
+   "tiles": {
+    "w": 1,
+    "h": 1
+   },
+   "px": {
+    "x": 75,
+    "y": 54,
+    "w": 6,
+    "h": 9
+   },
+   "fill": 0.5,
+   "colors": [
+    "#eeeeff"
+   ],
+   "footprint": "small prop",
+   "solidGuess": false
+  },
+  {
+   "id": "extras/obj_009",
+   "originFrame": 22,
+   "frames": [
+    22
+   ],
+   "tiles": {
+    "w": 1,
+    "h": 1
+   },
+   "px": {
+    "x": 297,
+    "y": 54,
+    "w": 33,
+    "h": 36
+   },
+   "fill": 0.773,
+   "colors": [
+    "#333355",
+    "#ffcc44",
+    "#dd8811"
+   ],
+   "footprint": "small prop",
+   "solidGuess": false
+  },
+  {
+   "id": "extras/obj_010",
+   "originFrame": 23,
+   "frames": [
+    23
+   ],
+   "tiles": {
+    "w": 1,
+    "h": 1
+   },
+   "px": {
+    "x": 348,
+    "y": 54,
+    "w": 24,
+    "h": 39
+   },
+   "fill": 0.692,
+   "colors": [
+    "#333355",
+    "#ddeeff",
+    "#bbddee"
+   ],
+   "footprint": "small prop",
+   "solidGuess": false
+  },
+  {
+   "id": "extras/obj_011",
+   "originFrame": 24,
+   "frames": [
+    24
+   ],
+   "tiles": {
+    "w": 1,
+    "h": 1
+   },
+   "px": {
+    "x": 396,
+    "y": 54,
+    "w": 24,
+    "h": 39
+   },
+   "fill": 0.692,
+   "colors": [
+    "#333355",
+    "#ddeeff",
+    "#bbddee"
+   ],
+   "footprint": "small prop",
+   "solidGuess": false
+  },
+  {
+   "id": "extras/obj_012",
+   "originFrame": 20,
+   "frames": [
+    20
+   ],
+   "tiles": {
+    "w": 1,
+    "h": 1
+   },
+   "px": {
+    "x": 204,
+    "y": 57,
+    "w": 24,
+    "h": 33
+   },
+   "fill": 0.977,
+   "colors": [
+    "#333355",
+    "#ff9911",
+    "#ffcc44"
+   ],
+   "footprint": "small prop",
+   "solidGuess": false
+  },
+  {
+   "id": "extras/obj_013",
+   "originFrame": 27,
+   "frames": [
+    27
+   ],
+   "tiles": {
+    "w": 1,
+    "h": 1
+   },
+   "px": {
+    "x": 540,
+    "y": 57,
+    "w": 24,
+    "h": 33
+   },
+   "fill": 0.977,
+   "colors": [
+    "#333355",
+    "#99ccdd",
+    "#ddeeff"
+   ],
+   "footprint": "small prop",
+   "solidGuess": false
+  },
+  {
+   "id": "extras/obj_014",
+   "originFrame": 26,
+   "frames": [
+    26
+   ],
+   "tiles": {
+    "w": 1,
+    "h": 1
+   },
+   "px": {
+    "x": 489,
+    "y": 60,
+    "w": 30,
+    "h": 30
+   },
+   "fill": 0.98,
+   "colors": [
+    "#333355",
+    "#bbddee",
+    "#dd9933"
+   ],
+   "footprint": "small prop",
+   "solidGuess": false
+  },
+  {
+   "id": "extras/obj_015",
+   "originFrame": 17,
+   "frames": [
+    17
+   ],
+   "tiles": {
+    "w": 1,
+    "h": 1
+   },
+   "px": {
+    "x": 51,
+    "y": 66,
+    "w": 42,
+    "h": 24
+   },
+   "fill": 0.804,
+   "colors": [
+    "#333355",
+    "#ffffff",
+    "#aa5522"
+   ],
+   "footprint": "small prop",
+   "solidGuess": false
+  },
+  {
+   "id": "extras/obj_016",
+   "originFrame": 32,
+   "frames": [
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67
+   ],
+   "tiles": {
+    "w": 16,
+    "h": 3
+   },
+   "px": {
+    "x": 0,
+    "y": 96,
+    "w": 768,
+    "h": 144
+   },
+   "fill": 0.587,
+   "colors": [
+    "#eeeeff",
+    "#bb5566",
+    "#333355"
+   ],
+   "footprint": "large furniture",
+   "solidGuess": true
+  }
+ ]
+}

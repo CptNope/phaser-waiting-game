@@ -832,7 +832,12 @@
   "178": {
    "col": 2,
    "row": 11,
-   "fill": 0.656
+   "fill": 0.656,
+   "name": "Chair, front view (back) \u2014 seat is #194",
+   "tags": [
+    "seating"
+   ],
+   "solid": true
   },
   "179": {
    "col": 3,
@@ -924,7 +929,12 @@
   "194": {
    "col": 2,
    "row": 12,
-   "fill": 0.805
+   "fill": 0.805,
+   "name": "Chair, front view (seat)",
+   "tags": [
+    "seating"
+   ],
+   "solid": false
   },
   "195": {
    "col": 3,
@@ -2460,7 +2470,12 @@
   "542": {
    "col": 14,
    "row": 33,
-   "fill": 0.938
+   "fill": 0.938,
+   "name": "Small table, honey wood (1x1)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "543": {
    "col": 15,
@@ -2475,12 +2490,22 @@
   "545": {
    "col": 1,
    "row": 34,
-   "fill": 0.938
+   "fill": 0.938,
+   "name": "2-wide table, walnut (top-left)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "546": {
    "col": 2,
    "row": 34,
-   "fill": 0.938
+   "fill": 0.938,
+   "name": "2-wide table, walnut (top-right)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "547": {
    "col": 3,
@@ -2490,7 +2515,12 @@
   "548": {
    "col": 4,
    "row": 34,
-   "fill": 0.938
+   "fill": 0.938,
+   "name": "Dining table, walnut (top row)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "549": {
    "col": 5,
@@ -2500,12 +2530,22 @@
   "550": {
    "col": 6,
    "row": 34,
-   "fill": 0.938
+   "fill": 0.938,
+   "name": "2-wide table, light wood (top-left)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "551": {
    "col": 7,
    "row": 34,
-   "fill": 0.938
+   "fill": 0.938,
+   "name": "2-wide table, light wood (top-right)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "552": {
    "col": 8,
@@ -2550,7 +2590,12 @@
   "558": {
    "col": 14,
    "row": 34,
-   "fill": 0.375
+   "fill": 0.375,
+   "name": "Small table legs (honey)",
+   "tags": [
+    "table"
+   ],
+   "solid": false
   },
   "559": {
    "col": 15,
@@ -2580,7 +2625,12 @@
   "564": {
    "col": 4,
    "row": 35,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "Dining table, walnut (middle)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "565": {
    "col": 5,
@@ -2620,7 +2670,12 @@
   "571": {
    "col": 11,
    "row": 35,
-   "fill": 0.938
+   "fill": 0.938,
+   "name": "Small table, cherry wood (1x1)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "572": {
    "col": 12,
@@ -2635,7 +2690,12 @@
   "574": {
    "col": 14,
    "row": 35,
-   "fill": 0.938
+   "fill": 0.938,
+   "name": "Small table, walnut (1x1)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "575": {
    "col": 15,
@@ -2665,7 +2725,12 @@
   "580": {
    "col": 4,
    "row": 36,
-   "fill": 0.375
+   "fill": 0.375,
+   "name": "Dining table legs (walnut)",
+   "tags": [
+    "table"
+   ],
+   "solid": false
   },
   "581": {
    "col": 5,
@@ -2705,7 +2770,12 @@
   "587": {
    "col": 11,
    "row": 36,
-   "fill": 0.375
+   "fill": 0.375,
+   "name": "Small table legs (cherry)",
+   "tags": [
+    "table"
+   ],
+   "solid": false
   },
   "588": {
    "col": 12,
@@ -2720,7 +2790,12 @@
   "590": {
    "col": 14,
    "row": 36,
-   "fill": 0.375
+   "fill": 0.375,
+   "name": "Small table legs (walnut)",
+   "tags": [
+    "table"
+   ],
+   "solid": false
   },
   "591": {
    "col": 15,
@@ -2735,12 +2810,22 @@
   "593": {
    "col": 1,
    "row": 37,
-   "fill": 0.938
+   "fill": 0.938,
+   "name": "2-wide table, honey wood (top-left)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "594": {
    "col": 2,
    "row": 37,
-   "fill": 0.938
+   "fill": 0.938,
+   "name": "2-wide table, honey wood (top-right)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "595": {
    "col": 3,
@@ -2750,7 +2835,12 @@
   "596": {
    "col": 4,
    "row": 37,
-   "fill": 0.938
+   "fill": 0.938,
+   "name": "Dining table, honey wood (top row)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "597": {
    "col": 5,
@@ -2760,12 +2850,22 @@
   "598": {
    "col": 6,
    "row": 37,
-   "fill": 0.938
+   "fill": 0.938,
+   "name": "2-wide table, cherry wood (top-left)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "599": {
    "col": 7,
    "row": 37,
-   "fill": 0.938
+   "fill": 0.938,
+   "name": "2-wide table, cherry wood (top-right)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "600": {
    "col": 8,
@@ -2775,7 +2875,12 @@
   "601": {
    "col": 9,
    "row": 37,
-   "fill": 0.938
+   "fill": 0.938,
+   "name": "Dining table, cherry wood (top row)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "603": {
    "col": 11,
@@ -2820,7 +2925,12 @@
   "612": {
    "col": 4,
    "row": 38,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "Dining table, honey wood (middle)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "613": {
    "col": 5,
@@ -2845,7 +2955,12 @@
   "617": {
    "col": 9,
    "row": 38,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "Dining table, cherry wood (middle)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "619": {
    "col": 11,
@@ -2890,7 +3005,12 @@
   "628": {
    "col": 4,
    "row": 39,
-   "fill": 0.375
+   "fill": 0.375,
+   "name": "Dining table legs (honey)",
+   "tags": [
+    "table"
+   ],
+   "solid": false
   },
   "629": {
    "col": 5,
@@ -2915,7 +3035,12 @@
   "633": {
    "col": 9,
    "row": 39,
-   "fill": 0.375
+   "fill": 0.375,
+   "name": "Dining table legs (cherry)",
+   "tags": [
+    "table"
+   ],
+   "solid": false
   },
   "634": {
    "col": 10,

@@ -63,16 +63,20 @@ src/
     Tutorial.js         First-shift tips + arrow, driven by the Game scene's 'tut' events
 tools/
   index_assets.py       Generates the asset index + docs (run from repo root)
+  build_extras.py       Draws game-assets/tiles/extras_48x48.png (fryer, bar props, drinks, cloths)
 docs/
+  ART_SPEC.md           Prompts + layout for regenerating all the art
   ASSETS.md             Generated overview of every sheet
   assets/<key>.md       Generated per-sheet frame/object listings
 game-assets/
   tiles/                1_Generic, 12_Kitchen, Room_Builder + subfiles (48x48)
+  tiles/extras_48x48.png  Drawn for this game (tools/build_extras.py): deep fryer,
+                        liquor shelves, beer taps, drink icons, tablecloth pieces
   tiles/themes/         Other 24 themed sheets, fetched on demand
   asset-index.json      Generated summary (~12 KB, always loaded)
   asset-index/<key>.json  Generated per-sheet detail, fetched on demand
   asset-labels.json     Hand-written names (merged in; never overwritten)
-  default-menu.json     Default 8 menu items (editable/importable, not hardcoded JS)
+  default-menu.json     Default menu: 12 drinks + 5 dishes (editable/importable, not hardcoded JS)
   characters/           20 premade character sheets (48x48)
   characters/generator/ Layered body/eyes/outfit/hairstyle/accessory sheets (+ _kids)
   ui/                   UI spritesheet + generated PWA icon
@@ -146,18 +150,33 @@ How the pack's pieces fit together (learned the hard way):
   the objects layer (fridge tops, the dry-store rack, bottle shelves).
 - **Kitchen line is two rows deep**: worktop (`kitchen` 100/101/102, steel)
   over a cabinet front (103/104); stoves are a top + oven door (184/200,
-  185/201, 216/232). A one-row line of worktops read as gaps.
-- **Tables** (`generic`): 553 top, 569 middle (repeats seamlessly), 585 legs
-  in the tile *below* (non-solid); 1×1 is 539 + 555 legs.
+  216/232). A one-row line of worktops read as gaps. The **deep fryer** is
+  not from the pack (its dark stove 185/201 is just another range): two vats
+  with baskets, `extras` 0/1 over fryer fronts 2/3.
+- **Bar props** (`extras`): liquor shelves (1×2: top over a cabinet; three
+  bottle line-ups, `EXTRAS.liquor`), and bar-counter tiles with beer taps
+  (10/11) or a glass rack (12/13) — those two are counter tiles 92/93 with
+  the props drawn on. The pack's "bottle rack" (kitchen 220/236) is water
+  bottles; it's no longer used.
+- **Tables** come in styles (`TABLE_STYLES` + `tableTiles()` in
+  `catalog.js`): four wood finishes (light, honey, cherry, walnut) from
+  `generic`, each 1-wide (top / middle that repeats / legs in the tile
+  *below*, non-solid), 1×1 and 2-wide; and four tablecloths (red check,
+  white linen, burgundy, pink check). The pack only has cloths as 1×1 tables
+  — the 2-wide-looking ones in `kitchen` (340/341 …) are 1⅓ tiles wide and
+  don't tile — so `tools/build_extras.py` cuts wider and longer cloths from
+  the 1×1s (the pattern repeats every 12 px): 9 frames per cloth from
+  `extras` 32. A cloth's hem hangs into the tile below, like legs.
 - **Chairs** are not painted into the grid (a chair is two tiles tall, so a
   chair's back would collide with the chair behind it) — see "Tables and
   seats".
-- **Menu icons**: `kitchen` f:778 (burger), f:385 (salad), f:368 (stir
-  fry), f:744 (cake), f:780 (fries), f:569 (a glass, tinted brown for iced
-  coffee — there's no mug in the preloaded sheets), f:400 (a bottle: beer,
-  and wine with a burgundy `tint`), f:354 (stack of plates — the dish
-  return and the dirty-table icon). The menu used to point at f:1/2/6/7,
-  which are flat **colour swatches**, not food. These are just the *default* menu's choices —
+- **Menu icons**: food from `kitchen` — f:778 (burger), f:385 (salad), f:368
+  (stir fry), f:744 (cake), f:780 (fries), f:354 (stack of plates — the dish
+  return and the dirty-table icon). Drinks are drawn: `extras` 16-27
+  (`EXTRAS.drinks`: coffee mug, tea, cola, lemonade, orange juice,
+  milkshake, beer, red wine, white wine, martini, whiskey, water). The pack's
+  kitchen f:400 is a glass of lemonade with a straw, not a beer bottle, and
+  f:1/2/6/7 are flat **colour swatches**, not food. These are just the *default* menu's choices —
   see "Menu Editor & Allergies" below for the data-driven system.
 
 ## Character Sprites
@@ -200,8 +219,13 @@ sheet, not facing.) Sit sheets are loaded with `load.image` and sliced in
 which sat every guest with their back to the table; checked pixel by pixel
 on the legacy sheets and the generator bodies (whose sit row has the same
 order — the generator profile's `sitCols.left/right` are positions too).
-**Only side views exist** — there is no front or back sit pose — which is
-why tables default to side seating (below).
+Side views only. `<Name>_sit3.png` (576×96, plain 48×96 grid, 12 frames)
+is a **front-facing** sit, loaded as `<key>_sitf` (`SIT_FRONT_SHEETS`,
+`charKeys().sitFront`) for guests seated *above* a table. There is **no
+back-view sit**: guests *below* a table use the idle "up" frame, with the
+chair's back drawn in front of them (see "Tables and seats"). Generated
+(custom) looks have no front sit either; they fall back to the idle front
+frame, which works because the tabletop hides their legs.
 
 ### Game behavior
 - Guests arrive in **parties** (`groupSize` on the first guest decides how many
@@ -496,23 +520,39 @@ Tables are `{ x, y, w, h, seats?, chair?, isBar? }` (w/h default to 1).
 Every footprint tile is solid. `seats` picks where seats are
 (`tableSeats()` in `catalog.js`, shared by the game and the editor):
 
-- `'sides'` — left and right of the table only. What the default restaurant
-  uses everywhere, because the pack only has side-view sit poses, so this is
-  the only way every guest faces their table. 1×1 = 2 seats, 1×2 = 4, 1×3 = 6.
+- `'sides'` — left and right. 1×1 = 2 seats, 1×2 = 4.
+- `'ends'` — above and below. 2×1 or 2×2 = 4 seats.
+- `'all'` (default when absent) — the whole ring. 2×2 = 8 seats.
 - `'left'` / `'right'` — one side only (the bar counter: guests on the west
   side, the bartender's lane on the east).
-- `'all'` (default when absent) — the whole ring, as before, so plans saved
-  earlier keep their capacity. Guests above/below such a table get a side
-  pose — there is no other.
 
-Each seat carries `side`, and `sitFacing()` turns the guest toward the table.
-`Game.renderSeatChairs()` draws a chair at every non-`'all'` seat, turned to
-face the table (`CHAIRS` in `catalog.js`: `chair` = two-tile wooden chair,
-`stool` = one-tile round bar stool; `chair: 'none'` skips them). They're
-sprites, y-sorted just behind whoever sits there, drawn `CHAIR_DROP` px low
-because the seat surface is in the chair's upper tile. Waiting-bench spots
-get a chair facing away from the bench. The Floor Plan Editor draws the same
-chairs (`renderChairs()`).
+Every guest faces their table (`SEAT_FACING`, `Game.poseSeated()`):
+
+- **left / right** seats: the side sit (`SIT_FRAMES`).
+- **top** seats (above the table, facing the viewer): the front sit
+  (`_sitf`), dropped `SIT_DROP_TOP` px and **cropped** (`setCrop`) at the
+  tabletop's far edge + `TABLE_EDGE`, because table tiles are on depth 1,
+  under every character — the crop is what puts the guest *behind* the
+  table. `unposeSeated()` clears the crop when they stand up.
+- **bottom** seats (on the table's legs row, back to the viewer): the idle
+  "up" frame, dropped `SIT_DROP_BOTTOM` px, with the chair back drawn just
+  *in front of* them (depth + 0.0005) over their legs.
+
+Tables with seats above *and* below should be **two tiles deep**: on a
+one-deep table the near guest's head and "!" land on the far guest's face.
+
+Chairs are sprites, not grid tiles: `chairPieces()` in `catalog.js` (shared
+by `Game.renderSeatChairs()` and the editor's `renderChairs()`) returns the
+pieces for a seat and facing from `CHAIRS` (`chair` = honey wood: side
+chairs `kitchen` 648/664 and 212/228, front view `generic` 178 back over 194
+seat; `light` = the old pale side chairs; `stool` = one-tile round stool;
+`chair: 'none'` skips them). Side chairs are drawn `CHAIR_DROP` px low
+because their seat surface is in the upper tile; the front-view chair's
+seat sits under a top guest's hips; seen from behind, the same back panel
+(178) is drawn over the guest with the seat's legs lined up under it.
+Waiting-bench spots get a chair facing away from the bench. Plates and
+drinks go on the table in front of each guest (`showPlate()`), further onto
+the table for top seats so the guest's chest doesn't hide them.
 
 `findFreeTableForGroup()` prefers a still-empty table whose capacity fits the
 party most snugly, so a couple does not take the six-top while a large party
@@ -737,10 +777,11 @@ category when missing) — the bill part of a check.
 - **Default map** ("The Corner Bistro") is 36×22, laid out like a real
   small restaurant: kitchen top-left (back line, prep island, dish pit),
   closed off from the dining room by a wall with the pass and a door; bar
-  top-right (a north–south counter with stools on its west side, bottle
-  shelves behind the bartender's lane, four high-tops), open to the dining
-  room; dining room bottom-left (twelve 2-, 4- and 6-tops with side
-  seating); lobby bottom-right (front door in the south wall, host podium
+  top-right (a north–south counter with stools on its west side, beer taps
+  and a glass rack on it, liquor shelves behind the bartender's lane, four
+  high-tops), open to the dining room; dining room bottom-left (ten tables
+  two tiles deep — 8-tops seated all round, 4-tops seated at the ends or the
+  sides — in four wood finishes and four tablecloths); lobby bottom-right (front door in the south wall, host podium
   beside the one opening into the dining room, waiting chairs). See the
   diagram at the top of `defaults.js`.
 - **Kitchen station/dish/runner-post positions** (`plan.stations`,
@@ -845,8 +886,8 @@ row 2, then a status line), and a **Palette**/**Grid** tab below the toolbar
 gives whichever one is active the full screen width — see "Responsive
 rebuild-on-resize" below.
 
-- **Sheet ◀ ▶** — browses all 31 indexed sheets. Non-preloaded sheets load on
-  demand; the label shows `n/31 key` and the palette footer shows theme + counts.
+- **Sheet ◀ ▶** — browses all 32 indexed sheets. Non-preloaded sheets load on
+  demand; the label shows `n/32 key` and the palette footer shows theme + counts.
 - **Palette** — renders only non-empty frames when the index is available. This
   matters: `room` is 8588 frames and Palette creates 2 objects per frame.
 - **Status text** — describes the selected frame using the index, e.g.
@@ -922,9 +963,12 @@ rebuild-on-resize" below.
   - **Table** uses the **1x1 / 2x1 / 1x2 / 2x2** footprint picker on row 2,
     plus a **Bar Tbl** toggle that flags newly placed tables `isBar: true`
     (drawn from the bar's own seating pool instead of the host's) and a
-    **Side seats** toggle (on by default) that stamps `seats: 'sides'` so
-    guests face the table; off = `'all'`. The editor previews the chairs the
-    game will draw. The status line reports the seat count. Clicking any tile of an existing table
+    **Seats** button that cycles the `seats` mode new tables get (Sides →
+    Ends → All round), and a **style** button that cycles `TABLE_STYLES`
+    (wood finishes, tablecloths): the table is painted in that style,
+    including its legs / hem in the tile below when that tile is free; sizes
+    a style has no pieces for fall back to the plain marker tile. The editor
+    previews the chairs the game will draw. The status line reports the seat count. Clicking any tile of an existing table
     removes the whole thing; overlapping footprints are rejected.
   - **Station** places a cook's post at `plan.stations.<key>`; the **Station**
     picker row (Grill/Fry/Saute/Salad/Dsrt) chooses which key a click writes

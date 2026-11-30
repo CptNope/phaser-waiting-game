@@ -56,6 +56,8 @@ LEGACY = {
     "room_3d": ("Room_Builder_3d_walls_48x48.png", "tileset"),
     "room_borders": ("Room_Builder_borders_48x48.png", "tileset"),
     "ui": ("UI_48x48.png", "objects"),
+    # Drawn for this game by tools/build_extras.py (not from the pack).
+    "extras": ("extras_48x48.png", "objects"),
 }
 
 ALPHA_MIN = 200  # treat anything below this as transparent
@@ -541,6 +543,22 @@ def relabel_only() -> None:
     labels = json.loads(LABELS_FILE.read_text(encoding="utf-8")) if LABELS_FILE.exists() else {}
     summary_path = ROOT / "game-assets" / "asset-index.json"
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    # Sheets served from game-assets/tiles that the index doesn't list yet
+    # (e.g. extras_48x48.png after tools/build_extras.py) are indexed now —
+    # they don't need the pack.
+    have = {s["key"] for s in summary["sheets"]}
+    for key, (fname, kind) in LEGACY.items():
+        src = SERVED_TILES / fname
+        if key in have or not src.exists():
+            continue
+        sheet, _ = index_sheet(key, src, f"game-assets/tiles/{fname}", kind, None)
+        detail_rel = f"game-assets/asset-index/{key}.json"
+        (DETAIL_DIR / f"{key}.json").write_text(json.dumps({
+            "key": key, "cols": sheet["cols"], "rows": sheet["rows"],
+            "frames": sheet["frames"], "objects": sheet.get("objects", []),
+        }, indent=1), encoding="utf-8")
+        summary["sheets"].append({k: v for k, v in sheet.items() if k not in ("frames", "objects")} | {"detail": detail_rel})
+        print(f"  indexed new sheet {key}")
     for s in summary["sheets"]:
         detail_path = ROOT / s["detail"]
         detail = json.loads(detail_path.read_text(encoding="utf-8"))

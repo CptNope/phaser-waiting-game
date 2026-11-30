@@ -28,8 +28,23 @@ export const SHEETS = [
   { key: 'room_walls',  path: 'game-assets/tiles/Room_Builder_Walls_48x48.png',   frameW: 48, frameH: 48 },
   { key: 'room_3d',     path: 'game-assets/tiles/Room_Builder_3d_walls_48x48.png',frameW: 48, frameH: 48 },
   { key: 'room_borders',path: 'game-assets/tiles/Room_Builder_borders_48x48.png', frameW: 48, frameH: 48, preload: false },
-  { key: 'ui',          path: 'game-assets/ui/UI_48x48.png',                      frameW: 48, frameH: 48 }
+  { key: 'ui',          path: 'game-assets/ui/UI_48x48.png',                      frameW: 48, frameH: 48 },
+  // Props and drink icons the pack doesn't have (deep fryer, liquor shelves,
+  // beer taps, drinks). Drawn by tools/build_extras.py; frames in EXTRAS.
+  { key: 'extras',      path: 'game-assets/tiles/extras_48x48.png',               frameW: 48, frameH: 48 }
 ];
+
+// Named frames in the 'extras' sheet (see tools/build_extras.py).
+export const EXTRAS = {
+  fryerTop: [0, 1], fryerFront: [2, 3],
+  liquor: [[4, 5], [6, 7], [8, 9]],          // [top, bottom] × 3 line-ups
+  barTaps: [10, 11], barGlasses: [12, 13],   // drawn on bar-counter tiles
+  // Tablecloths from 32 on (see cloth() below).
+  drinks: {
+    coffee: 16, tea: 17, soda: 18, lemonade: 19, orange_juice: 20, milkshake: 21,
+    beer: 22, red_wine: 23, white_wine: 24, cocktail: 25, whiskey: 26, water: 27,
+  },
+};
 
 // Named characters from Single_Characters_Legacy.
 // idle/run sheets use a plain 48×96 grid (characters are 2 tiles tall).
@@ -61,6 +76,16 @@ export const SIT_SHEETS = CHARACTERS.map(name => ({
 
 export const SIT_GEOM = { w: 48, h: 96, stride: 96, leftX0: 18, rightX0: 606, perDir: 6 };
 
+// Front-facing sit (`_sit3`): 12 frames on a plain 48×96 grid, all facing
+// the viewer. Used for guests seated ABOVE a table. There is no back-view sit
+// in the pack; guests BELOW a table use the idle "up" frame with the chair
+// back drawn over their legs (see Game.poseSeated()).
+export const SIT_FRONT_SHEETS = CHARACTERS.map(name => ({
+  key: `${name.toLowerCase().replace(/[^a-z0-9]/g, '')}_sitf`,
+  path: `game-assets/characters/single/${name}_sit3.png`,
+  frameW: 48, frameH: 96,
+}));
+
 // Waiter uses Chef_Alex with idle + run sheets.
 export const WAITER_SHEETS = [
   { key: 'waiter_idle', path: 'game-assets/characters/single/Chef_Alex_idle.png', frameW: CHAR_FRAME_W, frameH: CHAR_FRAME_H },
@@ -91,7 +116,7 @@ export const RUN_FRAMES = {
 // Helper: get sheet keys for a character name.
 export function charKeys(name) {
   const key = name.toLowerCase().replace(/[^a-z0-9]/g, '');
-  return { idle: `${key}_idle`, sit: `${key}_sit` };
+  return { idle: `${key}_idle`, sit: `${key}_sit`, sitFront: `${key}_sitf` };
 }
 
 // Menu items now live in game-assets/default-menu.json (+ any user save under
@@ -100,12 +125,14 @@ export function charKeys(name) {
 // ---------------------------------------------------------------------------
 // Seating (shared by Game.js and the Floor Plan Editor)
 //
-// A table's `seats` option picks which sides get chairs: 'sides' (left and
-// right), 'left', 'right', or 'all' (the whole ring around it). 'all' is the
-// default so plans saved before this option keep their capacity. Side
-// seating is what lets every guest face their table: the character sheets
-// only have side-view sit poses.
-export const SEAT_MODES = ['sides', 'all'];
+// A table's `seats` option picks which sides get chairs:
+//   'sides' — left and right        'ends' — above and below
+//   'all'   — the whole ring        'left' / 'right' — one side only (bar)
+// 'all' is the default so plans saved before this option keep their
+// capacity. Guests face the table from every side: side views for left and
+// right, the front-facing sit above a table and a back view below it.
+export const SEAT_MODES = ['sides', 'ends', 'all'];
+export const SEAT_MODE_LABELS = { sides: 'Sides', ends: 'Ends', all: 'All round', left: 'Left', right: 'Right' };
 
 /**
  * Seat tiles for table `t` as [{ x, y, side }], side being which side of the
@@ -120,26 +147,138 @@ export function tableSeats(t, cols, rows, blocked) {
     if (x < 0 || y < 0 || x >= cols || y >= rows || blocked(x, y)) return;
     out.push({ x, y, side });
   };
-  if (mode === 'all') {
+  if (mode === 'all' || mode === 'ends') {
     for (let dx = 0; dx < w; dx++) { push(t.x + dx, t.y - 1, 'top'); push(t.x + dx, t.y + h, 'bottom'); }
   }
-  for (let dy = 0; dy < h; dy++) {
-    if (mode !== 'right') push(t.x - 1, t.y + dy, 'left');
-    if (mode !== 'left') push(t.x + w, t.y + dy, 'right');
+  if (mode !== 'ends') {
+    for (let dy = 0; dy < h; dy++) {
+      if (mode !== 'right') push(t.x - 1, t.y + dy, 'left');
+      if (mode !== 'left') push(t.x + w, t.y + dy, 'right');
+    }
   }
   return out;
 }
 
-// Chairs drawn at side seats, from the pack: [back (upper tile), seat (lower
-// tile)] per facing; a null back is a backless one-tile stool. The seat
-// surface is in the upper tile, so chairs are drawn CHAIR_DROP px low to sit
-// under a seated guest's hips, level with the tabletop.
+/** Which way a guest in this seat faces: toward the table. */
+export const SEAT_FACING = { left: 'right', right: 'left', top: 'down', bottom: 'up' };
+
+// Chairs drawn at seats, per facing: { sheet, back, seat }. `back` is the
+// upper tile (null for a backless stool). Side chairs are two tiles tall
+// with the seat in the upper tile, so they're drawn CHAIR_DROP px low to sit
+// under a seated guest's hips, level with the tabletop. Facing 'down' is the
+// pack's front-view chair (back behind the guest); facing 'up' reuses its
+// back panel, drawn IN FRONT of the guest so it hides their legs.
 export const CHAIRS = {
-  chair: { sheet: 'kitchen', right: [182, 198], left: [213, 229] },
-  stool: { sheet: 'generic', right: [null, 195], left: [null, 195] },
+  chair: {
+    right: { sheet: 'kitchen', back: 648, seat: 664 },
+    left:  { sheet: 'kitchen', back: 212, seat: 228 },
+    down:  { sheet: 'generic', back: 178, seat: 194 },
+    up:    { sheet: 'generic', back: 178, seat: 194 },
+  },
+  // The original light-wood side chairs (kept for saved plans).
+  light: {
+    right: { sheet: 'kitchen', back: 182, seat: 198 },
+    left:  { sheet: 'kitchen', back: 213, seat: 229 },
+    down:  { sheet: 'generic', back: 178, seat: 194 },
+    up:    { sheet: 'generic', back: 178, seat: 194 },
+  },
+  stool: {
+    right: { sheet: 'generic', back: null, seat: 195 },
+    left:  { sheet: 'generic', back: null, seat: 195 },
+    down:  { sheet: 'generic', back: null, seat: 195 },
+    up:    { sheet: 'generic', back: null, seat: 195 },
+  },
 };
 export const CHAIR_DROP = 26;
 export const STOOL_DROP = 8;
+// Seated above a table, a guest is drawn only down to TABLE_EDGE px into the
+// table tile (the tabletop hides the rest). Front-view chair seats sit
+// FRONT_CHAIR_DROP px below that edge's seat tile; a chair back seen from
+// behind is drawn with its bottom BACK_CHAIR_DROP px below the seat centre.
+export const TABLE_EDGE = 6;
+export const FRONT_CHAIR_DROP = 18;
+export const BACK_CHAIR_DROP = 46;
+
+/**
+ * The sprites for one chair at seat tile (x, y) facing `facing`, as
+ * [{ sheet, frame, x, y, front }] with (x, y) the sprite's bottom-centre in
+ * world px. `front` pieces go in front of the seated guest (the back of a
+ * chair seen from behind); the rest go behind them. Shared by the game and
+ * the Floor Plan Editor so both draw the same room.
+ */
+export function chairPieces(x, y, facing, style = 'chair') {
+  const set = (CHAIRS[style] || CHAIRS.chair)[facing];
+  if (!set) return [];
+  const cx = x * TILE + TILE / 2, cy = y * TILE + TILE / 2;
+  const p = (frame, py, front = false) => ({ sheet: set.sheet, frame, x: cx, y: py, front });
+  if (set.back == null) return [p(set.seat, y * TILE + TILE + STOOL_DROP)];
+  if (facing === 'down') {
+    const by = cy + TILE / 2 + FRONT_CHAIR_DROP - TABLE_EDGE;
+    return [p(set.back, by - TILE), p(set.seat, by)];
+  }
+  // Seen from behind, the seat hides behind the back panel; only its legs
+  // show, lined up under the panel's posts.
+  if (facing === 'up') return [p(set.seat, cy + BACK_CHAIR_DROP + 2), p(set.back, cy + BACK_CHAIR_DROP, true)];
+  const by = y * TILE + TILE + CHAIR_DROP;
+  return [p(set.back, by - TILE), p(set.seat, by)];
+}
+
+// Tablecloth tables, cut from the pack's 1×1 cloth tables by
+// tools/build_extras.py: 9 frames per cloth in the 'extras' sheet.
+function cloth(label, i) {
+  const b = 32 + 9 * i;
+  return { label, sheet: 'extras', cloth: true,
+    w1: { top: b, mid: b + 1, legs: b + 2 }, small: { top: b, legs: b + 2 },
+    w2: { top: [b + 3, b + 4], mid: [b + 5, b + 6], legs: [b + 7, b + 8] } };
+}
+
+// Table looks for the floor plan builder and the editor. Wood tables come
+// in four finishes and stack: `top` row, any number of `mid` rows, then a
+// `legs` row in the tile below (not solid). 2-wide pieces are [left, right].
+// Tablecloth tables have no legs row: the cloth's hem hangs into it.
+// Sheets: g = 1_Generic, k = 12_Kitchen.
+export const TABLE_STYLES = {
+  light: { label: 'Light wood', sheet: 'generic',
+    w1: { top: 553, mid: 569, legs: 585 }, small: { top: 539, legs: 555 },
+    w2: { top: [550, 551], mid: [566, 567], legs: [582, 583] } },
+  honey: { label: 'Honey wood', sheet: 'generic',
+    w1: { top: 596, mid: 612, legs: 628 }, small: { top: 542, legs: 558 },
+    w2: { top: [593, 594], mid: [609, 610], legs: [625, 626] } },
+  red: { label: 'Cherry wood', sheet: 'generic',
+    w1: { top: 601, mid: 617, legs: 633 }, small: { top: 571, legs: 587 },
+    w2: { top: [598, 599], mid: [614, 615], legs: [630, 631] } },
+  dark: { label: 'Walnut', sheet: 'generic',
+    w1: { top: 548, mid: 564, legs: 580 }, small: { top: 574, legs: 590 },
+    w2: { top: [545, 546], mid: [561, 562], legs: [577, 578] } },
+  checker: cloth('Red check cloth', 2),
+  linen: cloth('White linen', 1),
+  wine: cloth('Burgundy cloth', 0),
+  rose: cloth('Pink check cloth', 3),
+};
+
+/**
+ * Tiles for a w×h table in `style`: [{ dx, dy, sheet, frame, solid }],
+ * dy = h being the legs / fringe row below it. Returns null when the style
+ * has no pieces for that width (cloths are 1×1 or 2 wide; wood is 1 or 2).
+ */
+export function tableTiles(styleKey, w, h) {
+  const st = TABLE_STYLES[styleKey] || TABLE_STYLES.light;
+  const out = [];
+  const add = (dx, dy, frame, solid = true) => out.push({ dx, dy, sheet: st.sheet, frame, solid });
+  if (w === 1 && h === 1 && st.small) {
+    add(0, 0, st.small.top); add(0, 1, st.small.legs, false);
+  } else if (w === 1 && st.w1) {
+    for (let dy = 0; dy < h; dy++) add(0, dy, dy === 0 ? st.w1.top : st.w1.mid);
+    add(0, h, st.w1.legs, false);
+  } else if (w === 2 && st.w2) {
+    for (let dy = 0; dy < h; dy++) {
+      const row = dy === 0 ? st.w2.top : st.w2.mid;
+      add(0, dy, row[0]); add(1, dy, row[1]);
+    }
+    add(0, h, st.w2.legs[0], false); add(1, h, st.w2.legs[1], false);
+  } else return null;
+  return out;
+}
 
 // One-shot effect sprite sheets (see
 // game-assets/fx/NOTICE.md). Loaded in the background by the Game scene

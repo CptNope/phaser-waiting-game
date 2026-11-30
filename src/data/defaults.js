@@ -1,7 +1,7 @@
 // Default floor plan + guest roster so the game is playable immediately.
 // Tile frames chosen via pixel analysis of the Modern Interiors spritesheets.
 // All chosen frames are 100% opaque (no transparency artifacts).
-import { TILE } from './catalog.js';
+import { TILE, EXTRAS, tableTiles } from './catalog.js';
 
 // ---------------------------------------------------------------------------
 // Default floor plan: "The Corner Bistro"
@@ -20,10 +20,12 @@ import { TILE } from './catalog.js';
 //   │ table                                │                  │
 //   └──────────────────────────────────────┘└──── door ──────┘
 //
-// Seating is "sides" everywhere: the character sheets only have side-view
-// sit poses (no front/back sit), so a guest above or below a table could
-// never face it. Chairs are drawn by the game at every seat, turned toward
-// the table (see Game.renderSeatChairs()).
+// Every guest faces their table: side seats use the side sit, seats above a
+// table the front-facing sit, seats below it a back view behind the chair.
+// The dining room mixes all three — 8-tops seated all round and 4-tops
+// with chairs at both ends or both sides. Chairs are drawn by
+// the game at every seat, turned toward the table
+// (see Game.renderSeatChairs()).
 //
 // Walls: a wall the viewer looks *at* (one with floor below it) shows a
 // wallpaper face; everything else is a dark wall top with a light edge drawn
@@ -56,13 +58,18 @@ const WALL = {
 // Props. Sheets: k = 12_Kitchen, g = 1_Generic.
 const k = (f) => ({ s: 'kitchen', f });
 const g = (f) => ({ s: 'generic', f });
+const x = (f) => ({ s: 'extras', f });
 const P = {
   // Tall fridges: top (on the wall face), body, base.
   fridge: [k(377), k(393), k(409)],
   fridge2: [k(378), k(394), k(410)],
   // Kitchen line is two rows deep, like a real one: worktop, then the
   // cabinet / oven-door front below it.
-  grill: [k(184), k(200)], fryer: [k(185), k(201)], saute: [k(216), k(232)],
+  // The fryer is drawn for this game (two vats with baskets, see
+  // tools/build_extras.py): [top, front] per column, left and right.
+  grill: [k(184), k(200)], saute: [k(216), k(232)],
+  fryerL: [x(EXTRAS.fryerTop[0]), x(EXTRAS.fryerFront[0])],
+  fryerR: [x(EXTRAS.fryerTop[1]), x(EXTRAS.fryerFront[1])],
   topL: k(100), top: k(101), topR: k(102), base: k(103), baseR: k(104),
   sink: [k(136), k(137)],
   butcher: [k(122), k(123)],
@@ -70,9 +77,12 @@ const P = {
   plates: k(354), dishSink: k(137),
   pass: [k(541), k(542), k(543)],
   rackTop: [k(519), k(520)], rack: [k(535), k(536)],
-  // Bar: a 2-wide wooden counter block, bottle racks for the back bar.
+  // Bar: a 2-wide wooden counter block with beer taps and a glass rack on
+  // it, liquor shelves (three bottle line-ups) for the back bar.
   barTop: [k(76), k(77)], barMid: [k(92), k(93)], barEnd: [k(108), k(109)],
-  bottlesTop: [k(220), k(221), k(222)], bottles: [k(236), k(237), k(238)],
+  barTaps: [x(EXTRAS.barTaps[0]), x(EXTRAS.barTaps[1])],
+  barGlasses: [x(EXTRAS.barGlasses[0]), x(EXTRAS.barGlasses[1])],
+  liquor: EXTRAS.liquor.map(([t, b]) => [x(t), x(b)]),
   // Dining: light-wood tables that stack seamlessly (top, middle…, legs).
   tableTop: g(553), tableMid: g(569), tableLegs: g(585),
   table1: g(539), table1Legs: g(555),
@@ -156,7 +166,7 @@ function buildDefaultFloorPlan() {
   line(5, P.top, P.base);
   line(6, P.grill[0], P.grill[1]); line(7, P.grill[0], P.grill[1]);
   line(8, P.top, P.base);
-  line(9, P.fryer[0], P.fryer[1]); line(10, P.fryer[0], P.fryer[1]);
+  line(9, P.fryerL[0], P.fryerL[1]); line(10, P.fryerR[0], P.fryerR[1]);
   line(11, P.top, P.base);
   line(12, P.saute[0], P.saute[1]); line(13, P.saute[0], P.saute[1]);
   line(14, P.topR, P.baseR);
@@ -191,45 +201,51 @@ function buildDefaultFloorPlan() {
   // (facing east, toward the bartender), the bartender works the east side.
   const barX = 29, barY0 = 3, barY1 = 7;
   for (let y = barY0; y <= barY1; y++) {
-    const row = y === barY0 ? P.barTop : y === barY1 ? P.barEnd : P.barMid;
+    let row = y === barY0 ? P.barTop : y === barY1 ? P.barEnd : P.barMid;
+    if (y === 4) row = P.barGlasses;
+    if (y === 6) row = P.barTaps;       // taps by the bartender's pickup end
     put(barX, y, row[0]); put(barX + 1, y, row[1]);
   }
   tables.push({ x: barX, y: barY0, w: 2, h: barY1 - barY0 + 1, isBar: true, seats: 'left', chair: 'stool' });
-  // Back bar: bottle racks along the east wall.
-  for (const y of [3, 5]) {
-    put(34, y, P.bottlesTop[(y - 3) / 2]); put(34, y + 1, P.bottles[(y - 3) / 2]);
+  // Back bar: liquor shelves along the east wall.
+  for (const [i, y] of [[0, 3], [1, 5]]) {
+    put(34, y, P.liquor[i][0]); put(34, y + 1, P.liquor[i][1]);
   }
   put(34, 7, P.sideTable);
   // Drink pickup / bartender's post at the counter's service end.
   const bar = { x: 31, y: 8 };
-  // High-tops in the bar room (bar seating pool).
-  for (const [x, y] of [[20, 4], [24, 4], [20, 7], [24, 7]]) {
-    put(x, y, P.table1); put(x, y + 1, P.table1Legs, false);
-    tables.push({ x, y, w: 1, h: 1, isBar: true, seats: 'sides' });
+  // High-tops in the bar room (bar seating pool), on stools.
+  for (const [tx, ty, seats] of [[20, 4, 'sides'], [24, 4, 'sides'], [20, 7, 'sides'], [24, 7, 'sides']]) {
+    put(tx, ty, P.table1); put(tx, ty + 1, P.table1Legs, false);
+    tables.push({ x: tx, y: ty, w: 1, h: 1, isBar: true, seats, chair: 'stool' });
   }
-  // Bottle shelves on the back wall behind the bartender's lane.
-  put(32, 1, P.bottlesTop[0]); put(33, 1, P.bottlesTop[1]);
-  put(32, 2, P.bottles[0]); put(33, 2, P.bottles[1]);
+  // Liquor shelves on the back wall behind the bartender's lane.
+  put(32, 1, P.liquor[2][0]); put(33, 1, P.liquor[0][0]);
+  put(32, 2, P.liquor[2][1]); put(33, 2, P.liquor[0][1]);
   put(18, 2, P.palm); put(18, 1, P.palmTop);
   put(27, 2, P.palm); put(27, 1, P.palmTop);
 
   // --- Dining room ---
-  // Tables 1 wide, chairs on the long sides. Columns every 4 tiles leave a
-  // full aisle between every pair of chairs.
-  const dining = [
-    { x: 3,  y: 11, h: 3 }, { x: 7,  y: 12, h: 2 }, { x: 11, y: 12, h: 2 },
-    { x: 15, y: 11, h: 3 }, { x: 19, y: 12, h: 2 }, { x: 23, y: 12, h: 1 },
-    { x: 3,  y: 17, h: 2 }, { x: 7,  y: 18, h: 1 }, { x: 11, y: 17, h: 2 },
-    { x: 15, y: 18, h: 1 }, { x: 19, y: 17, h: 2 }, { x: 23, y: 17, h: 2 },
-  ];
-  for (const t of dining) {
-    if (t.h === 1) { put(t.x, t.y, P.table1); put(t.x, t.y + 1, P.table1Legs, false); }
-    else {
-      for (let dy = 0; dy < t.h; dy++) put(t.x, t.y + dy, dy === 0 ? P.tableTop : P.tableMid);
-      put(t.x, t.y + t.h, P.tableLegs, false);
-    }
-    tables.push({ x: t.x, y: t.y, w: 1, h: t.h, seats: 'sides' });
-  }
+  // Two rows of square tables with an aisle above, between and below them
+  // (y = 10, 15, 20) and a column aisle every fifth tile, so the server can
+  // reach every seat. Tables are two tiles deep so guests on the far side
+  // (facing you) and the near side (backs to you) don't sit on top of each
+  // other. Seating mixes all round (8-tops), both ends and both sides
+  // (4-tops); finishes mix wood and tablecloths so it reads like a real room.
+  const table = (tx, ty, w, h, style, seats) => {
+    for (const p of tableTiles(style, w, h)) put(tx + p.dx, ty + p.dy, { s: p.sheet, f: p.frame }, p.solid);
+    tables.push({ x: tx, y: ty, w, h, seats });
+  };
+  table(3, 12, 2, 2, 'checker', 'all');
+  table(8, 12, 2, 2, 'light', 'ends');
+  table(13, 12, 2, 2, 'linen', 'all');
+  table(18, 12, 2, 2, 'honey', 'sides');
+  table(23, 12, 1, 2, 'red', 'sides');
+  table(3, 17, 2, 2, 'dark', 'ends');
+  table(8, 17, 2, 2, 'wine', 'all');
+  table(13, 17, 2, 2, 'rose', 'sides');
+  table(18, 17, 2, 2, 'checker', 'all');
+  table(23, 17, 1, 2, 'honey', 'sides');
   // Pictures on the kitchen wall, plants in the corners.
   put(3, 9, P.picture1); put(10, 9, P.picture2); put(16, 9, P.picture1);
   put(1, 19, P.plantTop); put(1, 20, P.plant);
@@ -356,6 +372,10 @@ function buildDefaultComponents() {
     c('stove',          'Stove Top',             'kitchen',   true,  'kitchen',     184),
     c('oven_door',      'Oven Door',             'kitchen',   true,  'kitchen',     200),
     c('fryer',          'Stove Top (dark)',      'kitchen',   true,  'kitchen',     185),
+    c('deep_fryer_l',   'Deep Fryer (left)',     'kitchen',   true,  'extras',      0),
+    c('deep_fryer_r',   'Deep Fryer (right)',    'kitchen',   true,  'extras',      1),
+    c('fryer_front_l',  'Fryer Front (left)',    'kitchen',   true,  'extras',      2),
+    c('fryer_front_r',  'Fryer Front (right)',   'kitchen',   true,  'extras',      3),
     c('sink',           'Steel Sink',            'kitchen',   true,  'kitchen',     137),
     c('fridge_top',     'Fridge (top)',          'kitchen',   true,  'kitchen',     377),
     c('fridge',         'Fridge (body)',         'kitchen',   true,  'kitchen',     393),
@@ -365,8 +385,20 @@ function buildDefaultComponents() {
     c('table_mid',      'Table (middle row)',    'furniture', true,  'generic',     569),
     c('table_legs',     'Table Legs (below)',    'furniture', false, 'generic',     585),
     c('table_small',    'Small Table',           'furniture', true,  'generic',     539),
+    c('table_honey',    'Small Table (honey)',   'furniture', true,  'generic',     542),
+    c('table_cherry',   'Small Table (cherry)',  'furniture', true,  'generic',     571),
+    c('table_walnut',   'Small Table (walnut)',  'furniture', true,  'generic',     574),
+    c('cloth_check',    'Tablecloth (red check)','furniture', true,  'extras',      50),
+    c('cloth_check_mid','Tablecloth (middle)',   'furniture', true,  'extras',      51),
+    c('cloth_check_hem','Tablecloth hem (below)','furniture', false, 'extras',      52),
+    c('cloth_linen',    'Tablecloth (linen)',    'furniture', true,  'extras',      41),
+    c('cloth_linen_hem','Linen hem (below)',     'furniture', false, 'extras',      43),
     c('bar_counter',    'Bar Counter',           'bar',       true,  'kitchen',     92),
     c('bottles',        'Bottle Rack',           'bar',       true,  'kitchen',     236),
+    c('liquor_top',     'Liquor Shelf (top)',    'bar',       true,  'extras',      4),
+    c('liquor_bottom',  'Liquor Shelf (bottom)', 'bar',       true,  'extras',      5),
+    c('bar_taps',       'Bar w/ Beer Taps',      'bar',       true,  'extras',      10),
+    c('bar_glasses',    'Bar w/ Glasses',        'bar',       true,  'extras',      12),
     c('podium',         'Host Podium',           'furniture', true,  'generic',     1031),
     c('side_table',     'Side Table',            'furniture', true,  'generic',     55),
     c('plant',          'Potted Plant',          'decor',     true,  'generic',     494),
