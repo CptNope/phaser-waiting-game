@@ -17,24 +17,16 @@ export const STATION_KEYS = [
   { key: 'dessert', label: 'Dsrt',  code: 'DS' }
 ];
 
+const ART = 'game-assets/art';
 export const SHEETS = [
-  { key: 'generic',     path: 'game-assets/tiles/1_Generic_48x48.png',           frameW: 48, frameH: 48 },
-  { key: 'kitchen',     path: 'game-assets/tiles/12_Kitchen_48x48.png',          frameW: 48, frameH: 48 },
-  // The all-in-one builder sheet (~490 KB, half the boot download) only
-  // repeats the floors/walls/3d/borders sheets; nothing in the default
-  // restaurant uses it. Loaded on demand (editors, ensurePlanSheets) instead.
-  { key: 'room',        path: 'game-assets/tiles/Room_Builder_48x48.png',         frameW: 48, frameH: 48, preload: false },
-  { key: 'room_floors', path: 'game-assets/tiles/Room_Builder_Floors_48x48.png',  frameW: 48, frameH: 48 },
-  { key: 'room_walls',  path: 'game-assets/tiles/Room_Builder_Walls_48x48.png',   frameW: 48, frameH: 48 },
-  { key: 'room_3d',     path: 'game-assets/tiles/Room_Builder_3d_walls_48x48.png',frameW: 48, frameH: 48 },
-  { key: 'room_borders',path: 'game-assets/tiles/Room_Builder_borders_48x48.png', frameW: 48, frameH: 48, preload: false },
-  { key: 'ui',          path: 'game-assets/ui/UI_48x48.png',                      frameW: 48, frameH: 48 },
-  // Props and drink icons the pack doesn't have (deep fryer, liquor shelves,
-  // beer taps, drinks). Drawn by tools/build_extras.py; frames in EXTRAS.
-  { key: 'extras',      path: 'game-assets/tiles/extras_48x48.png',               frameW: 48, frameH: 48 }
-];
+  ['generic', 'dining/props.png'],
+  ['kitchen', 'kitchen/props.png'],
+  ['room_floors', 'tiles/floors.png'],
+  ['room_walls', 'tiles/walls.png'],
+  ['extras', 'bar/props.png']
+].map(([key, file]) => ({ key, path: ART + '/' + file, frameW: TILE, frameH: TILE }));
 
-// Named frames in the 'extras' sheet (see tools/build_extras.py).
+// Built-in bar, appliance and linen frames.
 export const EXTRAS = {
   fryerTop: [0, 1], fryerFront: [2, 3],
   liquor: [[4, 5], [6, 7], [8, 9]],          // [top, bottom] × 3 line-ups
@@ -46,7 +38,7 @@ export const EXTRAS = {
   },
 };
 
-// Named characters from Single_Characters_Legacy.
+// Original cast. Saved preset names remain stable.
 // idle/run sheets use a plain 48×96 grid (characters are 2 tiles tall).
 export const CHAR_FRAME_W = 48;
 export const CHAR_FRAME_H = 96;
@@ -55,54 +47,22 @@ export const CHARACTERS = [
   'Adam', 'Alex', 'Amelia', 'Ash', 'Bob', 'Bruce',
   'Conference_man', 'Conference_woman', 'Dan', 'Edward',
   'Kid_Abby', 'kid_Karen', 'kid_Oscar', 'Lucy', 'Molly',
-  'Old_woman_Jenny', 'Pier', 'Rob', 'Roki', 'Samuel'
+  'Old_woman_Jenny', 'Pier', 'Rob', 'Roki', 'Samuel',
+  'Host', 'Bartender', 'GrillCook', 'FryCook', 'SauteCook', 'SaladCook', 'PastryCook', 'RunnerA', 'RunnerB'
 ];
 
-// Build sheet load list: idle sheets use the plain 48×96 grid.
-export const CHARACTER_SHEETS = [];
-for (const name of CHARACTERS) {
-  const key = name.toLowerCase().replace(/[^a-z0-9]/g, '');
-  CHARACTER_SHEETS.push({ key: `${key}_idle`, path: `game-assets/characters/single/${name}_idle.png`, frameW: CHAR_FRAME_W, frameH: CHAR_FRAME_H });
-}
-
-// Sit sheets are NOT on a 48px grid: 12 sprites of 48×96 in 96px-wide cells.
-// Left-facing boxes start at x=18+96i, right-facing at x=606+96i (i=0..5).
-// Verified consistent across all 20 characters. Loaded as plain images and
-// sliced manually in Boot (see registerSitFrames).
-export const SIT_SHEETS = CHARACTERS.map(name => ({
-  key: `${name.toLowerCase().replace(/[^a-z0-9]/g, '')}_sit`,
-  path: `game-assets/characters/single/${name}_sit.png`
-}));
-
-export const SIT_GEOM = { w: 48, h: 96, stride: 96, leftX0: 18, rightX0: 606, perDir: 6 };
-
-// Front-facing sit (`_sit3`): 12 frames on a plain 48×96 grid, all facing
-// the viewer. Used for guests seated ABOVE a table. There is no back-view sit
-// in the pack; guests BELOW a table use the idle "up" frame with the chair
-// back drawn over their legs (see Game.poseSeated()).
-export const SIT_FRONT_SHEETS = CHARACTERS.map(name => ({
-  key: `${name.toLowerCase().replace(/[^a-z0-9]/g, '')}_sitf`,
-  path: `game-assets/characters/single/${name}_sit3.png`,
-  frameW: 48, frameH: 96,
-}));
-
-// Waiter uses Chef_Alex with idle + run sheets.
-export const WAITER_SHEETS = [
-  { key: 'waiter_idle', path: 'game-assets/characters/single/Chef_Alex_idle.png', frameW: CHAR_FRAME_W, frameH: CHAR_FRAME_H },
-  { key: 'waiter_run',  path: 'game-assets/characters/single/Chef_Alex_run.png',  frameW: CHAR_FRAME_W, frameH: CHAR_FRAME_H }
-];
+export const CAST_ATLAS = {
+  key: 'cast_art',
+  image: ART + '/characters/cast.png',
+  data: ART + '/characters/cast.json',
+};
 
 // Idle sheet: 4 frames of 48×96. Col 0=RIGHT, 1=UP, 2=LEFT, 3=DOWN.
 export const IDLE_FRAMES = { right: 0, up: 1, left: 2, down: 3 };
 export const IDLE_FRAME_DOWN = 3;
 
-// Sit frames registered by Boot: 0-5 = LEFT poses, 6-11 = RIGHT poses.
-// Only side views exist, so up/down map to a side pose.
-// NOTE the direction: the first six sit cells (x = 18 + 96i) face RIGHT and
-// the second six face LEFT — checked pixel by pixel on both the legacy sheets
-// and the character-generator bodies. This used to be the other way round,
-// which sat every guest with their back to the table.
-export const SIT_FRAMES = { right: 0, left: 6 };
+// Sit sheet uses the same directional order as the idle sheet.
+export const SIT_FRAMES = IDLE_FRAMES;
 
 // Run sheet: 24 frames of 48×96. 4 directions × 6 frames.
 // Cols 0-5=RIGHT, 6-11=UP, 12-17=LEFT, 18-23=DOWN.
@@ -116,7 +76,7 @@ export const RUN_FRAMES = {
 // Helper: get sheet keys for a character name.
 export function charKeys(name) {
   const key = name.toLowerCase().replace(/[^a-z0-9]/g, '');
-  return { idle: `${key}_idle`, sit: `${key}_sit`, sitFront: `${key}_sitf` };
+  return { idle: `${key}_idle`, sit: `${key}_sit`, run: key + '_run' };
 }
 
 // Menu items now live in game-assets/default-menu.json (+ any user save under
@@ -166,21 +126,21 @@ export const SEAT_FACING = { left: 'right', right: 'left', top: 'down', bottom: 
 // upper tile (null for a backless stool). Side chairs are two tiles tall
 // with the seat in the upper tile, so they're drawn CHAIR_DROP px low to sit
 // under a seated guest's hips, level with the tabletop. Facing 'down' is the
-// pack's front-view chair (back behind the guest); facing 'up' reuses its
-// back panel, drawn IN FRONT of the guest so it hides their legs.
+// front-view chair behind the guest; facing 'up' uses a separate chair
+// back drawn in front of the guest.
 export const CHAIRS = {
   chair: {
     right: { sheet: 'kitchen', back: 648, seat: 664 },
     left:  { sheet: 'kitchen', back: 212, seat: 228 },
     down:  { sheet: 'generic', back: 178, seat: 194 },
-    up:    { sheet: 'generic', back: 178, seat: 194 },
+    up:    { sheet: 'generic', back: 179, seat: 194 },
   },
   // The original light-wood side chairs (kept for saved plans).
   light: {
     right: { sheet: 'kitchen', back: 182, seat: 198 },
     left:  { sheet: 'kitchen', back: 213, seat: 229 },
     down:  { sheet: 'generic', back: 178, seat: 194 },
-    up:    { sheet: 'generic', back: 178, seat: 194 },
+    up:    { sheet: 'generic', back: 179, seat: 194 },
   },
   stool: {
     right: { sheet: 'generic', back: null, seat: 195 },
@@ -223,8 +183,7 @@ export function chairPieces(x, y, facing, style = 'chair') {
   return [p(set.back, by - TILE), p(set.seat, by)];
 }
 
-// Tablecloth tables, cut from the pack's 1×1 cloth tables by
-// tools/build_extras.py: 9 frames per cloth in the 'extras' sheet.
+// Original linen pieces: 9 frames per cloth in the extras sheet.
 function cloth(label, i) {
   const b = 32 + 9 * i;
   return { label, sheet: 'extras', cloth: true,
@@ -236,7 +195,6 @@ function cloth(label, i) {
 // in four finishes and stack: `top` row, any number of `mid` rows, then a
 // `legs` row in the tile below (not solid). 2-wide pieces are [left, right].
 // Tablecloth tables have no legs row: the cloth's hem hangs into it.
-// Sheets: g = 1_Generic, k = 12_Kitchen.
 export const TABLE_STYLES = {
   light: { label: 'Light wood', sheet: 'generic',
     w1: { top: 553, mid: 569, legs: 585 }, small: { top: 539, legs: 555 },
@@ -280,15 +238,14 @@ export function tableTiles(styleKey, w, h) {
   return out;
 }
 
-// One-shot effect sprite sheets (see
-// game-assets/fx/NOTICE.md). Loaded in the background by the Game scene
+// Original one-shot effect sprite sheets. Loaded in the background by the Game scene
 // (`Game.loadFx()`), so they cost nothing at boot. `pivot` is where the
 // effect touches the ground, in frame pixels.
 export const FX = {
-  foodPickup: { path: 'game-assets/fx/food-pickup.png', w: 48, h: 48, frames: 16, pivot: [24, 47] },
-  drinkPickup: { path: 'game-assets/fx/drink-pickup.png', w: 48, h: 48, frames: 16, pivot: [24, 47] },
-  burst:      { path: 'game-assets/fx/burst.png',      w: 112, h: 108, frames: 42,  pivot: [56, 94] },
-  burstGold:  { path: 'game-assets/fx/burst-gold.png', w: 112, h: 108, frames: 42,  pivot: [56, 94] },
-  poof:       { path: 'game-assets/fx/poof.png',       w: 112, h: 92,  frames: 49,  pivot: [56, 80] },
-  confetti:   { path: 'game-assets/fx/confetti.png',   w: 200, h: 140, frames: 103, pivot: [100, 126] },
+  foodPickup: { path: 'game-assets/art/fx/food-pickup.png', w: 48, h: 48, frames: 16, pivot: [24, 47] },
+  drinkPickup: { path: 'game-assets/art/fx/drink-pickup.png', w: 48, h: 48, frames: 16, pivot: [24, 47] },
+  burst:      { path: 'game-assets/art/fx/burst.png', w: 96, h: 84, frames: 25, pivot: [48, 75] },
+  burstGold:  { path: 'game-assets/art/fx/burst-gold.png', w: 96, h: 84, frames: 25, pivot: [48, 75] },
+  poof:       { path: 'game-assets/art/fx/poof.png', w: 96, h: 84, frames: 24, pivot: [48, 75] },
+  confetti:   { path: 'game-assets/art/fx/confetti.png', w: 144, h: 108, frames: 37, pivot: [72, 99] },
 };
