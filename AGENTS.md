@@ -140,7 +140,9 @@ Frames are 48 wide × 96 tall. **idle** and **run** sit on a plain 48px grid
 - **run**: 24 frames. Cols 0-5=RIGHT, 6-11=UP, 12-17=LEFT, 18-23=DOWN. `RUN_FRAMES` in catalog.js
 - **Sprite origin**: `(0.5, 0.75)` — anchor is the tile center, so the 96px frame's
   bottom lands on the tile bottom and the head extends into the tile above
-- **Depth**: Characters at depth 10, floor at 0, objects at 1
+- **Depth**: floor at 0, objects at 1, characters **y-sorted** in the 10–11
+  band via `charDepth(y)` (whoever stands lower on screen draws in front);
+  badges/bars/bubbles 50+
 - **No flipX**: Run sheet has dedicated directional animations, so flipX is not used
 
 #### sit sheets are NOT on a 48px grid (gotcha)
@@ -174,6 +176,19 @@ so a table directly above/below maps to a side pose.
   can never run over it (see "HUD" under Controls)
 - On serve/angry-leave, swap back to `_idle` and walk to door
 - Waiter plays `waiter_<dir>` walk animation while moving, returns to idle pose when stopped
+- Dine-in guests waiting for the waiter to take an order (`seated` or
+  `drink_served`) show a pulsing yellow **"!"** (`updateAttention()`, keyed
+  off `needsOrder()`); bar guests never do, the bartender has them.
+- The FOOD/DRINK PICKUP labels double as counters ("FOOD PICKUP · 2 READY",
+  green) via `setPickupLabel()`.
+- Jobs the camera can't see — a table wanting to order, food or drinks
+  waiting — get an **edge arrow** (`updateOffscreenArrows()`, UI camera).
+- Tips, bussing points and angry walk-outs pop up as floating text over the
+  person (`popText()`), not as hints, so NPC activity never stomps on the
+  hint the player just got. `hint()` keeps a single timer for the same reason.
+- When the shift ends a **results card** (`showResults()`) shows score,
+  served/angry and a best score (`localStorage` `waiting-game.best-score`)
+  with Play again (`scene.restart()`) / Menu; Enter or Space restarts.
 
 ### Table cap: the server juggles at most 3 tables
 
@@ -378,14 +393,60 @@ seats are the walkable tiles orthogonally around it — so **1×1 ≈ 4 seats,
 capacity fits the party most snugly, so a couple does not take the eight-top
 while a large party waits.
 
-### Movement gotcha: walk tickets
+### NPC movement: per-frame path following
 
-Actors get re-targeted mid-walk all the time (the queue re-flows, the host
-grabs a party). `walkActorTo()` therefore takes a **ticket**: each call bumps
-`actor._walkTicket` and kills existing tweens. The previous tween chain checks
-the ticket on its next hop and stops. Without this, two chains fight over the
-same sprite and a guest can end up flagged `seated` while their sprite is
-dragged back to the queue. `walkGuestTo()` is a thin wrapper over it.
+`walkActorTo(actor, x, y, onArrive, msPerTile, { approach })` BFS-paths and
+stores `actor.walk = { nodes, i, speed, onArrive }`; `updateActors(dt)`
+advances every walker each frame at constant speed (the old tween-per-tile
+chain hitched a frame at every tile), turns the idle-sheet pose to the
+dominant axis (`faceActor()`), adds a 3px step-hop via the sprite's originY
+(only the waiter has a real run cycle in the pack), re-y-sorts, and carries
+the badge / patience bar / order bubble / "!" along (`syncAttachments()`).
+That last part fixes guests' patience bars being left behind when the
+waiting queue re-flowed.
+
+Re-targeting mid-walk is normal (the queue re-flows, the host grabs a party):
+a new call simply **replaces** `actor.walk`, dropping the old `onArrive`.
+`onArrive` runs after `actor.walk` is cleared, so it can start the next leg.
+Unreachable goals keep the old teleport-and-arrive fallback.
+
+`{ approach: true }` (host leading a party, runners delivering/bussing,
+bartender serving) swaps the goal for `approachTile()` — the walkable,
+non-seat tile beside the target with the shortest walk — so staff stop next
+to a guest instead of standing on them. The host claims the party's seats
+*before* picking that spot, so it never lands on a chair someone's heading for.
+
+### Waiter movement: free, not tile hops
+
+The waiter moves by velocity (`WAITER_SPEED` 300 px/s), keys combined into
+diagonals or the analog stick (`MobileControls.moveVector`). The old code
+tweened one tile per keypress-tick and stopped the run animation at the end
+of each tile, so it stalled ~50 ms every tile and only ever showed run frames
+0-1. Now `moveWaiterBy()` moves per axis against a feet box (`WAITER_BOX`,
+`waiterBlockedAt()`), so walls slide; a mostly-straight push blocked by a
+corner is nudged up to `CORNER_ASSIST` px sideways, which is what makes the
+one-tile doorways easy. `waiter.tileX/tileY` are derived from position each
+frame. Facing follows the dominant axis with hysteresis so diagonals don't
+flicker.
+
+### Interaction: reach, not "face the exact tile"
+
+`interactionCandidates()` lists everything actionable as `{ key, tiles,
+label, actionable, run }` (kitchen/bar pickup, dish return, host stand, dirty
+tables, and dine-in tables — a table's tiles include its guests' seats).
+`computeTarget()` picks the best one within `REACH` (1.6 tiles, so diagonal
+neighbours count), weighting distance, facing, and whether it would actually
+do something. `updateTarget()` outlines it and shows the label above the
+waiter ("E  Take 3 orders"); `interact()` runs the same candidate, so the
+prompt can't promise something E won't do. `previewTable()` mirrors
+`handleTableInteraction()`'s counts without mutating anything.
+
+### Restarting the scene
+
+Phaser reuses the scene object, so `create()` first resets `ready`,
+`shiftActive` and the per-map caches (`_waitingSpots`, `_barWaitingSpots`,
+`_chokepoints`). The shutdown handler is registered with `once`, and must not
+destroy `this.input.keyboard` — doing that is what crashed the second shift.
 
 ## Guest & Staff Custom Appearances (Character Generator)
 
@@ -778,7 +839,8 @@ would drop focus from the DOM `<input>` being typed into.
 ## Controls
 
 - **WASD / Arrow keys** — move waiter
-- **E** — interact: at a table, handles the whole table at once (resets its
+- **E** or **Space** — interact with whatever is outlined (see "Interaction:
+  reach" above): at a table, handles the whole table at once (resets its
   patience, delivers anything matching on the tray, takes drink/food orders
   — see "Whole-table ordering and the carry tray"); at the bar/kitchen, picks
   up as many ready drinks/dishes as the tray (cap 4) has room for; at a dirty
@@ -796,10 +858,13 @@ input method on mobile and complement keyboard on desktop. They render on a
 they stay pinned to the screen regardless of the main camera's position or zoom.
 
 - **Dynamic Virtual Joystick** (Left half of screen) — touch anywhere on the left
-  half of the screen to spawn the joystick, then drag to move. Multi-touch aware.
-- **Action / Interact** — tap anywhere on the right half of the screen, or perform
-  a quick tap on the left side, to interact. A visual "E" button remains in the
-  bottom-right as an affordance, but tapping anywhere works.
+  half of the screen to spawn the joystick, then drag to move. It's **analog**
+  (`moveVector`, any direction, speed scales with drag distance); a second
+  touch no longer steals it. The base/thumb only show while a finger is down
+  (`setVisible()` used to park a stray circle in the top-left corner).
+- **Action / Interact** — a quick tap anywhere (on release, < 250 ms, < 15 px,
+  not part of a two-finger gesture) interacts, as does the "E" button. Taps
+  used to fire on *press* on the right half, so starting a pinch served tables.
 - **Zoom +/−** (right side, above action button) — tap to zoom in/out by 0.25x.
 - **Menu button** (top-right, ≡) — tap to return to menu.
 - **Clearish UI** — all visual buttons render at 40% opacity to minimize interference
@@ -813,8 +878,8 @@ The Game scene uses two cameras. The camera is always focused on the player —
 there is no fit-to-world mode. The user controls zoom level.
 
 - **Main camera** (`this.cameras.main`) — follows the waiter at a user-controlled
-  zoom level. Default zoom is 1.5x (1.25x on very small screens < 500px short
-  side). Zoom range is 0.75x–3.0x, controllable via scroll wheel (0.15x steps),
+  zoom level. Default zoom fits ~22 tiles across on desktop and ~9 on a phone
+  held upright, clamped to 0.85–1.5x. Zoom range is 0.75x–3.0x, controllable via scroll wheel (0.15x steps),
   pinch-to-zoom, or UI +/− buttons (0.25x steps). `this._userZoom` stores the
   current level and is preserved across resizes. Renders all world objects
   (floor tiles, waiter, guests, patience bars, order bubbles).
