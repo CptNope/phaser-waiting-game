@@ -719,12 +719,22 @@
   "125": {
    "col": 13,
    "row": 7,
-   "fill": 0.18
+   "fill": 0.18,
+   "name": "Tea cup (red)",
+   "tags": [
+    "drink"
+   ],
+   "solid": false
   },
   "126": {
    "col": 14,
    "row": 7,
-   "fill": 0.18
+   "fill": 0.18,
+   "name": "Coffee cup (brown)",
+   "tags": [
+    "drink"
+   ],
+   "solid": false
   },
   "127": {
    "col": 15,
@@ -1038,7 +1048,7 @@
    "col": 9,
    "row": 11,
    "fill": 0.867,
-   "name": "Stove top, dark (fryer) \u2014 door is #201",
+   "name": "Stove top, dark \u2014 door is #201 (the game's fryer is extras#0-3)",
    "tags": [
     "kitchen",
     "appliance"
@@ -1195,7 +1205,12 @@
   "212": {
    "col": 4,
    "row": 13,
-   "fill": 0.504
+   "fill": 0.504,
+   "name": "Chair facing left, honey (back) \u2014 seat is #228",
+   "tags": [
+    "seating"
+   ],
+   "solid": false
   },
   "213": {
    "col": 5,
@@ -1247,7 +1262,7 @@
    "col": 12,
    "row": 13,
    "fill": 0.223,
-   "name": "Bottle rack (top)",
+   "name": "Water bottle rack (top)",
    "tags": [
     "bar",
     "decor"
@@ -1292,7 +1307,12 @@
   "228": {
    "col": 4,
    "row": 14,
-   "fill": 0.297
+   "fill": 0.297,
+   "name": "Chair facing left, honey (seat)",
+   "tags": [
+    "seating"
+   ],
+   "solid": false
   },
   "229": {
    "col": 5,
@@ -1339,7 +1359,7 @@
    "col": 12,
    "row": 14,
    "fill": 0.449,
-   "name": "Bottle rack (bottom)",
+   "name": "Water bottle rack (bottom)",
    "tags": [
     "bar",
     "decor"
@@ -1864,12 +1884,22 @@
   "340": {
    "col": 4,
    "row": 21,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "Red check tablecloth, 2-wide (top-left)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "341": {
    "col": 5,
    "row": 21,
-   "fill": 0.438
+   "fill": 0.438,
+   "name": "Red check tablecloth, 2-wide (top-right)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "342": {
    "col": 6,
@@ -2036,12 +2066,22 @@
   "372": {
    "col": 4,
    "row": 23,
-   "fill": 0.344
+   "fill": 0.344,
+   "name": "Red check tablecloth fringe (left, tile below)",
+   "tags": [
+    "table"
+   ],
+   "solid": false
   },
   "373": {
    "col": 5,
    "row": 23,
-   "fill": 0.148
+   "fill": 0.148,
+   "name": "Red check tablecloth fringe (right, tile below)",
+   "tags": [
+    "table"
+   ],
+   "solid": false
   },
   "374": {
    "col": 6,
@@ -2149,12 +2189,22 @@
   "391": {
    "col": 7,
    "row": 24,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "White linen tablecloth, 2-wide (top-left)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "392": {
    "col": 8,
    "row": 24,
-   "fill": 0.438
+   "fill": 0.438,
+   "name": "White linen tablecloth, 2-wide (top-right)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "393": {
    "col": 9,
@@ -2207,7 +2257,7 @@
    "col": 0,
    "row": 25,
    "fill": 0.227,
-   "name": "Bottle (beer; tint for wine)",
+   "name": "Glass of lemonade with a straw",
    "tags": [
     "drink",
     "menu-icon"
@@ -2404,12 +2454,22 @@
   "439": {
    "col": 7,
    "row": 27,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "Burgundy tablecloth, 2-wide (top-left)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "440": {
    "col": 8,
    "row": 27,
-   "fill": 0.438
+   "fill": 0.438,
+   "name": "Burgundy tablecloth, 2-wide (top-right)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "441": {
    "col": 9,
@@ -3459,7 +3519,12 @@
   "648": {
    "col": 8,
    "row": 40,
-   "fill": 0.414
+   "fill": 0.414,
+   "name": "Chair facing right, honey (back) \u2014 seat is #664",
+   "tags": [
+    "seating"
+   ],
+   "solid": false
   },
   "649": {
    "col": 9,
@@ -3524,7 +3589,12 @@
   "664": {
    "col": 8,
    "row": 41,
-   "fill": 0.23
+   "fill": 0.23,
+   "name": "Chair facing right, honey (seat)",
+   "tags": [
+    "seating"
+   ],
+   "solid": false
   },
   "665": {
    "col": 9,
@@ -3689,7 +3759,12 @@
   "708": {
    "col": 4,
    "row": 44,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "Burgundy tablecloth (1x1) \u2014 fringe is #724",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "709": {
    "col": 5,
@@ -3699,7 +3774,12 @@
   "710": {
    "col": 6,
    "row": 44,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "White linen tablecloth (1x1) \u2014 fringe is #726",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "711": {
    "col": 7,
@@ -3709,7 +3789,12 @@
   "712": {
    "col": 8,
    "row": 44,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "Red check tablecloth (1x1) \u2014 fringe is #728",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "713": {
    "col": 9,
