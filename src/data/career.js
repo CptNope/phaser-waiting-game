@@ -1,0 +1,156 @@
+// Career mode: a run of days that get busier, a star rating, money from
+// checks and tips, and upgrades bought between shifts. Pure data + rules —
+// the Game scene reads `modsFor(career)` and `dayConfig(career)`, the Shop
+// scene buys upgrades, Storage persists the whole object.
+import { Storage } from '../core/Storage.js';
+
+/**
+ * Upgrades. `costs[i]` buys level i+1. `effect(level)` describes the level
+ * for the shop; modsFor() turns levels into numbers the game uses.
+ */
+export const UPGRADES = [
+  {
+    id: 'runners', name: 'Hire a food runner', icon: '🏃',
+    blurb: 'Runners carry finished dishes from the pass to tables (and bus when idle).',
+    costs: [90, 200],
+    effect: (l) => l === 0 ? 'You run all the food yourself' : `${l} runner${l > 1 ? 's' : ''} on shift`,
+  },
+  {
+    id: 'tray', name: 'Bigger tray', icon: '🍽️',
+    blurb: 'Carry more drinks, plates and dirty dishes per trip.',
+    costs: [60, 150],
+    effect: (l) => `Carry ${4 + l}`,
+  },
+  {
+    id: 'kitchen', name: 'Faster kitchen', icon: '🔥',
+    blurb: 'A better line: dishes come up sooner.',
+    costs: [50, 110, 200],
+    effect: (l) => `Prep ${Math.round(100 * Math.pow(0.8, l))}% of the time`,
+  },
+  {
+    id: 'comfort', name: 'Cosier dining room', icon: '🪴',
+    blurb: 'Better chairs and lighting: guests wait longer before giving up.',
+    costs: [40, 90, 170],
+    effect: (l) => `Patience +${l * 10}%`,
+  },
+  {
+    id: 'shoes', name: 'Running shoes', icon: '👟',
+    blurb: 'Move faster between the floor, the pass and the bar.',
+    costs: [40, 100],
+    effect: (l) => `Speed +${l * 10}%`,
+  },
+  {
+    id: 'section', name: 'Bigger section', icon: '🪑',
+    blurb: 'You can juggle one more table at a time.',
+    costs: [120, 260],
+    effect: (l) => `${3 + l} tables at once`,
+  },
+];
+
+export function newCareer() {
+  return {
+    version: 1,
+    day: 1,
+    money: 0,          // spendable
+    earned: 0,         // lifetime
+    ratings: [],       // stars per completed day, newest last
+    upgrades: Object.fromEntries(UPGRADES.map(u => [u.id, 0])),
+    history: [],       // [{ day, served, angry, earned, stars }]
+  };
+}
+
+export function loadCareer() {
+  const c = Storage.loadCareer();
+  if (!c || c.version !== 1) return null;
+  for (const u of UPGRADES) c.upgrades[u.id] ??= 0;
+  return c;
+}
+
+export function saveCareer(c) { Storage.saveCareer(c); }
+
+/** Average of the last five days' stars (3 before any day is played). */
+export function rating(c) {
+  const r = (c?.ratings || []).slice(-5);
+  return r.length ? r.reduce((a, b) => a + b, 0) / r.length : 3;
+}
+
+/** "★★★★☆" for a 0-5 value, rounded to whole stars. */
+export function starString(v) {
+  const n = Math.max(0, Math.min(5, Math.round(v)));
+  return '★'.repeat(n) + '☆'.repeat(5 - n);
+}
+
+/** Gameplay numbers implied by the bought upgrades. */
+export function modsFor(c) {
+  const u = c?.upgrades || {};
+  return {
+    runners: u.runners || 0,
+    carryCap: 4 + (u.tray || 0),
+    prepMult: Math.pow(0.8, u.kitchen || 0),
+    patienceMult: 1 + 0.1 * (u.comfort || 0),
+    speedMult: 1 + 0.1 * (u.shoes || 0),
+    maxActiveTables: 3 + (u.section || 0),
+  };
+}
+
+/** Free Shift: the original fixed roster with the full staff. */
+export const FREE_MODS = { runners: 2, carryCap: 4, prepMult: 1, patienceMult: 1, speedMult: 1, maxActiveTables: 3 };
+
+/**
+ * How day N plays. Busier each day, a little busier still for a well-rated
+ * restaurant (word gets round), and patience slowly tightens.
+ */
+export function dayConfig(c) {
+  const day = c.day;
+  const r = rating(c);
+  const tutorial = day === 1;
+  return {
+    day,
+    tutorial,
+    shiftLength: Math.min(240, 150 + 15 * (day - 1)),
+    parties: tutorial ? 5 : Math.round(5 + day * 1.4 + (r - 3) * 1.5),
+    patienceMult: Math.max(0.75, 1.15 - 0.05 * (day - 1)),
+    barShare: tutorial ? 0.15 : 0.25,
+    allergyChance: tutorial ? 0.25 : 0.3,
+    bigParties: day >= 3,
+  };
+}
+
+export function canBuy(c, id) {
+  const up = UPGRADES.find(u => u.id === id);
+  const lvl = c.upgrades[id] || 0;
+  return !!up && lvl < up.costs.length && c.money >= up.costs[lvl];
+}
+
+export function buy(c, id) {
+  if (!canBuy(c, id)) return false;
+  const up = UPGRADES.find(u => u.id === id);
+  c.money -= up.costs[c.upgrades[id] || 0];
+  c.upgrades[id] = (c.upgrades[id] || 0) + 1;
+  saveCareer(c);
+  return true;
+}
+
+/**
+ * Stars for one shift, 1-5 in halves: mostly how many guests left happy,
+ * partly how happy (average patience left when they paid).
+ */
+export function shiftStars({ served, angry, satisfaction }) {
+  const total = served + angry;
+  if (total === 0) return 3;
+  const happy = served / total;
+  const score = 0.65 * happy + 0.35 * (satisfaction ?? happy);
+  return Math.max(1, Math.min(5, Math.round((1 + 4 * score) * 2) / 2));
+}
+
+/** Records a finished day and advances the career. Returns the stars. */
+export function finishDay(c, result) {
+  const stars = shiftStars(result);
+  c.ratings.push(stars);
+  c.history.push({ day: c.day, served: result.served, angry: result.angry, earned: result.earned, stars });
+  c.money += result.earned;
+  c.earned += result.earned;
+  c.day += 1;
+  saveCareer(c);
+  return stars;
+}
