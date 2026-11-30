@@ -1,6 +1,6 @@
 // Service worker for Waiting Game PWA.
 // Caches the app shell and game assets for offline play.
-const CACHE = 'waiting-game-v7';
+const CACHE = 'waiting-game-v8';
 const SHELL = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const SHELL = [
   './src/scenes/Boot.js',
   './src/scenes/Menu.js',
   './src/scenes/FloorPlanEditor.js',
+  './src/scenes/ComponentEditor.js',
   './src/scenes/GuestEditor.js',
   './src/scenes/MenuEditor.js',
   './src/scenes/Game.js',
@@ -21,6 +22,7 @@ const SHELL = [
   './src/core/Palette.js',
   './src/core/MobileControls.js',
   './src/core/AppearanceCompositor.js',
+  './src/core/ComponentSprites.js',
   // Summary only. Per-sheet detail under game-assets/asset-index/ and the themed
   // PNGs are fetched on demand and picked up by the runtime cache below.
   './game-assets/asset-index.json',
