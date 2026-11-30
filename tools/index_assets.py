@@ -530,5 +530,39 @@ def main() -> None:
     print(f"wrote {DOCS_OUT.relative_to(ROOT)} and docs/assets/*.md")
 
 
+def relabel_only() -> None:
+    """Re-merge asset-labels.json into the EXISTING index files.
+
+    The full run needs the original pack under assets/ (it re-copies themed
+    sheets from it). This mode only touches names, so it works from a plain
+    checkout: frame name/tags/solid fields are cleared and re-applied from the
+    labels file, and each sheet's namedFrames list is rebuilt.
+    """
+    labels = json.loads(LABELS_FILE.read_text(encoding="utf-8")) if LABELS_FILE.exists() else {}
+    summary_path = ROOT / "game-assets" / "asset-index.json"
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    for s in summary["sheets"]:
+        detail_path = ROOT / s["detail"]
+        detail = json.loads(detail_path.read_text(encoding="utf-8"))
+        for entry in detail["frames"].values():
+            for k in ("name", "tags", "solid"):
+                entry.pop(k, None)
+        prefix = f"{s['key']}#"
+        for lkey, lab in labels.items():
+            if not lkey.startswith(prefix) or not lkey[len(prefix):].isdigit():
+                continue
+            entry = detail["frames"].get(lkey[len(prefix):])
+            if entry is None:
+                print(f"  ! label {lkey} points at an empty/out-of-range frame")
+                continue
+            entry.update({k: v for k, v in lab.items() if v is not None})
+        named = sorted(int(f) for f, v in detail["frames"].items() if v.get("name"))
+        detail_path.write_text(json.dumps(detail, indent=1), encoding="utf-8")
+        s["namedFrames"] = named
+    summary_path.write_text(json.dumps(summary, indent=1), encoding="utf-8")
+    print(f"relabelled {len(summary['sheets'])} sheets from {LABELS_FILE.name}")
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    relabel_only() if "--labels-only" in sys.argv else main()
