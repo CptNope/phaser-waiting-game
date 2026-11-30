@@ -78,8 +78,13 @@ The sprite sheets ship with **no metadata**, so `kitchen:44` is a magic number.
 looking at the images. Regenerate after adding sheets:
 
 ```bash
-python tools/index_assets.py     # needs Pillow; ~90s for 31 sheets
+python tools/index_assets.py     # needs Pillow + the pack under assets/; ~90s for 31 sheets
+python tools/index_assets.py --labels-only   # just re-merge asset-labels.json; no pack needed
 ```
+
+The full run re-copies themed sheets from `assets/moderninteriors-win/`
+(not in the repo) — from a plain checkout it would drop them from the index.
+After editing labels, use `--labels-only`.
 
 It records, per sheet: grid size, which frames are non-empty (with fill ratio),
 and connected-component **objects** with tile footprint, pixel bbox, dominant
@@ -97,26 +102,55 @@ shares a single 16x3 object, so only per-frame names distinguish them. Footprint
 of 1x1–3x3 are reliable; treat anything wider than ~4 tiles as possibly merged.
 The script warns if a label points at an empty or out-of-range frame.
 
+**Boot preload.** `SHEETS` entries with `preload: false` (the ~490 KB
+all-in-one `room` builder sheet and `room_borders`, which nothing in the
+default map uses) are skipped at boot — about half the startup art download
+— and load on demand like the themed sheets.
+
+**PNG size.** Every PNG was losslessly recompressed (oxipng, pixels verified
+identical): 36.8 MB → 20.6 MB. Do the same for new art.
+
 **Loading.** Only the 12 KB summary loads up front. Per-sheet detail and the
 themed PNGs are fetched on demand (`src/data/assetIndex.js`), and the service
 worker's runtime cache picks them up. `Game.ensurePlanSheets()` pulls in any
 sheet a saved floor plan references but Boot did not preload.
 
-## Spritesheet Frame Selection
+## Spritesheet Frame Selection (the default restaurant)
 
-Default floor plan uses verified-opaque frames chosen via pixel analysis:
-- **Floors**: `room_floors` f:30 (blue-gray kitchen), f:34 (warm beige dining)
-- **Walls**: `room_walls` f:0 (gray top/side walls), `room_3d` f:8 (3D bottom wall)
-- **Kitchen**: `kitchen` f:80 (fridge), f:82 (stove), f:32/48 (counters)
-- **Tables**: `kitchen` f:44/46 (alternating tan/wood dining tables)
-- **Decor**: `generic` f:78 (plants in dining corners)
+`buildDefaultFloorPlan()` in `data/defaults.js` builds "The Corner Bistro";
+its `FLOOR`, `WALL` and `P` tables name every frame it uses, and
+`game-assets/asset-labels.json` names them for the editors. Look at a sheet
+before trusting an old label — several used to be wrong (`kitchen#44`, called
+"Dining table", is a piece of a counter-top block).
+
+How the pack's pieces fit together (learned the hard way):
+- **Floors** (`room_floors`, 15 cols) come in **3×2 variant blocks**; the
+  builder cycles `base + x%3 + (y%2)*15`. Dining 180 (honey wood), kitchen 72
+  (grey checker), bar 402 (dark wood), lobby 428 (slate).
+- **Walls**: a wall the viewer looks *at* (floor below it) is a wallpaper
+  face from `room_walls` — top row has the cap, bottom row the baseboard
+  (`WALL` pairs: kitchen 471/503 white tile, bar 87/119 red, dining 193/225
+  cream). Every other wall cell is a **wall top**: no ground tile at all
+  (dark void) + solid. `Game.drawWallEdges()` draws the light outline where
+  void meets floor — the pack's rooms are built that way, and the old map's
+  "white strips with diamonds" came from using a wallpaper tile as a wall top.
+- Wall faces go in the **ground** layer so tall props can lean on them from
+  the objects layer (fridge tops, the dry-store rack, bottle shelves).
+- **Kitchen line is two rows deep**: worktop (`kitchen` 100/101/102, steel)
+  over a cabinet front (103/104); stoves are a top + oven door (184/200,
+  185/201, 216/232). A one-row line of worktops read as gaps.
+- **Tables** (`generic`): 553 top, 569 middle (repeats seamlessly), 585 legs
+  in the tile *below* (non-solid); 1×1 is 539 + 555 legs.
+- **Chairs** are not painted into the grid (a chair is two tiles tall, so a
+  chair's back would collide with the chair behind it) — see "Tables and
+  seats".
 - **Menu icons**: `kitchen` f:1 (burger), f:2 (salad), f:6 (coffee), f:7 (cake),
   f:400 (a green glass bottle, used for both beer and wine — the pack has no
   dedicated wine glass sprite, so wine reuses the bottle with a burgundy
   `tint` on its `game-assets/default-menu.json` entry, applied to the
   order-bubble icon in `Game.showOrderBubble()`), f:384 (fries — closest
   available plated-dish icon, not a literal fries sprite), f:385 (stir fry),
-  f:354 (stack of plates — reused both as the dish-area tile and the
+  f:354 (stack of plates — reused both as the dish-return tile and the
   dirty-table indicator icon). These are just the *default* menu's choices —
   see "Menu Editor & Allergies" below for the data-driven system.
 
@@ -150,13 +184,18 @@ Each sit PNG is 1152×96 and holds only **12 sprites**, one 48×96 sprite center
 a **96px-wide cell**. Slicing every 48px cuts each character in half (you get hair/back
 and lose the face). Real boxes, verified identical across all 20 characters:
 
-- Left-facing:  x = `18 + 96*i` for i=0..5
-- Right-facing: x = `606 + 96*i` for i=0..5
+- x = `18 + 96*i` for i=0..5 — these face **RIGHT**
+- x = `606 + 96*i` for i=0..5 — these face **LEFT**
 
-So sit sheets are loaded with `load.image` and sliced manually in
-`BootScene.registerSitFrames()` using `SIT_GEOM`, producing frames 0-5 (LEFT)
-and 6-11 (RIGHT). `SIT_FRAMES = { left: 0, right: 6 }`. Only side views exist,
-so a table directly above/below maps to a side pose.
+(`SIT_GEOM` still calls them `leftX0`/`rightX0` — that's position on the
+sheet, not facing.) Sit sheets are loaded with `load.image` and sliced in
+`BootScene.registerSitFrames()`, producing frames 0-5 and 6-11, so
+`SIT_FRAMES = { right: 0, left: 6 }`. This was once the other way round,
+which sat every guest with their back to the table; checked pixel by pixel
+on the legacy sheets and the generator bodies (whose sit row has the same
+order — the generator profile's `sitCols.left/right` are positions too).
+**Only side views exist** — there is no front or back sit pose — which is
+why tables default to side seating (below).
 
 ### Game behavior
 - Guests arrive in **parties** (`groupSize` on the first guest decides how many
@@ -297,14 +336,13 @@ simpler — no bench/queue-line logic, just a handful of holding tiles near
 
 ### Kitchen: 5 stations, cooks, food runners, bussing
 
-The kitchen row (row 1, cols 9-27) has a two-tile appliance footprint per
-station — grill, fry, sauté, salad, dessert, then a two-tile dish area —
-each separated by an open gap column so they read as distinct areas on the
-map, reusing existing tiles (`T.stove`/`T.counter`/`T.counterAlt`/`T.dishRack`);
-stations are told apart by their cook's badge, not unique art, same as
-HOST/BARTENDER. `plan.kitchen` is no longer tied to any one station — it's
-the food pickup point (plus a "FOOD PICKUP" stand-in label — below), a
-status/decoration anchor sitting in a gap column, central to the whole span.
+In the default restaurant the grill, fryer and sauté are two-burner stoves
+on the back line (cooks stand in front, facing them); salad works at the
+butcher block and pastry at the display case on the prep island. Food leaves
+through **the pass** — a counter with a sneeze guard set in the kitchen's
+south wall — which is `plan.kitchen`, the food pickup point the waiter uses
+from the dining side. Runners use the kitchen door beside it; the dish
+return (`plan.dish`, a plate stack) is just inside that door.
 Each `npcDefs` entry with `kind: 'cook'` carries a `stationKey` mapping it to
 a `plan.stations.<key>` position (row 2, under the station's first appliance
 tile) plus a character + badge — see "Staff as data" below for where
@@ -387,11 +425,36 @@ party arrives or leaves, so the line closes up.
 
 ### Tables and seats
 
-Tables are `{ x, y, w, h }` (w/h default to 1). Every footprint tile is solid;
-seats are the walkable tiles orthogonally around it — so **1×1 ≈ 4 seats,
-2×1 ≈ 6, 2×2 ≈ 8**. `findFreeTableForGroup()` prefers a still-empty table whose
-capacity fits the party most snugly, so a couple does not take the eight-top
-while a large party waits.
+Tables are `{ x, y, w, h, seats?, chair?, isBar? }` (w/h default to 1).
+Every footprint tile is solid. `seats` picks where seats are
+(`tableSeats()` in `catalog.js`, shared by the game and the editor):
+
+- `'sides'` — left and right of the table only. What the default restaurant
+  uses everywhere, because the pack only has side-view sit poses, so this is
+  the only way every guest faces their table. 1×1 = 2 seats, 1×2 = 4, 1×3 = 6.
+- `'left'` / `'right'` — one side only (the bar counter: guests on the west
+  side, the bartender's lane on the east).
+- `'all'` (default when absent) — the whole ring, as before, so plans saved
+  earlier keep their capacity. Guests above/below such a table get a side
+  pose — there is no other.
+
+Each seat carries `side`, and `sitFacing()` turns the guest toward the table.
+`Game.renderSeatChairs()` draws a chair at every non-`'all'` seat, turned to
+face the table (`CHAIRS` in `catalog.js`: `chair` = two-tile wooden chair,
+`stool` = one-tile round bar stool; `chair: 'none'` skips them). They're
+sprites, y-sorted just behind whoever sits there, drawn `CHAIR_DROP` px low
+because the seat surface is in the chair's upper tile. Waiting-bench spots
+get a chair facing away from the bench. The Floor Plan Editor draws the same
+chairs (`renderChairs()`).
+
+`findFreeTableForGroup()` prefers a still-empty table whose capacity fits the
+party most snugly, so a couple does not take the six-top while a large party
+waits.
+
+**Serving a seated guest** (`walkStaffToGuest()`): staff stand *across* the
+table or counter when that tile is free floor — that's how the bartender
+serves from behind the bar — otherwise beside the guest (`approachTile()`).
+Cooks face their station (`facingToward()`: the solid tile next to them).
 
 ### NPC movement: per-frame path following
 
@@ -595,16 +658,15 @@ serving, or any other gameplay logic yet.
 - **BFS pathfinding** for guest AI (walk from door to waiting area, then to seat).
 - **Seat auto-derivation**: seats are the walkable tiles around a table's footprint; no manual seat placement needed.
 - **Host stand flow**: parties queue in the waiting area and an autonomous host NPC walks them to a table.
-- **Default map** is 36×20: waiting area (cols 0-6) with the door at (3,0), host
-  stand at (6,7) and six benches; a divider wall at col 7 with the only passage
-  at row 8; kitchen along row 1 (cols 9-27: fridge + 5 two-tile stations +
-  a two-tile dish area, each separated by a gap column, cooks/runners
-  standing in the row-2 walkway below); and ten dining tables in mixed
-  1×1 / 2×1 / 1×2 / 2×2 footprints. Rows 16-19 under that original
-  28-wide section are sealed dead space (the grid grew taller for the bar
-  area, and that section didn't need to). To the right (cols 28-35), a second
-  divider (passage at row 10) leads into the bar area: a 5-wide counter + a
-  few `isBar` dining tables, with the bartender's station at (34,3).
+- **Default map** ("The Corner Bistro") is 36×22, laid out like a real
+  small restaurant: kitchen top-left (back line, prep island, dish pit),
+  closed off from the dining room by a wall with the pass and a door; bar
+  top-right (a north–south counter with stools on its west side, bottle
+  shelves behind the bartender's lane, four high-tops), open to the dining
+  room; dining room bottom-left (twelve 2-, 4- and 6-tops with side
+  seating); lobby bottom-right (front door in the south wall, host podium
+  beside the one opening into the dining room, waiting chairs). See the
+  diagram at the top of `defaults.js`.
 - **Kitchen station/dish/runner-post positions** (`plan.stations`,
   `plan.dish`, `plan.runnerPosts`) have Floor Plan Editor marker tools
   (Station/Dish/Runner — see below), same as every other marker. A saved
@@ -634,11 +696,12 @@ all — you can upload your own image.
   makes everywhere else. There's no delete-custom-sprite UI yet — the
   library is append-only, so a component can never end up pointing at a
   `customId` that's been removed out from under it.
-- `DEFAULT_COMPONENTS` (`data/defaults.js`) is seeded from the exact
-  sheet/frame/`solid` choices `buildDefaultFloorPlan()`'s local `T` table
-  already uses (floor/wall/counter/stove/fridge/table/plant/etc.) —
-  independent of `T` itself, so editing/importing components can never
-  change what the *default* floor plan renders.
+- `DEFAULT_COMPONENTS` (`data/defaults.js`) is seeded from the pieces the
+  default restaurant is built from (floors, wall faces, worktop, cabinet,
+  stove, oven door, fridge, pass, table pieces, bar counter, bottles,
+  podium, plants…) — independent of the builder's `P`/`FLOOR` tables, so
+  editing/importing components can never change what the *default* floor
+  plan renders. A user's saved catalog still wins over these.
 - `Storage.loadComponents()`/`saveComponents()` store one object —
   `{ customSprites, components }` — under `waiting-game.components`, a
   fifth `loadX`/`saveX` pair alongside plan/guests/npcs/menu.
@@ -697,7 +760,9 @@ all — you can upload your own image.
 ## Floor Plan Editor
 
 Wide screens: toolbar row 1 is sheet selector + paint tools + Menu/Import/
-Export/Save; row 2 is layer toggles + grid size + table footprint + station
+Export/Default/Save (**Default** — tap twice — forgets the saved plan so the
+built-in restaurant is used again; a saved plan otherwise always wins, so
+there was no way back to the default, or to see an updated one); row 2 is layer toggles + grid size + table footprint + station
 picker; the palette sits left of the grid. Narrow screens (< 700px) get more
 toolbar rows instead of shrinking anything (sheet+actions, then tools, then
 row 2, then a status line), and a **Palette**/**Grid** tab below the toolbar
@@ -730,10 +795,13 @@ rebuild-on-resize" below.
     so a center-anchored zoom (the +/− buttons) is a `setZoom()` with no
     scroll adjustment needed; `getWorldPoint()` is what makes off-center
     anchors (wheel at the cursor, pinch at the midpoint) work the same way.
-  - `clampGridScroll()` — clamps scroll into `[0, world-view]` per axis, or
-    centers that axis if the world is smaller than the view (so a small
-    plan or a very zoomed-out view doesn't pin to the top-left with dead
-    space on one side only). Called after every zoom/pan.
+  - `clampGridScroll()` — clamps the *visible left/top edge* into
+    `[0, world-view]` per axis, or centers that axis if the world is smaller
+    than the view. Phaser zooms about the viewport centre, so that edge is
+    `scrollX + (width - width/zoom)/2`, not `scrollX`; clamping scrollX
+    directly is what used to park the fitted grid half a viewport to the
+    right. `centerGridView()` uses `cam.centerOn()` for the same reason.
+    Called after every zoom/pan.
   - Inputs: mouse wheel (anchored at the cursor), pinch-to-zoom + two-finger
     pan combined like a map app (anchored at the pinch midpoint, panned by
     the midpoint's own movement — same distance-between-pointers math as
@@ -777,8 +845,10 @@ rebuild-on-resize" below.
   - **Bench** = a waiting-area seat. Guests sit on the tile in front of it.
   - **Table** uses the **1x1 / 2x1 / 1x2 / 2x2** footprint picker on row 2,
     plus a **Bar Tbl** toggle that flags newly placed tables `isBar: true`
-    (drawn from the bar's own seating pool instead of the host's). The status
-    line reports the seat count. Clicking any tile of an existing table
+    (drawn from the bar's own seating pool instead of the host's) and a
+    **Side seats** toggle (on by default) that stamps `seats: 'sides'` so
+    guests face the table; off = `'all'`. The editor previews the chairs the
+    game will draw. The status line reports the seat count. Clicking any tile of an existing table
     removes the whole thing; overlapping footprints are rejected.
   - **Station** places a cook's post at `plan.stations.<key>`; the **Station**
     picker row (Grill/Fry/Saute/Salad/Dsrt) chooses which key a click writes

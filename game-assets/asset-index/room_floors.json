@@ -7,7 +7,7 @@
    "col": 0,
    "row": 2,
    "fill": 1.0,
-   "name": "Kitchen floor (blue-gray)",
+   "name": "White tile",
    "tags": [
     "floor"
    ],
@@ -27,7 +27,7 @@
    "col": 4,
    "row": 2,
    "fill": 1.0,
-   "name": "Dining floor (warm beige)",
+   "name": "Pale stone tile",
    "tags": [
     "floor"
    ],
@@ -181,7 +181,12 @@
   "72": {
    "col": 12,
    "row": 4,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "Grey checker (kitchen) \u2014 3x2 variant block",
+   "tags": [
+    "floor"
+   ],
+   "solid": false
   },
   "73": {
    "col": 13,
@@ -616,7 +621,12 @@
   "180": {
    "col": 0,
    "row": 12,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "Honey wood planks (dining) \u2014 3x2 variant block",
+   "tags": [
+    "floor"
+   ],
+   "solid": false
   },
   "181": {
    "col": 1,
@@ -1501,7 +1511,12 @@
   "402": {
    "col": 12,
    "row": 26,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "Dark stained wood (bar) \u2014 3x2 variant block",
+   "tags": [
+    "floor"
+   ],
+   "solid": false
   },
   "403": {
    "col": 13,
@@ -1606,7 +1621,12 @@
   "428": {
    "col": 8,
    "row": 28,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "Slate tile (lobby) \u2014 3x2 variant block",
+   "tags": [
+    "floor"
+   ],
+   "solid": false
   },
   "429": {
    "col": 9,
