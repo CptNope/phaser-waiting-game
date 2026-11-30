@@ -21,14 +21,19 @@ Or any static server will do (`npx serve`, `php -S`, etc.).
 
 ### Controls
 
-- **WASD / Arrow keys** — move the waiter
-- **E** — interact (take order / pick up / deliver)
-- **ESC** — back to menu
+- **WASD / Arrow keys** — move the waiter (diagonals work)
+- **E / Space** — act on whatever's outlined: take orders, pick up, deliver,
+  clear a table. Anything within about a tile and a half counts.
+- **ESC** — back to menu; **Enter** plays again from the results card
+
+On touch: drag on the left half to steer (analog), tap anywhere to act.
 
 ## What's in the box
 
 - **Game scene** — BFS-pathfinding guests, patience timers, order bubbles,
-  scoring. Plays on the default floor plan with the default roster out of the box.
+  scoring. Free 8-way movement, an outlined target + prompt for every action,
+  "!" over tables waiting to order, edge arrows to off-screen jobs, floating
+  tips, and an end-of-shift card with a best score. Plays on the default floor plan with the default roster out of the box.
 - **Floor Plan Editor** — paint tiles, place tables and a spawn point, resize the
   grid, toggle layers. Browse all 31 indexed sprite sheets; non-preloaded sheets
   load on demand. On narrow/mobile screens the toolbar's tool and layer/size/

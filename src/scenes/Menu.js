@@ -9,10 +9,14 @@ export class MenuScene extends Phaser.Scene {
 
     const titleSize = Phaser.Math.Clamp(Math.round(height * 0.095), 32, 56);
     const subtitleSize = Phaser.Math.Clamp(Math.round(height * 0.032), 14, 20);
-    this.add.text(width / 2, height * 0.10, 'WAITING GAME', {
+    // Stack title → subtitle → buttons from the top, each placed below the
+    // previous one's real size, so nothing collides on short screens.
+    const titleY = Math.max(12 + titleSize / 2, Math.round(height * 0.10));
+    const subY = titleY + titleSize * 0.55 + subtitleSize * 0.8;
+    this.add.text(width / 2, titleY, 'WAITING GAME', {
       fontFamily: 'system-ui', fontSize: `${titleSize}px`, fontStyle: 'bold', color: '#ffe9a8'
     }).setOrigin(0.5);
-    this.add.text(width / 2, height * 0.15, 'a cozy waiting-tables sim', {
+    this.add.text(width / 2, subY, 'a cozy waiting-tables sim', {
       fontFamily: 'system-ui', fontSize: `${subtitleSize}px`, color: '#8fb6ff'
     }).setOrigin(0.5);
 
@@ -26,14 +30,19 @@ export class MenuScene extends Phaser.Scene {
 
     const narrow = width < 900;
     // Scale button height and vertical spacing so all buttons fit on short screens.
-    const btnH = Phaser.Math.Clamp(Math.round(height * 0.10), 40, 56);
-    const gap = Phaser.Math.Clamp(Math.round(height * 0.075), 32, 64);
-    const startY = Math.round(height * 0.22);
+    const btnH = Phaser.Math.Clamp(Math.round(height * 0.10), 36, 56);
+    // The gap is centre-to-centre, so it must exceed the button height or
+    // the buttons overlap (they did on most screens at the old 7.5%).
+    const startY = Math.round(subY + subtitleSize + 10 + btnH / 2);
+    const room = height - 34 - btnH / 2 - startY;   // above the controls hint
+    const gap = Phaser.Math.Clamp(Math.round(height * 0.12), btnH + 6, Math.max(btnH + 6, Math.min(btnH + 20, room / (buttons.length - 1))));
     const btnW = narrow ? Math.min(320, width - 48) : Math.min(360, width * 0.45);
     buttons.forEach((b, i) => this.makeButton(width / 2, startY + i * gap, btnW, btnH, b.label, b.action));
 
     // Keep the hint short and within the bottom safe margin.
-    const controlsHint = 'D-pad/Arrows move • E/Action acts • \u2261/ESC menu';
+    const controlsHint = narrow
+      ? 'Drag left side to move • tap to serve • \u2261 menu'
+      : 'WASD/Arrows move • E or Space to serve • Esc menu';
     this.add.text(width / 2, height - 20, controlsHint, {
       fontFamily: 'system-ui', fontSize: narrow ? '13px' : '14px', color: '#6b6b7a'
     }).setOrigin(0.5);

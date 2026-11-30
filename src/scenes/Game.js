@@ -7,7 +7,7 @@ import { loadAssetIndex, ensureSheetTexture } from '../data/assetIndex.js';
 import { Storage } from '../core/Storage.js';
 import { DEFAULT_FLOOR_PLAN, DEFAULT_GUESTS, DEFAULT_NPCS } from '../data/defaults.js';
 import { loadMenuItems } from '../data/menu.js';
-import { MobileControls } from '../core/MobileControls.js';
+import { MobileControls, isTouchDevice } from '../core/MobileControls.js';
 import { bakeAppearanceTextures } from '../core/AppearanceCompositor.js';
 import { isCustomTexKey, customIdFromTexKey, registerCustomSprite } from '../core/ComponentSprites.js';
 
@@ -46,6 +46,23 @@ const DIRS = {
 // in one trip; bigger parties need two.
 const CARRY_CAP = 4;
 
+// Waiter movement is free (pixel-based, any direction), not tile hops.
+// Speed is roughly the old one-tile-per-140ms pace. The collision box is the
+// waiter's feet relative to the sprite anchor (the tile centre), so they can
+// tuck in close to counters and tables without their body clipping into them.
+const WAITER_SPEED = 300;               // px/s at full stick / key
+const WAITER_BOX = { hw: 13, top: -8, bottom: 16 };
+// How far a blocked waiter gets nudged sideways to slide round a corner
+// into a doorway or between tables (px). Less than half a tile.
+const CORNER_ASSIST = 18;
+// Interaction reach from the waiter's anchor to a target tile's centre.
+// 1.6 tiles covers diagonal neighbours, so "face the exact tile" is gone.
+const REACH = TILE * 1.6;
+// Characters are y-sorted inside this depth band (floor 0, objects 1,
+// badges/bars/bubbles 50+), so whoever stands lower on screen draws in front.
+const charDepth = (y) => 10 + y / 1000;
+const BEST_KEY = 'waiting-game.best-score';
+
 // Guest states that keep a patience bar ticking: everything from being
 // seated through the final food delivery, across both order stages.
 const PATIENCE_STATES = new Set(['waiting', 'seated', 'ordered_drink', 'drink_served', 'ordered_food']);
@@ -56,6 +73,16 @@ export class GameScene extends Phaser.Scene {
   constructor() { super('Game'); }
 
   async create() {
+    // Phaser reuses this scene object across restarts, so anything set on
+    // `this` last shift is still here. Clear the flags update() keys off and
+    // the per-map caches (the plan may have been edited in between).
+    this.ready = false;
+    this.shiftActive = false;
+    this._waitingSpots = null;
+    this._barWaitingSpots = null;
+    this._chokepoints = null;
+    this._targetKey = null;
+    this._hintTimer = null;
     this.plan = Storage.loadPlan() || DEFAULT_FLOOR_PLAN;
     this.guestDefs = Storage.loadGuests() || DEFAULT_GUESTS;
     this.npcDefs = Storage.loadNPCs() || DEFAULT_NPCS;
@@ -120,19 +147,27 @@ export class GameScene extends Phaser.Scene {
     this.spawnCooks();
     this.spawnFoodRunners();
     this.spawnPickupLabels();
+    // Static staff are y-sorted once; walkers re-sort as they move.
+    for (const a of [...this.staffActors(), ...Object.values(this.cooks)]) a.sprite.setDepth(charDepth(a.sprite.y));
     this.setupInput();
     this.setupHUD();
     this.setupCamera();
     this.setupMobileControls();
     this.setupZoomControls();
+    this.setupTargetUI();
+    this.setupOffscreenArrows();
 
     this.time.addEvent({ delay: 1000, loop: true, callback: this.tickShift, callbackScope: this });
-    this.events.on('shutdown', () => {
-      this.input.keyboard?.destroy?.();
+    // `once`, not `on`: scene event listeners outlive a restart, so `on`
+    // would stack one more handler per shift played. And the keyboard plugin
+    // must NOT be destroyed here — the scene reuses it on the next start;
+    // destroying it is what used to crash the second shift.
+    this.events.once('shutdown', () => {
       this.mobileControls?.destroy();
       this.scale.off('resize', this._resizeCb);
       this.cameras.remove(this.uiCam);
     });
+    this.ready = true;
   }
 
   /**
@@ -240,12 +275,21 @@ export class GameScene extends Phaser.Scene {
 
   spawnWaiter() {
     const s = this.plan.spawn || { x: 1, y: 1 };
-    this.waiter = this.add.sprite(s.x * TILE + TILE / 2, s.y * TILE + TILE / 2, 'waiter_idle', IDLE_FRAME_DOWN).setOrigin(0.5, CHAR_ORIGIN_Y).setDepth(10);
+    this.waiter = this.add.sprite(s.x * TILE + TILE / 2, s.y * TILE + TILE / 2, 'waiter_idle', IDLE_FRAME_DOWN).setOrigin(0.5, CHAR_ORIGIN_Y);
+    this.waiter.setDepth(charDepth(this.waiter.y));
     this.waiter.tileX = s.x;
     this.waiter.tileY = s.y;
     this.waiter.facing = 'down';
     this.moving = false;
     this.worldOnly(this.waiter);
+  }
+
+  /** The tile an actor's anchor is in. */
+  tileOf(sprite) {
+    return {
+      x: Phaser.Math.Clamp(Math.floor(sprite.x / TILE), 0, this.cols - 1),
+      y: Phaser.Math.Clamp(Math.floor(sprite.y / TILE), 0, this.rows - 1)
+    };
   }
 
   /** Looks up an NPC def in the current roster, falling back to the shipped default for that role. */
@@ -278,7 +322,7 @@ export class GameScene extends Phaser.Scene {
       sprite: this.add.image(
         postTile.x * TILE + TILE / 2, postTile.y * TILE + TILE / 2,
         keys.idle, IDLE_FRAME_DOWN
-      ).setOrigin(0.5, CHAR_ORIGIN_Y).setDepth(11)
+      ).setOrigin(0.5, CHAR_ORIGIN_Y).setDepth(10)
     };
     this.worldOnly(this.host.sprite);
 
@@ -304,7 +348,7 @@ export class GameScene extends Phaser.Scene {
     const sprite = this.add.image(
       post.x * TILE + TILE / 2, post.y * TILE + TILE / 2,
       keys.idle, IDLE_FRAME_DOWN
-    ).setOrigin(0.5, CHAR_ORIGIN_Y).setDepth(11);
+    ).setOrigin(0.5, CHAR_ORIGIN_Y).setDepth(10);
     this.worldOnly(sprite);
 
     const badge = this.add.text(sprite.x, sprite.y - 78, bartenderDef.badge, {
@@ -322,6 +366,7 @@ export class GameScene extends Phaser.Scene {
       color: '#1b1b22', backgroundColor: '#a8e6ff', padding: { x: 3, y: 1 }
     }).setOrigin(0.5).setDepth(52);
     this.worldOnly(pickupLabel);
+    this.drinkPickupLabel = pickupLabel;
 
     this.bartender = { sprite, badge, idleKey: keys.idle, post, state: 'idle' };
   }
@@ -335,6 +380,7 @@ export class GameScene extends Phaser.Scene {
       color: '#1b1b22', backgroundColor: '#ffe9a8', padding: { x: 3, y: 1 }
     }).setOrigin(0.5).setDepth(52);
     this.worldOnly(label);
+    this.foodPickupLabel = label;
   }
 
   /**
@@ -352,7 +398,7 @@ export class GameScene extends Phaser.Scene {
       const sprite = this.add.image(
         post.x * TILE + TILE / 2, post.y * TILE + TILE / 2,
         keys.idle, IDLE_FRAME_DOWN
-      ).setOrigin(0.5, CHAR_ORIGIN_Y).setDepth(11);
+      ).setOrigin(0.5, CHAR_ORIGIN_Y).setDepth(10);
       this.worldOnly(sprite);
 
       const badge = this.add.text(sprite.x, sprite.y - 78, cookDef.badge, {
@@ -378,7 +424,7 @@ export class GameScene extends Phaser.Scene {
       const sprite = this.add.image(
         post.x * TILE + TILE / 2, post.y * TILE + TILE / 2,
         keys.idle, IDLE_FRAME_DOWN
-      ).setOrigin(0.5, CHAR_ORIGIN_Y).setDepth(11);
+      ).setOrigin(0.5, CHAR_ORIGIN_Y).setDepth(10);
       this.worldOnly(sprite);
 
       const badge = this.add.text(sprite.x, sprite.y - 78, runnerDef.badge, {
@@ -423,7 +469,6 @@ export class GameScene extends Phaser.Scene {
     h.state = 'escorting';
 
     const seats = this.findFreeSeatsForTable(h.table, h.party.length);
-    // Host stands at the first seat tile so the walk ends at the table.
     const dest = seats[0] || this.tilesNear(this.tableCenter(h.table), 1)[0];
     if (!dest) { this.releaseParty(); return; }
 
@@ -433,18 +478,23 @@ export class GameScene extends Phaser.Scene {
       this.hostReturnToPost();
     };
 
-    this.walkActorTo(h, dest.x, dest.y, done);
-    // Guests peel off to their own seats as the host leads the way.
+    // Claim the seats first, so the host's own stopping spot (beside the
+    // first seat, not on it) never lands on a chair a guest is heading for.
     h.party.forEach((g, i) => {
-      const seat = seats[i];
-      if (!seat) { done(); return; }
-      g.seat = seat;
+      if (!seats[i]) return;
+      g.seat = seats[i];
       g.table = h.table;
       g.state = 'walking_to_seat';
       if (g.patienceBar) {
         g.patienceBar.destroy(); g.patienceFill.destroy();
         g.patienceBar = null; g.patienceFill = null;
       }
+    });
+    this.walkActorTo(h, dest.x, dest.y, done, 110, { approach: true });
+    // Guests peel off to their own seats as the host leads the way.
+    h.party.forEach((g, i) => {
+      const seat = seats[i];
+      if (!seat) { done(); return; }
       // Stagger departures slightly so the party reads as a group in motion.
       this.time.delayedCall(120 * i, () => {
         this.walkGuestTo(g, seat.x, seat.y, () => { this.onGuestSeated(g); done(); });
@@ -483,52 +533,116 @@ export class GameScene extends Phaser.Scene {
    * stale ticket on its next hop and stops instead of dragging the sprite back
    * along its old path.
    */
-  walkActorTo(actor, tx, ty, onArrive, duration = 110) {
-    const ticket = (actor._walkTicket || 0) + 1;
-    actor._walkTicket = ticket;
+  walkActorTo(actor, tx, ty, onArrive, duration = 110, opts = {}) {
+    // A newer walk simply replaces `actor.walk`; the old chain's onArrive is
+    // dropped with it. That is the whole "walk ticket" mechanism now.
+    actor._walkTicket = (actor._walkTicket || 0) + 1;
     this.tweens.killTweensOf(actor.sprite);
 
-    const from = {
-      x: Math.round((actor.sprite.x - TILE / 2) / TILE),
-      y: Math.round((actor.sprite.y - TILE / 2) / TILE)
-    };
-    const path = this.findPath(from, { x: tx, y: ty });
-    if (!path || path.length === 0) {
-      actor.sprite.setPosition(tx * TILE + TILE / 2, ty * TILE + TILE / 2);
-      actor.badge?.setPosition(actor.sprite.x, actor.sprite.y - 78);
+    const from = this.tileOf(actor.sprite);
+    let goal = { x: tx, y: ty };
+    // Staff serving someone stop BESIDE the guest's seat, not on top of them.
+    if (opts.approach) goal = this.approachTile(goal, from) || goal;
+    const path = this.findPath(from, goal);
+    const centre = (n) => ({ x: n.x * TILE + TILE / 2, y: n.y * TILE + TILE / 2 });
+    if (!path) {
+      // Unreachable (a badly edited plan): keep the old teleport fallback so
+      // nothing waits forever on a callback that never comes.
+      actor.walk = null;
+      const c = centre(goal);
+      actor.sprite.setPosition(c.x, c.y).setDepth(charDepth(c.y));
+      this.syncAttachments(actor);
       onArrive?.();
       return;
     }
-    let step = 0;
-    const next = () => {
-      if (actor._walkTicket !== ticket) return;   // superseded by a newer walk
-      if (step >= path.length) { onArrive?.(); return; }
-      const node = path[step++];
-      const targetX = node.x * TILE + TILE / 2;
-      const targetY = node.y * TILE + TILE / 2;
-      if (actor.idleKey) {
-        if (targetX < actor.sprite.x - 1) actor.sprite.setTexture(actor.idleKey, IDLE_FRAMES.left);
-        else if (targetX > actor.sprite.x + 1) actor.sprite.setTexture(actor.idleKey, IDLE_FRAMES.right);
-        else if (targetY < actor.sprite.y - 1) actor.sprite.setTexture(actor.idleKey, IDLE_FRAMES.up);
-        else if (targetY > actor.sprite.y + 1) actor.sprite.setTexture(actor.idleKey, IDLE_FRAMES.down);
-        actor.sprite.flipX = false;
+    // An empty path means "already in that tile" — glide to its centre
+    // rather than snapping there.
+    const nodes = path.length ? path.map(centre) : [centre(goal)];
+    actor.walk = { nodes, i: 0, speed: TILE / (duration / 1000), onArrive, phase: 0 };
+  }
+
+  /**
+   * The best walkable tile beside `target` to stand on, reached from `from`:
+   * not solid, not someone's seat, orthogonal neighbours preferred over
+   * diagonal ones, then the shortest walk. Null if nothing qualifies.
+   */
+  approachTile(target, from) {
+    let best = null, bestCost = Infinity;
+    for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      const x = target.x + dx, y = target.y + dy;
+      if (x < 0 || y < 0 || x >= this.cols || y >= this.rows) continue;
+      if (this.solids[this.idx(x, y)] || this.seatTaken(x, y)) continue;
+      const path = this.findPath(from, { x, y });
+      if (!path) continue;
+      const cost = path.length + (dx && dy ? 0.5 : 0);
+      if (cost < bestCost) { best = { x, y }; bestCost = cost; }
+    }
+    return best;
+  }
+
+  /** Every NPC that can walk: guests plus the walking staff. */
+  staffActors() {
+    return [this.host, this.bartender, ...(this.foodRunners || [])].filter(Boolean);
+  }
+
+  /**
+   * Per-frame path following for every walking NPC. Constant speed across
+   * tile boundaries (the old tween-per-tile chain paused a frame at every
+   * tile), a small step-hop so walking reads as walking (only the waiter has
+   * a real run cycle in the pack), and badges/bars/bubbles carried along.
+   */
+  updateActors(dt) {
+    for (const a of [...this.guests, ...this.staffActors()]) {
+      const w = a.walk;
+      if (!w) continue;
+      const s = a.sprite;
+      let budget = w.speed * dt;
+      while (budget > 0 && w.i < w.nodes.length) {
+        const n = w.nodes[w.i];
+        const dx = n.x - s.x, dy = n.y - s.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 0.5) this.faceActor(a, dx, dy);
+        if (d <= budget) { s.x = n.x; s.y = n.y; budget -= d; w.i++; }
+        else { s.x += (dx / d) * budget; s.y += (dy / d) * budget; budget = 0; }
       }
-      this.tweens.add({
-        targets: actor.sprite,
-        x: targetX,
-        y: targetY,
-        duration,
-        onUpdate: () => actor.badge?.setPosition(actor.sprite.x, actor.sprite.y - 78),
-        onComplete: next
-      });
-    };
-    next();
+      w.phase += dt * (w.speed / TILE) * Math.PI;   // one hop per tile
+      const done = w.i >= w.nodes.length;
+      const hop = done ? 0 : Math.abs(Math.sin(w.phase)) * 3;
+      s.setOrigin(0.5, CHAR_ORIGIN_Y + hop / s.height);
+      s.setDepth(charDepth(s.y));
+      this.syncAttachments(a);
+      if (done) {
+        a.walk = null;
+        w.onArrive?.();
+      }
+    }
+  }
+
+  /** Point an idle-sheet actor the way it's walking (dominant axis). */
+  faceActor(a, dx, dy) {
+    if (!a.idleKey) return;
+    const dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+    const frame = IDLE_FRAMES[dir];
+    if (a.sprite.texture.key !== a.idleKey || a.sprite.frame.name !== frame) a.sprite.setTexture(a.idleKey, frame);
+    a.sprite.flipX = false;
+  }
+
+  /** Keep an actor's badge / patience bar / bubbles above its head. */
+  syncAttachments(a) {
+    const { x, y } = a.sprite;
+    a.badge?.setPosition(x, y - 78);
+    a.patienceBar?.setPosition(x, y - 80);
+    a.patienceFill?.setPosition(x - 18, y - 80);
+    a.orderBubble?.setPosition(x, y - 88);
+    a.attn?.setPosition(x, y - 92);
   }
 
   setupInput() {
     this.cursors = this.input.keyboard.createCursorKeys();
     this.wasd = this.input.keyboard.addKeys('W,A,S,D,E');
     this.input.keyboard.on('keydown-E', () => this.interact());
+    this.input.keyboard.on('keydown-SPACE', () => this.shiftActive ? this.interact() : this.scene.restart());
+    this.input.keyboard.on('keydown-ENTER', () => { if (!this.shiftActive && this.ready) this.scene.restart(); });
     this.input.keyboard.on('keydown-ESC', () => this.scene.start('Menu'));
   }
 
@@ -559,9 +673,12 @@ export class GameScene extends Phaser.Scene {
   setupCamera() {
     const cam = this.cameras.main;
     cam.setBounds(0, 0, this.worldW, this.worldH);
-    // Default zoom: 1.5x on most screens, slightly lower on very small ones.
-    const short = Math.min(this.scale.width, this.scale.height);
-    this._userZoom = short < 500 ? 1.25 : 1.5;
+    // Default zoom: enough of the floor to see the tables you're working
+    // (~22 tiles across on desktop, ~9 on a phone held upright), never so
+    // far out the pixel art turns to mush or so close you're flying blind.
+    const w = this.scale.width;
+    const tilesAcross = w < 600 ? 9 : 22;
+    this._userZoom = Phaser.Math.Clamp(w / (tilesAcross * TILE), 0.85, 1.5);
     this._zoomMin = 0.75;
     this._zoomMax = 3.0;
     this._resizeCb = () => this.fitCamera();
@@ -578,8 +695,8 @@ export class GameScene extends Phaser.Scene {
     // Apply the user's zoom level (preserved across resizes).
     cam.setZoom(this._userZoom);
     cam.setRoundPixels(true);
-    cam.startFollow(this.waiter, true, 0.15, 0.15);
-    cam.setDeadzone(TILE * 0.5, TILE * 0.5);
+    cam.startFollow(this.waiter, true, 0.2, 0.2);
+    cam.setDeadzone(TILE * 0.75, TILE * 0.5);
   }
 
   /** Change zoom by a delta, clamped to allowed range. */
@@ -680,6 +797,7 @@ export class GameScene extends Phaser.Scene {
     const hintY = w < 900 ? h - 180 : h - 24;
     this.hintText?.setPosition(w / 2, hintY);
     this.hintText?.setFontSize(hintFont);
+    this.hintText?.setWordWrapWidth(Math.min(560, w - 32));
   }
 
   setupHUD() {
@@ -694,7 +812,13 @@ export class GameScene extends Phaser.Scene {
     this.carryBg = this.add.rectangle(0, barH, this.scale.width, barH, 0x000000, 0.55).setOrigin(0).setDepth(1000);
     this.carryText = this.add.text(pad, barH + Math.round((barH - this.hudFontSize()) / 2), '', { fontFamily: 'system-ui', fontSize: mainFont, color: '#9aff9a' }).setDepth(1001);
     const hintY = this.scale.width < 900 ? this.scale.height - 180 : this.scale.height - 24;
-    this.hintText = this.add.text(this.scale.width / 2, hintY, '', { fontFamily: 'system-ui', fontSize: hintFont, color: '#8fb6ff' }).setOrigin(0.5).setDepth(1001);
+    // Dark pill behind the hint: pale text straight on the beige floor was
+    // close to unreadable.
+    this.hintText = this.add.text(this.scale.width / 2, hintY, '', {
+      fontFamily: 'system-ui', fontSize: hintFont, color: '#e6ecff',
+      backgroundColor: 'rgba(20,20,28,0.78)', padding: { x: 10, y: 5 },
+      align: 'center', wordWrap: { width: Math.min(560, this.scale.width - 32) }
+    }).setOrigin(0.5).setDepth(1001).setVisible(false);
     // HUD renders only on the fixed UI camera — no zoom/follow distortion.
     this.uiOnly([this.hudBg, this.carryBg, this.scoreText, this.timeText, this.carryText, this.hintText]);
     this.updateHUD();
@@ -721,6 +845,10 @@ export class GameScene extends Phaser.Scene {
     this.scoreText.setText(parts.join('  •  '));
     this.timeText.setText(this.shiftActive ? `Time ${Math.max(0, Math.ceil(this.shiftTime))}s` : 'Shift over');
 
+    // Pickup labels double as counters, and light up when something's waiting.
+    this.setPickupLabel(this.foodPickupLabel, 'FOOD PICKUP', this.readyFood.length, '#ffe9a8');
+    this.setPickupLabel(this.drinkPickupLabel, 'DRINK PICKUP', this.readyDrinks.length, '#a8e6ff');
+
     if (this.carrying.length === 0) {
       this.carryText.setText('Hands free');
     } else {
@@ -729,56 +857,134 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  setPickupLabel(label, name, n, color) {
+    if (!label) return;
+    const key = `${name}${n}`;
+    if (label._key === key) return;
+    label._key = key;
+    label.setText(n ? `${name} · ${n} READY` : name);
+    label.setBackgroundColor(n ? '#9aff9a' : color);
+    label.setFontSize(n ? 11 : 9);
+  }
+
   update() {
-    if (!this.shiftActive) return;
+    if (!this.ready) return;   // create() is async (menu load)
     const dt = Phaser.Math.Clamp(this.game.loop.delta / 1000, 0, 0.1);
-    this.handleMovement();
+    // NPCs finish their walks even after the whistle, so nobody freezes mid-step.
+    this.updateActors(dt);
+    if (!this.shiftActive) return;
+    this.handleMovement(dt);
     this.updateGuests(dt);
     this.handleSpawning(dt);
     this.updateHost();
     this.updateBarWaiting();
     this.updateBartender();
     this.updateFoodRunners();
+    this.updateAttention();
+    this.updateTarget();
+    this.updateOffscreenArrows();
     this.updateHUD();
   }
 
-  handleMovement() {
-    if (this.moving) return;
-    let dir = null;
-    const mDir = this.mobileControls?.heldDir;
-    if (mDir) {
-      dir = DIRS[mDir] || null;
-    } else if (this.cursors.left.isDown || this.wasd.A.isDown) dir = DIRS.left;
-    else if (this.cursors.right.isDown || this.wasd.D.isDown) dir = DIRS.right;
-    else if (this.cursors.up.isDown || this.wasd.W.isDown) dir = DIRS.up;
-    else if (this.cursors.down.isDown || this.wasd.S.isDown) dir = DIRS.down;
-    if (!dir) {
-      // Stop walk animation when idle, show direction-appropriate idle pose.
-      if (this.waiter.anims.isPlaying) {
-        this.waiter.anims.stop();
-        this.waiter.setTexture('waiter_idle', IDLE_FRAMES[this.waiter.facing] ?? IDLE_FRAME_DOWN);
+  /** Raw move intent in [-1,1]² from the stick, else keys (diagonals allowed). */
+  moveInput() {
+    const stick = this.mobileControls?.moveVector;
+    if (stick && (stick.x || stick.y)) return stick;
+    const k = (a, b) => (a.isDown || b.isDown ? 1 : 0);
+    return {
+      x: k(this.cursors.right, this.wasd.D) - k(this.cursors.left, this.wasd.A),
+      y: k(this.cursors.down, this.wasd.S) - k(this.cursors.up, this.wasd.W)
+    };
+  }
+
+  /**
+   * Free, continuous movement. The old version tweened one tile at a time and
+   * stopped the run cycle at every tile, so the waiter hitched every 140 ms
+   * and only ever showed frames 0-1 of a 6-frame cycle. Now: move by
+   * velocity, collide the feet box against solid tiles per axis, slide round
+   * corners, and keep the run animation playing.
+   */
+  handleMovement(dt) {
+    const w = this.waiter;
+    let { x: vx, y: vy } = this.moveInput();
+    const len = Math.hypot(vx, vy);
+    if (len < 0.08) {
+      if (w.anims.isPlaying) {
+        w.anims.stop();
+        w.setTexture('waiter_idle', IDLE_FRAMES[w.facing] ?? IDLE_FRAME_DOWN);
       }
+      this.moving = false;
       return;
     }
-    this.waiter.facing = dir.anim;
-    const nx = this.waiter.tileX + dir.x;
-    const ny = this.waiter.tileY + dir.y;
-    if (nx < 0 || ny < 0 || nx >= this.cols || ny >= this.rows) return;
-    if (this.solids[this.idx(nx, ny)]) return;
-    this.moving = true;
-    // Run sheet has dedicated directional animations — no flipX needed.
-    this.waiter.anims.play(`waiter_${dir.anim}`, true);
-    this.tweens.add({
-      targets: this.waiter,
-      x: nx * TILE + TILE / 2,
-      y: ny * TILE + TILE / 2,
-      duration: 140,
-      onComplete: () => {
-        this.waiter.tileX = nx; this.waiter.tileY = ny; this.moving = false;
-        this.waiter.anims.stop();
-        this.waiter.setTexture('waiter_idle', IDLE_FRAMES[dir.anim] ?? IDLE_FRAME_DOWN);
+    if (len > 1) { vx /= len; vy /= len; }
+
+    // Facing follows the dominant axis, with a little hysteresis so a
+    // diagonal doesn't flicker between two poses.
+    const ax = Math.abs(vx), ay = Math.abs(vy);
+    const horiz = w.facing === 'left' || w.facing === 'right';
+    const preferH = horiz ? ax >= ay * 0.8 : ax > ay * 1.25;
+    w.facing = preferH ? (vx < 0 ? 'left' : 'right') : (vy < 0 ? 'up' : 'down');
+
+    const step = WAITER_SPEED * dt;
+    const moved = this.moveWaiterBy(vx * step, vy * step);
+    this.moving = moved;
+    if (moved) {
+      w.anims.play(`waiter_${w.facing}`, true);
+      w.anims.timeScale = Phaser.Math.Clamp(Math.min(1, len) * 1.25, 0.6, 1.25);
+    } else if (w.anims.isPlaying) {
+      // Pushing into a wall: turn to face it, but don't run on the spot.
+      w.anims.stop();
+      w.setTexture('waiter_idle', IDLE_FRAMES[w.facing] ?? IDLE_FRAME_DOWN);
+    } else {
+      w.setTexture('waiter_idle', IDLE_FRAMES[w.facing] ?? IDLE_FRAME_DOWN);
+    }
+    w.setDepth(charDepth(w.y));
+    const t = this.tileOf(w);
+    w.tileX = t.x; w.tileY = t.y;
+  }
+
+  /** True if the waiter's feet box at (x, y) overlaps a solid or off-map tile. */
+  waiterBlockedAt(x, y) {
+    const x0 = Math.floor((x - WAITER_BOX.hw) / TILE), x1 = Math.floor((x + WAITER_BOX.hw - 0.01) / TILE);
+    const y0 = Math.floor((y + WAITER_BOX.top) / TILE), y1 = Math.floor((y + WAITER_BOX.bottom - 0.01) / TILE);
+    for (let ty = y0; ty <= y1; ty++) {
+      for (let tx = x0; tx <= x1; tx++) {
+        if (tx < 0 || ty < 0 || tx >= this.cols || ty >= this.rows) return true;
+        if (this.solids[this.idx(tx, ty)]) return true;
       }
-    });
+    }
+    return false;
+  }
+
+  /**
+   * Move per axis so a wall on one axis doesn't stop the other (sliding).
+   * When a straight push is blocked only by a corner, nudge sideways toward
+   * the open lane — this is what makes one-tile doorways easy to hit.
+   */
+  moveWaiterBy(dx, dy) {
+    const w = this.waiter;
+    const sx = w.x, sy = w.y;
+    const tryAxis = (axis, d) => {
+      if (!d) return;
+      const nx = axis === 'x' ? w.x + d : w.x, ny = axis === 'y' ? w.y + d : w.y;
+      if (!this.waiterBlockedAt(nx, ny)) { w.x = nx; w.y = ny; return; }
+      // Only assist a mostly-straight push (a diagonal already slides).
+      const other = axis === 'x' ? dy : dx;
+      if (Math.abs(other) > Math.abs(d) * 0.3) return;
+      for (let k = 2; k <= CORNER_ASSIST; k += 2) {
+        for (const sgn of [-1, 1]) {
+          const ox = axis === 'y' ? sgn * k : 0, oy = axis === 'x' ? sgn * k : 0;
+          if (!this.waiterBlockedAt(nx + ox, ny + oy) && !this.waiterBlockedAt(w.x + ox, w.y + oy)) {
+            const nudge = Math.min(k, Math.abs(d));
+            if (axis === 'x') w.y += sgn * nudge; else w.x += sgn * nudge;
+            return;
+          }
+        }
+      }
+    };
+    tryAxis('x', dx);
+    tryAxis('y', dy);
+    return Math.abs(w.x - sx) + Math.abs(w.y - sy) > 0.01;
   }
 
   handleSpawning(dt) {
@@ -815,7 +1021,7 @@ export class GameScene extends Phaser.Scene {
         state: 'incoming',
         seat: null,
         table: null,
-        sprite: this.add.image(door.x * TILE + TILE / 2, door.y * TILE + TILE / 2, keys.idle, IDLE_FRAME_DOWN).setOrigin(0.5, CHAR_ORIGIN_Y).setDepth(10),
+        sprite: this.add.image(door.x * TILE + TILE / 2, door.y * TILE + TILE / 2, keys.idle, IDLE_FRAME_DOWN).setOrigin(0.5, CHAR_ORIGIN_Y).setDepth(charDepth(door.y * TILE + TILE / 2)),
         idleKey: keys.idle,
         sitKey: keys.sit,
         patience: def.patience,
@@ -980,7 +1186,7 @@ export class GameScene extends Phaser.Scene {
       this.walkActorTo(runner, g.seat.x, g.seat.y, () => {
         if (g.state === 'ordered_food' && this.guests.includes(g)) this.finalizeGuestVisit(g);
         this.returnRunner(runner);
-      });
+      }, 110, { approach: true });
     });
   }
 
@@ -999,8 +1205,9 @@ export class GameScene extends Phaser.Scene {
       runner.state = 'returning-dish';
       this.walkActorTo(runner, dish.x, dish.y, () => {
         this.score += 2;
+        this.popText(runner.sprite.x, runner.sprite.y - 60, '+2', '#c9f2a0');
         this.returnRunner(runner);
-      });
+      }, 110, { approach: true });
     });
   }
 
@@ -1064,6 +1271,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   onGuestWaiting(g, spot) {
+    if (!this.shiftActive) return;
     // A party may have been seated while its members were still walking.
     if (g.state !== 'walking_to_wait' && g.state !== 'waiting') return;
     g.state = 'waiting';
@@ -1215,6 +1423,7 @@ export class GameScene extends Phaser.Scene {
 
   /** Called when a guest arrives at their seat. */
   onGuestSeated(g) {
+    if (!this.shiftActive) return;
     g.state = 'seated';
     const sitDir = this.sitFacing(g.seat, g.table);
     g.sprite.setTexture(g.sitKey, SIT_FRAMES[sitDir]);
@@ -1228,7 +1437,7 @@ export class GameScene extends Phaser.Scene {
     this.worldOnly(g.patienceBar, g.patienceFill);
     // Bar guests are served entirely by the bartender — updateBartender()
     // picks them up from here on its next idle tick. The player never takes
-    // their order or delivers to them (see guestAdjacent).
+    // their order or delivers to them (interactionCandidates skips bar tables).
   }
 
   /**
@@ -1251,7 +1460,7 @@ export class GameScene extends Phaser.Scene {
       (x.state === 'seated' || x.state === 'ordered_drink'));
     if (!g) return;
     b.state = 'serving';
-    this.walkActorTo(b, g.seat.x, g.seat.y, () => this.bartenderTakeOrder(g));
+    this.walkActorTo(b, g.seat.x, g.seat.y, () => this.bartenderTakeOrder(g), 110, { approach: true });
   }
 
   bartenderTakeOrder(g) {
@@ -1281,7 +1490,7 @@ export class GameScene extends Phaser.Scene {
     this.walkActorTo(b, g.seat.x, g.seat.y, () => {
       if (this.guests.includes(g) && g.state === 'ordered_drink') this.finalizeGuestVisit(g);
       this.returnBartender();
-    });
+    }, 110, { approach: true });
   }
 
   returnBartender() {
@@ -1472,91 +1681,206 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  interact() {
-    if (!this.shiftActive) return;
-    const wx = this.waiter.tileX, wy = this.waiter.tileY;
-    const d = DIRS[this.waiter.facing] || DIRS.down;
-    const fx = wx + d.x, fy = wy + d.y;
+  // ------------------------------------------------------------ interaction
 
-    // Kitchen: pick up as many ready dishes as the tray has room for. Cooks
-    // and food runners are still working the same queue in the background —
-    // this just lets the player grab food themselves instead of waiting.
+  /**
+   * Everything the waiter could act on right now, each as
+   * { key, tiles, label, actionable, run }. Kept separate from interact()
+   * so the same list drives the on-screen prompt and the action itself —
+   * the prompt can never promise something E won't do.
+   */
+  interactionCandidates() {
+    const out = [];
+    const room = CARRY_CAP - this.carrying.length;
+    const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+
     const k = this.plan.kitchen;
-    if (k && k.x === fx && k.y === fy) {
-      const room = CARRY_CAP - this.carrying.length;
-      if (room <= 0) { this.hint('Tray is full.'); return; }
-      if (this.readyFood.length === 0) {
-        this.hint('No dishes ready at the kitchen yet.');
-        return;
-      }
-      const take = this.readyFood.splice(0, room);
-      for (const o of take) this.carrying.push({ type: 'food', item: o.item, guest: o.guest });
-      this.hint(`Picked up ${take.length} dish${take.length > 1 ? 'es' : ''}.`);
-      return;
+    if (k) {
+      const n = Math.min(room, this.readyFood.length);
+      out.push({
+        key: 'kitchen', tiles: [k], actionable: n > 0,
+        label: n > 0 ? `Pick up ${plural(n, 'dish', 'dishes')}` : (this.readyFood.length ? 'Tray full' : 'No food ready'),
+        run: () => this.pickupFood()
+      });
     }
-
-    // Dirty table: pick up the dish, freeing the table for reseating.
-    const dirtyTable = this.tableAt(fx, fy);
-    if (dirtyTable && this.dirtyTables.has(dirtyTable)) {
-      if (this.carrying.length >= CARRY_CAP) { this.hint('Tray is full.'); return; }
-      this.carrying.push({ type: 'dirty_dish', item: 'dirty_dish', guest: null });
-      this.clearTableDirty(dirtyTable);
-      this.hint('Picked up a dirty dish.');
-      return;
-    }
-
-    // Dish area: drop off every bussed dish currently on the tray at once.
-    const dish = this.plan.dish;
-    if (dish && dish.x === fx && dish.y === fy) {
-      const dirty = this.carrying.filter(c => c.type === 'dirty_dish');
-      if (dirty.length > 0) {
-        this.carrying = this.carrying.filter(c => c.type !== 'dirty_dish');
-        this.score += 2 * dirty.length;
-        this.hint(`Bussed ${dirty.length} table${dirty.length > 1 ? 's' : ''}. +${2 * dirty.length}`);
-      } else if (this.carrying.length > 0) {
-        this.hint("That doesn't go here.");
-      } else {
-        this.hint('Nothing to drop off.');
-      }
-      return;
-    }
-
-    // Bar: pick up as many ready drinks as the tray has room for.
     const bar = this.plan.bar;
-    if (bar && bar.x === fx && bar.y === fy) {
-      const room = CARRY_CAP - this.carrying.length;
-      if (room <= 0) { this.hint('Tray is full.'); return; }
-      if (this.readyDrinks.length === 0) {
-        this.hint('No drinks ready at the bar yet.');
-        return;
-      }
-      const take = this.readyDrinks.splice(0, room);
-      for (const o of take) this.carrying.push({ type: 'drink', item: o.item, guest: o.guest });
-      this.hint(`Picked up ${take.length} drink${take.length > 1 ? 's' : ''}.`);
-      return;
+    if (bar) {
+      const n = Math.min(room, this.readyDrinks.length);
+      out.push({
+        key: 'bar', tiles: [bar], actionable: n > 0,
+        label: n > 0 ? `Pick up ${plural(n, 'drink')}` : (this.readyDrinks.length ? 'Tray full' : 'No drinks ready'),
+        run: () => this.pickupDrinks()
+      });
     }
-
-    // Host stand: report on the front of house (the host seats parties itself)
+    const dish = this.plan.dish;
+    if (dish) {
+      const n = this.carrying.filter(c => c.type === 'dirty_dish').length;
+      out.push({
+        key: 'dish', tiles: [dish], actionable: n > 0,
+        label: n > 0 ? `Drop ${plural(n, 'dirty dish', 'dirty dishes')}` : 'Dish return',
+        run: () => this.dropDishes()
+      });
+    }
     const hs = this.plan.host;
-    if (hs && hs.x === fx && hs.y === fy) {
-      this.seatNextGroup();
-      return;
+    if (hs) out.push({ key: 'host', tiles: [hs], actionable: false, label: 'Host stand', run: () => this.seatNextGroup() });
+
+    for (const t of this.dirtyTables) {
+      out.push({
+        key: 'dirty', table: t, tiles: this.tableCells(t), actionable: room > 0,
+        label: room > 0 ? 'Clear table' : 'Tray full', run: () => this.bussTable(t)
+      });
     }
 
-    const g = this.guestAdjacent(fx, fy);
-    if (g) {
-      this.handleTableInteraction(g.table, g);
-      return;
+    // Dine-in tables with someone the waiter can serve. The guests' own
+    // seats count as part of the table, so walking up to anyone works.
+    const byTable = new Map();
+    for (const g of this.guests) {
+      if (!INTERACTABLE_STATES.has(g.state) || !g.table || g.table.isBar || !g.seat) continue;
+      if (!byTable.has(g.table)) byTable.set(g.table, []);
+      byTable.get(g.table).push(g);
     }
-
-    this.hint('Nothing to interact with here.');
+    for (const [t, gs] of byTable) {
+      const p = this.previewTable(gs);
+      const parts = [];
+      if (p.deliver) parts.push(`Serve ${p.deliver}`);
+      if (p.orders) parts.push(`Take ${plural(p.orders, 'order')}`);
+      out.push({
+        key: 'table', table: t, tiles: [...this.tableCells(t), ...gs.map(g => g.seat)],
+        actionable: parts.length > 0, label: parts.length ? parts.join(' · ') : 'Check in',
+        run: () => this.handleTableInteraction(t, gs[0])
+      });
+    }
+    return out;
   }
 
-  guestAdjacent(x, y) {
-    // Bar-seated guests are served entirely by the bartender (updateBartender) —
-    // excluded here so the player never takes their order or delivers to them.
-    return this.guests.find(g => INTERACTABLE_STATES.has(g.state) && !g.table?.isBar &&
-      g.seat && g.seat.x === x && g.seat.y === y);
+  /** What handleTableInteraction() would do at this table, without doing it. */
+  previewTable(gs) {
+    let deliver = 0, orders = 0;
+    for (const g of gs) {
+      const has = (type) => this.carrying.some(c => c.type === type && c.guest === g);
+      if (g.state === 'ordered_drink' && has('drink')) { deliver++; orders++; }   // drink in, food order next
+      else if (g.state === 'ordered_food' && has('food')) deliver++;
+      else if (g.state === 'seated' || g.state === 'drink_served') orders++;
+    }
+    return { deliver, orders };
+  }
+
+  /**
+   * The candidate the waiter means: within reach, nearest first, with a
+   * strong preference for what they're facing and for things that will
+   * actually do something. Reach covers diagonal neighbours, so standing
+   * near a table and pressing E just works.
+   */
+  computeTarget() {
+    const wx = this.waiter.x, wy = this.waiter.y;
+    const f = DIRS[this.waiter.facing] || DIRS.down;
+    let best = null;
+    for (const c of this.interactionCandidates()) {
+      let score = Infinity, at = null;
+      for (const t of c.tiles) {
+        const dx = t.x * TILE + TILE / 2 - wx, dy = t.y * TILE + TILE / 2 - wy;
+        const d = Math.hypot(dx, dy);
+        if (d > REACH) continue;
+        const facing = d > 1 ? (dx * f.x + dy * f.y) / d : 1;   // -1..1
+        const s = d - facing * TILE * 0.6;
+        if (s < score) { score = s; at = t; }
+      }
+      if (!at) continue;
+      score += c.actionable ? 0 : TILE;
+      if (!best || score < best.score) best = { ...c, score, at };
+    }
+    return best;
+  }
+
+  interact() {
+    if (!this.shiftActive) return;
+    const t = this.computeTarget();
+    if (!t) { this.hint('Nothing in reach — walk up to a table, the pass or the bar.'); return; }
+    t.run();
+    // A little squash so every press visibly registers.
+    this.tweens.add({ targets: this.waiter, scaleY: 0.92, scaleX: 1.06, duration: 60, yoyo: true });
+    this._targetKey = null;   // force the prompt to refresh with the new state
+  }
+
+  pickupFood() {
+    const room = CARRY_CAP - this.carrying.length;
+    if (room <= 0) { this.hint('Tray is full.'); return; }
+    if (this.readyFood.length === 0) { this.hint('No dishes ready at the kitchen yet.'); return; }
+    const take = this.readyFood.splice(0, room);
+    for (const o of take) this.carrying.push({ type: 'food', item: o.item, guest: o.guest });
+    this.hint(`Picked up ${take.length} dish${take.length > 1 ? 'es' : ''}.`);
+  }
+
+  pickupDrinks() {
+    const room = CARRY_CAP - this.carrying.length;
+    if (room <= 0) { this.hint('Tray is full.'); return; }
+    if (this.readyDrinks.length === 0) { this.hint('No drinks ready at the bar yet.'); return; }
+    const take = this.readyDrinks.splice(0, room);
+    for (const o of take) this.carrying.push({ type: 'drink', item: o.item, guest: o.guest });
+    this.hint(`Picked up ${take.length} drink${take.length > 1 ? 's' : ''}.`);
+  }
+
+  bussTable(t) {
+    if (!this.dirtyTables.has(t)) return;
+    if (this.carrying.length >= CARRY_CAP) { this.hint('Tray is full.'); return; }
+    this.carrying.push({ type: 'dirty_dish', item: 'dirty_dish', guest: null });
+    this.clearTableDirty(t);
+    this.hint('Picked up a dirty dish — drop it at the dish return.');
+  }
+
+  dropDishes() {
+    const dirty = this.carrying.filter(c => c.type === 'dirty_dish');
+    if (dirty.length > 0) {
+      this.carrying = this.carrying.filter(c => c.type !== 'dirty_dish');
+      this.score += 2 * dirty.length;
+      const d = this.plan.dish;
+      this.popText(d.x * TILE + TILE / 2, d.y * TILE, `+${2 * dirty.length}`, '#c9f2a0');
+      this.hint(`Bussed ${dirty.length} table${dirty.length > 1 ? 's' : ''}. +${2 * dirty.length}`);
+    } else if (this.carrying.length > 0) {
+      this.hint("That doesn't go here.");
+    } else {
+      this.hint('Nothing to drop off.');
+    }
+  }
+
+  /** Outline + label over whatever E would act on right now. */
+  setupTargetUI() {
+    this.targetGfx = this.add.graphics().setDepth(48);
+    this.targetLabel = this.add.text(0, 0, '', {
+      fontFamily: 'system-ui', fontSize: '11px', fontStyle: 'bold', color: '#1b1b22',
+      backgroundColor: '#ffe9a8', padding: { x: 5, y: 2 }
+    }).setOrigin(0.5, 1).setDepth(70).setVisible(false);
+    this.worldOnly(this.targetGfx, this.targetLabel);
+    this._touchUI = isTouchDevice();
+  }
+
+  updateTarget() {
+    const t = this.computeTarget();
+    this.currentTarget = t;
+    const key = t ? `${t.key}|${t.at.x},${t.at.y}|${t.label}|${t.actionable}` : '';
+    const g = this.targetGfx;
+    if (key !== this._targetKey) {
+      this._targetKey = key;
+      g.clear();
+      if (!t) { this.targetLabel.setVisible(false); return; }
+      // Outline the whole object (a table's footprint) or the single tile.
+      const cells = t.table ? this.tableCells(t.table) : [t.at];
+      const xs = cells.map(c => c.x), ys = cells.map(c => c.y);
+      const x0 = Math.min(...xs) * TILE, y0 = Math.min(...ys) * TILE;
+      const w = (Math.max(...xs) + 1) * TILE - x0, h = (Math.max(...ys) + 1) * TILE - y0;
+      const col = t.actionable ? 0xffe9a8 : 0x8fb6ff;
+      g.lineStyle(2, col, 0.95).strokeRoundedRect(x0 + 1, y0 + 1, w - 2, h - 2, 6);
+      g.fillStyle(col, 0.12).fillRoundedRect(x0 + 1, y0 + 1, w - 2, h - 2, 6);
+      this.targetLabel.setText(this._touchUI ? t.label : `E  ${t.label}`)
+        .setBackgroundColor(t.actionable ? '#ffe9a8' : '#c9d6f0')
+        .setVisible(true);
+    }
+    if (t) {
+      // The prompt rides above the waiter's head: that's where the player is
+      // already looking, and it never covers the guests' order bubbles.
+      this.targetLabel.setPosition(this.waiter.x, this.waiter.y - 84);
+      g.setAlpha(0.75 + 0.25 * Math.sin(this.time.now / 180));
+    }
   }
 
   /**
@@ -1661,9 +1985,11 @@ export class GameScene extends Phaser.Scene {
     const tip = Math.round(10 + 20 * Phaser.Math.Clamp(g.patience / g.maxPatience, 0, 1));
     this.score += tip;
     this.served += 1;
-    this.hint(`Served ${g.def.name}! +${tip}`);
-    if (g.orderBubble) { g.orderBubble.destroy(); g.orderBubble = null; }
-    if (g.patienceBar) { g.patienceBar.destroy(); g.patienceFill.destroy(); }
+    // A pop-up over the guest, not a hint: runners and the bartender finish
+    // visits constantly, and routing those through hint() used to stomp on
+    // whatever the player had just been told.
+    this.popText(g.sprite.x, g.sprite.y - 70, `+${tip}`, '#ffe9a8');
+    this.clearGuestUI(g);
     // Swap back to idle sprite (48×48) for walking out.
     g.sprite.setTexture(g.idleKey, IDLE_FRAME_DOWN);
     g.sprite.setOrigin(0.5, CHAR_ORIGIN_Y);
@@ -1692,8 +2018,9 @@ export class GameScene extends Phaser.Scene {
     // still queueing has to be pulled out of the waiting line.
     const wasWaiting = g.state === 'waiting' || g.state === 'walking_to_wait';
     g.state = 'angry';
-    if (g.orderBubble) { g.orderBubble.destroy(); g.orderBubble = null; }
-    if (g.patienceBar) { g.patienceBar.destroy(); g.patienceFill.destroy(); g.patienceBar = null; g.patienceFill = null; }
+    this.clearGuestUI(g);
+    this.popText(g.sprite.x, g.sprite.y - 70, '-5  left angry', '#ff8a8a');
+    this.cameras.main.shake(120, 0.002);
     if (wasWaiting && g.group) {
       const i = g.group.indexOf(g);
       if (i >= 0) g.group.splice(i, 1);
@@ -1723,18 +2050,174 @@ export class GameScene extends Phaser.Scene {
   }
 
   endShift() {
+    if (!this.shiftActive) return;
     this.shiftActive = false;
-    this.hint(`Shift over! Served ${this.served}, angry ${this.angry}, score ${this.score}. Tap \u2261 or press ESC for menu.`);
-    for (const g of this.guests) {
-      if (g.patienceBar) { g.patienceBar.destroy(); g.patienceFill.destroy(); }
-      if (g.orderBubble) g.orderBubble.destroy();
-    }
+    for (const g of this.guests) this.clearGuestUI(g);
     this.waitingGroups = [];
     this.barWaitingGroups = [];
+    this.waiter.anims.stop();
+    this.waiter.setTexture('waiter_idle', IDLE_FRAMES[this.waiter.facing] ?? IDLE_FRAME_DOWN);
+    this.targetGfx?.clear();
+    this.targetLabel?.setVisible(false);
+    this.arrowGfx?.clear();
+    this.arrowTexts?.forEach(t => t.setVisible(false));
+    this.hintText.setText('').setVisible(false);
+    this.updateHUD();
+    this.showResults();
   }
 
+  /**
+   * End-of-shift card. Used to be a hint line — which hint() then wiped
+   * after three seconds, leaving a frozen restaurant and no way to play
+   * again short of reloading the page.
+   */
+  showResults() {
+    const w = this.scale.width, h = this.scale.height;
+    let best = 0;
+    try { best = Number(localStorage.getItem(BEST_KEY)) || 0; } catch { /* private mode */ }
+    const isBest = this.score > best;
+    if (isBest) { try { localStorage.setItem(BEST_KEY, String(this.score)); } catch { /* ignore */ } }
+
+    const pw = Math.min(360, w - 32), ph = 250;
+    const cx = w / 2, cy = h / 2;
+    const objs = [];
+    objs.push(this.add.rectangle(0, 0, w, h, 0x0b0b10, 0.6).setOrigin(0).setDepth(3000).setInteractive());
+    objs.push(this.add.rectangle(cx, cy, pw, ph, 0x2b2b39, 1).setStrokeStyle(2, 0xffe9a8).setDepth(3001));
+    const txt = (y, str, size, color, bold) => objs.push(this.add.text(cx, cy + y, str, {
+      fontFamily: 'system-ui', fontSize: `${size}px`, color, fontStyle: bold ? 'bold' : 'normal', align: 'center'
+    }).setOrigin(0.5).setDepth(3002));
+    txt(-95, 'Shift over!', 24, '#ffe9a8', true);
+    txt(-55, `Score ${this.score}`, 30, '#ffffff', true);
+    txt(-20, isBest ? 'New best!' : `Best ${best}`, 14, isBest ? '#9aff9a' : '#8fb6ff', isBest);
+    txt(12, `Served ${this.served}   ·   Left angry ${this.angry}`, 15, '#e6e6f0');
+    const btn = (x, label, cb) => {
+      const bg = this.add.rectangle(x, cy + 75, 140, 44, 0x3a3a4d, 1).setStrokeStyle(2, 0x8fb6ff)
+        .setDepth(3002).setInteractive({ useHandCursor: true });
+      const t = this.add.text(x, cy + 75, label, { fontFamily: 'system-ui', fontSize: '16px', color: '#e6e6f0', fontStyle: 'bold' })
+        .setOrigin(0.5).setDepth(3003);
+      bg.on('pointerover', () => bg.setFillStyle(0x4a4a5e));
+      bg.on('pointerout', () => bg.setFillStyle(0x3a3a4d));
+      bg.on('pointerup', cb);
+      objs.push(bg, t);
+    };
+    btn(cx - 76, 'Play again', () => this.scene.restart());
+    btn(cx + 76, 'Menu', () => this.scene.start('Menu'));
+    if (!this._touchUI) txt(112, 'Enter / Space to play again · Esc for menu', 12, '#6b6b7a');
+    this.uiOnly(objs);
+    // Controls stay live under the card otherwise; hide them.
+    this.mobileControls?.setVisible(false);
+  }
+
+  /**
+   * One timer for the hint line. Each hint used to schedule its own 3 s
+   * clear, so an older hint's timer would wipe a newer message early.
+   */
   hint(msg) {
-    this.hintText.setText(msg);
-    this.time.delayedCall(3000, () => { if (this.hintText) this.hintText.setText(''); });
+    this.hintText.setText(msg).setVisible(!!msg);
+    this._hintTimer?.remove(false);
+    this._hintTimer = this.time.delayedCall(3000, () => { if (this.hintText?.active) this.hintText.setText('').setVisible(false); });
+  }
+
+  /** Floating "+12" style text that drifts up and fades (world space). */
+  popText(x, y, str, color = '#ffe9a8') {
+    const t = this.add.text(x, y, str, {
+      fontFamily: 'system-ui', fontSize: '14px', fontStyle: 'bold', color,
+      stroke: '#1b1b22', strokeThickness: 3
+    }).setOrigin(0.5).setDepth(80);
+    this.worldOnly(t);
+    this.tweens.add({ targets: t, y: y - 34, alpha: 0, duration: 1100, ease: 'Cubic.easeOut', onComplete: () => t.destroy() });
+  }
+
+  /** Destroys a guest's bar/bubble/attention marker (all optional). */
+  clearGuestUI(g) {
+    if (g.orderBubble) { g.orderBubble.destroy(); g.orderBubble = null; }
+    if (g.patienceBar) { g.patienceBar.destroy(); g.patienceFill.destroy(); g.patienceBar = null; g.patienceFill = null; }
+    if (g.attn) { g.attn.destroy(); g.attn = null; }
+  }
+
+  /** Does this dine-in guest need the waiter to come take an order? */
+  needsOrder(g) {
+    return !g.table?.isBar && (g.state === 'seated' || g.state === 'drink_served');
+  }
+
+  /**
+   * "!" over every dine-in guest waiting for the waiter to take an order.
+   * Before this, a seated guest looked exactly the same whether they'd been
+   * served or not — you had to remember which tables you'd visited.
+   */
+  updateAttention() {
+    for (const g of this.guests) {
+      const need = this.needsOrder(g);
+      if (need && !g.attn) {
+        const c = this.add.container(g.sprite.x, g.sprite.y - 92).setDepth(61);
+        const dot = this.add.circle(0, 0, 9, 0xffd24a).setStrokeStyle(2, 0x1b1b22);
+        const mark = this.add.text(0, 0, '!', { fontFamily: 'system-ui', fontSize: '13px', fontStyle: 'bold', color: '#1b1b22' }).setOrigin(0.5);
+        c.add([dot, mark]);
+        this.worldOnly(c, dot, mark);
+        this.tweens.add({ targets: c, scale: 1.18, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        g.attn = c;
+      } else if (!need && g.attn) {
+        g.attn.destroy(); g.attn = null;
+      }
+    }
+  }
+
+  /** Pool of edge-of-screen arrows pointing at off-screen jobs. */
+  setupOffscreenArrows() {
+    this.arrowGfx = this.add.graphics().setDepth(1500);
+    this.arrowTexts = [];
+    for (let i = 0; i < 10; i++) {
+      this.arrowTexts.push(this.add.text(0, 0, '', {
+        fontFamily: 'system-ui', fontSize: '12px', fontStyle: 'bold', color: '#1b1b22'
+      }).setOrigin(0.5).setDepth(1501).setVisible(false));
+    }
+    this.uiOnly(this.arrowGfx, this.arrowTexts);
+  }
+
+  /**
+   * Jobs the camera can't see — a table that wants to order, food or drinks
+   * waiting at the pass — get an arrow on the screen edge pointing at them.
+   */
+  updateOffscreenArrows() {
+    const g = this.arrowGfx;
+    g.clear();
+    const jobs = [];
+    const tablesSeen = new Set();
+    for (const guest of this.guests) {
+      if (!this.needsOrder(guest) || tablesSeen.has(guest.table)) continue;
+      tablesSeen.add(guest.table);
+      const c = this.tableCenter(guest.table);
+      jobs.push({ x: c.x * TILE + TILE / 2, y: c.y * TILE + TILE / 2, color: 0xffd24a, label: '!' });
+    }
+    const k = this.plan.kitchen, b = this.plan.bar;
+    if (k && this.readyFood.length) jobs.push({ x: k.x * TILE + TILE / 2, y: k.y * TILE + TILE / 2, color: 0xffcf9e, label: String(this.readyFood.length) });
+    if (b && this.readyDrinks.length) jobs.push({ x: b.x * TILE + TILE / 2, y: b.y * TILE + TILE / 2, color: 0xa8e6ff, label: String(this.readyDrinks.length) });
+
+    const cam = this.cameras.main, view = cam.worldView;
+    const sw = this.scale.width, sh = this.scale.height;
+    const top = this.hudBarHeight() * 2 + 18, m = 18;
+    const scx = sw / 2, scy = (top + sh) / 2;
+    let used = 0;
+    for (const j of jobs) {
+      if (used >= this.arrowTexts.length) break;
+      const sx = (j.x - view.x) * cam.zoom, sy = (j.y - view.y) * cam.zoom;
+      if (sx > m && sx < sw - m && sy > top && sy < sh - m) continue;   // on screen
+      // Walk from screen centre toward the job; stop at the inset edge.
+      const dx = sx - scx, dy = sy - scy;
+      const tx = dx ? ((dx > 0 ? sw - m : m) - scx) / dx : Infinity;
+      const ty = dy ? ((dy > 0 ? sh - m : top) - scy) / dy : Infinity;
+      const t = Math.min(tx, ty);
+      const ex = scx + dx * t, ey = scy + dy * t;
+      const ang = Math.atan2(dy, dx);
+      g.fillStyle(j.color, 0.95).lineStyle(2, 0x1b1b22, 1);
+      g.fillCircle(ex, ey, 11).strokeCircle(ex, ey, 11);
+      const tip = { x: ex + Math.cos(ang) * 19, y: ey + Math.sin(ang) * 19 };
+      const l = { x: ex + Math.cos(ang + 2.5) * 11, y: ey + Math.sin(ang + 2.5) * 11 };
+      const r = { x: ex + Math.cos(ang - 2.5) * 11, y: ey + Math.sin(ang - 2.5) * 11 };
+      g.fillTriangle(tip.x, tip.y, l.x, l.y, r.x, r.y);
+      this.arrowTexts[used].setPosition(ex, ey).setText(j.label).setVisible(true);
+      used++;
+    }
+    for (let i = used; i < this.arrowTexts.length; i++) this.arrowTexts[i].setVisible(false);
   }
 }
