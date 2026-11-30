@@ -1,5 +1,5 @@
 import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
-import { SHEETS, CHARACTER_SHEETS, WAITER_SHEETS, SIT_SHEETS, SIT_GEOM, RUN_FRAMES } from '../data/catalog.js';
+import { SHEETS, CHARACTER_SHEETS, WAITER_SHEETS, SIT_SHEETS, SIT_FRONT_SHEETS, SIT_GEOM, RUN_FRAMES } from '../data/catalog.js';
 import { Storage } from '../core/Storage.js';
 import { DEFAULT_GUESTS, DEFAULT_NPCS } from '../data/defaults.js';
 import { collectLayerFiles } from '../core/AppearanceCompositor.js';
@@ -48,6 +48,8 @@ export class BootScene extends Phaser.Scene {
     for (const w of WAITER_SHEETS) this.load.spritesheet(w.key, w.path, { frameWidth: w.frameW, frameHeight: w.frameH });
     // Sit sheets are sliced manually in create() — load as plain images.
     for (const s of SIT_SHEETS) this.load.image(s.key, s.path);
+    // Front-facing sits are on a plain grid (guests seated above a table).
+    for (const s of SIT_FRONT_SHEETS) this.load.spritesheet(s.key, s.path, { frameWidth: s.frameW, frameHeight: s.frameH });
 
     // Generator layer files for any custom-appearance guests already in the roster.
     for (const f of collectLayerFiles(currentRosterAppearances())) this.load.image(f.key, f.path);

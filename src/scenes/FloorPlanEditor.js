@@ -1,5 +1,5 @@
 import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
-import { TILE, SHEETS, STATION_KEYS, tableSeats, CHAIRS, CHAIR_DROP, STOOL_DROP } from '../data/catalog.js';
+import { TILE, SHEETS, STATION_KEYS, tableSeats, SEAT_FACING, SEAT_MODES, SEAT_MODE_LABELS, chairPieces, TABLE_STYLES, tableTiles } from '../data/catalog.js';
 import { Storage } from '../core/Storage.js';
 import { Palette } from '../core/Palette.js';
 import { DEFAULT_FLOOR_PLAN, DEFAULT_COMPONENTS } from '../data/defaults.js';
@@ -82,7 +82,8 @@ export class FloorPlanEditorScene extends Phaser.Scene {
     // When true (default), new tables get chairs on their left and right
     // only, so seated guests face the table — the pack has no front/back
     // sit pose. Off = the whole ring around the table, as before.
-    this.tableSides = true;
+    this.tableSeatMode = 'sides';
+    this.tableStyle = 'light';
     // Which station key the Station tool stamps; index into STATION_KEYS.
     this.stationKeyIdx = 0;
     // Benches are a newer feature — older saved plans do not have the array.
@@ -523,9 +524,12 @@ export class FloorPlanEditorScene extends Phaser.Scene {
     this.barTableBtn = this.makeStripBtn(container, x2, 0, 62, h, 'Bar Tbl', () => this.toggleTableIsBar());
     this.refreshBarTableBtn();
     x2 += 62 + 8;
-    this.sidesBtn = this.makeStripBtn(container, x2, 0, 74, h, 'Side seats', () => this.toggleTableSides(), 11);
+    this.sidesBtn = this.makeStripBtn(container, x2, 0, 92, h, '', () => this.toggleTableSides(), 11);
     this.refreshSidesBtn();
-    x2 += 74 + 12;
+    x2 += 92 + 8;
+    this.styleBtn = this.makeStripBtn(container, x2, 0, 104, h, '', () => this.cycleTableStyle(), 11);
+    this.refreshStyleBtn();
+    x2 += 104 + 12;
 
     addLabel('Station');
     x2 += 46;
@@ -600,20 +604,39 @@ export class FloorPlanEditorScene extends Phaser.Scene {
     this.setStatus(this.tableIsBar ? 'placing bar tables' : 'placing regular tables');
   }
 
-  /** Toggles side-only seating (chairs left + right) for new tables. */
+  /** Cycles which sides new tables seat guests on: sides → ends → all round. */
   toggleTableSides() {
-    this.tableSides = !this.tableSides;
+    const i = SEAT_MODES.indexOf(this.tableSeatMode);
+    this.tableSeatMode = SEAT_MODES[(i + 1) % SEAT_MODES.length];
     this.refreshSidesBtn();
     this.setTool('table');
-    this.setStatus(this.tableSides
-      ? 'new tables: chairs on the long sides (guests face the table)'
-      : 'new tables: seats all the way round');
+    this.setStatus({
+      sides: 'new tables: chairs left and right',
+      ends: 'new tables: chairs above and below',
+      all: 'new tables: chairs all the way round',
+    }[this.tableSeatMode]);
+  }
+
+  /** Cycles the look new tables are painted with (wood finishes, cloths). */
+  cycleTableStyle() {
+    const keys = Object.keys(TABLE_STYLES);
+    this.tableStyle = keys[(keys.indexOf(this.tableStyle) + 1) % keys.length];
+    this.refreshStyleBtn();
+    this.setTool('table');
+    this.setStatus(`new tables: ${TABLE_STYLES[this.tableStyle].label}` +
+      '');
+  }
+
+  refreshStyleBtn() {
+    if (!this.styleBtn) return;
+    this.styleBtn.txt.setText(TABLE_STYLES[this.tableStyle]?.label || 'Style');
   }
 
   refreshSidesBtn() {
     if (!this.sidesBtn) return;
-    this.sidesBtn.bg.setFillStyle(this.tableSides ? 0x2b4a3a : 0x2b2b39);
-    this.sidesBtn.txt.setColor(this.tableSides ? '#9aff9a' : '#e6e6f0');
+    this.sidesBtn.txt.setText(`Seats: ${SEAT_MODE_LABELS[this.tableSeatMode]}`);
+    this.sidesBtn.bg.setFillStyle(0x2b4a3a);
+    this.sidesBtn.txt.setColor('#9aff9a');
   }
 
   refreshBarTableBtn() {
@@ -1356,10 +1379,26 @@ export class FloorPlanEditorScene extends Phaser.Scene {
         }
       }
     }
-    const table = { x, y, w, h, isBar: this.tableIsBar, seats: this.tableSides ? 'sides' : 'all' };
+    const table = { x, y, w, h, isBar: this.tableIsBar, seats: this.tableSeatMode };
     this.plan.tables.push(table);
-    for (let dy = 0; dy < h; dy++) {
-      for (let dx = 0; dx < w; dx++) this.autoPaintMarker('table', x + dx, y + dy);
+    // Paint the table in the chosen style — top, middle rows and the legs
+    // (or cloth fringe) in the tile below, where that tile is free floor.
+    // Sizes a style has no pieces for fall back to the plain marker tile.
+    const pieces = tableTiles(this.tableStyle, w, h);
+    if (pieces && this.textures.exists(pieces[0].sheet)) {
+      for (const p of pieces) {
+        const tx = x + p.dx, ty = y + p.dy;
+        if (ty >= this.rows) continue;
+        const i = ty * this.cols + tx;
+        if (!p.solid && (this.plan.solids[i] || this.plan.objects[i])) continue;
+        this.plan.objects[i] = { s: p.sheet, f: p.frame };
+        if (p.solid) this.plan.solids[i] = true;
+        this.renderCell(tx, ty);
+      }
+    } else {
+      for (let dy = 0; dy < h; dy++) {
+        for (let dx = 0; dx < w; dx++) this.autoPaintMarker('table', x + dx, y + dy);
+      }
     }
     this.renderTableCells(table);
     this.setStatus(`placed ${w}x${h}${this.tableIsBar ? ' bar' : ''} table (${this.seatCountFor(table)} seats)`);
@@ -1388,24 +1427,19 @@ export class FloorPlanEditorScene extends Phaser.Scene {
   renderChairs() {
     if (!this.chairLayer) return;
     this.chairLayer.removeAll(true);
+    const front = [];
     for (const t of this.plan.tables || []) {
-      if (!t.seats || t.seats === 'all' || t.chair === 'none') continue;
-      const set = CHAIRS[t.chair] || CHAIRS.chair;
-      if (!this.textures.exists(set.sheet)) continue;
+      if (t.chair === 'none') continue;
       for (const seat of this.seatsFor(t)) {
-        const [top, bottom] = set[seat.side === 'left' ? 'right' : 'left'];
-        const cx = seat.x * TILE + TILE / 2;
-        if (top == null) {
-          this.chairLayer.add(this.add.image(cx, seat.y * TILE + TILE + STOOL_DROP, set.sheet, bottom).setOrigin(0.5, 1));
-          continue;
+        for (const p of chairPieces(seat.x, seat.y, SEAT_FACING[seat.side], t.chair || 'chair')) {
+          if (!this.textures.exists(p.sheet)) continue;
+          const img = this.add.image(p.x, p.y, p.sheet, p.frame).setOrigin(0.5, 1);
+          if (p.front) front.push(img); else this.chairLayer.add(img);
         }
-        const by = seat.y * TILE + TILE + CHAIR_DROP;
-        this.chairLayer.add([
-          this.add.image(cx, by - TILE, set.sheet, top).setOrigin(0.5, 1),
-          this.add.image(cx, by, set.sheet, bottom).setOrigin(0.5, 1)
-        ]);
       }
     }
+    // Chair backs seen from behind go last, over the seats of the chairs.
+    if (front.length) this.chairLayer.add(front);
     this.chairLayer.setVisible(this.layers.objects);
   }
 
@@ -1532,7 +1566,7 @@ export class FloorPlanEditorScene extends Phaser.Scene {
       'Spawn/Kitchen/Bar/Door/Host/Bench/Table/Station/Dish/Runner: places marker AND auto-paints the tile.',
       'Host = host stand (the host NPC seats parties). Bench = waiting-area seat.',
       'Bar = bartender station/drink pickup (like Kitchen, but for drinks).',
-      'Table 1x1/2x1/1x2/2x2 sets the footprint. Side seats (on by default) puts chairs on the left and right only, so guests face the table; off = seats all round.',
+      'Table 1x1/2x1/1x2/2x2 sets the footprint. Seats picks where the chairs go (Sides / Ends / All round); the style button paints the table (wood finishes, tablecloths).',
       'Bar Tbl toggles whether new tables are flagged isBar (bar seating pool).',
       'Station places a cook post; the Station picker (Grill/Fry/Saute/Salad/Dsrt) chooses which.',
       'Dish = bussing drop-off point. Runner = a food-runner post (click again to remove).',

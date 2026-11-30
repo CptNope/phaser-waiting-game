@@ -42,18 +42,23 @@ On touch: drag on the left half to steer (analog), tap anywhere to act.
   files), pixelfx sparkles, coin bursts and confetti, steam off the stoves.
 - **First-shift tutorial**, pause menu with volume settings.
 - **The Corner Bistro** — the default restaurant is laid out like a real one:
-  a two-row kitchen line (stoves over ovens, sinks, fridges, a prep island)
-  behind a pass window, a bar with stools and a back bar, a dining room of
-  2-, 4- and 6-tops with chairs on the long sides so every guest faces their
-  table, and a lobby with a host podium and waiting chairs.
+  a two-row kitchen line (grill, deep fryer, sauté range, sinks, fridges, a
+  prep island) behind a pass window, a bar with beer taps, stools and
+  liquor shelves, a dining room of 8-tops and 4-tops in wood and tablecloths
+  with guests seated on every side, all facing their table, and a lobby
+  with a host podium and waiting chairs.
+- **A full drinks list** — coffee, tea, cola, lemonade, orange juice,
+  milkshake, draft beer, red and white wine, martini, whiskey and sparkling
+  water, each with its own icon.
 - **Game scene** — BFS-pathfinding guests, patience timers, order bubbles,
   scoring. Free 8-way movement, an outlined target + prompt for every action,
   "!" over tables waiting to order, edge arrows to off-screen jobs, floating
   tips, and an end-of-shift card with a best score. Plays on the default floor plan with the default roster out of the box.
 - **Floor Plan Editor** — paint tiles, place tables and a spawn point, resize the
-  grid, toggle layers. New tables seat guests on their long sides by default (the pack has
-  no front/back sitting pose) and the editor previews their chairs. **Default**
-  (tap twice) goes back to the built-in restaurant. Browse all 31 indexed sprite sheets; non-preloaded sheets
+  grid, toggle layers. New tables get a style (four wood finishes, four
+  tablecloths) and a seating mode (sides, ends or all round), and the editor
+  previews their chairs. **Default**
+  (tap twice) goes back to the built-in restaurant. Browse all 32 indexed sprite sheets; non-preloaded sheets
   load on demand. On narrow/mobile screens the toolbar's tool and layer/size/
   station rows become horizontally scrollable strips instead of shrinking
   illegibly, and a Palette/Grid tab gives the tile grid the full screen width.
@@ -127,7 +132,9 @@ src/
   core/                 Storage, Palette, AppearanceCompositor, ComponentSprites
 tools/
   index_assets.py       Asset index + docs generator
+  build_extras.py       Draws the extras sheet (fryer, bar props, drink icons, tablecloths)
 docs/
+  ART_SPEC.md           Prompts + layout for regenerating all the art
   ASSETS.md             Generated overview of every sheet
   assets/<key>.md       Generated per-sheet listings
 game-assets/
