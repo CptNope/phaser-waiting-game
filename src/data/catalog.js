@@ -20,11 +20,14 @@ export const STATION_KEYS = [
 export const SHEETS = [
   { key: 'generic',     path: 'game-assets/tiles/1_Generic_48x48.png',           frameW: 48, frameH: 48 },
   { key: 'kitchen',     path: 'game-assets/tiles/12_Kitchen_48x48.png',          frameW: 48, frameH: 48 },
-  { key: 'room',        path: 'game-assets/tiles/Room_Builder_48x48.png',         frameW: 48, frameH: 48 },
+  // The all-in-one builder sheet (~490 KB, half the boot download) only
+  // repeats the floors/walls/3d/borders sheets; nothing in the default
+  // restaurant uses it. Loaded on demand (editors, ensurePlanSheets) instead.
+  { key: 'room',        path: 'game-assets/tiles/Room_Builder_48x48.png',         frameW: 48, frameH: 48, preload: false },
   { key: 'room_floors', path: 'game-assets/tiles/Room_Builder_Floors_48x48.png',  frameW: 48, frameH: 48 },
   { key: 'room_walls',  path: 'game-assets/tiles/Room_Builder_Walls_48x48.png',   frameW: 48, frameH: 48 },
   { key: 'room_3d',     path: 'game-assets/tiles/Room_Builder_3d_walls_48x48.png',frameW: 48, frameH: 48 },
-  { key: 'room_borders',path: 'game-assets/tiles/Room_Builder_borders_48x48.png', frameW: 48, frameH: 48 },
+  { key: 'room_borders',path: 'game-assets/tiles/Room_Builder_borders_48x48.png', frameW: 48, frameH: 48, preload: false },
   { key: 'ui',          path: 'game-assets/ui/UI_48x48.png',                      frameW: 48, frameH: 48 }
 ];
 
@@ -70,7 +73,11 @@ export const IDLE_FRAME_DOWN = 3;
 
 // Sit frames registered by Boot: 0-5 = LEFT poses, 6-11 = RIGHT poses.
 // Only side views exist, so up/down map to a side pose.
-export const SIT_FRAMES = { left: 0, right: 6 };
+// NOTE the direction: the first six sit cells (x = 18 + 96i) face RIGHT and
+// the second six face LEFT — checked pixel by pixel on both the legacy sheets
+// and the character-generator bodies. This used to be the other way round,
+// which sat every guest with their back to the table.
+export const SIT_FRAMES = { right: 0, left: 6 };
 
 // Run sheet: 24 frames of 48×96. 4 directions × 6 frames.
 // Cols 0-5=RIGHT, 6-11=UP, 12-17=LEFT, 18-23=DOWN.
@@ -89,3 +96,47 @@ export function charKeys(name) {
 
 // Menu items now live in game-assets/default-menu.json (+ any user save under
 // Storage's menu key) — see src/data/menu.js and the Menu Editor scene.
+
+// ---------------------------------------------------------------------------
+// Seating (shared by Game.js and the Floor Plan Editor)
+//
+// A table's `seats` option picks which sides get chairs: 'sides' (left and
+// right), 'left', 'right', or 'all' (the whole ring around it). 'all' is the
+// default so plans saved before this option keep their capacity. Side
+// seating is what lets every guest face their table: the character sheets
+// only have side-view sit poses.
+export const SEAT_MODES = ['sides', 'all'];
+
+/**
+ * Seat tiles for table `t` as [{ x, y, side }], side being which side of the
+ * table the seat is on ('left' | 'right' | 'top' | 'bottom').
+ * `blocked(x, y)` says whether a tile can't hold a seat (solid, another table).
+ */
+export function tableSeats(t, cols, rows, blocked) {
+  const w = t.w || 1, h = t.h || 1;
+  const mode = t.seats || 'all';
+  const out = [];
+  const push = (x, y, side) => {
+    if (x < 0 || y < 0 || x >= cols || y >= rows || blocked(x, y)) return;
+    out.push({ x, y, side });
+  };
+  if (mode === 'all') {
+    for (let dx = 0; dx < w; dx++) { push(t.x + dx, t.y - 1, 'top'); push(t.x + dx, t.y + h, 'bottom'); }
+  }
+  for (let dy = 0; dy < h; dy++) {
+    if (mode !== 'right') push(t.x - 1, t.y + dy, 'left');
+    if (mode !== 'left') push(t.x + w, t.y + dy, 'right');
+  }
+  return out;
+}
+
+// Chairs drawn at side seats, from the pack: [back (upper tile), seat (lower
+// tile)] per facing; a null back is a backless one-tile stool. The seat
+// surface is in the upper tile, so chairs are drawn CHAIR_DROP px low to sit
+// under a seated guest's hips, level with the tabletop.
+export const CHAIRS = {
+  chair: { sheet: 'kitchen', right: [182, 198], left: [213, 229] },
+  stool: { sheet: 'generic', right: [null, 195], left: [null, 195] },
+};
+export const CHAIR_DROP = 26;
+export const STOOL_DROP = 8;

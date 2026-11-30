@@ -1,5 +1,5 @@
 import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
-import { TILE, SHEETS, STATION_KEYS } from '../data/catalog.js';
+import { TILE, SHEETS, STATION_KEYS, tableSeats, CHAIRS, CHAIR_DROP, STOOL_DROP } from '../data/catalog.js';
 import { Storage } from '../core/Storage.js';
 import { Palette } from '../core/Palette.js';
 import { DEFAULT_FLOOR_PLAN, DEFAULT_COMPONENTS } from '../data/defaults.js';
@@ -79,6 +79,10 @@ export class FloorPlanEditorScene extends Phaser.Scene {
     this.tableSizeIdx = 0;
     // When true, newly placed tables are flagged isBar (bar counter/tables).
     this.tableIsBar = false;
+    // When true (default), new tables get chairs on their left and right
+    // only, so seated guests face the table — the pack has no front/back
+    // sit pose. Off = the whole ring around the table, as before.
+    this.tableSides = true;
     // Which station key the Station tool stamps; index into STATION_KEYS.
     this.stationKeyIdx = 0;
     // Benches are a newer feature — older saved plans do not have the array.
@@ -301,8 +305,8 @@ export class FloorPlanEditorScene extends Phaser.Scene {
 
   /** Wide: sheet selector + tools + actions share one row; layers/size/table/station share a second. */
   buildWideToolbarRows(layout) {
-    const actionW = 68, actionGap = 6;
-    const actionsW = actionW * 4 + actionGap * 3;
+    const actionW = 62, actionGap = 6;
+    const actionsW = actionW * 5 + actionGap * 4;
     const actionsX = Math.max(12, layout.width - 12 - actionsW);
     const toolsX = 200;
 
@@ -319,7 +323,8 @@ export class FloorPlanEditorScene extends Phaser.Scene {
   /** Narrow: sheet+actions, then the tools strip, then the row-2 strip each get a full-width row. */
   buildNarrowToolbarRows(layout) {
     this.buildSheetSelector(8, 8, true);
-    this.buildActions(layout.width - 8 - (50 * 4 + 4 * 3), 8, 50, 4);
+    const aw = Math.min(50, Math.floor((layout.width - 120 - 4 * 4) / 5));
+    this.buildActions(layout.width - 8 - (aw * 5 + 4 * 4), 8, aw, 4);
     this.buildToolsStrip(8, 40, layout.width - 16, 26);
     this.buildRow2Strip(8, 72, layout.width - 16, 26);
     this.statusText = this.add.text(12, 104, '', {
@@ -341,6 +346,7 @@ export class FloorPlanEditorScene extends Phaser.Scene {
       ['Menu', () => this.scene.start('Menu')],
       ['Import', () => this.importPlan()],
       ['Export', () => Storage.downloadJSON(this.plan, 'floor-plan.json')],
+      ['Default', () => this.loadDefaultPlan()],
       ['Save', () => this.save()]
     ];
     actions.forEach(([label, fn], i) => {
@@ -516,7 +522,10 @@ export class FloorPlanEditorScene extends Phaser.Scene {
 
     this.barTableBtn = this.makeStripBtn(container, x2, 0, 62, h, 'Bar Tbl', () => this.toggleTableIsBar());
     this.refreshBarTableBtn();
-    x2 += 62 + 12;
+    x2 += 62 + 8;
+    this.sidesBtn = this.makeStripBtn(container, x2, 0, 74, h, 'Side seats', () => this.toggleTableSides(), 11);
+    this.refreshSidesBtn();
+    x2 += 74 + 12;
 
     addLabel('Station');
     x2 += 46;
@@ -589,6 +598,22 @@ export class FloorPlanEditorScene extends Phaser.Scene {
     this.refreshBarTableBtn();
     this.setTool('table');
     this.setStatus(this.tableIsBar ? 'placing bar tables' : 'placing regular tables');
+  }
+
+  /** Toggles side-only seating (chairs left + right) for new tables. */
+  toggleTableSides() {
+    this.tableSides = !this.tableSides;
+    this.refreshSidesBtn();
+    this.setTool('table');
+    this.setStatus(this.tableSides
+      ? 'new tables: chairs on the long sides (guests face the table)'
+      : 'new tables: seats all the way round');
+  }
+
+  refreshSidesBtn() {
+    if (!this.sidesBtn) return;
+    this.sidesBtn.bg.setFillStyle(this.tableSides ? 0x2b4a3a : 0x2b2b39);
+    this.sidesBtn.txt.setColor(this.tableSides ? '#9aff9a' : '#e6e6f0');
   }
 
   refreshBarTableBtn() {
@@ -756,6 +781,7 @@ export class FloorPlanEditorScene extends Phaser.Scene {
         if (m.label) m.label.setVisible(this.layers.markers);
       }
     }
+    this.chairLayer?.setVisible(this.layers.objects);
   }
 
   // --------------------------------------------------------------- grid resize
@@ -948,6 +974,11 @@ export class FloorPlanEditorScene extends Phaser.Scene {
       }
     }
 
+    // Chairs at side seats (renderChairs) — drawn over the tiles but under
+    // the grid lines; non-interactive, so painting still hits the cells.
+    this.chairLayer = this.add.container(0, 0);
+    this.gridContainer.add(this.chairLayer);
+
     const gfx = this.add.graphics().lineStyle(1, 0x3a3a4d, 0.5);
     for (let x = 0; x <= this.cols; x++) gfx.lineBetween(x * TILE, 0, x * TILE, this.rows * TILE);
     for (let y = 0; y <= this.rows; y++) gfx.lineBetween(0, y * TILE, this.cols * TILE, y * TILE);
@@ -997,9 +1028,10 @@ export class FloorPlanEditorScene extends Phaser.Scene {
 
   /** Centers the grid in the viewport — used for the initial view and the Fit button. */
   centerGridView() {
-    const zoom = this.gridCam.zoom;
-    const viewW = this.gridViewW / zoom, viewH = this.gridViewH / zoom;
-    this.gridCam.setScroll((this.cols * TILE - viewW) / 2, (this.rows * TILE - viewH) / 2);
+    // centerOn() accounts for Phaser zooming about the viewport centre;
+    // setting scroll to (world - view) / 2 didn't, and parked the fitted
+    // grid half a viewport to the right.
+    this.gridCam.centerOn(this.cols * TILE / 2, this.rows * TILE / 2);
   }
 
   /** Keeps the current scroll valid after a zoom/pan — centers whichever axis has slack instead of pinning to (0,0). */
@@ -1007,12 +1039,19 @@ export class FloorPlanEditorScene extends Phaser.Scene {
     const zoom = this.gridCam.zoom;
     const viewW = this.gridViewW / zoom, viewH = this.gridViewH / zoom;
     const worldW = this.cols * TILE, worldH = this.rows * TILE;
-    const clampAxis = (view, world, current) => {
-      if (world <= view) return (world - view) / 2;
-      return Phaser.Math.Clamp(current, 0, world - view);
+    // Phaser zooms a camera about its centre, so the visible world's left
+    // edge is scrollX + (width - width/zoom)/2, not scrollX. Clamp that edge,
+    // then convert back — clamping scrollX directly pushed a fitted (zoomed
+    // out) grid about half a viewport to the right and clipped it.
+    const cam = this.gridCam;
+    const clampAxis = (view, world, scroll, size) => {
+      const off = (size - size / zoom) / 2;
+      const left = scroll + off;
+      const target = world <= view ? (world - view) / 2 : Phaser.Math.Clamp(left, 0, world - view);
+      return target - off;
     };
-    this.gridCam.scrollX = clampAxis(viewW, worldW, this.gridCam.scrollX);
-    this.gridCam.scrollY = clampAxis(viewH, worldH, this.gridCam.scrollY);
+    cam.scrollX = clampAxis(viewW, worldW, cam.scrollX, cam.width);
+    cam.scrollY = clampAxis(viewH, worldH, cam.scrollY, cam.height);
   }
 
   /** Zoom anchored at a screen point (so whatever's under the cursor/pinch-midpoint stays put), then re-clamped. */
@@ -1138,6 +1177,7 @@ export class FloorPlanEditorScene extends Phaser.Scene {
     for (let y = 0; y < this.rows; y++) {
       for (let x = 0; x < this.cols; x++) this.renderCell(x, y);
     }
+    this.renderChairs();
   }
 
   renderCell(x, y) {
@@ -1267,6 +1307,8 @@ export class FloorPlanEditorScene extends Phaser.Scene {
       this.plan.solids[i] = comp.solid;
     }
     this.renderCell(x, y);
+    // Painting or clearing a tile can open or close a seat beside a table.
+    if (['erase', 'solid', 'object', 'component'].includes(t)) this.renderChairs();
   }
 
   /** The station key (if any) whose position is (x,y). */
@@ -1314,7 +1356,7 @@ export class FloorPlanEditorScene extends Phaser.Scene {
         }
       }
     }
-    const table = { x, y, w, h, isBar: this.tableIsBar };
+    const table = { x, y, w, h, isBar: this.tableIsBar, seats: this.tableSides ? 'sides' : 'all' };
     this.plan.tables.push(table);
     for (let dy = 0; dy < h; dy++) {
       for (let dx = 0; dx < w; dx++) this.autoPaintMarker('table', x + dx, y + dy);
@@ -1328,21 +1370,43 @@ export class FloorPlanEditorScene extends Phaser.Scene {
     for (let dy = 0; dy < h; dy++) {
       for (let dx = 0; dx < w; dx++) this.renderCell(t.x + dx, t.y + dy);
     }
+    this.renderChairs();
   }
 
-  /** Seats a table would provide: walkable tiles orthogonally around it. */
-  seatCountFor(t) {
-    const w = t.w || 1, h = t.h || 1;
-    let n = 0;
-    const check = (x, y) => {
-      if (x < 0 || y < 0 || x >= this.cols || y >= this.rows) return;
-      if (this.plan.solids[y * this.cols + x]) return;
-      if (this.plan.tables.some(o => this.tableCovers(o, x, y))) return;
-      n++;
-    };
-    for (let dx = 0; dx < w; dx++) { check(t.x + dx, t.y - 1); check(t.x + dx, t.y + h); }
-    for (let dy = 0; dy < h; dy++) { check(t.x - 1, t.y + dy); check(t.x + w, t.y + dy); }
-    return n;
+  /** Seat tiles a table provides (same rules as the game — tableSeats()). */
+  seatsFor(t) {
+    return tableSeats(t, this.cols, this.rows, (x, y) =>
+      this.plan.solids[y * this.cols + x] || this.plan.tables.some(o => this.tableCovers(o, x, y)));
+  }
+
+  seatCountFor(t) { return this.seatsFor(t).length; }
+
+  /**
+   * Draw the chairs the game will draw at side seats, so the editor shows
+   * the room as it'll actually look. Cheap enough to redo on every change.
+   */
+  renderChairs() {
+    if (!this.chairLayer) return;
+    this.chairLayer.removeAll(true);
+    for (const t of this.plan.tables || []) {
+      if (!t.seats || t.seats === 'all' || t.chair === 'none') continue;
+      const set = CHAIRS[t.chair] || CHAIRS.chair;
+      if (!this.textures.exists(set.sheet)) continue;
+      for (const seat of this.seatsFor(t)) {
+        const [top, bottom] = set[seat.side === 'left' ? 'right' : 'left'];
+        const cx = seat.x * TILE + TILE / 2;
+        if (top == null) {
+          this.chairLayer.add(this.add.image(cx, seat.y * TILE + TILE + STOOL_DROP, set.sheet, bottom).setOrigin(0.5, 1));
+          continue;
+        }
+        const by = seat.y * TILE + TILE + CHAIR_DROP;
+        this.chairLayer.add([
+          this.add.image(cx, by - TILE, set.sheet, top).setOrigin(0.5, 1),
+          this.add.image(cx, by, set.sheet, bottom).setOrigin(0.5, 1)
+        ]);
+      }
+    }
+    this.chairLayer.setVisible(this.layers.objects);
   }
 
   /** Eyedropper: copy the tile at (x,y) into the palette selection. */
@@ -1468,7 +1532,7 @@ export class FloorPlanEditorScene extends Phaser.Scene {
       'Spawn/Kitchen/Bar/Door/Host/Bench/Table/Station/Dish/Runner: places marker AND auto-paints the tile.',
       'Host = host stand (the host NPC seats parties). Bench = waiting-area seat.',
       'Bar = bartender station/drink pickup (like Kitchen, but for drinks).',
-      'Table 1x1/2x1/1x2/2x2 sets the footprint; seats are the tiles around it.',
+      'Table 1x1/2x1/1x2/2x2 sets the footprint. Side seats (on by default) puts chairs on the left and right only, so guests face the table; off = seats all round.',
       'Bar Tbl toggles whether new tables are flagged isBar (bar seating pool).',
       'Station places a cook post; the Station picker (Grill/Fry/Saute/Salad/Dsrt) chooses which.',
       'Dish = bussing drop-off point. Runner = a food-runner post (click again to remove).',
@@ -1487,6 +1551,24 @@ export class FloorPlanEditorScene extends Phaser.Scene {
     this.plan.markerTiles = this.markerTiles;
     Storage.savePlan(this.plan);
     this.flash('Floor plan saved.');
+  }
+
+  /**
+   * Swap in the built-in restaurant. A saved plan always wins over the
+   * default, so without this there was no way back to it (or to see an
+   * updated default) short of clearing site data. Two taps, since it
+   * throws away the saved plan.
+   */
+  loadDefaultPlan() {
+    const now = this.time.now;
+    if (!this._defaultArmedAt || now - this._defaultArmedAt > 3000) {
+      this._defaultArmedAt = now;
+      this.flash('Tap Default again to replace your saved plan with the built-in restaurant.');
+      return;
+    }
+    this._defaultArmedAt = 0;
+    Storage.clearPlan();     // the game falls back to DEFAULT_FLOOR_PLAN
+    this.scene.restart();
   }
 
   async importPlan() {

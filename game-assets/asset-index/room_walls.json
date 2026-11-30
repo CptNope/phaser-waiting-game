@@ -7,7 +7,7 @@
    "col": 0,
    "row": 0,
    "fill": 1.0,
-   "name": "Wall (flat gray)",
+   "name": "Diamond wallpaper (upper, with cap)",
    "tags": [
     "wall"
    ],
@@ -386,7 +386,12 @@
   "87": {
    "col": 23,
    "row": 2,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "Deep red wall (upper, with cap)",
+   "tags": [
+    "wall"
+   ],
+   "solid": true
   },
   "88": {
    "col": 24,
@@ -516,7 +521,12 @@
   "119": {
    "col": 23,
    "row": 3,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "Deep red wall (lower, baseboard)",
+   "tags": [
+    "wall"
+   ],
+   "solid": true
   },
   "120": {
    "col": 24,
@@ -826,7 +836,12 @@
   "193": {
    "col": 1,
    "row": 6,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "Cream wall (upper, with cap)",
+   "tags": [
+    "wall"
+   ],
+   "solid": true
   },
   "194": {
    "col": 2,
@@ -976,7 +991,12 @@
   "225": {
    "col": 1,
    "row": 7,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "Cream wall (lower, baseboard)",
+   "tags": [
+    "wall"
+   ],
+   "solid": true
   },
   "226": {
    "col": 2,
@@ -2006,7 +2026,12 @@
   "471": {
    "col": 23,
    "row": 14,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "White tile wall (upper, with cap)",
+   "tags": [
+    "wall"
+   ],
+   "solid": true
   },
   "472": {
    "col": 24,
@@ -2136,7 +2161,12 @@
   "503": {
    "col": 23,
    "row": 15,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "White tile wall (lower, baseboard)",
+   "tags": [
+    "wall"
+   ],
+   "solid": true
   },
   "504": {
    "col": 24,

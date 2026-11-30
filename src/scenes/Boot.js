@@ -39,7 +39,11 @@ export class BootScene extends Phaser.Scene {
     });
     this.load.on('complete', () => txt.setText('Starting…'));
 
-    for (const s of SHEETS) this.load.spritesheet(s.key, s.path, { frameWidth: s.frameW, frameHeight: s.frameH });
+    // `preload: false` sheets are fetched on demand (ensureSheetTexture).
+    for (const s of SHEETS) {
+      if (s.preload === false) continue;
+      this.load.spritesheet(s.key, s.path, { frameWidth: s.frameW, frameHeight: s.frameH });
+    }
     for (const c of CHARACTER_SHEETS) this.load.spritesheet(c.key, c.path, { frameWidth: c.frameW, frameHeight: c.frameH });
     for (const w of WAITER_SHEETS) this.load.spritesheet(w.key, w.path, { frameWidth: w.frameW, frameHeight: w.frameH });
     // Sit sheets are sliced manually in create() — load as plain images.

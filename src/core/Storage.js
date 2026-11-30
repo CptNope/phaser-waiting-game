@@ -15,6 +15,10 @@ export const Storage = {
   savePlan(plan) {
     try { localStorage.setItem(KEY_PLAN, JSON.stringify(plan)); } catch {}
   },
+  /** Forget the saved plan, so the built-in default is used again. */
+  clearPlan() {
+    try { localStorage.removeItem(KEY_PLAN); } catch {}
+  },
   loadGuests() {
     try {
       const raw = localStorage.getItem(KEY_GUESTS);

@@ -256,7 +256,13 @@
   "55": {
    "col": 7,
    "row": 3,
-   "fill": 0.723
+   "fill": 0.723,
+   "name": "Side table",
+   "tags": [
+    "furniture",
+    "lobby"
+   ],
+   "solid": true
   },
   "57": {
    "col": 9,
@@ -871,12 +877,24 @@
   "187": {
    "col": 11,
    "row": 11,
-   "fill": 0.516
+   "fill": 0.516,
+   "name": "Door mat (left)",
+   "tags": [
+    "decor",
+    "lobby"
+   ],
+   "solid": false
   },
   "188": {
    "col": 12,
    "row": 11,
-   "fill": 0.516
+   "fill": 0.516,
+   "name": "Door mat (right)",
+   "tags": [
+    "decor",
+    "lobby"
+   ],
+   "solid": false
   },
   "189": {
    "col": 13,
@@ -911,7 +929,13 @@
   "195": {
    "col": 3,
    "row": 12,
-   "fill": 0.695
+   "fill": 0.695,
+   "name": "Round bar stool",
+   "tags": [
+    "seating",
+    "bar"
+   ],
+   "solid": false
   },
   "196": {
    "col": 4,
@@ -1916,7 +1940,12 @@
   "429": {
    "col": 13,
    "row": 26,
-   "fill": 0.434
+   "fill": 0.434,
+   "name": "Palm (top)",
+   "tags": [
+    "decor"
+   ],
+   "solid": true
   },
   "430": {
    "col": 14,
@@ -1991,7 +2020,12 @@
   "445": {
    "col": 13,
    "row": 27,
-   "fill": 0.215
+   "fill": 0.215,
+   "name": "Palm (pot)",
+   "tags": [
+    "decor"
+   ],
+   "solid": true
   },
   "446": {
    "col": 14,
@@ -2146,7 +2180,12 @@
   "478": {
    "col": 14,
    "row": 29,
-   "fill": 0.379
+   "fill": 0.379,
+   "name": "Potted plant (top)",
+   "tags": [
+    "decor"
+   ],
+   "solid": true
   },
   "479": {
    "col": 15,
@@ -2226,7 +2265,12 @@
   "494": {
    "col": 14,
    "row": 30,
-   "fill": 0.18
+   "fill": 0.18,
+   "name": "Potted plant (pot)",
+   "tags": [
+    "decor"
+   ],
+   "solid": true
   },
   "495": {
    "col": 15,
@@ -2396,7 +2440,12 @@
   "539": {
    "col": 11,
    "row": 33,
-   "fill": 0.938
+   "fill": 0.938,
+   "name": "Small table, light wood (1x1)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "540": {
    "col": 12,
@@ -2466,7 +2515,12 @@
   "553": {
    "col": 9,
    "row": 34,
-   "fill": 0.938
+   "fill": 0.938,
+   "name": "Dining table, light wood (top row)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "554": {
    "col": 10,
@@ -2476,7 +2530,12 @@
   "555": {
    "col": 11,
    "row": 34,
-   "fill": 0.375
+   "fill": 0.375,
+   "name": "Small table legs (tile below)",
+   "tags": [
+    "table"
+   ],
+   "solid": false
   },
   "556": {
    "col": 12,
@@ -2546,7 +2605,12 @@
   "569": {
    "col": 9,
    "row": 35,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "Dining table, light wood (middle \u2014 repeat for longer tables)",
+   "tags": [
+    "table"
+   ],
+   "solid": true
   },
   "570": {
    "col": 10,
@@ -2626,7 +2690,12 @@
   "585": {
    "col": 9,
    "row": 36,
-   "fill": 0.375
+   "fill": 0.375,
+   "name": "Dining table legs (tile below the table)",
+   "tags": [
+    "table"
+   ],
+   "solid": false
   },
   "586": {
    "col": 10,
@@ -4606,7 +4675,13 @@
   "1015": {
    "col": 7,
    "row": 63,
-   "fill": 0.438
+   "fill": 0.438,
+   "name": "Host podium (top)",
+   "tags": [
+    "furniture",
+    "lobby"
+   ],
+   "solid": true
   },
   "1016": {
    "col": 8,
@@ -4681,7 +4756,13 @@
   "1031": {
    "col": 7,
    "row": 64,
-   "fill": 0.578
+   "fill": 0.578,
+   "name": "Host podium (drawers)",
+   "tags": [
+    "furniture",
+    "lobby"
+   ],
+   "solid": true
   },
   "1032": {
    "col": 8,

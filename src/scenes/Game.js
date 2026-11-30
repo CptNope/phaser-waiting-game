@@ -1,5 +1,5 @@
 import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
-import { TILE, charKeys, IDLE_FRAMES, IDLE_FRAME_DOWN, SIT_FRAMES, RUN_FRAMES, STATION_KEYS } from '../data/catalog.js';
+import { TILE, charKeys, IDLE_FRAMES, IDLE_FRAME_DOWN, SIT_FRAMES, RUN_FRAMES, STATION_KEYS, tableSeats, CHAIRS, CHAIR_DROP, STOOL_DROP } from '../data/catalog.js';
 
 // All character sprites are 48×96 on a 48px grid. Origin Y=0.75 puts feet at tile bottom.
 const CHAR_ORIGIN_Y = 0.75;
@@ -62,6 +62,9 @@ const REACH = TILE * 1.6;
 // badges/bars/bubbles 50+), so whoever stands lower on screen draws in front.
 const charDepth = (y) => 10 + y / 1000;
 const BEST_KEY = 'waiting-game.best-score';
+// Two-tile chairs from the kitchen sheet: [back (upper tile), seat (lower)].
+// "right" faces east (back on the west side), "left" faces west.
+
 
 // Guest states that keep a patience bar ticking: everything from being
 // seated through the final food delivery, across both order stages.
@@ -269,8 +272,77 @@ export class GameScene extends Phaser.Scene {
           .setOrigin(0.5).setAlpha(0.85).setDepth(1)
       );
     }
+    this.drawWallEdges();
+    this.renderSeatChairs();
     // World objects render only on the main (zoomed/following) camera.
     this.worldOnly(this.floorTiles);
+  }
+
+  /**
+   * Wall tops in this pack are dark void outlined in light grey, not a fill
+   * tile. Any solid cell with no ground tile counts as wall top; draw the
+   * outline wherever it meets a floor. Wall faces (room_walls) have their
+   * own cap, so they're skipped.
+   */
+  drawWallEdges() {
+    const gfx = this.add.graphics().setDepth(1.5);
+    gfx.lineStyle(3, 0xd2d3dc, 1);
+    const isTop = (x, y) => x < 0 || y < 0 || x >= this.cols || y >= this.rows ||
+      (!this.plan.ground[this.idx(x, y)] && this.plan.solids[this.idx(x, y)]);
+    const isFloor = (x, y) => {
+      if (x < 0 || y < 0 || x >= this.cols || y >= this.rows) return false;
+      const cell = this.plan.ground[this.idx(x, y)];
+      return !!cell && cell.s !== 'room_walls';
+    };
+    for (let y = 0; y < this.rows; y++) {
+      for (let x = 0; x < this.cols; x++) {
+        if (!isTop(x, y)) continue;
+        const px = x * TILE, py = y * TILE;
+        if (isFloor(x, y + 1)) gfx.lineBetween(px, py + TILE - 1.5, px + TILE, py + TILE - 1.5);
+        if (isFloor(x, y - 1)) gfx.lineBetween(px, py + 1.5, px + TILE, py + 1.5);
+        if (isFloor(x - 1, y)) gfx.lineBetween(px + 1.5, py, px + 1.5, py + TILE);
+        if (isFloor(x + 1, y)) gfx.lineBetween(px + TILE - 1.5, py, px + TILE - 1.5, py + TILE);
+      }
+    }
+    this.floorTiles.push(gfx);
+  }
+
+  /**
+   * A chair at every side seat, turned toward its table, and at every
+   * waiting-bench spot, turned away from the bench. They're two tiles tall
+   * (the back rises into the tile above), so they're drawn as sprites with
+   * y-sorting rather than painted into the one-object-per-cell grid, where a
+   * chair's back would collide with the chair behind it.
+   */
+  renderSeatChairs() {
+    if (!this.textures.exists('kitchen')) return;
+    const add = (x, y, facing, style) => {
+      const set = CHAIRS[style] || CHAIRS.chair;
+      const [top, bottom] = set[facing];
+      if (!this.textures.exists(set.sheet)) return;
+      const cx = x * TILE + TILE / 2;
+      const d = charDepth(y * TILE + TILE / 2) - 0.0005;   // just behind whoever sits here
+      if (top == null) {
+        // Stool: one tile, seat roughly where a chair's seat would be.
+        this.floorTiles.push(this.add.image(cx, y * TILE + TILE + STOOL_DROP, set.sheet, bottom).setOrigin(0.5, 1).setDepth(d));
+        return;
+      }
+      const by = y * TILE + TILE + CHAIR_DROP;
+      this.floorTiles.push(
+        this.add.image(cx, by, set.sheet, bottom).setOrigin(0.5, 1).setDepth(d),
+        this.add.image(cx, by - TILE, set.sheet, top).setOrigin(0.5, 1).setDepth(d)
+      );
+    };
+    for (const t of this.plan.tables) {
+      if (!t.seats || t.seats === 'all' || t.chair === 'none') continue;
+      for (const seat of this.seatsForTable(t)) {
+        add(seat.x, seat.y, seat.side === 'left' ? 'right' : 'left', t.chair || 'chair');
+      }
+    }
+    for (const spot of this.waitingSpots()) {
+      if (!spot.bench || spot.bench.y !== spot.y) continue;
+      add(spot.x, spot.y, spot.bench.x < spot.x ? 'right' : 'left', 'chair');
+    }
   }
 
   spawnWaiter() {
@@ -290,6 +362,19 @@ export class GameScene extends Phaser.Scene {
       x: Phaser.Math.Clamp(Math.floor(sprite.x / TILE), 0, this.cols - 1),
       y: Phaser.Math.Clamp(Math.floor(sprite.y / TILE), 0, this.rows - 1)
     };
+  }
+
+  /**
+   * Which way someone standing at `post` should face to work: toward the
+   * solid tile next to them (their stove, counter, podium), preferring the
+   * one above — that's where the line usually is.
+   */
+  facingToward(post) {
+    const solid = (x, y) => x >= 0 && y >= 0 && x < this.cols && y < this.rows && this.solids[this.idx(x, y)];
+    if (solid(post.x, post.y - 1)) return 'up';
+    if (solid(post.x - 1, post.y)) return 'left';
+    if (solid(post.x + 1, post.y)) return 'right';
+    return 'down';
   }
 
   /** Looks up an NPC def in the current roster, falling back to the shipped default for that role. */
@@ -397,7 +482,7 @@ export class GameScene extends Phaser.Scene {
       const keys = resolveCharacterKeys(this, cookDef);
       const sprite = this.add.image(
         post.x * TILE + TILE / 2, post.y * TILE + TILE / 2,
-        keys.idle, IDLE_FRAME_DOWN
+        keys.idle, IDLE_FRAMES[this.facingToward(post)]
       ).setOrigin(0.5, CHAR_ORIGIN_Y).setDepth(10);
       this.worldOnly(sprite);
 
@@ -578,6 +663,26 @@ export class GameScene extends Phaser.Scene {
       if (cost < bestCost) { best = { x, y }; bestCost = cost; }
     }
     return best;
+  }
+
+  /**
+   * Walk a staff member to serve a seated guest. Across the table if that
+   * spot is free floor (that's how a bartender serves from behind the bar,
+   * or a server reaches a booth), otherwise the nearest free tile beside the
+   * guest — never onto the guest's own chair.
+   */
+  walkStaffToGuest(actor, g, onArrive) {
+    const t = g.table, seat = g.seat;
+    if (t && seat && (seat.side === 'left' || seat.side === 'right')) {
+      const ax = seat.side === 'left' ? t.x + (t.w || 1) : t.x - 1;
+      const ok = ax >= 0 && ax < this.cols && !this.solids[this.idx(ax, seat.y)] &&
+        !this.seatsForTable(t).some(s => s.x === ax && s.y === seat.y);
+      if (ok && this.findPath(this.tileOf(actor.sprite), { x: ax, y: seat.y })) {
+        this.walkActorTo(actor, ax, seat.y, onArrive);
+        return;
+      }
+    }
+    this.walkActorTo(actor, seat.x, seat.y, onArrive, 110, { approach: true });
   }
 
   /** Every NPC that can walk: guests plus the walking staff. */
@@ -1183,10 +1288,10 @@ export class GameScene extends Phaser.Scene {
         return;
       }
       runner.state = 'delivering';
-      this.walkActorTo(runner, g.seat.x, g.seat.y, () => {
+      this.walkStaffToGuest(runner, g, () => {
         if (g.state === 'ordered_food' && this.guests.includes(g)) this.finalizeGuestVisit(g);
         this.returnRunner(runner);
-      }, 110, { approach: true });
+      });
     });
   }
 
@@ -1277,7 +1382,8 @@ export class GameScene extends Phaser.Scene {
     g.state = 'waiting';
     if (spot.bench) {
       // Sitting on a bench: use the sit pose facing the bench.
-      g.sprite.setTexture(g.sitKey, SIT_FRAMES[spot.bench.x < spot.x ? 'left' : 'right']);
+      // The bench/side table is behind them, so they face away from it.
+      g.sprite.setTexture(g.sitKey, SIT_FRAMES[spot.bench.x < spot.x ? 'right' : 'left']);
       g.sprite.setOrigin(0.5, CHAR_ORIGIN_Y);
     } else {
       g.sprite.setTexture(g.idleKey, IDLE_FRAME_DOWN);
@@ -1460,7 +1566,7 @@ export class GameScene extends Phaser.Scene {
       (x.state === 'seated' || x.state === 'ordered_drink'));
     if (!g) return;
     b.state = 'serving';
-    this.walkActorTo(b, g.seat.x, g.seat.y, () => this.bartenderTakeOrder(g), 110, { approach: true });
+    this.walkStaffToGuest(b, g, () => this.bartenderTakeOrder(g));
   }
 
   bartenderTakeOrder(g) {
@@ -1487,10 +1593,10 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     b.state = 'delivering';
-    this.walkActorTo(b, g.seat.x, g.seat.y, () => {
+    this.walkStaffToGuest(b, g, () => {
       if (this.guests.includes(g) && g.state === 'ordered_drink') this.finalizeGuestVisit(g);
       this.returnBartender();
-    }, 110, { approach: true });
+    });
   }
 
   returnBartender() {
@@ -1504,6 +1610,8 @@ export class GameScene extends Phaser.Scene {
   // Sit sheets only have LEFT/RIGHT poses (side view), so map up/down to nearest side.
   // Multi-tile tables use their center so side seats still face inward.
   sitFacing(seat, table) {
+    if (seat.side === 'left') return 'right';    // west of the table: face east
+    if (seat.side === 'right') return 'left';
     const c = this.tableCenter(table);
     if (c.x < seat.x) return 'left';
     if (c.x > seat.x) return 'right';
@@ -1533,17 +1641,10 @@ export class GameScene extends Phaser.Scene {
    * the ring around the table minus its corners. A 1×1 table gives 4 seats,
    * 2×1 gives 6, 2×2 gives 8.
    */
+  /** Seat tiles for a table (see tableSeats() in catalog.js for the modes). */
   seatsForTable(t) {
-    const w = t.w || 1, h = t.h || 1;
-    const seats = [];
-    const push = (x, y) => {
-      if (x < 0 || y < 0 || x >= this.cols || y >= this.rows) return;
-      if (this.solids[this.idx(x, y)]) return;
-      seats.push({ x, y, table: t });
-    };
-    for (let dx = 0; dx < w; dx++) { push(t.x + dx, t.y - 1); push(t.x + dx, t.y + h); }
-    for (let dy = 0; dy < h; dy++) { push(t.x - 1, t.y + dy); push(t.x + w, t.y + dy); }
-    return seats;
+    return tableSeats(t, this.cols, this.rows, (x, y) => this.solids[this.idx(x, y)])
+      .map(s => ({ ...s, table: t }));
   }
 
   seatTaken(x, y) {
