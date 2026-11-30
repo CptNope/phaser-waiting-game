@@ -1,8 +1,7 @@
 # Phaser Waiting Game
 
 A browser-based waiting-tables simulation built with [Phaser 3](https://phaser.io),
-using the [Modern Interiors](https://limezu.itch.io/moderninteriors) pixel-art pack
-by limezu. It's a PWA — installable, works offline, no backend.
+with original pixel art. It's a PWA — installable, works offline, no backend.
 
 Seat guests, take orders, pick up food from the kitchen, deliver before patience
 runs out. Design your own floor plans and guest rosters in the in-app editors.
@@ -39,7 +38,7 @@ On touch: drag on the left half to steer (analog), tap anywhere to act.
   check; tips depend on how long they waited. Allergies matter: catch a
   risky order before it reaches the kitchen.
 - **Sound and effects** — synthesised sound effects and music (no audio
-  files), pixelfx sparkles, coin bursts and confetti, steam off the stoves.
+  files), pixel-art sparkles, coin bursts and confetti, steam off the stoves.
 - **First-shift tutorial**, pause menu with volume settings.
 - **The Corner Bistro** — the default restaurant is laid out like a real one:
   a two-row kitchen line (grill, deep fryer, sauté range, sinks, fridges, a
@@ -70,13 +69,13 @@ On touch: drag on the left half to steer (analog), tap anywhere to act.
   of hand-picking a frame and re-toggling Solid every time.
 - **Components** — define named, reusable tile/prop presets (a sprite plus
   attributes like collision) that the Floor Plan Editor's Component tool
-  paints with. Sprites come from any of the 31 pack sheets, or upload your
+  paints with. Sprites come from any original restaurant sheet, or upload your
   own image — custom art is stored as embedded image data, so it round-trips
   through Export/Import and survives a reload with no separate asset files.
 - **Guests & Staff Editor** — a Guests tab and a Staff tab share one
-  appearance picker: 20 named preset characters, or a custom look on the
+  appearance picker: 29 named guest and staff presets, or a custom look on the
   **Custom** tab (body/eyes/outfit/hairstyle/accessory, layered from the
-  pack's character generator sheets, plus a Kid toggle and a Randomize
+  original layered character sheets, plus a Kid toggle and a Randomize
   button). Guests also get patience, drink/food order, and allergies; Staff
   covers the host, bartender, five cooks, and two food runners — their
   appearance and name badge are editable, though the roster itself is fixed
@@ -94,57 +93,35 @@ On touch: drag on the left half to steer (analog), tap anywhere to act.
 
 ## Assets
 
-The game art is **Modern Interiors by limezu**
-(https://limezu.itch.io/moderninteriors). That pack is **not** included in this
-repository — please download it from the link above and unpack the
-`moderninteriors-win/` folder under `assets/` if you want to regenerate the
-curated subset or the asset index. The curated 48×48 tiles, character sheets,
-and UI sprites actually used by the game live in `game-assets/` and are
-committed here for convenience; they remain under limezu's license terms — see
-the pack's page for usage details.
+The shipped sprites, effects and app icons are original pixel art for this game.
+To rebuild them and the editor index from source, use Python with Pillow and Node.js:
 
-### Asset index
+    python tools/build_original_art.py
 
-The sprite sheets ship with no frame metadata, so `kitchen:44` is otherwise a
-magic number. `tools/index_assets.py` derives that metadata (frame occupancy,
-connected-component objects with footprints and dominant colors) and writes it
-to `game-assets/asset-index.json` plus per-sheet detail files. The editor and
-game fetch these on demand. Regenerate after adding sheets:
+See [the art spec](docs/ART_SPEC.md) for palette, poses, dimensions, and asset layout.
 
-```bash
-python tools/index_assets.py     # needs Pillow; ~90s for 31 sheets
-```
-
-Hand-written frame/object names go in `game-assets/asset-labels.json`; the
-script merges them in and never clobbers them. See `docs/ASSETS.md` for the
-generated overview.
+Saved plans and menus retain the frame IDs used by the built-in restaurant.
+If a design used other frames from the older themed palettes, replace those
+selections in the editors or reset to the current defaults. Embedded custom
+uploads stay with the save.
 
 ## Project layout
 
 ```
 index.html              PWA shell
 manifest.json           PWA manifest
-sw.js                   Service worker (cache-first)
-src/
-  main.js               Phaser config + scene registration + SW registration
-  scenes/               Boot, Menu, FloorPlanEditor, ComponentEditor, GuestEditor (Guests & Staff), MenuEditor, Game
-  data/                 catalog, defaults, assetIndex loader, characterGenerator, menu
-  core/                 Storage, Palette, AppearanceCompositor, ComponentSprites
+sw.js                   Offline cache
+src/                    Game, editor scenes, and data
 tools/
-  index_assets.py       Asset index + docs generator
-  build_extras.py       Draws the extras sheet (fryer, bar props, drink icons, tablecloths)
+  build_original_art.py Original art, texture atlas and editor index generator
 docs/
-  ART_SPEC.md           Prompts + layout for regenerating all the art
-  ASSETS.md             Generated overview of every sheet
-  assets/<key>.md       Generated per-sheet listings
+  ART_SPEC.md           Art direction and runtime asset layout
+  ASSETS.md             Editor palette guide
 game-assets/
-  tiles/                Core sheets + themes/ (on-demand)
-  characters/single/    20 named characters + waiter
-  characters/generator/ Layered body/eyes/outfit/hairstyle/accessory sheets (+ kids)
-  default-menu.json     Default menu items (editable, importable)
-  asset-index.json      Generated summary (~12 KB, always loaded)
-  asset-index/<key>.json  Generated per-sheet detail, fetched on demand
-  asset-labels.json     Hand-written names (merged in; never overwritten)
+  art/                  Original cast, layers, props, floors, walls, effects and icons
+  default-menu.json     Default menu items
+  asset-index.json      Editor sheet list
+  asset-index/          Editor frame names and occupancy
 ```
 
 ## Tech
@@ -155,9 +132,5 @@ game-assets/
 
 ## License
 
-Code is released under the **MIT License** — see [LICENSE](LICENSE).
-
-The art assets in `game-assets/` are from **Modern Interiors by limezu** and are
-**not** covered by the MIT license above; they remain under their own terms.
-Download the pack from https://limezu.itch.io/moderninteriors for full usage
-rights.
+The code and shipped original art are provided under the [MIT License](LICENSE).
+Older commits retain their historical assets and terms.

@@ -1,12 +1,9 @@
-// Runtime access to the generated asset index (see tools/index_assets.py).
+// Runtime access to the original art index (see tools/build_original_art.py).
 //
 // The index exists so sheets can be used without eyeballing the PNGs: it records
-// which frames are non-empty, and groups pixels into multi-tile objects with
-// footprints, colors and optional names from game-assets/asset-labels.json.
+// which frames are painted and the names shown in editor palettes.
 //
-// Only the ~11 KB summary is fetched up front. Per-sheet detail (frame
-// occupancy + object lists) and the sheet PNG itself are pulled on demand,
-// because the full detail is several megabytes across 31 sheets.
+// Per-sheet details load when an editor opens the palette.
 
 const SUMMARY_URL = 'game-assets/asset-index.json';
 

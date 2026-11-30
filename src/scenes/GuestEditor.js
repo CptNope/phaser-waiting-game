@@ -3,8 +3,8 @@ import { CHARACTERS, ALLERGENS, STATION_KEYS, charKeys, IDLE_FRAME_DOWN, IDLE_FR
 import { Storage } from '../core/Storage.js';
 import { DEFAULT_GUESTS, DEFAULT_NPCS } from '../data/defaults.js';
 import { loadMenuItems } from '../data/menu.js';
-import { CATEGORIES, LAYER_ORDER, randomAppearance, profileFor } from '../data/characterGenerator.js';
-import { bakeAppearanceTextures, ensureAppearanceTextures, preloadLayerFiles, registerLayerFrames, layerTexKey as layerKeyFor } from '../core/AppearanceCompositor.js';
+import { CATEGORIES, LAYER_ORDER, randomAppearance } from '../data/characterGenerator.js';
+import { bakeAppearanceTextures, ensureAppearanceTextures, preloadLayerFiles, registerLayerFrames, layerFrame, layerTexKey as layerKeyFor } from '../core/AppearanceCompositor.js';
 
 const SLOT_LABELS = { body: 'Body', eyes: 'Eyes', outfit: 'Outfit', hairstyle: 'Hairstyle', accessory: 'Accessory' };
 function defaultCustomAppearance(kid = false) {
@@ -408,8 +408,7 @@ export class GuestEditorScene extends Phaser.Scene {
     const manifest = kid ? CATEGORIES[category].kids : CATEGORIES[category].adult;
     const files = manifest.map(v => ({ key: layerKeyFor(v.path), path: v.path }));
     await preloadLayerFiles(this, files);
-    const profile = profileFor(kid);
-    for (const f of files) registerLayerFrames(this.textures.get(f.key), profile);
+    for (const v of manifest) registerLayerFrames(this.textures.get(layerKeyFor(v.path)), v.row);
     this.loadedCategoryKids[category].add(kid);
   }
 
@@ -456,8 +455,9 @@ export class GuestEditorScene extends Phaser.Scene {
       grid.add(bg);
       if (v.path) {
         const texKey = layerKeyFor(v.path);
-        if (this.textures.exists(texKey) && this.textures.get(texKey).has('gen_idle_down')) {
-          const img = this.add.image(cx + cellW / 2, cy + cellH - 14, texKey, 'gen_idle_down').setOrigin(0.5, 0.75).setDisplaySize(40, 80);
+        const frame = layerFrame(v.row, 'idle_down');
+        if (this.textures.exists(texKey) && this.textures.get(texKey).has(frame)) {
+          const img = this.add.image(cx + cellW / 2, cy + cellH - 14, texKey, frame).setOrigin(0.5, 0.75).setDisplaySize(40, 80);
           grid.add(img);
         }
       }

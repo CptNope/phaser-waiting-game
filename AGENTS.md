@@ -1,6 +1,6 @@
 # Waiting Game
 
-A Phaser 3 PWA waiting-tables sim using the Modern Interiors asset pack by limezu.
+A Phaser 3 PWA waiting-tables sim with original pixel art.
 
 ## Running
 
@@ -62,170 +62,33 @@ src/
     Settings.js         Player settings (music/sfx volume, tutorialDone) in localStorage
     Tutorial.js         First-shift tips + arrow, driven by the Game scene's 'tut' events
 tools/
-  index_assets.py       Generates the asset index + docs (run from repo root)
-  build_extras.py       Draws game-assets/tiles/extras_48x48.png (fryer, bar props, drinks, cloths)
+  build_original_art.py  Draws all shipped art and writes the editor index and offline cache list
 docs/
-  ART_SPEC.md           Prompts + layout for regenerating all the art
-  ASSETS.md             Generated overview of every sheet
-  assets/<key>.md       Generated per-sheet frame/object listings
+  ART_SPEC.md             Art direction, pose dimensions and atlas layout
+  ASSETS.md               Editor palette guide
 game-assets/
-  tiles/                1_Generic, 12_Kitchen, Room_Builder + subfiles (48x48)
-  tiles/extras_48x48.png  Drawn for this game (tools/build_extras.py): deep fryer,
-                        liquor shelves, beer taps, drink icons, tablecloth pieces
-  tiles/themes/         Other 24 themed sheets, fetched on demand
-  asset-index.json      Generated summary (~12 KB, always loaded)
-  asset-index/<key>.json  Generated per-sheet detail, fetched on demand
-  asset-labels.json     Hand-written names (merged in; never overwritten)
-  default-menu.json     Default menu: 12 drinks + 5 dishes (editable/importable, not hardcoded JS)
-  characters/           20 premade character sheets (48x48)
-  characters/generator/ Layered body/eyes/outfit/hairstyle/accessory sheets (+ _kids)
-  ui/                   UI spritesheet + generated PWA icon
-  fx/                   One-shot effect sprite sheets, including food and drink pickups + NOTICE.md
+  art/                    Original tiles, props, cast, layers, effects and app icons
+  asset-index.json        Editor sheet manifest
+  asset-index/<key>.json  Frame labels and occupancy
+  default-menu.json       Default 17 menu items
 ```
 
-## Asset Index (read this before picking frame numbers)
+## Art and frame IDs
 
-The sprite sheets ship with **no metadata**, so `kitchen:44` is a magic number.
-`tools/index_assets.py` derives that information so sheets can be used without
-looking at the images. Regenerate after adding sheets:
-
-```bash
-python tools/index_assets.py     # needs Pillow + the pack under assets/; ~90s for 31 sheets
-python tools/index_assets.py --labels-only   # just re-merge asset-labels.json; no pack needed
-```
-
-The full run re-copies themed sheets from `assets/moderninteriors-win/`
-(not in the repo) — from a plain checkout it would drop them from the index.
-After editing labels, use `--labels-only`.
-
-It records, per sheet: grid size, which frames are non-empty (with fill ratio),
-and connected-component **objects** with tile footprint, pixel bbox, dominant
-colors and a `solidGuess`. Start from `docs/ASSETS.md`.
-
-**Naming.** Put names in `game-assets/asset-labels.json`; the script merges them
-and never clobbers them. Two key forms:
-
-- `"<sheet>#<frame>"` — labels one frame, e.g. `"kitchen#44"`
-- `"<sheet>/obj_NNN"` — labels a detected object
-
-Prefer frame keys. Objects are found by connected components, so **props whose
-pixels touch merge into one item** — every kitchen counter, dining table and sink
-shares a single 16x3 object, so only per-frame names distinguish them. Footprints
-of 1x1–3x3 are reliable; treat anything wider than ~4 tiles as possibly merged.
-The script warns if a label points at an empty or out-of-range frame.
-
-**Boot preload.** `SHEETS` entries with `preload: false` (the ~490 KB
-all-in-one `room` builder sheet and `room_borders`, which nothing in the
-default map uses) are skipped at boot — about half the startup art download
-— and load on demand like the themed sheets.
-
-**PNG size.** Every PNG was losslessly recompressed (oxipng, pixels verified
-identical): 36.8 MB → 20.6 MB. Do the same for new art.
-
-**Loading.** Only the 12 KB summary loads up front. Per-sheet detail and the
-themed PNGs are fetched on demand (`src/data/assetIndex.js`), and the service
-worker's runtime cache picks them up. `Game.ensurePlanSheets()` pulls in any
-sheet a saved floor plan references but Boot did not preload.
-
-## Spritesheet Frame Selection (the default restaurant)
-
-`buildDefaultFloorPlan()` in `data/defaults.js` builds "The Corner Bistro";
-its `FLOOR`, `WALL` and `P` tables name every frame it uses, and
-`game-assets/asset-labels.json` names them for the editors. Look at a sheet
-before trusting an old label — several used to be wrong (`kitchen#44`, called
-"Dining table", is a piece of a counter-top block).
-
-How the pack's pieces fit together (learned the hard way):
-- **Floors** (`room_floors`, 15 cols) come in **3×2 variant blocks**; the
-  builder cycles `base + x%3 + (y%2)*15`. Dining 180 (honey wood), kitchen 72
-  (grey checker), bar 402 (dark wood), lobby 428 (slate).
-- **Walls**: a wall the viewer looks *at* (floor below it) is a wallpaper
-  face from `room_walls` — top row has the cap, bottom row the baseboard
-  (`WALL` pairs: kitchen 471/503 white tile, bar 87/119 red, dining 193/225
-  cream). Every other wall cell is a **wall top**: no ground tile at all
-  (dark void) + solid. `Game.drawWallEdges()` draws the light outline where
-  void meets floor — the pack's rooms are built that way, and the old map's
-  "white strips with diamonds" came from using a wallpaper tile as a wall top.
-- Wall faces go in the **ground** layer so tall props can lean on them from
-  the objects layer (fridge tops, the dry-store rack, bottle shelves).
-- **Kitchen line is two rows deep**: worktop (`kitchen` 100/101/102, steel)
-  over a cabinet front (103/104); stoves are a top + oven door (184/200,
-  216/232). A one-row line of worktops read as gaps. The **deep fryer** is
-  not from the pack (its dark stove 185/201 is just another range): two vats
-  with baskets, `extras` 0/1 over fryer fronts 2/3.
-- **Bar props** (`extras`): liquor shelves (1×2: top over a cabinet; three
-  bottle line-ups, `EXTRAS.liquor`), and bar-counter tiles with beer taps
-  (10/11) or a glass rack (12/13) — those two are counter tiles 92/93 with
-  the props drawn on. The pack's "bottle rack" (kitchen 220/236) is water
-  bottles; it's no longer used.
-- **Tables** come in styles (`TABLE_STYLES` + `tableTiles()` in
-  `catalog.js`): four wood finishes (light, honey, cherry, walnut) from
-  `generic`, each 1-wide (top / middle that repeats / legs in the tile
-  *below*, non-solid), 1×1 and 2-wide; and four tablecloths (red check,
-  white linen, burgundy, pink check). The pack only has cloths as 1×1 tables
-  — the 2-wide-looking ones in `kitchen` (340/341 …) are 1⅓ tiles wide and
-  don't tile — so `tools/build_extras.py` cuts wider and longer cloths from
-  the 1×1s (the pattern repeats every 12 px): 9 frames per cloth from
-  `extras` 32. A cloth's hem hangs into the tile below, like legs.
-- **Chairs** are not painted into the grid (a chair is two tiles tall, so a
-  chair's back would collide with the chair behind it) — see "Tables and
-  seats".
-- **Menu icons**: food from `kitchen` — f:778 (burger), f:385 (salad), f:368
-  (stir fry), f:744 (cake), f:780 (fries), f:354 (stack of plates — the dish
-  return and the dirty-table icon). Drinks are drawn: `extras` 16-27
-  (`EXTRAS.drinks`: coffee mug, tea, cola, lemonade, orange juice,
-  milkshake, beer, red wine, white wine, martini, whiskey, water). The pack's
-  kitchen f:400 is a glass of lemonade with a straw, not a beer bottle, and
-  f:1/2/6/7 are flat **colour swatches**, not food. These are just the *default* menu's choices —
-  see "Menu Editor & Allergies" below for the data-driven system.
+See [docs/ART_SPEC.md](docs/ART_SPEC.md) and [docs/ASSETS.md](docs/ASSETS.md).
+Run `python tools/build_original_art.py` with Python/Pillow and Node.js after
+editing artwork. Built-in floor plans, menus and components retain their
+existing sheet keys and frame IDs. Only populated frames appear in the picker.
+The cached art list regenerates alongside the PNGs.
 
 ## Character Sprites
 
-Uses **Single_Characters_Legacy** from the asset pack — labeled by name and pose
-(e.g. `Adam_idle_48x48.png`, `Adam_sit_48x48.png`). Much better than guessing
-frame indices from the big premade sheets.
-
-- **20 named characters** with both `_idle` (standing/walking) and `_sit` (seated) poses:
-  Adam, Alex, Amelia, Ash, Bob, Bruce, Conference_man, Conference_woman, Dan, Edward,
-  Kid_Abby, kid_Karen, kid_Oscar, Lucy, Molly, Old_woman_Jenny, Pier, Rob, Roki, Samuel
-- **Waiter**: Chef_Alex with `_idle` (standing) and `_run` (walking) sheets
-- Copied to `game-assets/characters/single/` as `<Name>_idle.png` / `<Name>_sit.png`
-
-### Sheet layouts (48×96 sprites — characters are 2 tiles tall)
-Frames are 48 wide × 96 tall. **idle** and **run** sit on a plain 48px grid
-(ink is inset ~3px), so `load.spritesheet` works for them.
-
-- **idle**: 4 frames. Col 0=RIGHT, 1=UP, 2=LEFT, 3=DOWN. `IDLE_FRAME_DOWN = 3`
-- **run**: 24 frames. Cols 0-5=RIGHT, 6-11=UP, 12-17=LEFT, 18-23=DOWN. `RUN_FRAMES` in catalog.js
-- **Sprite origin**: `(0.5, 0.75)` — anchor is the tile center, so the 96px frame's
-  bottom lands on the tile bottom and the head extends into the tile above
-- **Depth**: floor at 0, objects at 1, characters **y-sorted** in the 10–11
-  band via `charDepth(y)` (whoever stands lower on screen draws in front);
-  badges/bars/bubbles 50+
-- **No flipX**: Run sheet has dedicated directional animations, so flipX is not used
-
-#### sit sheets are NOT on a 48px grid (gotcha)
-Each sit PNG is 1152×96 and holds only **12 sprites**, one 48×96 sprite centered in
-a **96px-wide cell**. Slicing every 48px cuts each character in half (you get hair/back
-and lose the face). Real boxes, verified identical across all 20 characters:
-
-- x = `18 + 96*i` for i=0..5 — these face **RIGHT**
-- x = `606 + 96*i` for i=0..5 — these face **LEFT**
-
-(`SIT_GEOM` still calls them `leftX0`/`rightX0` — that's position on the
-sheet, not facing.) Sit sheets are loaded with `load.image` and sliced in
-`BootScene.registerSitFrames()`, producing frames 0-5 and 6-11, so
-`SIT_FRAMES = { right: 0, left: 6 }`. This was once the other way round,
-which sat every guest with their back to the table; checked pixel by pixel
-on the legacy sheets and the generator bodies (whose sit row has the same
-order — the generator profile's `sitCols.left/right` are positions too).
-Side views only. `<Name>_sit3.png` (576×96, plain 48×96 grid, 12 frames)
-is a **front-facing** sit, loaded as `<key>_sitf` (`SIT_FRONT_SHEETS`,
-`charKeys().sitFront`) for guests seated *above* a table. There is **no
-back-view sit**: guests *below* a table use the idle "up" frame, with the
-chair's back drawn in front of them (see "Tables and seats"). Generated
-(custom) looks have no front sit either; they fall back to the idle front
-frame, which works because the tabletop hides their legs.
+Preset textures are derived from the cast atlas at boot. Each 48×96 frame uses
+a common foot baseline and the game uses origin (0.5, 0.75).
+The idle and seated strips each use right, up, left, down. The walk strip
+has six frames for each direction in that order. Seats above tables use
+the front sit clipped by the table edge, and seats below use the rear sit
+behind a separate chair-back sprite.
 
 ### Game behavior
 - Guests arrive in **parties** (`groupSize` on the first guest decides how many
@@ -298,7 +161,7 @@ frame, which works because the tabletop hides their legs.
 - `core/Sfx.js` synthesises every sound with WebAudio (no files) and a quiet
   generated music loop; `Sfx.unlock()` runs on the first press (browsers
   block audio before a gesture). Volumes live in `core/Settings.js`.
-- Effects (`FX` in `catalog.js`, sheets and credits in `game-assets/fx/`)
+- Effects (`FX` in `catalog.js`, original sheets in `game-assets/art/fx/`)
   are loaded in the background by `loadFx()` and
   played with `playFx(key, x, y)`. Steam rises off a station while a dish
   is cooking on it (`setCooking()`, a Phaser particle emitter per station).
@@ -570,7 +433,7 @@ stores `actor.walk = { nodes, i, speed, onArrive }`; `updateActors(dt)`
 advances every walker each frame at constant speed (the old tween-per-tile
 chain hitched a frame at every tile), turns the idle-sheet pose to the
 dominant axis (`faceActor()`), adds a 3px step-hop via the sprite's originY
-(only the waiter has a real run cycle in the pack), re-y-sorts, and carries
+(preset characters also play directional walk cycles), re-y-sorts, and carries
 the badge / patience bar / order bubble / "!" along (`syncAttachments()`).
 That last part fixes guests' patience bars being left behind when the
 waiting queue re-flowed.
@@ -618,55 +481,14 @@ Phaser reuses the scene object, so `create()` first resets `ready`,
 `_chokepoints`). The shutdown handler is registered with `once`, and must not
 destroy `this.input.keyboard` — doing that is what crashed the second shift.
 
-## Guest & Staff Custom Appearances (Character Generator)
+## Guest & Staff Custom Appearances
 
-The Guests & Staff Editor's **Custom** tab (next to **Presets**) — shared by
-both the Guests and Staff tabs — builds an entity's look from layered sprites
-in
-`assets/moderninteriors-win/2_Characters/Character_Generator/` (copied into
-`game-assets/characters/generator/<Category>/`), instead of picking one of
-the 20 premade characters: Body → Eyes → Outfit → Hairstyle → Accessory (the
-pack's own stacking order), plus a Kid toggle that swaps in the `_kids`
-sheets (much smaller grid, only one sit pose — see below).
-
-- `src/data/characterGenerator.js` — manifest of every layer variant (built
-  from real folder listings, cross-checked against actual filenames on disk)
-  plus two frame-geometry profiles, both real frames 48×96 (2-tile-tall, same
-  as legacy sheets):
-  - **Adult**: idle row 1 (4 direction blocks of 6 cols each; block order
-    right/up/left/down follows the legacy sheets' convention — not
-    independently re-verified per direction against the pack), sit row 4
-    (12 cols: left 0-5, right 6-11 — this exactly matches `SIT_GEOM`'s
-    legacy 12-frame split, which is strong corroboration the row/col math
-    here is right).
-  - **Kid**: much smaller sheet (1152×384 vs 2688×1968), same
-    row-1-idle/row-3-sit layout, but only one sit pose exists in the pack —
-    the "right" sit frame is produced by horizontally mirroring "left" at
-    bake time (`sitMirrorRight` on the profile).
-  - If a pack update ever shifts the grid, these are the constants to fix.
-    Verify by comparing a composited idle-down pose against a legacy
-    character side by side in the Guests & Staff Editor preview.
-- `src/core/AppearanceCompositor.js` — bakes a chosen combination into two
-  synthetic textures (`<key>_idle` 4-frame, `<key>_sit` frames 0/6) shaped
-  exactly like `charKeys()`'s output, using
-  `Phaser.GameObjects.RenderTexture` to stamp each layer. Because the output
-  shape matches `charKeys()`, `Game.js`'s guest/staff rendering needed
-  **zero** changes — `resolveCharacterKeys()` (renamed from
-  `resolveGuestKeys()` when staff started using it too) just picks
-  `bakeAppearanceTextures()` over `charKeys()` when
-  `def.appearance.mode === 'custom'`.
-- Loading is lazy and two-tier: `Boot.js` only preloads the generator layer
-  files the *current* guest and staff rosters' custom entries actually
-  reference (mirrors the existing `CHARACTER_SHEETS` philosophy — not the
-  whole 30MB pack); the Guests & Staff Editor additionally loads a whole
-  category's sheets (~1-14MB depending on category) on first open of that
-  slot's picker modal.
-- Guest shape gained `appearance: { mode: 'preset'|'custom', charName?,
-  custom?: { kid, body, eyes, outfit, hairstyle, accessory } }`. Guests
-  without it (old saves, imported files) are treated as `mode: 'preset'`
-  using their existing `charName` — fully backward compatible. Staff
-  (`npcDefs`) uses the exact same `appearance` shape — see "Staff as data"
-  below.
+Saved variant IDs resolve through `characterGenerator.js`. Each original
+layer atlas has up to 24 variants, one per row. The eight 48×96 columns are
+right, up, left and down idle, then the four seated poses in the same order.
+Body, eyes, outfit, hairstyle and accessory are baked in that order.
+Boot loads pages referenced by the current roster. The picker loads additional
+pages on demand and shares textures across variants on a page.
 
 ## Staff as data (Host / Bartender / Cooks / Food Runners)
 
@@ -1091,8 +913,3 @@ zoom. The UI camera is removed in the scene's shutdown handler.
 for button sizing). Controls use responsive base sizes (larger on narrow
 screens) and scale with `setScale()` on every resize. Safe-area insets are
 read via a temporary DOM element and applied as extra margin.
-
-## Asset Pack
-
-Modern Interiors by limezu (https://limezu.itch.io/moderninteriors).
-Assets live in `assets/moderninteriors-win/`. Only the 48x48 variants are copied to `game-assets/`.

@@ -1,6 +1,4 @@
 // Default floor plan + guest roster so the game is playable immediately.
-// Tile frames chosen via pixel analysis of the Modern Interiors spritesheets.
-// All chosen frames are 100% opaque (no transparency artifacts).
 import { TILE, EXTRAS, tableTiles } from './catalog.js';
 
 // ---------------------------------------------------------------------------
@@ -29,8 +27,7 @@ import { TILE, EXTRAS, tableTiles } from './catalog.js';
 //
 // Walls: a wall the viewer looks *at* (one with floor below it) shows a
 // wallpaper face; everything else is a dark wall top with a light edge drawn
-// by the renderer (Game.drawWallEdges()), which is how the pack's rooms are
-// meant to read.
+// by the renderer (Game.drawWallEdges()).
 // ---------------------------------------------------------------------------
 
 const COLS = 36;
@@ -55,7 +52,7 @@ const WALL = {
   dining:  [193, 225],   // cream
 };
 
-// Props. Sheets: k = 12_Kitchen, g = 1_Generic.
+// Props from the original kitchen, dining and bar sheets.
 const k = (f) => ({ s: 'kitchen', f });
 const g = (f) => ({ s: 'generic', f });
 const x = (f) => ({ s: 'extras', f });
@@ -66,7 +63,7 @@ const P = {
   // Kitchen line is two rows deep, like a real one: worktop, then the
   // cabinet / oven-door front below it.
   // The fryer is drawn for this game (two vats with baskets, see
-  // tools/build_extras.py): [top, front] per column, left and right.
+  // tools/build_original_art.py): [top, front] per column, left and right.
   grill: [k(184), k(200)], saute: [k(216), k(232)],
   fryerL: [x(EXTRAS.fryerTop[0]), x(EXTRAS.fryerFront[0])],
   fryerR: [x(EXTRAS.fryerTop[1]), x(EXTRAS.fryerFront[1])],
@@ -155,6 +152,8 @@ function buildDefaultFloorPlan() {
   const door = { x: 30, y: ROWS - 1 };
   ground[idx(door.x, door.y)] = floorAt('lobby', door.x, door.y);
   solids[idx(door.x, door.y)] = false;
+  put(door.x, door.y - 1, g(1042), false);
+  put(door.x, door.y, g(1043), false);
   put(29, 20, P.doormat[0], false); put(30, 20, P.doormat[1], false);
 
   // --- Kitchen line along the back wall: worktops at y=2, fronts at y=3 ---
@@ -285,7 +284,7 @@ function buildDefaultFloorPlan() {
 }
 
 function buildDefaultGuests() {
-  // Each guest uses a named character from Single_Characters_Legacy.
+  // Each guest uses a named preset from the original cast.
   // charName maps to <name>_idle (walking) and <name>_sit (seated) sheets.
   // groupSize on the first guest of a party decides how many queued guests
   // arrive together; the whole party shares one table.
@@ -324,23 +323,23 @@ function buildDefaultGuests() {
 function buildDefaultNPCs() {
   return [
     { id: 'host', kind: 'host', badge: 'HOST',
-      appearance: { mode: 'preset', charName: 'Conference_woman' } },
+      appearance: { mode: 'preset', charName: 'Host' } },
     { id: 'bartender', kind: 'bartender', badge: 'BARTENDER',
-      appearance: { mode: 'preset', charName: 'Alex' } },
+      appearance: { mode: 'preset', charName: 'Bartender' } },
     { id: 'cook_grill', kind: 'cook', stationKey: 'grill', badge: 'GRILL COOK',
-      appearance: { mode: 'preset', charName: 'Bruce' } },
+      appearance: { mode: 'preset', charName: 'GrillCook' } },
     { id: 'cook_fry', kind: 'cook', stationKey: 'fry', badge: 'FRY COOK',
-      appearance: { mode: 'preset', charName: 'Conference_man' } },
+      appearance: { mode: 'preset', charName: 'FryCook' } },
     { id: 'cook_saute', kind: 'cook', stationKey: 'saute', badge: 'SAUTE COOK',
-      appearance: { mode: 'preset', charName: 'Dan' } },
+      appearance: { mode: 'preset', charName: 'SauteCook' } },
     { id: 'cook_salad', kind: 'cook', stationKey: 'salad', badge: 'SALAD CHEF',
-      appearance: { mode: 'preset', charName: 'Amelia' } },
+      appearance: { mode: 'preset', charName: 'SaladCook' } },
     { id: 'cook_dessert', kind: 'cook', stationKey: 'dessert', badge: 'PASTRY CHEF',
-      appearance: { mode: 'preset', charName: 'Molly' } },
+      appearance: { mode: 'preset', charName: 'PastryCook' } },
     { id: 'runner_0', kind: 'runner', slot: 0, badge: 'FOOD RUNNER',
-      appearance: { mode: 'preset', charName: 'kid_Karen' } },
+      appearance: { mode: 'preset', charName: 'RunnerA' } },
     { id: 'runner_1', kind: 'runner', slot: 1, badge: 'FOOD RUNNER',
-      appearance: { mode: 'preset', charName: 'Rob' } },
+      appearance: { mode: 'preset', charName: 'RunnerB' } },
   ];
 }
 

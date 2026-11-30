@@ -1,6 +1,4 @@
-# Upstream asset pack — too large for git (156 MB) and not ours to relicense.
-# Get it from https://limezu.itch.io/moderninteriors and unpack under assets/.
-# The game only uses the curated subset in game-assets/, which IS committed.
+# Local asset working files. Shipped art is under game-assets/art/.
 assets/
 
 # OS / editor cruft
@@ -13,7 +11,7 @@ desktop.ini
 .vscode/
 .idea/
 
-# Python (for tools/index_assets.py)
+# Python
 __pycache__/
 *.pyc
 .venv/

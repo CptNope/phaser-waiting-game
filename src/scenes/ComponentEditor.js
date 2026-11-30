@@ -11,7 +11,7 @@ const PANEL_TAB_Y = TOOLBAR_H + 6;
 const PANEL_TAB_H = 24;
 const NARROW_BREAKPOINT = 760;
 
-// Named, reusable tile/prop building blocks: a sprite (from a pack sheet or
+// Named, reusable tile/prop building blocks: a sprite (from a built-in sheet or
 // a user-uploaded image) plus attributes like collision, so the Floor Plan
 // Editor's Component tool can stamp "a Stove, solid" in one click instead of
 // hand-picking a frame and re-toggling Solid every time.
@@ -349,7 +349,7 @@ export class ComponentEditorScene extends Phaser.Scene {
     this.input.on('pointerupoutside', this._palettePointerUp);
   }
 
-  /** Clicking a palette frame assigns it (as a pack sheet reference) to the component currently being edited. */
+  /** Assign the chosen sheet and frame to the selected component. */
   pickSpriteFrame(frameIdx) {
     const c = this.editingComponent();
     if (!c) { this.setStatus('select a component first'); return; }
@@ -605,7 +605,7 @@ export class ComponentEditorScene extends Phaser.Scene {
     push(this.tintInput);
 
     push(this.add.text(x, this.layout.height - 40,
-      'Pick a sprite from the left panel — Sheets for pack art, Custom for your own uploaded images — then use the Component tool in the Floor Plan Editor to paint with it.',
+      'Pick a built-in sprite under Sheets or upload one under Custom. Use the Component tool in the Floor Plan Editor to paint with it.',
       { fontFamily: 'system-ui', fontSize: '12px', color: '#7a7a8a', wordWrap: { width: w } }));
 
     this.refreshFormVisibility();

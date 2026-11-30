@@ -79,9 +79,7 @@ export class FloorPlanEditorScene extends Phaser.Scene {
     this.tableSizeIdx = 0;
     // When true, newly placed tables are flagged isBar (bar counter/tables).
     this.tableIsBar = false;
-    // When true (default), new tables get chairs on their left and right
-    // only, so seated guests face the table — the pack has no front/back
-    // sit pose. Off = the whole ring around the table, as before.
+    // New tables start with side seats. The seat mode button also offers ends and all round.
     this.tableSeatMode = 'sides';
     this.tableStyle = 'light';
     // Which station key the Station tool stamps; index into STATION_KEYS.
