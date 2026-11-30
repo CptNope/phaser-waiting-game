@@ -155,7 +155,7 @@ export class GameScene extends Phaser.Scene {
     // so this only does real work for custom items on other sheets.
     this.ensureMenuSheets();
     // A tile painted with the Components editor's Component tool can point
-    // at a user-uploaded image instead of a pack sheet — those need their
+    // at a user-uploaded image instead of a built-in sheet. Those need their
     // own registration step since they don't exist in the asset index at all.
     this.ensureCustomComponentSprites();
 
@@ -320,7 +320,7 @@ export class GameScene extends Phaser.Scene {
     this.floorTiles?.forEach(t => t.destroy());
     this.floorTiles = [];
     const draw = (x, y, cell, depth) => {
-      if (!cell || !this.textures.exists(cell.s)) return;
+      if (!cell || !this.textures.exists(cell.s) || !this.textures.get(cell.s).has(cell.f)) return;
       this.floorTiles.push(
         this.add.image(x * TILE, y * TILE, cell.s, cell.f).setOrigin(0, 0).setDepth(depth)
       );
@@ -346,8 +346,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   /**
-   * Wall tops in this pack are dark void outlined in light grey, not a fill
-   * tile. Any solid cell with no ground tile counts as wall top; draw the
+   * Wall tops are dark void outlined in light grey. Any solid cell with
+   * no ground tile counts as wall top; draw the
    * outline wherever it meets a floor. Wall faces (room_walls) have their
    * own cap, so they're skipped.
    */
@@ -463,6 +463,7 @@ export class GameScene extends Phaser.Scene {
       party: null,
       table: null,
       idleKey: keys.idle,
+      runKey: keys.run,
       sprite: this.add.image(
         postTile.x * TILE + TILE / 2, postTile.y * TILE + TILE / 2,
         keys.idle, IDLE_FRAME_DOWN
@@ -512,7 +513,7 @@ export class GameScene extends Phaser.Scene {
     this.worldOnly(pickupLabel);
     this.drinkPickupLabel = pickupLabel;
 
-    this.bartender = { sprite, badge, idleKey: keys.idle, post, state: 'idle' };
+    this.bartender = { sprite, badge, idleKey: keys.idle, runKey: keys.run, post, state: 'idle' };
   }
 
   /** Stand-in text label at the food pickup point until a sprite is chosen. */
@@ -578,7 +579,7 @@ export class GameScene extends Phaser.Scene {
       }).setOrigin(0.5).setDepth(52);
       this.worldOnly(badge);
 
-      return { sprite, badge, idleKey: keys.idle, post, state: 'idle' };
+      return { sprite, badge, idleKey: keys.idle, runKey: keys.run, post, state: 'idle' };
     });
   }
 
@@ -753,8 +754,7 @@ export class GameScene extends Phaser.Scene {
   /**
    * Per-frame path following for every walking NPC. Constant speed across
    * tile boundaries (the old tween-per-tile chain paused a frame at every
-   * tile), a small step-hop so walking reads as walking (only the waiter has
-   * a real run cycle in the pack), and badges/bars/bubbles carried along.
+   * tile), directional footfalls, and badges, bars and bubbles carried along.
    */
   updateActors(dt) {
     for (const a of [...this.guests, ...this.staffActors()]) {
@@ -773,6 +773,11 @@ export class GameScene extends Phaser.Scene {
       w.phase += dt * (w.speed / TILE) * Math.PI;   // one hop per tile
       const done = w.i >= w.nodes.length;
       const hop = done ? 0 : Math.abs(Math.sin(w.phase)) * 3;
+      const frames = RUN_FRAMES[w.direction];
+      if (a.runKey && frames) {
+        if (done) s.setTexture(a.idleKey, IDLE_FRAMES[w.direction]);
+        else s.setTexture(a.runKey, frames[Math.floor(w.phase * 3 / Math.PI) % frames.length]);
+      }
       s.setOrigin(0.5, CHAR_ORIGIN_Y + hop / s.height);
       s.setDepth(charDepth(s.y));
       this.syncAttachments(a);
@@ -787,6 +792,7 @@ export class GameScene extends Phaser.Scene {
   faceActor(a, dx, dy) {
     if (!a.idleKey) return;
     const dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+    if (a.walk && a.runKey) { a.walk.direction = dir; return; }
     const frame = IDLE_FRAMES[dir];
     if (a.sprite.texture.key !== a.idleKey || a.sprite.frame.name !== frame) a.sprite.setTexture(a.idleKey, frame);
     a.sprite.flipX = false;
@@ -1241,7 +1247,7 @@ export class GameScene extends Phaser.Scene {
         sprite: this.add.image(door.x * TILE + TILE / 2, door.y * TILE + TILE / 2, keys.idle, IDLE_FRAME_DOWN).setOrigin(0.5, CHAR_ORIGIN_Y).setDepth(charDepth(door.y * TILE + TILE / 2)),
         idleKey: keys.idle,
         sitKey: keys.sit,
-        sitFrontKey: keys.sitFront || null,
+        runKey: keys.run || null,
         patience: def.patience * this.mods.patienceMult,
         maxPatience: def.patience * this.mods.patienceMult,
         // What they'll have. Kept on the guest (not read from def) because
@@ -1740,14 +1746,13 @@ export class GameScene extends Phaser.Scene {
     s.setCrop();
     const cy = g.seat.y * TILE + TILE / 2;
     if (facing === 'down') {
-      const front = g.sitFrontKey && this.textures.exists(g.sitFrontKey);
-      s.setTexture(front ? g.sitFrontKey : g.idleKey, front ? 0 : IDLE_FRAME_DOWN);
+      s.setTexture(g.sitKey, SIT_FRAMES.down);
       s.y = cy + SIT_DROP_TOP;
       const edge = (g.seat.y + 1) * TILE + TABLE_EDGE;           // tabletop's far edge
       const top = s.y - s.height * CHAR_ORIGIN_Y;                // frame row 0 on screen
       s.setCrop(0, 0, s.width, Phaser.Math.Clamp(edge - top, 0, s.height));
     } else if (facing === 'up') {
-      s.setTexture(g.idleKey, IDLE_FRAMES.up);
+      s.setTexture(g.sitKey, SIT_FRAMES.up);
       s.y = cy + SIT_DROP_BOTTOM;
     } else {
       s.setTexture(g.sitKey, SIT_FRAMES[facing]);
