@@ -76,7 +76,7 @@ game-assets/
   characters/           20 premade character sheets (48x48)
   characters/generator/ Layered body/eyes/outfit/hairstyle/accessory sheets (+ _kids)
   ui/                   UI spritesheet + generated PWA icon
-  fx/                   pixelfx effect sprite sheets (burst, gold burst, poof, confetti) + NOTICE.md
+  fx/                   One-shot effect sprite sheets, including food and drink pickups + NOTICE.md
 ```
 
 ## Asset Index (read this before picking frame numbers)
@@ -274,8 +274,8 @@ why tables default to side seating (below).
 - `core/Sfx.js` synthesises every sound with WebAudio (no files) and a quiet
   generated music loop; `Sfx.unlock()` runs on the first press (browsers
   block audio before a gesture). Volumes live in `core/Settings.js`.
-- Effects (`FX` in `catalog.js`, sheets in `game-assets/fx/` rendered from
-  pixelfx — see its NOTICE) are loaded in the background by `loadFx()` and
+- Effects (`FX` in `catalog.js`, sheets and credits in `game-assets/fx/`)
+  are loaded in the background by `loadFx()` and
   played with `playFx(key, x, y)`. Steam rises off a station while a dish
   is cooking on it (`setCooking()`, a Phaser particle emitter per station).
 - `core/Tutorial.js`: ten tips with a bouncing arrow, shown in career until
