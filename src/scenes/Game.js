@@ -2039,7 +2039,7 @@ export class GameScene extends Phaser.Scene {
     const take = this.readyFood.splice(0, room);
     for (const o of take) this.carrying.push({ type: 'food', item: o.item, guest: o.guest });
     Sfx.play('pickup');
-    if (this.plan.kitchen) this.playFx('burst', this.plan.kitchen.x * TILE + TILE / 2, this.plan.kitchen.y * TILE + TILE / 2);
+    if (this.plan.kitchen) this.playFx('foodPickup', this.plan.kitchen.x * TILE + TILE / 2, this.plan.kitchen.y * TILE + TILE / 2);
     this.events.emit('tut', 'foodPicked');
     this.hint(`Picked up ${take.length} dish${take.length > 1 ? 'es' : ''}.`);
   }
@@ -2051,7 +2051,7 @@ export class GameScene extends Phaser.Scene {
     const take = this.readyDrinks.splice(0, room);
     for (const o of take) this.carrying.push({ type: 'drink', item: o.item, guest: o.guest });
     Sfx.play('pickup');
-    if (this.plan.bar) this.playFx('burst', this.plan.bar.x * TILE + TILE / 2, this.plan.bar.y * TILE + TILE / 2);
+    if (this.plan.bar) this.playFx('drinkPickup', this.plan.bar.x * TILE + TILE / 2, this.plan.bar.y * TILE + TILE / 2);
     this.events.emit('tut', 'drinksPicked');
     this.hint(`Picked up ${take.length} drink${take.length > 1 ? 's' : ''}.`);
   }
