@@ -453,6 +453,14 @@ export class MenuEditorScene extends Phaser.Scene {
     this.getInput(this.tintInput).addEventListener('input', () => this.applyFormToEditing());
     push(this.tintInput);
 
+    // Price — what the guest pays for it in the game (checks + tips).
+    push(this.add.text(x + 160, y0 + 256, 'Price ($)', { fontFamily: 'system-ui', fontSize: '13px', color: '#c9c9d6' }));
+    this.priceInput = this.add.dom(x + 160, y0 + 284).createFromHTML(
+      `<input type="number" min="0" max="999" step="1" style="width:70px;padding:6px 8px;font-size:14px;background:#1b1b22;color:#e6e6f0;border:1px solid #4a4a5e;border-radius:3px;" />`
+    ).setOrigin(0, 0.5);
+    this.getInput(this.priceInput).addEventListener('input', () => this.applyFormToEditing());
+    push(this.priceInput);
+
     // Allergens.
     push(this.add.text(x, y0 + 312, 'Allergens', { fontFamily: 'system-ui', fontSize: '13px', color: '#c9c9d6' }));
     this.allergenInputs = {};
@@ -540,6 +548,7 @@ export class MenuEditorScene extends Phaser.Scene {
     if (!g) return;
     this.getInput(this.nameInput).value = g.name || '';
     this.getInput(this.tintInput).value = g.tint != null ? g.tint.toString(16) : '';
+    this.getInput(this.priceInput).value = g.price ?? '';
     for (const name of ALLERGENS) this.getInput(this.allergenInputs[name]).checked = (g.allergens || []).includes(name);
     this.refreshCategoryBtns();
     this.refreshPreview();
@@ -554,6 +563,8 @@ export class MenuEditorScene extends Phaser.Scene {
     g.name = this.getInput(this.nameInput).value || '(unnamed)';
     const tintRaw = this.getInput(this.tintInput).value.trim().replace(/^#/, '');
     g.tint = /^[0-9a-fA-F]{1,6}$/.test(tintRaw) ? parseInt(tintRaw, 16) : null;
+    const price = parseInt(this.getInput(this.priceInput).value, 10);
+    g.price = Number.isFinite(price) && price >= 0 ? price : undefined;
     g.allergens = ALLERGENS.filter(name => this.getInput(this.allergenInputs[name]).checked);
     this.refreshPreview();
     this.refreshList();
@@ -562,7 +573,7 @@ export class MenuEditorScene extends Phaser.Scene {
   addItem() {
     const id = 'item' + Date.now();
     this.items.push({
-      id, name: 'New Item', category: 'food', sheet: this.sheetKey, frame: 0,
+      id, name: 'New Item', category: 'food', price: 10, sheet: this.sheetKey, frame: 0,
       tint: null, station: STATION_KEYS[0].key, allergens: []
     });
     this.editingId = id;

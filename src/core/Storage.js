@@ -4,6 +4,8 @@ const KEY_GUESTS = 'waiting-game.guests';
 const KEY_MENU = 'waiting-game.menu';
 const KEY_NPCS = 'waiting-game.npcs';
 const KEY_COMPONENTS = 'waiting-game.components';
+const KEY_CAREER = 'waiting-game.career';
+const KEY_SETTINGS = 'waiting-game.settings';
 
 export const Storage = {
   loadPlan() {
@@ -54,6 +56,30 @@ export const Storage = {
   },
   saveMenu(items) {
     try { localStorage.setItem(KEY_MENU, JSON.stringify(items)); } catch {}
+  },
+
+  /** Career save (day, money, ratings, upgrades) — see data/career.js. */
+  loadCareer() {
+    try {
+      const raw = localStorage.getItem(KEY_CAREER);
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  },
+  saveCareer(career) {
+    try { localStorage.setItem(KEY_CAREER, JSON.stringify(career)); } catch {}
+  },
+  clearCareer() {
+    try { localStorage.removeItem(KEY_CAREER); } catch {}
+  },
+  /** Player settings (volumes, tutorial) — see core/Settings.js. */
+  loadSettings() {
+    try {
+      const raw = localStorage.getItem(KEY_SETTINGS);
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  },
+  saveSettings(settings) {
+    try { localStorage.setItem(KEY_SETTINGS, JSON.stringify(settings)); } catch {}
   },
 
   downloadJSON(obj, filename) {
