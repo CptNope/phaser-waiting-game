@@ -24,12 +24,23 @@ Or any static server will do (`npx serve`, `php -S`, etc.).
 - **WASD / Arrow keys** — move the waiter (diagonals work)
 - **E / Space** — act on whatever's outlined: take orders, pick up, deliver,
   clear a table. Anything within about a tile and a half counts.
-- **ESC** — back to menu; **Enter** plays again from the results card
+- **Esc / P** — pause (volume, restart, quit); **Enter** continues from result cards
 
 On touch: drag on the left half to steer (analog), tap anywhere to act.
 
 ## What's in the box
 
+- **Career mode** — days that get busier, random guests with lunch and
+  dinner rushes, a star rating, money from checks and tips, and an upgrade
+  shop between days (hire runners, bigger tray, faster kitchen, cosier
+  room, running shoes, a bigger section). Progress saves. **Free Shift**
+  plays your own guest roster instead.
+- **Real table service** — drinks, food, guests eat, then you bring the
+  check; tips depend on how long they waited. Allergies matter: catch a
+  risky order before it reaches the kitchen.
+- **Sound and effects** — synthesised sound effects and music (no audio
+  files), pixelfx sparkles, coin bursts and confetti, steam off the stoves.
+- **First-shift tutorial**, pause menu with volume settings.
 - **The Corner Bistro** — the default restaurant is laid out like a real one:
   a two-row kitchen line (stoves over ovens, sinks, fridges, a prep island)
   behind a pass window, a bar with stools and a back bar, a dining room of

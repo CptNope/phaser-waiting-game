@@ -1,6 +1,6 @@
 // Service worker for Waiting Game PWA.
 // Caches the app shell and game assets for offline play.
-const CACHE = 'waiting-game-v9';
+const CACHE = 'waiting-game-v10';
 const SHELL = [
   './',
   './index.html',
@@ -13,16 +13,27 @@ const SHELL = [
   './src/scenes/GuestEditor.js',
   './src/scenes/MenuEditor.js',
   './src/scenes/Game.js',
+  './src/scenes/Shop.js',
+  './src/scenes/Overlay.js',
   './src/data/defaults.js',
   './src/data/catalog.js',
   './src/data/assetIndex.js',
   './src/data/menu.js',
+  './src/data/career.js',
   './src/data/characterGenerator.js',
   './src/core/Storage.js',
   './src/core/Palette.js',
   './src/core/MobileControls.js',
   './src/core/AppearanceCompositor.js',
   './src/core/ComponentSprites.js',
+  './src/core/GuestGen.js',
+  './src/core/Sfx.js',
+  './src/core/Settings.js',
+  './src/core/Tutorial.js',
+  './game-assets/fx/burst.png',
+  './game-assets/fx/burst-gold.png',
+  './game-assets/fx/poof.png',
+  './game-assets/fx/confetti.png',
   // Summary only. Per-sheet detail under game-assets/asset-index/ and the themed
   // PNGs are fetched on demand and picked up by the runtime cache below.
   './game-assets/asset-index.json',
