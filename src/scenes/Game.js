@@ -13,6 +13,8 @@ import { isCustomTexKey, customIdFromTexKey, registerCustomSprite } from '../cor
 import { loadCareer, newCareer, saveCareer, modsFor, dayConfig, FREE_MODS, rating, starString, finishDay } from '../data/career.js';
 import { generateDay } from '../core/GuestGen.js';
 import { Sfx } from '../core/Sfx.js';
+import { Settings } from '../core/Settings.js';
+import { Tutorial } from '../core/Tutorial.js';
 
 // Custom (generator-built) guests/staff resolve to the same {idle, sit} shape
 // as charKeys() so every setTexture() call site below stays untouched. Boot.js
@@ -198,6 +200,11 @@ export class GameScene extends Phaser.Scene {
     this.loadFx();
     this.cooking = {};         // stationKey -> dishes on the stove right now (drives the steam)
     this.steam = {};           // stationKey -> particle emitter
+    // First-shift tips: career mode until they've been seen (or skipped).
+    this.tutorial = new Tutorial(this);
+    if (this.mode === 'career' && !Settings.get().tutorialDone) this.tutorial.start();
+    this._onTutRestart = () => { Settings.set({ tutorialDone: false }); this.tutorial.start(); };
+    this.events.on('tutorial-restart', this._onTutRestart);
 
     this.time.addEvent({ delay: 1000, loop: true, callback: this.tickShift, callbackScope: this });
     // Audio can only start after a gesture; any press in the game will do.
@@ -213,6 +220,8 @@ export class GameScene extends Phaser.Scene {
     // destroying it is what used to crash the second shift.
     this.events.once('shutdown', () => {
       Sfx.music(false);
+      this.tutorial?.destroy();
+      this.events.off('tutorial-restart', this._onTutRestart);
       this.mobileControls?.destroy();
       this.scale.off('resize', this._resizeCb);
       this.cameras.remove(this.uiCam);
@@ -956,6 +965,8 @@ export class GameScene extends Phaser.Scene {
     this.hintText?.setPosition(w / 2, hintY);
     this.hintText?.setFontSize(hintFont);
     this.hintText?.setWordWrapWidth(Math.min(560, w - 32));
+    if (this.tutorial?.active) this.tutorial.layout();
+    this._traySig = null;
   }
 
   setupHUD() {
@@ -969,6 +980,16 @@ export class GameScene extends Phaser.Scene {
     // Row 2: the carry tray, always its own full-width line.
     this.carryBg = this.add.rectangle(0, barH, this.scale.width, barH, 0x000000, 0.55).setOrigin(0).setDepth(1000);
     this.carryText = this.add.text(pad, barH + Math.round((barH - this.hudFontSize()) / 2), '', { fontFamily: 'system-ui', fontSize: mainFont, color: '#9aff9a' }).setDepth(1001);
+    // The tray as pictures of what's on it (drinks, dishes, dirty plates),
+    // with a little backing chip each so dark sprites read on the HUD.
+    this.trayIcons = [];
+    for (let i = 0; i < 8; i++) {
+      const chip = this.add.rectangle(0, 0, 28, 28, 0xffffff, 0.14).setDepth(1001).setVisible(false);
+      const img = this.add.image(0, 0, 'kitchen', 0).setDepth(1002).setVisible(false);
+      img.chip = chip;
+      this.trayIcons.push(img);
+      this.uiOnly(chip, img);
+    }
     const hintY = this.scale.width < 900 ? this.scale.height - 180 : this.scale.height - 24;
     // Dark pill behind the hint: pale text straight on the beige floor was
     // close to unreadable.
@@ -1011,12 +1032,29 @@ export class GameScene extends Phaser.Scene {
     this.setPickupLabel(this.foodPickupLabel, 'FOOD PICKUP', this.readyFood.length, '#ffe9a8');
     this.setPickupLabel(this.drinkPickupLabel, 'DRINK PICKUP', this.readyDrinks.length, '#a8e6ff');
 
-    if (this.carrying.length === 0) {
-      this.carryText.setText('Hands free');
-    } else {
-      const labels = this.carrying.map(c => c.type === 'dirty_dish' ? 'Dirty Dish' : (this.menuById.get(c.item)?.name || c.item));
-      this.carryText.setText(`Carrying (${this.carrying.length}/${this.carryCap}): ${labels.join(', ')}`);
-    }
+    this.updateTray();
+  }
+
+  /** Row 2 of the HUD: "Tray 2/4" and an icon per item, rebuilt only on change. */
+  updateTray() {
+    const sig = this.carrying.map(c => c.item).join(',') + '|' + this.carryCap + '|' + this.scale.width;
+    if (sig === this._traySig) return;
+    this._traySig = sig;
+    this.carryText.setText(this.carrying.length ? `Tray ${this.carrying.length}/${this.carryCap}` : `Tray empty (holds ${this.carryCap})`);
+    const barH = this.hudBarHeight();
+    const size = Math.min(26, barH - 6);
+    const y = barH + barH / 2;
+    let x = this.carryText.x + this.carryText.width + 12 + size / 2;
+    this.trayIcons.forEach((img, i) => {
+      const c = this.carrying[i];
+      if (!c) { img.setVisible(false); img.chip.setVisible(false); return; }
+      const item = c.type === 'dirty_dish' ? { sheet: 'kitchen', frame: 354, tint: 0x9a9a9a } : this.menuById.get(c.item);
+      if (!item || !this.textures.exists(item.sheet)) { img.setVisible(false); img.chip.setVisible(false); return; }
+      img.setTexture(item.sheet, item.frame).setDisplaySize(size, size).setPosition(x, y).setVisible(true);
+      if (item.tint != null) img.setTint(item.tint); else img.clearTint();
+      img.chip.setPosition(x, y).setSize(size + 4, size + 4).setDisplaySize(size + 4, size + 4).setVisible(true);
+      x += size + 8;
+    });
   }
 
   setPickupLabel(label, name, n, color) {
@@ -1044,6 +1082,7 @@ export class GameScene extends Phaser.Scene {
     this.updateFoodRunners();
     this.updateAttention();
     this.updateTarget();
+    this.tutorial?.update();
     this.updateOffscreenArrows();
     this.updateHUD();
   }
@@ -2554,6 +2593,8 @@ export class GameScene extends Phaser.Scene {
     this.hintText.setText('').setVisible(false);
     this.updateHUD();
     this.events.emit('tut', 'shiftOver');
+    this.tutorial?.finish();
+    this.trayIcons?.forEach(i => i.setVisible(false));
     if (this.mode === 'career') this.showDayResults();
     else this.showResults();
   }
