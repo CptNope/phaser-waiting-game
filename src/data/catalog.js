@@ -141,11 +141,13 @@ export const CHAIRS = {
 export const CHAIR_DROP = 26;
 export const STOOL_DROP = 8;
 
-// One-shot effect sprite sheets rendered from pixelfx (see
+// One-shot effect sprite sheets (see
 // game-assets/fx/NOTICE.md). Loaded in the background by the Game scene
 // (`Game.loadFx()`), so they cost nothing at boot. `pivot` is where the
 // effect touches the ground, in frame pixels.
 export const FX = {
+  foodPickup: { path: 'game-assets/fx/food-pickup.png', w: 48, h: 48, frames: 16, pivot: [24, 47] },
+  drinkPickup: { path: 'game-assets/fx/drink-pickup.png', w: 48, h: 48, frames: 16, pivot: [24, 47] },
   burst:      { path: 'game-assets/fx/burst.png',      w: 112, h: 108, frames: 42,  pivot: [56, 94] },
   burstGold:  { path: 'game-assets/fx/burst-gold.png', w: 112, h: 108, frames: 42,  pivot: [56, 94] },
   poof:       { path: 'game-assets/fx/poof.png',       w: 112, h: 92,  frames: 49,  pivot: [56, 80] },
