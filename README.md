@@ -30,12 +30,19 @@ On touch: drag on the left half to steer (analog), tap anywhere to act.
 
 ## What's in the box
 
+- **The Corner Bistro** — the default restaurant is laid out like a real one:
+  a two-row kitchen line (stoves over ovens, sinks, fridges, a prep island)
+  behind a pass window, a bar with stools and a back bar, a dining room of
+  2-, 4- and 6-tops with chairs on the long sides so every guest faces their
+  table, and a lobby with a host podium and waiting chairs.
 - **Game scene** — BFS-pathfinding guests, patience timers, order bubbles,
   scoring. Free 8-way movement, an outlined target + prompt for every action,
   "!" over tables waiting to order, edge arrows to off-screen jobs, floating
   tips, and an end-of-shift card with a best score. Plays on the default floor plan with the default roster out of the box.
 - **Floor Plan Editor** — paint tiles, place tables and a spawn point, resize the
-  grid, toggle layers. Browse all 31 indexed sprite sheets; non-preloaded sheets
+  grid, toggle layers. New tables seat guests on their long sides by default (the pack has
+  no front/back sitting pose) and the editor previews their chairs. **Default**
+  (tap twice) goes back to the built-in restaurant. Browse all 31 indexed sprite sheets; non-preloaded sheets
   load on demand. On narrow/mobile screens the toolbar's tool and layer/size/
   station rows become horizontally scrollable strips instead of shrinking
   illegibly, and a Palette/Grid tab gives the tile grid the full screen width.

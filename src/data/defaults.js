@@ -3,27 +3,87 @@
 // All chosen frames are 100% opaque (no transparency artifacts).
 import { TILE } from './catalog.js';
 
-// Tile references — sheet + frame index, verified opaque via pixel analysis.
-const T = {
-  floorDining:  { s: 'room_floors', f: 34 },  // warm beige (r=224,g=216,b=205)
-  floorKitchen: { s: 'room_floors', f: 30 },  // blue-gray  (r=184,g=184,b=197)
-  floorWaiting: { s: 'room_floors', f: 38 },  // light tile for waiting area
-  wall:         { s: 'room_walls',  f: 0 },   // gray wall  (r=194,g=197,b=201)
-  wall3d:       { s: 'room_3d',     f: 8 },   // 3D gray wall (r=187,g=187,b=191)
-  counter:      { s: 'kitchen',     f: 32 },  // light counter (r=213,g=207,b=222)
-  counterAlt:   { s: 'kitchen',     f: 48 },  // light counter variant
-  stove:        { s: 'kitchen',     f: 82 },  // red stove (r=228,g=88,b=71)
-  fridge:       { s: 'kitchen',     f: 80 },  // blue fridge (r=77,g=153,b=213)
-  table:        { s: 'kitchen',     f: 44 },  // tan dining table (r=181,g=162,b=138)
-  tableAlt:     { s: 'kitchen',     f: 46 },  // wood dining table (r=195,g=154,b=101)
-  plant:        { s: 'generic',     f: 78 },  // greenish decoration (r=158,g=161,b=125)
-  hostStand:    { s: 'kitchen',     f: 48 },  // counter variant for the host stand
-  bench:        { s: 'kitchen',     f: 44 },  // low table reused as a waiting bench
-  dishRack:     { s: 'kitchen',     f: 354 }, // stack of clean plates — dish area marker
-};
+// ---------------------------------------------------------------------------
+// Default floor plan: "The Corner Bistro"
+//
+// Built like a real small restaurant rather than a grid of loose tiles:
+//
+//   ┌──────── kitchen ────────┐┌──────────── bar ─────────────┐
+//   │ fridges · sink · grill  ││ high-tops      │counter│back │
+//   │ fry · sauté · hoods     ││                │ +stools│ bar │
+//   │   prep island           ││                │       │     │
+//   │ (salad / pastry) · dish ││                └ drink pickup│
+//   └──── PASS ──── door ─────┘│                              │
+//   ┌──────────── dining room ─────────────┐┌──── lobby ─────┐
+//   │ 2-, 4- and 6-tops, chairs on the     ├ host  · queue   │
+//   │ long sides so every guest faces the  │  waiting chairs  │
+//   │ table                                │                  │
+//   └──────────────────────────────────────┘└──── door ──────┘
+//
+// Seating is "sides" everywhere: the character sheets only have side-view
+// sit poses (no front/back sit), so a guest above or below a table could
+// never face it. Chairs are drawn by the game at every seat, turned toward
+// the table (see Game.renderSeatChairs()).
+//
+// Walls: a wall the viewer looks *at* (one with floor below it) shows a
+// wallpaper face; everything else is a dark wall top with a light edge drawn
+// by the renderer (Game.drawWallEdges()), which is how the pack's rooms are
+// meant to read.
+// ---------------------------------------------------------------------------
 
 const COLS = 36;
-const ROWS = 20;
+const ROWS = 22;
+
+// Floors are 3×2 blocks of variants in Room_Builder_Floors (15 cols); the
+// builder cycles through the block so large areas don't look stamped.
+const FLOOR = {
+  dining:  180,   // warm honey planks
+  kitchen: 72,    // grey/white checker — easy-clean kitchen tile
+  bar:     402,   // dark stained wood
+  lobby:   428,   // slate tile — reads as the entrance, not more dining room
+};
+const FLOOR_SHEET_COLS = 15;
+const floorAt = (kind, x, y) => ({ s: 'room_floors', f: FLOOR[kind] + (x % 3) + (y % 2) * FLOOR_SHEET_COLS });
+
+// Wallpaper faces in Room_Builder_Walls: [top row with cap, bottom row with
+// baseboard], middle column of each style.
+const WALL = {
+  kitchen: [471, 503],   // white tile
+  bar:     [87, 119],    // deep red
+  dining:  [193, 225],   // cream
+};
+
+// Props. Sheets: k = 12_Kitchen, g = 1_Generic.
+const k = (f) => ({ s: 'kitchen', f });
+const g = (f) => ({ s: 'generic', f });
+const P = {
+  // Tall fridges: top (on the wall face), body, base.
+  fridge: [k(377), k(393), k(409)],
+  fridge2: [k(378), k(394), k(410)],
+  // Kitchen line is two rows deep, like a real one: worktop, then the
+  // cabinet / oven-door front below it.
+  grill: [k(184), k(200)], fryer: [k(185), k(201)], saute: [k(216), k(232)],
+  topL: k(100), top: k(101), topR: k(102), base: k(103), baseR: k(104),
+  sink: [k(136), k(137)],
+  butcher: [k(122), k(123)],
+  pastryCase: [k(628), k(629)],
+  plates: k(354), dishSink: k(137),
+  pass: [k(541), k(542), k(543)],
+  rackTop: [k(519), k(520)], rack: [k(535), k(536)],
+  // Bar: a 2-wide wooden counter block, bottle racks for the back bar.
+  barTop: [k(76), k(77)], barMid: [k(92), k(93)], barEnd: [k(108), k(109)],
+  bottlesTop: [k(220), k(221), k(222)], bottles: [k(236), k(237), k(238)],
+  // Dining: light-wood tables that stack seamlessly (top, middle…, legs).
+  tableTop: g(553), tableMid: g(569), tableLegs: g(585),
+  table1: g(539), table1Legs: g(555),
+  plantTop: g(478), plant: g(494),
+  palmTop: g(429), palm: g(445),
+  picture1: k(474), picture2: k(475),
+  window: [g(710), g(711)],
+  host: [g(1015), g(1031)],   // podium: top, drawer front
+  sideTable: g(55),
+  doormat: [g(187), g(188)],
+};
 
 function buildDefaultFloorPlan() {
   const ground = new Array(COLS * ROWS).fill(null);
@@ -32,232 +92,163 @@ function buildDefaultFloorPlan() {
   const tables = [];
   const benches = [];
   const idx = (x, y) => y * COLS + x;
-
-  // Layout: 36×20 grid
-  //   Cols 0-6:   Waiting area — door, host stand, benches, queue line
-  //   Col  7:     Divider wall (passage gap at row 8)
-  //   Cols 8-27:  Restaurant — kitchen along the top, dining below
-  //   Col  28:    Divider wall (passage gap at row 10)
-  //   Cols 29-35: Bar area — counter, bar tables, bartender station
-  //
-  //   Row 0:      top wall, door at x=3
-  //   Rows 1-2:   kitchen appliances + walkway
-  //   Row 3:      kitchen/dining divider wall (gaps for passage)
-  //   Rows 4-14:  dining area with mixed-size tables
-  //   Row 15:     bottom wall of the original section (cols 0-27 only)
-  //   Rows 16-19: sealed dead space under cols 0-27; full-height bar area
-  //               to the right (cols 28-35)
-
-  // --- Ground (floor) ---
-  for (let y = 0; y < ROWS; y++) {
-    for (let x = 0; x < COLS; x++) {
-      if (x <= 6) ground[idx(x, y)] = T.floorWaiting;                 // waiting area
-      else if (x >= 8 && y >= 1 && y <= 2) ground[idx(x, y)] = T.floorKitchen;
-      else ground[idx(x, y)] = T.floorDining;
-    }
-  }
-
-  // --- Walls (border) ---
-  for (let x = 0; x < COLS; x++) {
-    objects[idx(x, 0)] = T.wall;
-    solids[idx(x, 0)] = true;
-    objects[idx(x, ROWS - 1)] = T.wall3d;
-    solids[idx(x, ROWS - 1)] = true;
-  }
-  for (let y = 1; y < ROWS - 1; y++) {
-    objects[idx(0, y)] = T.wall;
-    solids[idx(0, y)] = true;
-    objects[idx(COLS - 1, y)] = T.wall;
-    solids[idx(COLS - 1, y)] = true;
-  }
-
-  // --- Door (top of waiting area) ---
-  const doorX = 3;
-  objects[idx(doorX, 0)] = null;
-  solids[idx(doorX, 0)] = false;
-
-  // --- Divider wall between waiting area and restaurant (col 7) ---
-  // Row 8 is the only passage, so it and the tile feeding it must stay clear.
-  const passageY = 8;
-  for (let y = 1; y < ROWS - 1; y++) {
-    if (y === passageY) continue;
-    objects[idx(7, y)] = T.wall;
-    solids[idx(7, y)] = true;
-  }
-
-  // --- Host stand (one row above the passage, never blocking it) ---
-  const host = { x: 6, y: passageY - 1 };
-  objects[idx(host.x, host.y)] = T.hostStand;
-  solids[idx(host.x, host.y)] = true;
-
-  // --- Waiting benches (left wall of the waiting area) ---
-  // Parties sit here while they wait; the queue line forms in front of them.
-  const benchPositions = [
-    { x: 1, y: 4 }, { x: 1, y: 5 }, { x: 1, y: 6 },
-    { x: 1, y: 10 }, { x: 1, y: 11 }, { x: 1, y: 12 },
-  ];
-  for (const b of benchPositions) {
-    objects[idx(b.x, b.y)] = T.bench;
-    solids[idx(b.x, b.y)] = true;
-    benches.push({ x: b.x, y: b.y });
-  }
-
-  // --- Kitchen (row 1: fridge + 5 two-tile stations + a two-tile dish area,
-  // spread across the full cols 9-27 span with a gap column between each so
-  // they read as distinct areas; row 2 is the walkway cooks/runners/the
-  // waiter stand in) ---
-  const kitchenRow = 1;
-  const kitchenItems = [
-    { x: 9,  tile: T.fridge },       // decorative
-    { x: 10, tile: T.stove },        // grill
-    { x: 11, tile: T.counter },      // grill
-    { x: 13, tile: T.counter },      // fry
-    { x: 14, tile: T.counterAlt },   // fry
-    { x: 16, tile: T.counterAlt },   // saute
-    { x: 17, tile: T.counter },      // saute
-    { x: 19, tile: T.counterAlt },   // salad
-    { x: 20, tile: T.counter },      // salad
-    { x: 22, tile: T.counter },      // dessert
-    { x: 23, tile: T.counterAlt },   // dessert
-    { x: 25, tile: T.dishRack },     // dish area
-    { x: 26, tile: T.dishRack },     // dish area
-  ];
-  for (const item of kitchenItems) {
-    objects[idx(item.x, kitchenRow)] = item.tile;
-    solids[idx(item.x, kitchenRow)] = true;
-  }
-  // Status/decoration anchor only now (see renderFloor()/interact() in
-  // Game.js) — sits in a gap column, central to the whole kitchen span.
-  const kitchen = { x: 18, y: 2 };
-  const stations = {
-    grill:   { x: 10, y: 2 },
-    fry:     { x: 13, y: 2 },
-    saute:   { x: 16, y: 2 },
-    salad:   { x: 19, y: 2 },
-    dessert: { x: 22, y: 2 },
+  const inside = (x, y) => x >= 0 && y >= 0 && x < COLS && y < ROWS;
+  const put = (x, y, tile, solid = true) => { objects[idx(x, y)] = tile; if (solid) solids[idx(x, y)] = true; };
+  const floor = (x0, y0, x1, y1, kind) => {
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) ground[idx(x, y)] = floorAt(kind, x, y);
   };
-  const dish = { x: 25, y: 2 };
-  const runnerPosts = [{ x: 24, y: 2 }, { x: 27, y: 2 }];
-
-  // --- Kitchen / dining divider (row 3, gaps at x=9 and x=20) ---
-  // Bounded at the original section's right edge (28), not COLS - 1: the
-  // grid grew wider for the bar area, and this divider must not wall that
-  // off too.
-  for (let x = 8; x < 28; x++) {
-    if (x === 9 || x === 20) continue;
-    objects[idx(x, 3)] = T.wall;
-    solids[idx(x, 3)] = true;
-  }
-
-  // --- Dining tables (mixed sizes) ---
-  // w×h is the table footprint in tiles. Seats are the walkable tiles around
-  // it, so 1×1 ≈ 4 seats, 2×1 ≈ 6 seats, 2×2 ≈ 8 seats.
-  const tablePositions = [
-    // Row 1 — small two-tops
-    { x: 10, y: 5,  w: 1, h: 1, tile: T.table },
-    { x: 14, y: 5,  w: 1, h: 1, tile: T.tableAlt },
-    { x: 18, y: 5,  w: 1, h: 1, tile: T.table },
-    { x: 22, y: 5,  w: 1, h: 1, tile: T.tableAlt },
-    // Row 2 — wide four/six-tops
-    { x: 10, y: 8,  w: 2, h: 1, tile: T.tableAlt },
-    { x: 15, y: 8,  w: 2, h: 1, tile: T.table },
-    { x: 20, y: 8,  w: 2, h: 1, tile: T.tableAlt },
-    // Row 3 — large party tables
-    { x: 10, y: 11, w: 2, h: 2, tile: T.table },
-    { x: 16, y: 11, w: 2, h: 2, tile: T.tableAlt },
-    { x: 22, y: 11, w: 1, h: 2, tile: T.table },
-  ];
-  for (const t of tablePositions) {
-    for (let dy = 0; dy < t.h; dy++) {
-      for (let dx = 0; dx < t.w; dx++) {
-        objects[idx(t.x + dx, t.y + dy)] = t.tile;
-        solids[idx(t.x + dx, t.y + dy)] = true;
-      }
+  // Wall top: dark void (no ground) + solid. Faces are painted afterwards.
+  const wall = (x0, y0, x1, y1) => {
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      ground[idx(x, y)] = null; objects[idx(x, y)] = null; solids[idx(x, y)] = true;
     }
-    tables.push({ x: t.x, y: t.y, w: t.w, h: t.h });
+  };
+  const face = (x0, x1, y, style, row = 0) => {
+    for (let x = x0; x <= x1; x++) { ground[idx(x, y)] = { s: 'room_walls', f: WALL[style][row] }; solids[idx(x, y)] = true; }
+  };
+
+  // --- Rooms (floors) ---
+  floor(1, 2, 16, 8, 'kitchen');
+  floor(18, 2, 34, 9, 'bar');
+  floor(1, 10, 24, 20, 'dining');
+  floor(18, 10, 24, 10, 'dining');
+  floor(26, 11, 34, 20, 'lobby');
+
+  // --- Outer walls ---
+  wall(0, 0, COLS - 1, 1);            // north (faces painted below)
+  wall(0, 0, 0, ROWS - 1);            // west
+  wall(COLS - 1, 0, COLS - 1, ROWS - 1); // east
+  wall(0, ROWS - 1, COLS - 1, ROWS - 1); // south
+  // North wall is two tiles tall where the viewer sees it.
+  face(1, 16, 0, 'kitchen', 0); face(1, 16, 1, 'kitchen', 1);
+  face(18, 34, 0, 'bar', 0);    face(18, 34, 1, 'bar', 1);
+
+  // --- Kitchen walls: east (to the bar) and south (to the dining room) ---
+  wall(17, 0, 17, 9);
+  wall(0, 9, 17, 9);
+  face(1, 16, 9, 'dining', 0);        // the dining room sees this side
+  // Pass window (food pickup) and the kitchen door.
+  const passX = 7;
+  for (let i = 0; i < 3; i++) { ground[idx(passX - 1 + i, 9)] = floorAt('kitchen', passX - 1 + i, 9); put(passX - 1 + i, 9, P.pass[i]); }
+  const kitchenDoorX = 13;
+  ground[idx(kitchenDoorX, 9)] = floorAt('kitchen', kitchenDoorX, 9);
+  solids[idx(kitchenDoorX, 9)] = false;
+
+  // --- Lobby walls: north (to the bar) and west (to the dining room) ---
+  wall(25, 10, 34, 10);
+  face(26, 34, 10, 'dining', 0);
+  wall(25, 10, 25, 20);
+  const lobbyPassY = 15;
+  ground[idx(25, lobbyPassY)] = floorAt('lobby', 25, lobbyPassY);
+  solids[idx(25, lobbyPassY)] = false;
+  // Front door in the south wall, with a mat inside it.
+  const door = { x: 30, y: ROWS - 1 };
+  ground[idx(door.x, door.y)] = floorAt('lobby', door.x, door.y);
+  solids[idx(door.x, door.y)] = false;
+  put(29, 20, P.doormat[0], false); put(30, 20, P.doormat[1], false);
+
+  // --- Kitchen line along the back wall: worktops at y=2, fronts at y=3 ---
+  // Tall fridges lean on the wall: their top sits on the wall face.
+  const fridge = (x, f) => { put(x, 1, f[0]); put(x, 2, f[1]); put(x, 3, f[2]); };
+  fridge(1, P.fridge); fridge(2, P.fridge2);
+  const line = (x, top, front) => { put(x, 2, top); put(x, 3, front); };
+  line(3, P.sink[0], P.base); line(4, P.sink[1], P.base);
+  line(5, P.top, P.base);
+  line(6, P.grill[0], P.grill[1]); line(7, P.grill[0], P.grill[1]);
+  line(8, P.top, P.base);
+  line(9, P.fryer[0], P.fryer[1]); line(10, P.fryer[0], P.fryer[1]);
+  line(11, P.top, P.base);
+  line(12, P.saute[0], P.saute[1]); line(13, P.saute[0], P.saute[1]);
+  line(14, P.topR, P.baseR);
+  // Dry-store rack in the corner.
+  put(15, 1, P.rackTop[0]); put(16, 1, P.rackTop[1]); put(15, 2, P.rack[0]); put(16, 2, P.rack[1]);
+  // Prep island (y=6-7): salad on the butcher block, pastry at the case.
+  const island = (x, top, front) => { put(x, 6, top); put(x, 7, front); };
+  island(5, P.topL, P.base);
+  island(6, P.butcher[0], P.base); island(7, P.butcher[1], P.base);
+  island(8, P.top, P.base);
+  island(9, P.pastryCase[0], P.base); island(10, P.pastryCase[1], P.base);
+  island(11, P.topR, P.baseR);
+  // Dish pit by the kitchen door: servers drop bus tubs here on the way in.
+  put(15, 6, P.topL); put(15, 7, P.base);
+  put(16, 6, P.plates); put(16, 7, P.baseR);
+
+  // Cooks stand in front of their stations: line cooks face the back wall,
+  // salad and pastry stand behind the island facing the room.
+  const stations = {
+    grill:   { x: 6,  y: 4 },
+    fry:     { x: 9,  y: 4 },
+    saute:   { x: 12, y: 4 },
+    salad:   { x: 7,  y: 5 },    // offset a column so they don't stack
+    dessert: { x: 10, y: 5 },    // on the line cooks behind them
+  };
+  const kitchen = { x: passX, y: 9 };        // the pass: food pickup point
+  const dish = { x: 16, y: 6 };              // dish return (the plate stack)
+  const runnerPosts = [{ x: 4, y: 8 }, { x: 11, y: 8 }];
+
+  // --- Bar ---
+  // A 2-wide counter running north–south; guests sit on its west side
+  // (facing east, toward the bartender), the bartender works the east side.
+  const barX = 29, barY0 = 3, barY1 = 7;
+  for (let y = barY0; y <= barY1; y++) {
+    const row = y === barY0 ? P.barTop : y === barY1 ? P.barEnd : P.barMid;
+    put(barX, y, row[0]); put(barX + 1, y, row[1]);
   }
-
-  // --- Decorative plants ---
-  objects[idx(5, 2)] = T.plant;
-  solids[idx(5, 2)] = true;
-  objects[idx(5, 14)] = T.plant;
-  solids[idx(5, 14)] = true;
-  objects[idx(26, 5)] = T.plant;
-  solids[idx(26, 5)] = true;
-
-  // --- Seal the original dining room's south edge ---
-  // The grid grew taller (16 -> 20 rows) to make room for the bar area, so the
-  // old bottom border (row 15) is no longer auto-generated by the outer-wall
-  // loop above (that now runs to row ROWS-1 = 19). Recreate it explicitly so
-  // rows 16-19 under the original 28-wide section stay sealed, inert space
-  // rather than an open void.
-  for (let x = 0; x < 28; x++) {
-    objects[idx(x, 15)] = T.wall3d;
-    solids[idx(x, 15)] = true;
+  tables.push({ x: barX, y: barY0, w: 2, h: barY1 - barY0 + 1, isBar: true, seats: 'left', chair: 'stool' });
+  // Back bar: bottle racks along the east wall.
+  for (const y of [3, 5]) {
+    put(34, y, P.bottlesTop[(y - 3) / 2]); put(34, y + 1, P.bottles[(y - 3) / 2]);
   }
-
-  // --- Bar area (cols 28-35), added to the right of the original layout ---
-  //   Col  28:     Divider wall, passage gap at row 10
-  //   Row  1:      back wall behind the counter (cols 29-34)
-  //   Row  2:      bar counter (cols 29-33) + end cap (col 34)
-  //   Row  3:      patron seats (auto-derived from the counter's footprint)
-  //   Rows 4-18:   open bar floor with a few isBar dining tables
-
-  const barDividerX = 28;
-  const barPassageY = 10;
-  for (let y = 1; y < ROWS - 1; y++) {
-    if (y === barPassageY) continue;
-    objects[idx(barDividerX, y)] = T.wall;
-    solids[idx(barDividerX, y)] = true;
+  put(34, 7, P.sideTable);
+  // Drink pickup / bartender's post at the counter's service end.
+  const bar = { x: 31, y: 8 };
+  // High-tops in the bar room (bar seating pool).
+  for (const [x, y] of [[20, 4], [24, 4], [20, 7], [24, 7]]) {
+    put(x, y, P.table1); put(x, y + 1, P.table1Legs, false);
+    tables.push({ x, y, w: 1, h: 1, isBar: true, seats: 'sides' });
   }
+  // Bottle shelves on the back wall behind the bartender's lane.
+  put(32, 1, P.bottlesTop[0]); put(33, 1, P.bottlesTop[1]);
+  put(32, 2, P.bottles[0]); put(33, 2, P.bottles[1]);
+  put(18, 2, P.palm); put(18, 1, P.palmTop);
+  put(27, 2, P.palm); put(27, 1, P.palmTop);
 
-  const barBackWallY = 1;
-  const barCounterY = 2;
-  for (let x = 29; x <= 34; x++) {
-    objects[idx(x, barBackWallY)] = T.wall;
-    solids[idx(x, barBackWallY)] = true;
-  }
-  const barCounterTiles = [T.counter, T.counterAlt, T.counter, T.counterAlt, T.counter];
-  for (let i = 0; i < barCounterTiles.length; i++) {
-    const x = 29 + i;
-    objects[idx(x, barCounterY)] = barCounterTiles[i];
-    solids[idx(x, barCounterY)] = true;
-  }
-  // End cap closes the counter's right edge so it isn't auto-derived as a
-  // seat by seatsForTable (which would otherwise place a stool right where
-  // the waiter picks up drinks).
-  objects[idx(34, barCounterY)] = T.counterAlt;
-  solids[idx(34, barCounterY)] = true;
-  const barCounter = { x: 29, y: barCounterY, w: 5, h: 1, isBar: true };
-  tables.push(barCounter);
-
-  // --- A few regular dining tables in the bar area ---
-  const barTablePositions = [
-    { x: 30, y: 7,  w: 1, h: 1, tile: T.tableAlt },
-    { x: 33, y: 7,  w: 1, h: 1, tile: T.table },
-    { x: 30, y: 13, w: 2, h: 1, tile: T.tableAlt },
+  // --- Dining room ---
+  // Tables 1 wide, chairs on the long sides. Columns every 4 tiles leave a
+  // full aisle between every pair of chairs.
+  const dining = [
+    { x: 3,  y: 11, h: 3 }, { x: 7,  y: 12, h: 2 }, { x: 11, y: 12, h: 2 },
+    { x: 15, y: 11, h: 3 }, { x: 19, y: 12, h: 2 }, { x: 23, y: 12, h: 1 },
+    { x: 3,  y: 17, h: 2 }, { x: 7,  y: 18, h: 1 }, { x: 11, y: 17, h: 2 },
+    { x: 15, y: 18, h: 1 }, { x: 19, y: 17, h: 2 }, { x: 23, y: 17, h: 2 },
   ];
-  for (const t of barTablePositions) {
-    for (let dy = 0; dy < t.h; dy++) {
-      for (let dx = 0; dx < t.w; dx++) {
-        objects[idx(t.x + dx, t.y + dy)] = t.tile;
-        solids[idx(t.x + dx, t.y + dy)] = true;
-      }
+  for (const t of dining) {
+    if (t.h === 1) { put(t.x, t.y, P.table1); put(t.x, t.y + 1, P.table1Legs, false); }
+    else {
+      for (let dy = 0; dy < t.h; dy++) put(t.x, t.y + dy, dy === 0 ? P.tableTop : P.tableMid);
+      put(t.x, t.y + t.h, P.tableLegs, false);
     }
-    tables.push({ x: t.x, y: t.y, w: t.w, h: t.h, isBar: true });
+    tables.push({ x: t.x, y: t.y, w: 1, h: t.h, seats: 'sides' });
   }
+  // Pictures on the kitchen wall, plants in the corners.
+  put(3, 9, P.picture1); put(10, 9, P.picture2); put(16, 9, P.picture1);
+  put(1, 19, P.plantTop); put(1, 20, P.plant);
+  put(24, 19, P.plantTop); put(24, 20, P.plant);
 
-  // --- Bar decoration ---
-  objects[idx(33, 17)] = T.plant;
-  solids[idx(33, 17)] = true;
-
-  // Bartender station + waiter pickup point, one tile in front of the
-  // counter's end cap — never coincides with a guest seat (verified: it is
-  // not orthogonally adjacent to any table footprint).
-  const bar = { x: 34, y: barCounterY + 1 };
+  // --- Lobby ---
+  // Host podium beside the way into the dining room; waiting chairs along
+  // the east wall face into the room (the "bench" is the side table behind).
+  const host = { x: 26, y: 14 };
+  put(host.x, host.y - 1, P.host[0]); put(host.x, host.y, P.host[1]);
+  for (const y of [16, 17, 18, 19]) {
+    put(34, y, P.sideTable, true);
+    benches.push({ x: 34, y });
+  }
+  put(34, 11, P.palmTop); put(34, 12, P.palm);
+  put(26, 19, P.plantTop); put(26, 20, P.plant);
 
   return {
-    name: 'Default Diner',
+    name: 'The Corner Bistro',
     cols: COLS,
     rows: ROWS,
     tile: TILE,
@@ -266,14 +257,14 @@ function buildDefaultFloorPlan() {
     solids,
     tables,
     benches,
-    spawn: { x: 12, y: 14 },
+    spawn: { x: 9, y: 10 },
     kitchen,
     stations,
     dish,
     runnerPosts,
     host,
     bar,
-    door: { x: doorX, y: 0 }
+    door
   };
 }
 
@@ -346,22 +337,41 @@ function buildDefaultNPCs() {
 // how each tile is actually used above: floors never set `solids[]`,
 // everything else (walls, appliances, tables, decor, seating) does.
 function buildDefaultComponents() {
+  // Seeded from the pieces the default restaurant is built from, so the
+  // Component tool can paint the same look. Independent of `P`/`FLOOR`
+  // above: editing or importing components never changes the default plan.
+  const c = (id, label, category, solid, sheet, frame) => ({ id, label, category, solid, custom: false, sheet, frame, tint: null });
   return [
-    { id: 'floor_dining',  label: 'Dining Floor',  category: 'floor',     solid: false, custom: false, sheet: 'room_floors', frame: 34, tint: null },
-    { id: 'floor_kitchen', label: 'Kitchen Floor', category: 'floor',     solid: false, custom: false, sheet: 'room_floors', frame: 30, tint: null },
-    { id: 'floor_waiting', label: 'Waiting Floor', category: 'floor',     solid: false, custom: false, sheet: 'room_floors', frame: 38, tint: null },
-    { id: 'wall',          label: 'Wall',           category: 'wall',      solid: true,  custom: false, sheet: 'room_walls',  frame: 0,  tint: null },
-    { id: 'wall_3d',       label: 'Wall (3D)',      category: 'wall',      solid: true,  custom: false, sheet: 'room_3d',     frame: 8,  tint: null },
-    { id: 'counter',       label: 'Counter',        category: 'furniture', solid: true,  custom: false, sheet: 'kitchen',     frame: 32, tint: null },
-    { id: 'counter_alt',   label: 'Counter (alt)',  category: 'furniture', solid: true,  custom: false, sheet: 'kitchen',     frame: 48, tint: null },
-    { id: 'stove',         label: 'Stove',          category: 'appliance', solid: true,  custom: false, sheet: 'kitchen',     frame: 82, tint: null },
-    { id: 'fridge',        label: 'Fridge',         category: 'appliance', solid: true,  custom: false, sheet: 'kitchen',     frame: 80, tint: null },
-    { id: 'table',         label: 'Table',          category: 'furniture', solid: true,  custom: false, sheet: 'kitchen',     frame: 44, tint: null },
-    { id: 'table_alt',     label: 'Table (alt)',    category: 'furniture', solid: true,  custom: false, sheet: 'kitchen',     frame: 46, tint: null },
-    { id: 'plant',         label: 'Plant',          category: 'decor',     solid: true,  custom: false, sheet: 'generic',     frame: 78, tint: null },
-    { id: 'host_stand',    label: 'Host Stand',     category: 'furniture', solid: true,  custom: false, sheet: 'kitchen',     frame: 48, tint: null },
-    { id: 'bench',         label: 'Bench',          category: 'furniture', solid: true,  custom: false, sheet: 'kitchen',     frame: 44, tint: null },
-    { id: 'dish_rack',     label: 'Dish Rack',      category: 'furniture', solid: true,  custom: false, sheet: 'kitchen',     frame: 354, tint: null },
+    c('floor_wood',     'Wood Floor (dining)',   'floor',     false, 'room_floors', 180),
+    c('floor_checker',  'Checker Floor (kitchen)','floor',    false, 'room_floors', 72),
+    c('floor_darkwood', 'Dark Wood Floor (bar)', 'floor',     false, 'room_floors', 402),
+    c('floor_slate',    'Slate Floor (lobby)',   'floor',     false, 'room_floors', 428),
+    c('wall_cream',     'Wall: Cream',           'wall',      true,  'room_walls',  193),
+    c('wall_cream_low', 'Wall: Cream (lower)',   'wall',      true,  'room_walls',  225),
+    c('wall_tile',      'Wall: White Tile',      'wall',      true,  'room_walls',  471),
+    c('wall_tile_low',  'Wall: White Tile (lower)', 'wall',   true,  'room_walls',  503),
+    c('wall_red',       'Wall: Deep Red',        'wall',      true,  'room_walls',  87),
+    c('worktop',        'Steel Worktop',         'kitchen',   true,  'kitchen',     101),
+    c('cabinet',        'Steel Cabinet Front',   'kitchen',   true,  'kitchen',     103),
+    c('stove',          'Stove Top',             'kitchen',   true,  'kitchen',     184),
+    c('oven_door',      'Oven Door',             'kitchen',   true,  'kitchen',     200),
+    c('fryer',          'Stove Top (dark)',      'kitchen',   true,  'kitchen',     185),
+    c('sink',           'Steel Sink',            'kitchen',   true,  'kitchen',     137),
+    c('fridge_top',     'Fridge (top)',          'kitchen',   true,  'kitchen',     377),
+    c('fridge',         'Fridge (body)',         'kitchen',   true,  'kitchen',     393),
+    c('pass',           'Pass (middle)',         'kitchen',   true,  'kitchen',     542),
+    c('plates',         'Plate Stack',           'kitchen',   true,  'kitchen',     354),
+    c('table_top',      'Table (top row)',       'furniture', true,  'generic',     553),
+    c('table_mid',      'Table (middle row)',    'furniture', true,  'generic',     569),
+    c('table_legs',     'Table Legs (below)',    'furniture', false, 'generic',     585),
+    c('table_small',    'Small Table',           'furniture', true,  'generic',     539),
+    c('bar_counter',    'Bar Counter',           'bar',       true,  'kitchen',     92),
+    c('bottles',        'Bottle Rack',           'bar',       true,  'kitchen',     236),
+    c('podium',         'Host Podium',           'furniture', true,  'generic',     1031),
+    c('side_table',     'Side Table',            'furniture', true,  'generic',     55),
+    c('plant',          'Potted Plant',          'decor',     true,  'generic',     494),
+    c('plant_top',      'Potted Plant (top)',    'decor',     true,  'generic',     478),
+    c('doormat',        'Door Mat',              'decor',     false, 'generic',     187),
   ];
 }
 

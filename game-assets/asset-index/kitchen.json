@@ -156,10 +156,9 @@
    "col": 0,
    "row": 2,
    "fill": 1.0,
-   "name": "Counter (light)",
+   "name": "Counter block piece (white, 2x3 top-down)",
    "tags": [
-    "counter",
-    "surface"
+    "counter"
    ],
    "solid": true
   },
@@ -222,10 +221,9 @@
    "col": 12,
    "row": 2,
    "fill": 1.0,
-   "name": "Dining table (tan)",
+   "name": "Counter block piece (light wood)",
    "tags": [
-    "table",
-    "seating"
+    "counter"
    ],
    "solid": true
   },
@@ -238,10 +236,9 @@
    "col": 14,
    "row": 2,
    "fill": 1.0,
-   "name": "Dining table (wood)",
+   "name": "Counter block piece (honey wood)",
    "tags": [
-    "table",
-    "seating"
+    "counter"
    ],
    "solid": true
   },
@@ -254,10 +251,9 @@
    "col": 0,
    "row": 3,
    "fill": 1.0,
-   "name": "Counter (light variant)",
+   "name": "Counter block piece (white, 2x3 bottom)",
    "tags": [
-    "counter",
-    "surface"
+    "counter"
    ],
    "solid": true
   },
@@ -399,12 +395,24 @@
   "76": {
    "col": 12,
    "row": 4,
-   "fill": 0.625
+   "fill": 0.625,
+   "name": "Bar counter, wood (top-left)",
+   "tags": [
+    "bar",
+    "counter"
+   ],
+   "solid": true
   },
   "77": {
    "col": 13,
    "row": 4,
-   "fill": 0.625
+   "fill": 0.625,
+   "name": "Bar counter, wood (top-right)",
+   "tags": [
+    "bar",
+    "counter"
+   ],
+   "solid": true
   },
   "78": {
    "col": 14,
@@ -420,9 +428,9 @@
    "col": 0,
    "row": 5,
    "fill": 1.0,
-   "name": "Fridge (blue)",
+   "name": "Counter block piece (blue)",
    "tags": [
-    "appliance"
+    "counter"
    ],
    "solid": true
   },
@@ -435,9 +443,9 @@
    "col": 2,
    "row": 5,
    "fill": 1.0,
-   "name": "Stove (red)",
+   "name": "Counter block piece (red)",
    "tags": [
-    "appliance"
+    "counter"
    ],
    "solid": true
   },
@@ -484,12 +492,24 @@
   "92": {
    "col": 12,
    "row": 5,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "Bar counter, wood (middle-left)",
+   "tags": [
+    "bar",
+    "counter"
+   ],
+   "solid": true
   },
   "93": {
    "col": 13,
    "row": 5,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "Bar counter, wood (middle-right)",
+   "tags": [
+    "bar",
+    "counter"
+   ],
+   "solid": true
   },
   "94": {
    "col": 14,
@@ -524,27 +544,57 @@
   "100": {
    "col": 4,
    "row": 6,
-   "fill": 0.625
+   "fill": 0.625,
+   "name": "Steel worktop (left end)",
+   "tags": [
+    "kitchen",
+    "counter"
+   ],
+   "solid": true
   },
   "101": {
    "col": 5,
    "row": 6,
-   "fill": 0.625
+   "fill": 0.625,
+   "name": "Steel worktop",
+   "tags": [
+    "kitchen",
+    "counter"
+   ],
+   "solid": true
   },
   "102": {
    "col": 6,
    "row": 6,
-   "fill": 0.625
+   "fill": 0.625,
+   "name": "Steel worktop (right end)",
+   "tags": [
+    "kitchen",
+    "counter"
+   ],
+   "solid": true
   },
   "103": {
    "col": 7,
    "row": 6,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "Steel cabinet front (goes under a worktop)",
+   "tags": [
+    "kitchen",
+    "counter"
+   ],
+   "solid": true
   },
   "104": {
    "col": 8,
    "row": 6,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "Steel cabinet front (right end)",
+   "tags": [
+    "kitchen",
+    "counter"
+   ],
+   "solid": true
   },
   "105": {
    "col": 9,
@@ -564,12 +614,24 @@
   "108": {
    "col": 12,
    "row": 6,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "Bar counter, wood (bottom-left)",
+   "tags": [
+    "bar",
+    "counter"
+   ],
+   "solid": true
   },
   "109": {
    "col": 13,
    "row": 6,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "Bar counter, wood (bottom-right)",
+   "tags": [
+    "bar",
+    "counter"
+   ],
+   "solid": true
   },
   "110": {
    "col": 14,
@@ -634,12 +696,24 @@
   "122": {
    "col": 10,
    "row": 7,
-   "fill": 0.547
+   "fill": 0.547,
+   "name": "Butcher block (left)",
+   "tags": [
+    "kitchen",
+    "prep"
+   ],
+   "solid": true
   },
   "123": {
    "col": 11,
    "row": 7,
-   "fill": 0.586
+   "fill": 0.586,
+   "name": "Butcher block (right)",
+   "tags": [
+    "kitchen",
+    "prep"
+   ],
+   "solid": true
   },
   "124": {
    "col": 12,
@@ -704,12 +778,24 @@
   "136": {
    "col": 8,
    "row": 8,
-   "fill": 0.43
+   "fill": 0.43,
+   "name": "Steel sink (drainboard)",
+   "tags": [
+    "kitchen",
+    "sink"
+   ],
+   "solid": true
   },
   "137": {
    "col": 9,
    "row": 8,
-   "fill": 0.57
+   "fill": 0.57,
+   "name": "Steel sink (basin)",
+   "tags": [
+    "kitchen",
+    "sink"
+   ],
+   "solid": true
   },
   "138": {
    "col": 10,
@@ -929,7 +1015,12 @@
   "182": {
    "col": 6,
    "row": 11,
-   "fill": 0.504
+   "fill": 0.504,
+   "name": "Chair facing right (back) \u2014 seat is #198",
+   "tags": [
+    "seating"
+   ],
+   "solid": false
   },
   "183": {
    "col": 7,
@@ -939,12 +1030,24 @@
   "184": {
    "col": 8,
    "row": 11,
-   "fill": 0.867
+   "fill": 0.867,
+   "name": "Stove top (grill) \u2014 oven door is #200 below",
+   "tags": [
+    "kitchen",
+    "appliance"
+   ],
+   "solid": true
   },
   "185": {
    "col": 9,
    "row": 11,
-   "fill": 0.867
+   "fill": 0.867,
+   "name": "Stove top, dark (fryer) \u2014 door is #201",
+   "tags": [
+    "kitchen",
+    "appliance"
+   ],
+   "solid": true
   },
   "186": {
    "col": 10,
@@ -1009,7 +1112,12 @@
   "198": {
    "col": 6,
    "row": 12,
-   "fill": 0.297
+   "fill": 0.297,
+   "name": "Chair facing right (seat)",
+   "tags": [
+    "seating"
+   ],
+   "solid": false
   },
   "199": {
    "col": 7,
@@ -1019,12 +1127,24 @@
   "200": {
    "col": 8,
    "row": 12,
-   "fill": 0.688
+   "fill": 0.688,
+   "name": "Oven door (under #184)",
+   "tags": [
+    "kitchen",
+    "appliance"
+   ],
+   "solid": true
   },
   "201": {
    "col": 9,
    "row": 12,
-   "fill": 0.852
+   "fill": 0.852,
+   "name": "Oven door, dark (under #185)",
+   "tags": [
+    "kitchen",
+    "appliance"
+   ],
+   "solid": true
   },
   "202": {
    "col": 10,
@@ -1084,7 +1204,12 @@
   "213": {
    "col": 5,
    "row": 13,
-   "fill": 0.504
+   "fill": 0.504,
+   "name": "Chair facing left (back) \u2014 seat is #229",
+   "tags": [
+    "seating"
+   ],
+   "solid": false
   },
   "214": {
    "col": 6,
@@ -1099,7 +1224,13 @@
   "216": {
    "col": 8,
    "row": 13,
-   "fill": 0.867
+   "fill": 0.867,
+   "name": "Induction top (saut\u00e9) \u2014 door is #232",
+   "tags": [
+    "kitchen",
+    "appliance"
+   ],
+   "solid": true
   },
   "217": {
    "col": 9,
@@ -1119,7 +1250,13 @@
   "220": {
    "col": 12,
    "row": 13,
-   "fill": 0.223
+   "fill": 0.223,
+   "name": "Bottle rack (top)",
+   "tags": [
+    "bar",
+    "decor"
+   ],
+   "solid": true
   },
   "221": {
    "col": 13,
@@ -1164,7 +1301,12 @@
   "229": {
    "col": 5,
    "row": 14,
-   "fill": 0.297
+   "fill": 0.297,
+   "name": "Chair facing left (seat)",
+   "tags": [
+    "seating"
+   ],
+   "solid": false
   },
   "230": {
    "col": 6,
@@ -1179,7 +1321,13 @@
   "232": {
    "col": 8,
    "row": 14,
-   "fill": 0.688
+   "fill": 0.688,
+   "name": "Oven door (under #216)",
+   "tags": [
+    "kitchen",
+    "appliance"
+   ],
+   "solid": true
   },
   "233": {
    "col": 9,
@@ -1194,7 +1342,13 @@
   "236": {
    "col": 12,
    "row": 14,
-   "fill": 0.449
+   "fill": 0.449,
+   "name": "Bottle rack (bottom)",
+   "tags": [
+    "bar",
+    "decor"
+   ],
+   "solid": true
   },
   "237": {
    "col": 13,
@@ -1784,7 +1938,13 @@
   "354": {
    "col": 2,
    "row": 22,
-   "fill": 0.348
+   "fill": 0.348,
+   "name": "Stack of plates (dish return)",
+   "tags": [
+    "kitchen",
+    "dishes"
+   ],
+   "solid": true
   },
   "355": {
    "col": 3,
@@ -1899,12 +2059,24 @@
   "377": {
    "col": 9,
    "row": 23,
-   "fill": 0.562
+   "fill": 0.562,
+   "name": "Fridge, white (top \u2014 on the wall face)",
+   "tags": [
+    "kitchen",
+    "appliance"
+   ],
+   "solid": true
   },
   "378": {
    "col": 10,
    "row": 23,
-   "fill": 0.562
+   "fill": 0.562,
+   "name": "Fridge, grey (top)",
+   "tags": [
+    "kitchen",
+    "appliance"
+   ],
+   "solid": true
   },
   "379": {
    "col": 11,
@@ -1979,12 +2151,24 @@
   "393": {
    "col": 9,
    "row": 24,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "Fridge, white (body)",
+   "tags": [
+    "kitchen",
+    "appliance"
+   ],
+   "solid": true
   },
   "394": {
    "col": 10,
    "row": 24,
-   "fill": 1.0
+   "fill": 1.0,
+   "name": "Fridge, grey (body)",
+   "tags": [
+    "kitchen",
+    "appliance"
+   ],
+   "solid": true
   },
   "395": {
    "col": 11,
@@ -2054,12 +2238,24 @@
   "409": {
    "col": 9,
    "row": 25,
-   "fill": 0.688
+   "fill": 0.688,
+   "name": "Fridge, white (base)",
+   "tags": [
+    "kitchen",
+    "appliance"
+   ],
+   "solid": true
   },
   "410": {
    "col": 10,
    "row": 25,
-   "fill": 0.688
+   "fill": 0.688,
+   "name": "Fridge, grey (base)",
+   "tags": [
+    "kitchen",
+    "appliance"
+   ],
+   "solid": true
   },
   "411": {
    "col": 11,
@@ -2579,12 +2775,24 @@
   "519": {
    "col": 7,
    "row": 32,
-   "fill": 0.988
+   "fill": 0.988,
+   "name": "Wire shelf (top-left)",
+   "tags": [
+    "kitchen",
+    "storage"
+   ],
+   "solid": true
   },
   "520": {
    "col": 8,
    "row": 32,
-   "fill": 0.246
+   "fill": 0.246,
+   "name": "Wire shelf (top-right)",
+   "tags": [
+    "kitchen",
+    "storage"
+   ],
+   "solid": true
   },
   "521": {
    "col": 9,
@@ -2649,12 +2857,24 @@
   "535": {
    "col": 7,
    "row": 33,
-   "fill": 0.75
+   "fill": 0.75,
+   "name": "Wire shelf (bottom-left)",
+   "tags": [
+    "kitchen",
+    "storage"
+   ],
+   "solid": true
   },
   "536": {
    "col": 8,
    "row": 33,
-   "fill": 0.145
+   "fill": 0.145,
+   "name": "Wire shelf (bottom-right)",
+   "tags": [
+    "kitchen",
+    "storage"
+   ],
+   "solid": true
   },
   "537": {
    "col": 9,
@@ -2679,17 +2899,35 @@
   "541": {
    "col": 13,
    "row": 33,
-   "fill": 0.547
+   "fill": 0.547,
+   "name": "Pass with sneeze guard (left)",
+   "tags": [
+    "kitchen",
+    "pass"
+   ],
+   "solid": true
   },
   "542": {
    "col": 14,
    "row": 33,
-   "fill": 0.625
+   "fill": 0.625,
+   "name": "Pass with sneeze guard (middle)",
+   "tags": [
+    "kitchen",
+    "pass"
+   ],
+   "solid": true
   },
   "543": {
    "col": 15,
    "row": 33,
-   "fill": 0.625
+   "fill": 0.625,
+   "name": "Pass with sneeze guard (right)",
+   "tags": [
+    "kitchen",
+    "pass"
+   ],
+   "solid": true
   },
   "544": {
    "col": 0,
@@ -3094,12 +3332,24 @@
   "628": {
    "col": 4,
    "row": 39,
-   "fill": 0.734
+   "fill": 0.734,
+   "name": "Pastry case (left)",
+   "tags": [
+    "kitchen",
+    "display"
+   ],
+   "solid": true
   },
   "629": {
    "col": 5,
    "row": 39,
-   "fill": 0.727
+   "fill": 0.727,
+   "name": "Pastry case (right)",
+   "tags": [
+    "kitchen",
+    "display"
+   ],
+   "solid": true
   },
   "631": {
    "col": 7,
