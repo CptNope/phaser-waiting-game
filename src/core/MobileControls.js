@@ -55,6 +55,7 @@ export class MobileControls {
     this.onZoomOut = onZoomOut || (() => {});
     
     this._heldDir = null;
+    this._moveVector = { x: 0, y: 0 };
     this._joystickPointerId = null;
     this._tapStart = null;
     
@@ -67,6 +68,14 @@ export class MobileControls {
   }
 
   get heldDir() { return this._heldDir; }
+
+  /**
+   * Analog stick direction, each axis in [-1, 1] (0,0 when released). The
+   * game moves the waiter freely now, so the stick steers in any direction
+   * and pushes harder the further you drag — heldDir is kept for anything
+   * that only wants the 4-way snap.
+   */
+  get moveVector() { return this._moveVector; }
 
   computeSizes() {
     const w = this.scene?.scale?.width || 800;
@@ -164,8 +173,12 @@ export class MobileControls {
     // Apply correct scale/position for current viewport.
     this.reposition();
 
-    // Reposition on resize
-    this._resizeBinding = scene.scale.on('resize', () => this.reposition());
+    // Reposition on resize. Keep the callback itself: ScaleManager.on()
+    // returns the manager, and calling .off() on that with no arguments
+    // removed nothing, so every shift leaked a listener that then poked at
+    // destroyed objects.
+    this._resizeCb = () => this.reposition();
+    scene.scale.on('resize', this._resizeCb);
 
     // Always visible — on-screen controls are the primary input method.
     this.setVisible(true);
@@ -177,17 +190,18 @@ export class MobileControls {
       // If we clicked on an existing UI element (like the Menu or Action button), ignore it here.
       if (currentlyOver.length > 0) return;
       
+      if (!this.visible) return;
       const width = this.scene.scale.width;
       
-      // If on the left half of the screen, start the virtual joystick.
-      if (pointer.x < width / 2) {
+      // Left half starts the virtual joystick — unless a finger is already
+      // steering (a second touch used to steal the stick mid-walk).
+      if (pointer.x < width / 2 && this._joystickPointerId === null) {
         this._joystickPointerId = pointer.id;
         this.joystickBase.setPosition(pointer.x, pointer.y).setVisible(true);
         this.joystickThumb.setPosition(pointer.x, pointer.y).setVisible(true);
-      } else {
-        // If on the right half, trigger action immediately.
-        this.onInteract();
       }
+      // Right-half taps act on release (see onPointerUp), not on press, so
+      // the start of a pinch-zoom doesn't also serve a table.
 
       // Record tap start to detect quick taps (even on the left side)
       this._tapStart = {
@@ -214,7 +228,11 @@ export class MobileControls {
         
         this.joystickThumb.setPosition(this.joystickBase.x + dx, this.joystickBase.y + dy);
         
-        // Calculate direction based on angle
+        // Analog vector: small deadzone, full speed at ~80% of the ring.
+        const mag = dist <= 8 ? 0 : Math.min(1, (Math.min(dist, maxRadius) - 8) / (maxRadius * 0.8 - 8));
+        this._moveVector = dist > 0 ? { x: (dx / Math.min(dist, maxRadius)) * mag, y: (dy / Math.min(dist, maxRadius)) * mag } : { x: 0, y: 0 };
+
+        // 4-way snap (kept for callers that want it)
         if (dist > 10) { // Small deadzone before recognizing direction
           const angle = Phaser.Math.Angle.Between(0, 0, dx, dy);
           if (angle > -Math.PI/4 && angle <= Math.PI/4) this._heldDir = 'right';
@@ -231,20 +249,18 @@ export class MobileControls {
       if (this._joystickPointerId === pointer.id) {
         this._joystickPointerId = null;
         this._heldDir = null;
+        this._moveVector = { x: 0, y: 0 };
         this.joystickBase.setVisible(false);
         this.joystickThumb.setVisible(false);
       }
       
-      // Detect quick tap on the left side to trigger interact
+      // A quick tap anywhere (either half) interacts — but not if it was
+      // part of a two-finger gesture.
       if (this._tapStart && this._tapStart.id === pointer.id) {
-        // Only process left-side taps here, as right-side taps triggered immediately on pointerdown
-        if (this._tapStart.x < this.scene.scale.width / 2) {
-          const dt = this.scene.time.now - this._tapStart.time;
-          const dist = Phaser.Math.Distance.Between(pointer.x, pointer.y, this._tapStart.x, this._tapStart.y);
-          if (dt < 250 && dist < 15) {
-            this.onInteract();
-          }
-        }
+        const dt = this.scene.time.now - this._tapStart.time;
+        const dist = Phaser.Math.Distance.Between(pointer.x, pointer.y, this._tapStart.x, this._tapStart.y);
+        const multi = this.scene.input.pointer1.isDown && this.scene.input.pointer2.isDown;
+        if (dt < 250 && dist < 15 && !multi && this.visible) this.onInteract();
         this._tapStart = null;
       }
     };
@@ -323,10 +339,16 @@ export class MobileControls {
   setVisible(v) {
     this.visible = v;
     for (const o of this.objects) o.setVisible(v);
+    // The joystick only shows while a finger is on it. Showing it with the
+    // rest of the controls left a stray circle parked at the top-left corner.
+    const active = v && this._joystickPointerId !== null;
+    this.joystickBase.setVisible(active);
+    this.joystickThumb.setVisible(active);
   }
 
   destroy() {
-    this._resizeBinding?.off();
+    if (this._resizeCb) this.scene.scale.off('resize', this._resizeCb);
+    this._resizeCb = null;
     for (const o of this.objects) o.destroy();
     this.objects = [];
   }
