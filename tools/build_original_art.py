@@ -1,26 +1,27 @@
 """Render original Corner Bistro pixel art from a blank canvas (Pillow)."""
 from pathlib import Path
-from PIL import Image, ImageDraw
+from functools import lru_cache
+from PIL import Image, ImageColor, ImageDraw
 import json
 import math
 import random
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / 'game-assets/art'
-INK = '#252139'
-DARK = '#3d3045'
-CREAM = '#fff0cb'
-GOLD = '#edb268'
-WOOD = '#bc784c'
-WOOD_DARK = '#805044'
-STEEL = '#82969f'
-LIGHT = '#c7dad7'
-TEAL = '#4d8e82'
-GLASS = '#a4d9d4'
-RED = '#bc4f52'
-GREEN = '#678c55'
-PALETTE = ['#ebac62', '#cb6768', '#577a99', '#73895f', '#96628d',
-           '#5a998d', '#c48361', '#a58fbd', '#67717e', '#ede0c3']
+INK = '#2b2135'
+DARK = '#363d63'
+CREAM = '#fffaf0'
+GOLD = '#f5cc4a'
+WOOD = '#d99a5b'
+WOOD_DARK = '#7e4a34'
+STEEL = '#8d9aa8'
+LIGHT = '#c3cdd3'
+TEAL = '#4fb3a3'
+GLASS = '#bfe8f0'
+RED = '#d6494f'
+GREEN = '#7fb04f'
+PALETTE = ['#f5cc4a', '#f2827a', '#5e8fd0', '#7fb04f', '#9a6cc0',
+           '#4fb3a3', '#d99a5b', '#c8a0e0', '#5c6578', '#f0e4cf']
 
 
 def blank(w=16, h=16):
@@ -63,10 +64,10 @@ def split(key, frames, name, image):
 
 def architecture():
     for base, name, color, seam, grain in [
-        (180, 'Honey oak', '#bd8e5d', '#a77350', '#c99d68'),
-        (402, 'Smoked oak', '#69504c', '#594047', '#785953'),
-        (72, 'Kitchen checker', '#a6acaa', '#666d72', '#c1c4b9'),
-        (428, 'Slate', '#657580', '#4b5866', '#73848e'),
+        (180, 'Honey oak', '#c39060', '#b68658', '#c79867'),
+        (402, 'Smoked oak', '#74554c', '#694b47', '#7c5d53'),
+        (72, 'Kitchen checker', '#a4aba9', '#949fa1', '#b4bab3'),
+        (428, 'Slate', '#687883', '#5e6e79', '#71808a'),
     ]:
         for y in range(2):
             for x in range(3):
@@ -78,7 +79,8 @@ def architecture():
                         d.line((0, yy, 15, yy), fill=seam)
                         joint = (x * 5 + i * 7 + y * 3) % 16
                         d.line((joint, yy + 1, joint, yy + 3), fill=seam)
-                        d.line(((joint + 5) % 12, yy + 2, (joint + 5) % 12 + 3, yy + 2), fill=grain)
+                        if i == (x + 2 * y) % 4:
+                            d.line(((joint + 5) % 12, yy + 2, (joint + 5) % 12 + 3, yy + 2), fill=grain)
                 else:
                     for i in range(2):
                         for j in range(2):
@@ -86,9 +88,9 @@ def architecture():
                             d.rectangle((xx, yy, xx + 7, yy + 7), fill=color if (i + j) % 2 else grain)
                             d.line((xx, yy, xx + 7, yy), fill=seam)
                             d.line((xx, yy, xx, yy + 7), fill=seam)
-    for top, name, color, shadow in [(193, 'Ivory wallpaper', '#e6c4a1', '#c7a183'),
-                                      (87, 'Mulberry wall', '#96565b', '#6f424f'),
-                                      (471, 'Ceramic wall', '#d2d8cc', '#abb8af')]:
+    for top, name, color, shadow in [(193, 'Ivory wallpaper', '#f0e4cf', '#cfbfa8'),
+                                      (87, 'Mulberry wall', '#a3303f', '#6e2034'),
+                                      (471, 'Ceramic wall', '#eef3f4', '#c3cdd3')]:
         for row in range(2):
             d = tile('room_walls', top + row * 32, name + (' baseboard' if row else ' cap'))
             d.rectangle((0, 0, 15, 15), fill=color)
@@ -106,40 +108,57 @@ def table_row(width, row, color, shine, cloth=False, check=False):
     right = im.width - 2
     if row == 'legs':
         if cloth:
-            d.rectangle((1, 0, right, 8), fill=color, outline=INK)
+            d.rectangle((1, 0, right, 4), fill=color)
+            d.line((1, 0, 1, 4), fill=INK)
+            d.line((right, 0, right, 4), fill=INK)
+            for x in range(3, right - 1, 5):
+                d.line((x, 0, x, 3), fill=shine)
+            d.line((2, 4, right-1, 4), fill=shine)
             for x in range(2, right, 2):
-                d.line((x, 6, x, 9 + x % 3), fill=shine)
+                d.line((x, 5, x, 6), fill=shine)
         else:
-            d.rectangle((1, 0, right, 4), fill=WOOD_DARK, outline=INK)
-            for x in (2, right - 2):
-                d.rectangle((x, 4, x + 1, 11), fill=INK)
-                d.point((x, 5), fill=shine)
+            # The front edge shades the two legs and the floor immediately below.
+            d.rectangle((1, 0, right, 1), fill=WOOD_DARK)
+            for x in (2, right-2):
+                d.ellipse((x-1, 9, x+3, 11), fill='#00000040')
+                d.rectangle((x, 1, x+2, 9), fill=WOOD_DARK, outline=INK)
+                d.line((x+1, 2, x+1, 7), fill=color)
         return im
     top = 0 if row == 'mid' else 2
     bottom = 14 if row == 'small' else 15
-    d.rectangle((1, top, right, bottom), fill=color)
-    for x in (1, right):
-        d.line((x, top, x, bottom), fill=INK)
+    x0, x1 = 1, right
     if top:
-        d.line((2, top, right - 1, top), fill=INK)
-        d.line((2, top + 1, right - 1, top + 1), fill=shine)
+        d.polygon([(x0, top+2), (x0+2, top), (x1-2, top), (x1, top+2),
+                   (x1, bottom), (x0, bottom)], fill=color)
+        d.line((x0+2, top, x1-2, top), fill=WOOD_DARK if not cloth else INK)
+        d.line((x0+2, top+1, x1-2, top+1), fill=shine)
+    else:
+        d.rectangle((x0, 0, x1, bottom), fill=color)
+    d.line((x0, top + (2 if top else 0), x0, bottom), fill=WOOD_DARK if not cloth else INK)
+    d.line((x1, top + (2 if top else 0), x1, bottom), fill=INK)
     if row == 'small':
-        d.line((2, bottom, right - 1, bottom), fill=WOOD_DARK)
-    for y in range(4, bottom, 4):
-        if check:
-            for x in range(2 + ((y // 4) % 2) * 4, right, 8):
-                d.rectangle((x, y, min(x + 3, right - 1), min(y + 2, bottom)), fill=shine)
-        elif not cloth:
-            d.line((3 + y % 3, y, right - 2, y), fill=shine)
+        d.line((x0+1, bottom-1, x1-1, bottom-1), fill=WOOD_DARK, width=2)
+    if not cloth:
+        for x, y, length in ((4, 5, 4), (8, 10, 5), (19, 7, 5), (24, 12, 3)):
+            if x+length < x1:
+                d.line((x, y, x+length, y), fill=shine)
+    elif check:
+        # Four-pixel repeat makes middle pieces tile into one another.
+        for y in range(0, bottom-1, 4):
+            for x in range(2 + (y // 4 % 2) * 4, x1, 8):
+                if y >= top+1:
+                    d.rectangle((x, y, min(x+3, x1-1), y+3), fill=shine)
+    else:
+        d.line((x0+1, top+2, x0+1, bottom-1), fill=shine)
     return im
 
 
 def furniture():
     styles = [
-        ([553, 569, 585, 539, 555, 550, 551, 566, 567, 582, 583], 'Oak', '#bb8352', '#ce9962'),
-        ([596, 612, 628, 542, 558, 593, 594, 609, 610, 625, 626], 'Honey', '#ad7046', '#c48a54'),
-        ([601, 617, 633, 571, 587, 598, 599, 614, 615, 630, 631], 'Cherry', '#9e5951', '#b8725d'),
-        ([548, 564, 580, 574, 590, 545, 546, 561, 562, 577, 578], 'Walnut', '#725049', '#896058'),
+        ([553, 569, 585, 539, 555, 550, 551, 566, 567, 582, 583], 'Oak', '#ddb984', '#f6e0b2'),
+        ([596, 612, 628, 542, 558, 593, 594, 609, 610, 625, 626], 'Honey', '#d99a5b', '#f2c27e'),
+        ([601, 617, 633, 571, 587, 598, 599, 614, 615, 630, 631], 'Cherry', '#bf6246', '#e8906a'),
+        ([548, 564, 580, 574, 590, 545, 546, 561, 562, 577, 578], 'Walnut', '#7d5240', '#a77656'),
     ]
     for frames, name, color, shine in styles:
         for i, row in enumerate(('top', 'mid', 'legs', 'small', 'legs')):
@@ -147,8 +166,8 @@ def furniture():
         for i, row in enumerate(('top', 'mid', 'legs')):
             split('generic', frames[5 + i * 2:7 + i * 2], f'{name} long table {row}', table_row(2, row, color, shine))
     for i, (name, color, shine) in enumerate([
-        ('Burgundy', '#833f53', '#ad5d6c'), ('Linen', '#e0caae', '#fcf0d3'),
-        ('Red check', '#a94f58', '#e5aba0'), ('Pink check', '#ce8c93', '#f1c2b0'),
+        ('Burgundy', '#6e2034', '#a3303f'), ('Linen', '#f0e4cf', '#fffaf0'),
+        ('Red check', '#a3303f', '#f2827a'), ('Pink check', '#f2827a', '#ffd9b4'),
     ]):
         base = 32 + i * 9
         for j, row in enumerate(('top', 'mid', 'legs')):
@@ -235,7 +254,13 @@ def furniture():
 def kitchen():
     def piece(frame, name, color=STEEL, highlight=LIGHT):
         d = tile('kitchen', frame, name)
-        panel(d, (0, 0, 15, 15), color, highlight)
+        front = '#5c6578' if color == STEEL else '#5a3833' if color == WOOD else color
+        d.polygon([(0, 2), (2, 0), (13, 0), (15, 2), (15, 14), (14, 15),
+                   (1, 15), (0, 14)], fill=color, outline=INK)
+        d.line((2, 1, 13, 1), fill=highlight)
+        d.rectangle((1, 9, 14, 14), fill=front)
+        d.line((1, 9, 14, 9), fill=highlight)
+        d.line((13, 2, 13, 8), fill=front)
         return d
 
     for f, name in [(100, 'Left worktop'), (101, 'Steel worktop'), (102, 'Right worktop')]:
@@ -246,12 +271,13 @@ def kitchen():
         for y in (2, 8):
             panel(d, (2, y, 13, y + 5), STEEL, LIGHT, DARK)
             d.line((6, y + 3, 9, y + 3), fill=INK)
-    for f, name, color in [(184, 'Gas range', DARK), (185, 'Gas range (alternate)', DARK), (216, 'Induction range', '#455d70')]:
+    for f, name, color in [(184, 'Gas range', DARK), (185, 'Gas range (alternate)', DARK), (216, 'Induction range', '#3e60a0')]:
         d = piece(f, name)
         d.rectangle((1, 2, 14, 12), fill=color, outline=INK)
         for x in (3, 9):
             for y in (3, 8):
-                d.ellipse((x, y, x + 3, y + 3), outline=GLASS if f == 216 else LIGHT)
+                d.ellipse((x, y, x+3, y+3), outline=GLASS if f == 216 else STEEL)
+                d.arc((x, y, x+3, y+3), 175, 260, fill=CREAM)
         d.line((3, 14, 12, 14), fill=INK)
         d.point((13, 14), fill=RED)
     for f in (200, 201, 232):
@@ -276,7 +302,7 @@ def kitchen():
         d = piece(f, 'Pastry display', TEAL, GLASS)
         d.rectangle((1, 3, 14, 12), fill=DARK, outline=LIGHT)
         for x in (4, 10):
-            d.ellipse((x - 2, 6, x + 2, 10), fill=GOLD if i else '#e49e9b')
+            d.ellipse((x - 2, 6, x + 2, 10), fill=GOLD if i else '#f2827a')
             d.point((x, 8), fill=WOOD_DARK)
     for base, color in [(377, CREAM), (378, STEEL)]:
         for i, name in enumerate(('top', 'body', 'base')):
@@ -300,8 +326,7 @@ def kitchen():
             panel(d, (x, 5, x + 3, 12), GOLD if f % 2 else TEAL, CREAM)
         d.line((1, 13, 14, 13), fill=LIGHT)
     for i, frames in enumerate(([76, 77], [92, 93], [108, 109])):
-        color = '#ac7051'
-        im = table_row(2, ('top', 'mid', 'small')[i], color, GOLD)
+        im = table_row(2, ('top', 'mid', 'small')[i], '#b06f42', '#d99a5b')
         split('kitchen', frames, 'Walnut bar counter', im)
     for f, name in [(236, 'Bottle set'), (400, 'Glass bottle'), (569, 'Iced glass')]:
         d = tile('kitchen', f, name)
@@ -310,32 +335,112 @@ def kitchen():
             d.rectangle((6, 2, 9, 6), fill=TEAL, outline=INK)
             d.line((6, 10, 9, 10), fill=CREAM, width=2)
 
-    for f, name in [(0, 'Takeout plate'), (354, 'Plate stack'), (778, 'Burger'),
-                    (385, 'Garden salad'), (368, 'Stir fry'), (780, 'Fries'), (744, 'Strawberry cake')]:
-        d = tile('kitchen', f, name)
-        d.ellipse((1, 8, 14, 14), fill=LIGHT, outline=INK)
-        d.arc((2, 8, 13, 13), 180, 355, fill=CREAM)
-        if f == 354:
-            d.ellipse((2, 5, 13, 11), fill='#f0e8d7', outline=INK)
-            d.arc((4, 7, 11, 10), 180, 355, fill=STEEL)
-        elif f == 778:
-            d.rounded_rectangle((3, 5, 12, 11), 2, fill=GOLD, outline=INK)
-            d.line((4, 8, 11, 8), fill=GREEN)
-            d.line((4, 9, 11, 9), fill=WOOD_DARK)
-            d.point([(6, 6), (9, 6)], fill=CREAM)
-        elif f in (385, 368):
-            d.ellipse((3, 5, 12, 11), fill=GREEN if f == 385 else WOOD, outline=INK)
-            d.point([(5, 7), (8, 8), (10, 7), (7, 9)], fill=GOLD if f == 368 else RED)
-            d.point([(5, 8), (8, 6), (9, 9)], fill=CREAM)
-        elif f == 780:
-            for x, y in [(5, 4), (7, 2), (9, 4), (10, 3)]:
-                d.line((x, y, x, 9), fill=GOLD)
-            d.polygon([(4, 7), (11, 7), (10, 12), (5, 12)], fill=RED, outline=INK)
-            d.point((7, 9), fill=CREAM)
-        elif f == 744:
-            d.polygon([(4, 7), (8, 3), (12, 7), (12, 11), (4, 11)], fill=CREAM, outline=INK)
-            d.line((5, 9, 11, 9), fill='#e98a8e')
-            d.point((8, 4), fill=RED)
+    food_icons()
+
+
+MENU_PALETTE = {
+    'o': INK, 'w': '#fffaf0', 'c': '#f0e4cf', 'n': '#cfbfa8', 's': '#9d8c7e',
+    'y': '#fff2a0', 'g': '#f5cc4a', 'b': '#d0902e', 'd': '#965a2a',
+    'l': '#b5d67a', 'L': '#7fb04f', 'v': '#4f8044',
+    'p': '#f2827a', 'r': '#d6494f', 'R': '#a3303f',
+    'h': '#e8fbff', 'a': '#bfe8f0', 'A': '#8cc5d6', 'D': '#5f8fa8',
+}
+
+
+def menu_stamp(pattern, colors=None):
+    rows = pattern.split()
+    assert all(len(row) == len(rows[0]) for row in rows), rows
+    image = pixels(rows, {**MENU_PALETTE, **(colors or {})})
+    out = blank()
+    out.alpha_composite(image, ((16-image.width)//2, (16-image.height)//2))
+    return out
+
+
+PLATE = """
+...oooooooo...
+.ooowwwwwwoo..
+.oowwccccccno.
+owwwccccccnnso
+owccccccnnnsso
+.onnnnnnnssso.
+..oosssssooo..
+....oooooo....
+"""
+
+FOOD = {
+    778: ('Burger', """
+....oooooo....
+..ooyyyyygoo..
+.oyygyygyggbo.
+oygggggggggbdo
+ogggggggbbbddo
+ovvLLvLLvvvvoo
+oddddddddddddo
+oyyyyyygggggbo
+oggggggggbbdoo
+.oooooooooooo.
+"""),
+    385: ('Garden salad', """
+...oo..oo...
+..olLoolvo..
+.ollLvllvvo.
+oLLrrlLLvvvo
+oLrrplvrvvvo
+.oLLLvrpvvo.
+..oovvvooo..
+"""),
+    368: ('Stir fry', """
+....oooo....
+..oobbddoo..
+.ooggbdbbdo.
+oygLLgbrrddo
+oggrrbgyybdo
+ogbrrgggdddo
+.ooddbdddoo.
+...oooooo...
+"""),
+    780: ('Fries', """
+...oo..oo...
+..oyyooogo..
+..oygoyggo..
+.ooggyyggo..
+.oyggygbboo.
+orrrrrrrrrro
+opcrpcrpcrRo
+opcrpcrpcrRo
+.oprpcrprRo.
+.orrRrRrRRo.
+..oooooooo..
+"""),
+    744: ('Strawberry cake', """
+.......oo...
+.....oorro..
+...oowwppoo.
+..owwwwwwpRo
+.owwwpppppRo
+owwwpppRppRo
+occcccpRppRo
+oppppppRppRo
+owccccnppRo.
+.ooooooooo..
+"""),
+}
+
+
+def food_icons():
+    plate = menu_stamp(PLATE)
+    for frame, (name, grid) in FOOD.items():
+        # Place the food on the upper part of the plate so both silhouettes read.
+        im = blank()
+        im.alpha_composite(plate, (0, 3))
+        icon = menu_stamp(grid)
+        im.alpha_composite(icon, (0, -1))
+        tile('kitchen', frame, name, im)
+    tile('kitchen', 0, 'Takeout plate', plate)
+    stack = blank()
+    for y in (3, 1, -1):
+        stack.alpha_composite(plate, (0, y))
+    tile('kitchen', 354, 'Plate stack', stack)
 
 
 def bar():
@@ -343,7 +448,7 @@ def bar():
         d = tile('extras', row, 'Fryer vat' if row < 2 else 'Fryer cabinet')
         panel(d, (0, 0, 15, 15), STEEL, LIGHT)
         if row < 2:
-            panel(d, (2, 2, 13, 11), '#ab7741', GOLD)
+            panel(d, (2, 2, 13, 11), '#d0902e', GOLD)
             for x in (4, 6, 8, 10):
                 d.line((x, 5, x + 1, 9), fill=GOLD)
             d.line((8, 10, 8, 14), fill=INK, width=2)
@@ -371,152 +476,322 @@ def bar():
                 d.point((x, 3), fill=(RED, GREEN, GOLD)[i])
             else:
                 d.polygon([(x - 1, 5), (x + 1, 5), (x + 1, 8), (x, 9), (x - 1, 8)], fill=GLASS, outline=INK)
+    drink_icons()
+
+
+MUG = """
+...c..c.......
+..cw.cw.......
+...c.c........
+.oooooooo.....
+owwwwwwwcoooo.
+owwwgggccooco.
+owcgggggcooco.
+owcgggggcooco.
+owcggggscooso.
+owcccssscoooo.
+.occnssooo....
+..oooooo......
+"""
+
+TUMBLER = """
+.oooooooooo.
+ohhhhhhaAAAo
+ohaggggaaAAo
+ohgggggggAAo
+ohgggggggAAo
+.oagggggAAo.
+.oagggggAAo.
+.oAggggADAo.
+.oAAAAADDAo.
+..oooooooo..
+"""
+
+STEM = """
+..oooooooo..
+.ohhaaaaaAo.
+.ohagggggAo.
+.ohggggggAo.
+..ogggAgAo..
+...ooAAoo...
+.....ho.....
+.....ho.....
+.....Ao.....
+....oAAo....
+..oohAAoo...
+..oooooooo..
+"""
+
+
+def drink_icons():
     drinks = [
-        ('Coffee', '#75473c'), ('Hot tea', '#be8252'), ('Cola', '#623840'),
-        ('Lemonade', '#e5cd65'), ('Orange juice', '#eda256'), ('Milkshake', '#e09cad'),
-        ('Draft beer', GOLD), ('Red wine', '#943c55'), ('White wine', '#dfc47a'),
-        ('Martini', '#65b3bc'), ('Whiskey', '#c4824c'), ('Sparkling water', GLASS),
+        ('Coffee', MUG, '#965a2a'), ('Hot tea', MUG, '#d0902e'),
+        ('Cola', TUMBLER, '#7e4a34'), ('Lemonade', TUMBLER, '#fff2a0'),
+        ('Orange juice', TUMBLER, '#f5cc4a'), ('Milkshake', TUMBLER, '#f2827a'),
+        ('Draft beer', MUG, '#d0902e'), ('Red wine', STEM, '#a3303f'),
+        ('White wine', STEM, '#f5cc4a'), ('Martini', STEM, '#4fb3a3'),
+        ('Whiskey', TUMBLER, '#965a2a'), ('Sparkling water', TUMBLER, '#bfe8f0'),
     ]
-    for i, (name, color) in enumerate(drinks):
-        d = tile('extras', 16 + i, name)
-        if i in (0, 1, 6):
-            if i == 1:
-                d.ellipse((2, 11, 13, 14), fill=LIGHT, outline=INK)
-            d.rounded_rectangle((9, 6, 13, 10), 1, fill=CREAM, outline=INK)
-            panel(d, (3, 5, 10, 12), GOLD if i == 6 else CREAM, LIGHT)
-            d.line((4, 6, 9, 6), fill=CREAM if i == 6 else color)
-            if i == 0:
-                d.point([(6, 2), (7, 3)], fill=STEEL)
-        elif i in (7, 8, 9):
-            rim = [(3, 4), (12, 4), (9, 8), (6, 8)] if i == 9 else [(4, 3), (11, 3), (11, 8), (8, 10), (4, 8)]
-            d.polygon(rim, outline=INK, fill=color)
-            d.line((5, 5, 10, 5), fill=CREAM)
-            d.line((8, 9, 8, 13), fill=INK)
-            d.line((5, 13, 10, 13), fill=STEEL)
-            if i == 9:
-                d.point((8, 5), fill=GREEN)
-        else:
-            bottom = 12 if i == 10 else 14
-            d.polygon([(3, 4), (12, 4), (11, bottom), (5, bottom)], fill=color, outline=INK)
-            d.line((5, 6, 5, bottom - 2), fill=CREAM)
-            if i in (2, 3, 5):
-                d.line((9, 7, 10, 2), fill=RED)
-            if i == 5:
-                d.ellipse((4, 3, 10, 6), fill=CREAM)
-                d.point((7, 2), fill=RED)
-            if i in (2, 10, 11):
-                d.point([(8, 8), (9, 10), (7, 11)], fill=LIGHT)
-
-
+    for i, (name, grid, liquid) in enumerate(drinks):
+        im = menu_stamp(grid, {'g': liquid})
+        d = ImageDraw.Draw(im)
+        if i == 1:
+            d.line((3, 14, 12, 14), fill=INK)
+            d.line((4, 13, 11, 13), fill=LIGHT)
+        if i in (2, 3, 5):
+            d.line((10, 7, 12, 2), fill=INK, width=2)
+            d.line((10, 6, 12, 2), fill=RED)
+        if i == 3:
+            d.ellipse((2, 1, 6, 5), fill='#fff2a0', outline='#d0902e')
+            d.line((3, 3, 5, 3), fill=CREAM)
+        if i == 5:
+            d.ellipse((3, 1, 10, 5), fill=CREAM, outline=INK)
+            d.rectangle((7, 1, 8, 2), fill=RED)
+        if i == 6:
+            d.rounded_rectangle((2, 3, 9, 6), radius=1, fill=CREAM, outline=INK)
+            d.line((4, 8, 8, 8), fill=GOLD, width=3)
+        if i in (2, 10, 11):
+            d.rectangle((6, 6, 7, 7), fill='#e8fbff')
+        if i == 9:
+            d.line((11, 2, 7, 7), fill=INK)
+            d.ellipse((7, 4, 10, 7), fill=GREEN, outline='#2f5538')
+        tile('extras', 16+i, name, im)
 
 DIRS = ('right', 'up', 'left', 'down')
 POSES = [(d, False) for d in DIRS] + [(d, True) for d in DIRS]
-SKIN = ['#f1c098', '#d79471', '#b67558', '#925c4e', '#75483f',
-        '#f3d5ad', '#c08362', '#a0614f', '#dfaa7e']
-HAIR = ['#413041', '#684342', '#96634e', '#d0a567', '#6d3d51', '#aca5a1', '#302b3e']
+# The reference poses are artwork maintained in this repository. Palette keys
+# separate materials so the same geometry works for a preset or a custom layer.
+REFERENCE = json.loads((ROOT / 'docs/art-reference/reference.json').read_text(encoding='utf-8'))
+SKINS = [
+    ('#ffe6cc', '#ffd9b4', '#f0b98f', '#cf8f6e'),
+    ('#ffd9b4', '#f0b98f', '#cf8f6e', '#9e6152'),
+    ('#e9b07e', '#c98c5f', '#a26a48', '#74483a'),
+    ('#a8705a', '#865240', '#663a33', '#45262a'),
+]
+HAIRS = [
+    ('#b07a50', '#83543a', '#5e382c', '#3d2328'),
+    ('#5c5470', '#3f374d', '#2e2739', '#211a2a'),
+    ('#ffe9a6', '#f2c463', '#c98f3f', '#8f5d32'),
+    ('#f09060', '#cc5a3c', '#943b35', '#5e2630'),
+    ('#c8a0e0', '#9a6cc0', '#6c4890', '#452c5e'),
+    ('#f1edf0', '#c8c1cb', '#968fa2', '#635c72'),
+    ('#a77656', '#7d5240', '#5a3833', '#3c2529'),
+]
+CLOTH = [
+    ('#8fe0cf', '#4fb3a3', '#2f7f7c', '#1f4f55'),
+    ('#f2827a', '#d6494f', '#a3303f', '#6e2034'),
+    ('#9fc7f0', '#5e8fd0', '#3e60a0', '#2a3c6a'),
+    ('#b5d67a', '#7fb04f', '#4f8044', '#2f5538'),
+    ('#c8a0e0', '#9a6cc0', '#6c4890', '#452c5e'),
+    ('#f6e0b2', '#ddb984', '#b48c62', '#7f6048'),
+    ('#fffaf0', '#f0e4cf', '#cfbfa8', '#9d8c7e'),
+    ('#6c7aa8', '#4d5a86', '#363d63', '#262a45'),
+]
+REF_HAIR = 'hHjJ'
+REF_SKIN = 'sSkK'
+REF_SHIRT = 'aAbB'
+REF_TROUSERS = 'pPq'
+SHOES = {'z': '#5a3833', 'Z': '#3c2529'}
 
 
-def character_layer(category, direction, seated, kid, style, variant=1, step=0, uniform=None):
-    im = blank(16, 32)
-    d = ImageDraw.Draw(im)
-    # Draw profiles facing right once, then mirror the whole layer.
+def pixels(rows, palette):
+    im = blank(len(rows[0]), len(rows))
+    for y, row in enumerate(rows):
+        assert len(row) == im.width
+        for x, color in enumerate(row):
+            if color != '.':
+                im.putpixel((x, y), rgba(palette[color]))
+    return im
+
+
+def rgba(color):
+    return ImageColor.getcolor(color, 'RGBA')
+
+
+@lru_cache(maxsize=None)
+def pose_rows(direction, seated, kid, step):
+    facing = {'left': 'right', 'right': 'right', 'up': 'back', 'down': 'front'}[direction]
+    rows = REFERENCE['characters'][('sit_' if seated else '') + facing]
+    grid = [['.'] * 16 for _ in range(32)]
+    body_start = (22 if facing == 'right' else 23) if seated else (20 if facing == 'right' else 21)
+    walking = step is not None
+    if seated:
+        # Lower the head without clipping the shoes. Shorten the torso and
+        # shins below it, keeping the hand, knee, and sole rows intact.
+        drop, shorten = (4, (0, 1, 5, 6)) if kid else (2, (1, 5))
+    elif kid:
+        drop = 5 if not walking or step in (1, 4) else 4
+        shorten = (0, 2, 5, 7)
+    else:
+        drop = 1 if not walking or step in (1, 4) else 0
+        shorten = ()
+    for y, row in enumerate(rows):
+        if y - body_start in shorten:
+            continue
+        py = y + drop - sum(body_start + i < y for i in shorten)
+        if not 0 <= py < 32:
+            continue
+        for x, c in enumerate(row):
+            if c == '.':
+                continue
+            dx = 0
+            if walking and not seated:
+                if y > body_start + 5:
+                    stride = (2, 1, 0, -2, -1, 0)[step]
+                    # Shoe positions describe the contact/down/passing cycle.
+                    if facing == 'right':
+                        dx = stride
+                    else:
+                        dx = (-1 if x < 8 else 1) * (abs(stride) // 2)
+                elif body_start < y < body_start + 4 and c in REF_SKIN:
+                    dx = (0, -1, 0, 0, 1, 0)[step]
+            if 0 <= x + dx < 16:
+                grid[py][x + dx] = c
+    head_end = body_start + drop
+    return grid, head_end
+
+
+def character_layer(category, direction, seated, kid, style, variant=1, step=None, uniform=None):
+    grid, neck = pose_rows(direction, seated, kid, step)
     side = direction in ('right', 'left')
     back = direction == 'up'
-    stride = (0, 1, 2, 0, -1, -2)[step]
-    bob = 1 if step in (1, 4) else 0
-    y = (10 if kid else 6) + (2 if kid and seated else 3 if seated else 0) + bob
-    head_left, head_right = (5, 12) if side else (4, 11)
-    shoulders = y + 9
-    waist = min(26, y + (14 if kid else 17))
-    hip = 28 if seated else 27
-    tone = SKIN[(style - 1) % len(SKIN)]
-    hue = PALETTE[(style * 3 + variant - 4) % len(PALETTE)]
-    hair = HAIR[(variant - 1) % len(HAIR)]
+    skin = dict(zip(REF_SKIN, SKINS[(style - 1) % len(SKINS)]))
+    hair = dict(zip(REF_HAIR, HAIRS[(variant - 1) % len(HAIRS)]))
+    cloth_index = (style + variant * 2) % len(CLOTH)
+    if uniform in ('waiter', 'chef'):
+        cloth_index = 6
+    elif uniform in ('host', 'runner', 'bar'):
+        cloth_index = 7
+    cloth = dict(zip(REF_SHIRT, CLOTH[cloth_index]))
+    trousers = dict(zip(REF_TROUSERS, CLOTH[7][1:]))
+    art = [['.'] * 16 for _ in range(32)]
+    palette = {**REFERENCE['palette'], **SHOES, 'O': INK, 'w': '#fffaf0'}
     if category == 'body':
-        d.rounded_rectangle((head_left, y, head_right, y + 9), 2, fill=tone, outline=INK)
-        if side and not back:
-            d.point((head_right + 1, y + 5), fill=tone)
-        d.rectangle((7, y + 8, 9, shoulders + 2), fill=tone, outline=INK)
-        d.rounded_rectangle((4, shoulders + 1, 11, waist), 2, fill=tone, outline=INK)
-        reach = 2 if seated and side else 0
-        d.line((5, shoulders + 4, 4 + reach, waist + 1), fill=tone, width=2)
-        d.line((10, shoulders + 3, 11 + reach, waist), fill=tone, width=2)
-    elif category == 'eyes' and not back:
-        eye = ('#3c3242', '#354c54', '#505d3f', '#693e46', '#5b4e6d', '#695249', '#284c53')[(style - 1) % 7]
-        d.point([(10, y + 5)] if side else [(5, y + 5), (10, y + 5)], fill=eye)
-        if style in (2, 5, 7):
-            d.point((9 if side else 6, y + 5), fill=CREAM)
+        palette.update(skin)
+        for y, row in enumerate(grid):
+            for x, c in enumerate(row):
+                if c == 'O' or c in REF_SKIN:
+                    art[y][x] = c
+                elif c in REF_HAIR or c in 'ewc':
+                    art[y][x] = 'S' if x < 10 else 'k'
+    elif category == 'eyes':
+        for y, row in enumerate(grid):
+            for x, c in enumerate(row):
+                if c in 'ew':
+                    art[y][x] = c
+                elif c == 'c' and style in (2, 4, 6):
+                    art[y][x] = c
     elif category == 'outfit':
-        if uniform:
-            hue = CREAM if uniform in ('chef', 'waiter') else (TEAL if uniform == 'host' else DARK)
-        if seated and side:
-            d.line((8, waist, 12, hip), fill=INK, width=4)
-            d.line((12, hip, 12, 30), fill=DARK, width=2)
-        elif not seated:
-            swing = stride if side else abs(stride) // 2
-            for x, dx in [(6, swing), (9, -swing)]:
-                d.line((x, waist - 1, x + dx, 30), fill=INK, width=3)
-                d.line((x + dx - 1, 30, x + dx + 1, 30), fill=DARK)
-        elif not back:
-            for x in (6, 9):
-                d.line((x, waist, x, 30), fill=INK, width=2)
-        d.rounded_rectangle((3, shoulders + 1, 12, waist), 2, fill=hue, outline=INK)
-        d.line((5, shoulders + 2, 10, shoulders + 2), fill=LIGHT if uniform else PALETTE[(style + variant) % 10])
-        if uniform in ('waiter', 'chef', 'bar') and not back:
-            apron = DARK if uniform == 'waiter' else (TEAL if uniform == 'bar' else PALETTE[variant % 10])
-            d.rectangle((6, shoulders + 4, 9, waist - 1), fill=apron)
-            d.point((9, shoulders + 3), fill=GOLD)
-        elif style % 4 == 0:
-            d.line((5, waist - 2, 10, waist - 2), fill=CREAM)
-        elif style % 4 == 1 and not back:
-            d.line((8, shoulders + 3, 8, waist - 1), fill=DARK)
-        elif style % 4 == 2:
-            d.rectangle((5, shoulders + 4, 6, min(waist - 1, shoulders + 5)), fill=GOLD)
-        if seated and side:
-            d.line((10, shoulders + 4, 13, shoulders + 6), fill=hue, width=2)
-        if uniform == 'waiter' and side:
-            d.line((10, shoulders + 5, 15, shoulders + 5), fill=LIGHT)
+        palette.update({**cloth, **trousers})
+        accent = CLOTH[(variant + style) % 6]
+        palette.update({'l': accent[0], 'L': accent[1], 'd': CLOTH[7][3], 'i': '#f5cc4a'})
+        for y, row in enumerate(grid):
+            for x, c in enumerate(row):
+                if c not in REF_SHIRT + REF_TROUSERS + 'zZ':
+                    continue
+                art[y][x] = c
+                if c in REF_SHIRT:
+                    distance = y - neck
+                    if uniform in ('waiter', 'bar', 'chef') and not back:
+                        if 6 <= x <= 9 and distance >= 1:
+                            art[y][x] = 'd' if uniform != 'chef' else 'L'
+                        elif uniform == 'bar' and (x + y) % 3 == 0:
+                            art[y][x] = 'a'
+                    elif uniform == 'host' and not back and x in (6, 9) and distance == 1:
+                        art[y][x] = 'i'
+                    elif style % 5 == 2 and x in (7, 8) and not back:
+                        art[y][x] = 'l' if distance < 2 else 'L'
+                    elif style % 5 == 4 and distance in (1, 2):
+                        art[y][x] = 'L'
+                elif uniform == 'waiter' and not back and 6 <= x <= 9 and y < 30:
+                    art[y][x] = 'd'
     elif category == 'hairstyle':
-        silhouette = style % 7
-        d.rounded_rectangle((head_left - (silhouette == 2), y - 1, head_right, y + (7 if back else 3)), 2, fill=hair, outline=INK)
-        d.line((head_left + 1, y, head_right - 2, y), fill=HAIR[variant % 7] if variant == 6 else hair)
-        if back:
-            d.rectangle((head_left + 1, y + 5, head_right - 1, y + 8), fill=hair)
-        if silhouette in (1, 3, 6):
-            d.line((head_left, y + 2, head_left, y + 7 + (silhouette == 3)), fill=hair, width=2)
-        if silhouette == 3 and not side:
-            d.line((head_right, y + 2, head_right, y + 8), fill=hair, width=2)
-        if silhouette == 4:
-            d.ellipse((7, y - 3, 10, y + 1), fill=hair, outline=INK)
-        if silhouette == 5 and not back:
-            d.point((head_right - 1, y + 4), fill=hair)
+        palette.update(hair)
+        top = next(y for y, row in enumerate(grid) if any(c != '.' for c in row))
+        hair_shape = (style - 1) % 9
+        for y, row in enumerate(grid):
+            for x, c in enumerate(row):
+                if c not in REF_HAIR:
+                    continue
+                if not back and hair_shape in (3, 6) and y > top + 4 and (x < 4 or x > 11):
+                    continue
+                art[y][x] = c
+        im = pixels(art, palette)
+        d = ImageDraw.Draw(im)
+        hi, base, shade, deep = HAIRS[(variant - 1) % len(HAIRS)]
+        if hair_shape in (0, 1):
+            # A rounded bob and a longer shoulder-length cut.
+            d.polygon([(1, top+6), (3, top+6), (4, neck-2), (2, neck-1)], fill=shade, outline=INK)
+            if not side:
+                d.polygon([(11, top+7), (14, top+6), (13, neck-1), (11, neck-2)], fill=shade, outline=INK)
+            if hair_shape == 1:
+                d.line((2, neck-4, 2, neck+1), fill=deep, width=2)
+        elif hair_shape in (2, 7):
+            # Bun and ponytail use separate profiles even facing away.
+            if hair_shape == 2:
+                d.ellipse((4, max(0, top-3), 10, top+2), fill=base, outline=INK)
+                d.line((6, top-1, 8, top-1), fill=hi)
+            else:
+                d.ellipse((0, top+5, 4, neck), fill=base, outline=INK)
+                d.line((2, top+7, 2, neck-2), fill=hi)
+        elif hair_shape == 4:
+            d.polygon([(2, top+4), (4, top), (6, top+1), (9, top-2),
+                       (10, top+1), (13, top+2), (12, top+4)], fill=base, outline=INK)
+            d.line((5, top+2, 8, top+1), fill=hi)
+        elif hair_shape == 5:
+            for x, y in [(2, top+1), (5, top-1), (9, top-1), (12, top+2)]:
+                d.ellipse((x-1, y, x+2, y+4), fill=base, outline=INK)
+                d.point((x, y+1), fill=hi)
+        elif hair_shape == 8:
+            for x in (1, 12):
+                d.rounded_rectangle((x, top+7, x+2, neck), 1, fill=base, outline=INK)
+                d.line((x, top+8, x+2, top+8), fill='#f2827a')
+        return im.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if direction == 'left' else im
     elif category == 'accessory':
+        im = blank(16, 32)
+        d = ImageDraw.Draw(im)
+        top = next(y for y, row in enumerate(grid) if any(c != '.' for c in row))
+        eye_y = next((y for y, row in enumerate(grid) if 'e' in row), neck - 5)
+        accent = CLOTH[(style + variant) % 7]
         if uniform == 'chef' or style == 18:
-            d.rounded_rectangle((4, y - 4, 11, y + 1), 2, outline=INK, fill=CREAM)
-            d.line((6, y - 2, 9, y - 2), fill=LIGHT)
-        elif style in (4, 5, 6, 8, 11):
-            d.rounded_rectangle((4, y - 3, 11, y + 1), 2, outline=INK, fill=hue)
-            if style != 11 and not back:
-                d.line((4, y + 1, 13 if side else 11, y + 1), fill=hue)
+            d.polygon([(2, top+2), (2, top-2), (4, top-4), (6, top-3),
+                       (8, top-5), (11, top-4), (13, top-2), (13, top+2)],
+                      fill='#f0e4cf', outline=INK)
+            d.line((4, top-2, 9, top-2), fill='#fffaf0', width=2)
+            d.line((3, top+1, 12, top+1), fill='#9d8c7e')
+        elif style in (4, 5, 6, 8, 11) or uniform == 'runner':
+            hi, base, shade, deep = CLOTH[7] if uniform == 'runner' else accent
+            d.polygon([(1, top+4), (2, top+1), (5, top-1), (10, top-1),
+                       (13, top+1), (14, top+4)], fill=base, outline=INK)
+            d.line((4, top+1, 8, top+1), fill=hi, width=2)
+            d.line((2, top+4, 15 if side and style != 11 else 13, top+4), fill=shade)
         elif style in (15, 16):
             if not back:
-                for x in ([9] if side else [4, 9] if style == 15 else [9]):
-                    d.rectangle((x, y + 4, x + 2, y + 6), outline=INK)
+                xs = (10,) if side else (9,) if style == 16 else (4, 9)
+                for x in xs:
+                    d.rectangle((x, eye_y-1, x+3, eye_y+2), outline=INK)
+                if len(xs) == 2:
+                    d.point((8, eye_y), fill=INK)
         elif style in (12, 13, 17):
             if not back:
-                d.line((8 if side else 5, y + 7, 11 if side else 10, y + 7), fill=GLASS if style == 17 else hair, width=2)
+                color = '#bfe8f0' if style == 17 else HAIRS[(variant - 1) % len(HAIRS)][2]
+                x = 10 if side else 6
+                d.line((x, eye_y+3, min(13, x+3), eye_y+3), fill=color,
+                       width=1 if style == 12 else 2)
         elif style == 3:
-            if back:
-                panel(d, (5, shoulders + 3, 10, waist), hue, CREAM)
-            else:
-                d.line((5, shoulders + 3, 5, waist - 1), fill=hue)
+            panel(d, (4, neck+1, 10, min(29, neck+6)), accent[1], accent[0], accent[3])
         elif style == 14:
-            d.point([(4, waist - 1), (11, waist - 1)], fill=hue)
+            xs = (12,) if side else (2, 13)
+            for x in xs:
+                d.line((x, neck+2, x, neck+3), fill=accent[1])
         elif style == 19:
-            d.polygon([(6, y), (8, y - 4), (11, y)], fill=hue, outline=INK)
+            d.polygon([(5, top+1), (8, top-5), (11, top+1)], fill=accent[1], outline=INK)
+            d.line((7, top-1, 9, top-1), fill=accent[0])
         else:
-            d.ellipse((5, y - 2, 8, y + 1), fill=hue, outline=INK)
-            d.point((6, y - 1), fill=GOLD)
+            d.ellipse((3, top-1, 7, top+3), fill=accent[1], outline=INK)
+            d.line((4, top, 6, top), fill=accent[0])
+        return im.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if direction == 'left' else im
+    im = pixels(art, palette)
     return im.transpose(Image.Transpose.FLIP_LEFT_RIGHT) if direction == 'left' else im
 
 
@@ -542,18 +817,21 @@ def characters():
         key = ''.join(c for c in name.lower() if c.isalnum())
         kid = name.lower().startswith('kid')
         uniform = roles.get(name)
-        skin = 1 + (i * 5 + i // 3) % len(SKIN)
-        hairstyle = 1 + (i * 3) % 14
-        color = 6 if name == 'Old_woman_Jenny' else 1 + (i * 4) % len(HAIR)
+        skin = 1 + (i * 5 + i // 3) % len(SKINS)
+        hairstyle = {'Kid_Abby': 9, 'kid_Karen': 8, 'kid_Oscar': 5, 'Old_woman_Jenny': 3,
+                     'Edward': 7, 'Conference_woman': 2}.get(name, 1 + (i * 5) % 9)
+        color = 6 if name in ('Old_woman_Jenny', 'Edward') else 1 + (i * 4) % len(HAIRS)
         options = [
             ('body', skin, 1), ('eyes', i % 7 + 1, 1),
             ('outfit', i + 1, i % 4 + 1), ('hairstyle', hairstyle, color),
         ]
-        if uniform == 'chef':
-            options.append(('accessory', 18, 1))
+        if uniform in ('chef', 'runner'):
+            options.append(('accessory', 18 if uniform == 'chef' else 4, 1))
+        elif name == 'kid_Oscar':
+            options.append(('accessory', 4, 2))
         elif name in ('Old_woman_Jenny', 'Conference_man', 'Rob'):
             options.append(('accessory', 15, 1))
-        frame_specs = [(d, False, 0) for d in DIRS] + [(d, True, 0) for d in DIRS]
+        frame_specs = [(d, False, None) for d in DIRS] + [(d, True, None) for d in DIRS]
         frame_specs += [(d, False, n) for d in DIRS for n in range(6)]
         for col, (d, sit, step) in enumerate(frame_specs):
             pos = (col * 16, i * 32)
@@ -573,7 +851,7 @@ def characters():
             for entry in populations[population]:
                 path = entry['path'].removeprefix('game-assets/art/')
                 page = pages.setdefault(path, blank(8 * 16, 24 * 32))
-                style = int(entry.get('style', entry['id']))
+                style = int(entry['style'] if 'style' in entry else entry['id'])
                 variant = entry.get('color', 1)
                 for col, (d, seated) in enumerate(POSES):
                     image = character_layer(category, d, seated, kid, style, variant)
@@ -603,7 +881,12 @@ def effects():
                 icon = icon.crop(icon.getbbox())
                 lift = min(15 - icon.height, 5, (i + 1) // 3)
                 if i > 10:
-                    icon.putalpha(icon.getchannel('A').point(lambda a: int(a * (1 - t) * 3)))
+                    # Break into two-pixel clusters on the art grid without alpha blending.
+                    mask = ImageDraw.Draw(icon)
+                    for y in range(0, icon.height, 2):
+                        for x in range(0, icon.width, 2):
+                            if (x * 17 + y * 7) % 5 < i - 10:
+                                mask.rectangle((x, y, x+1, y+1), fill=(0, 0, 0, 0))
                 frame.alpha_composite(icon, ((16 - icon.width) // 2, 15 - icon.height - lift))
                 if 2 < i < 12:
                     d.point([(1, 10 - lift), (14, 8 - lift)], fill=GOLD if name.startswith('food') else GLASS)

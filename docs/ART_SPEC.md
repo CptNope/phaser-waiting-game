@@ -299,8 +299,9 @@ replace its drawing code with loading your PNGs.
 
 ### With the art script
 
-`tools/build_original_art.py` currently draws sprites with rectangle calls,
-which is where the blocky look comes from. To improve it:
+`tools/build_original_art.py` renders the reference character grids with
+role-specific palettes and layers. Food and drink icons also use authored
+grids. Use these patterns when extending the set:
 
 - Author sprites as **character grids** (rows of palette letters), as in
   `art-reference/reference.json`, and render them with a small helper, instead
