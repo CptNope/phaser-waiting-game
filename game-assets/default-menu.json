@@ -1,10 +1,19 @@
 [
+  {"id": "coffee", "name": "Coffee", "category": "drink", "price": 3, "sheet": "extras", "frame": 16, "tint": null, "station": null, "allergens": []},
+  {"id": "tea", "name": "Hot Tea", "category": "drink", "price": 3, "sheet": "extras", "frame": 17, "tint": null, "station": null, "allergens": []},
+  {"id": "soda", "name": "Cola", "category": "drink", "price": 3, "sheet": "extras", "frame": 18, "tint": null, "station": null, "allergens": []},
+  {"id": "lemonade", "name": "Lemonade", "category": "drink", "price": 4, "sheet": "extras", "frame": 19, "tint": null, "station": null, "allergens": []},
+  {"id": "oj", "name": "Orange Juice", "category": "drink", "price": 4, "sheet": "extras", "frame": 20, "tint": null, "station": null, "allergens": []},
+  {"id": "milkshake", "name": "Milkshake", "category": "drink", "price": 6, "sheet": "extras", "frame": 21, "tint": null, "station": null, "allergens": ["Dairy"]},
+  {"id": "beer", "name": "Draft Beer", "category": "drink", "price": 6, "sheet": "extras", "frame": 22, "tint": null, "station": null, "allergens": ["Gluten"]},
+  {"id": "wine", "name": "Red Wine", "category": "drink", "price": 9, "sheet": "extras", "frame": 23, "tint": null, "station": null, "allergens": []},
+  {"id": "whitewine", "name": "White Wine", "category": "drink", "price": 9, "sheet": "extras", "frame": 24, "tint": null, "station": null, "allergens": []},
+  {"id": "cocktail", "name": "Martini", "category": "drink", "price": 11, "sheet": "extras", "frame": 25, "tint": null, "station": null, "allergens": []},
+  {"id": "whiskey", "name": "Whiskey", "category": "drink", "price": 10, "sheet": "extras", "frame": 26, "tint": null, "station": null, "allergens": []},
+  {"id": "water", "name": "Sparkling Water", "category": "drink", "price": 2, "sheet": "extras", "frame": 27, "tint": null, "station": null, "allergens": []},
   {"id": "burger", "name": "Burger", "category": "food", "price": 12, "sheet": "kitchen", "frame": 778, "tint": null, "station": "grill", "allergens": ["Gluten"]},
   {"id": "salad", "name": "Salad", "category": "food", "price": 9, "sheet": "kitchen", "frame": 385, "tint": null, "station": "salad", "allergens": []},
-  {"id": "coffee", "name": "Coffee", "category": "drink", "price": 3, "sheet": "kitchen", "frame": 569, "tint": 9067066, "station": null, "allergens": []},
-  {"id": "cake", "name": "Cake", "category": "food", "price": 7, "sheet": "kitchen", "frame": 744, "tint": null, "station": "dessert", "allergens": ["Gluten", "Egg", "Dairy"]},
-  {"id": "beer", "name": "Beer", "category": "drink", "price": 6, "sheet": "kitchen", "frame": 400, "tint": null, "station": null, "allergens": ["Gluten"]},
-  {"id": "wine", "name": "Wine", "category": "drink", "price": 9, "sheet": "kitchen", "frame": 400, "tint": 9120338, "station": null, "allergens": []},
+  {"id": "stirfry", "name": "Stir Fry", "category": "food", "price": 13, "sheet": "kitchen", "frame": 368, "tint": null, "station": "saute", "allergens": ["Soy"]},
   {"id": "fries", "name": "Fries", "category": "food", "price": 6, "sheet": "kitchen", "frame": 780, "tint": null, "station": "fry", "allergens": []},
-  {"id": "stirfry", "name": "Stir Fry", "category": "food", "price": 13, "sheet": "kitchen", "frame": 368, "tint": null, "station": "saute", "allergens": ["Soy"]}
+  {"id": "cake", "name": "Cake", "category": "food", "price": 7, "sheet": "kitchen", "frame": 744, "tint": null, "station": "dessert", "allergens": ["Gluten", "Egg", "Dairy"]}
 ]
