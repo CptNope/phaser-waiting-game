@@ -7,10 +7,9 @@
    "col": 1,
    "row": 0,
    "fill": 0.625,
-   "name": "Burger plate",
+   "name": "Colour swatch (orange) \u2014 not food",
    "tags": [
-    "food",
-    "menu-icon"
+    "swatch"
    ],
    "solid": false
   },
@@ -18,10 +17,9 @@
    "col": 2,
    "row": 0,
    "fill": 0.625,
-   "name": "Salad plate",
+   "name": "Colour swatch (red) \u2014 not food",
    "tags": [
-    "food",
-    "menu-icon"
+    "swatch"
    ],
    "solid": false
   },
@@ -44,10 +42,9 @@
    "col": 6,
    "row": 0,
    "fill": 0.625,
-   "name": "Coffee cup",
+   "name": "Colour swatch (brown) \u2014 not food",
    "tags": [
-    "food",
-    "menu-icon"
+    "swatch"
    ],
    "solid": false
   },
@@ -55,10 +52,9 @@
    "col": 7,
    "row": 0,
    "fill": 0.625,
-   "name": "Cake slice",
+   "name": "Colour swatch (light wood) \u2014 not food",
    "tags": [
-    "food",
-    "menu-icon"
+    "swatch"
    ],
    "solid": false
   },
@@ -2014,7 +2010,13 @@
   "368": {
    "col": 0,
    "row": 23,
-   "fill": 0.473
+   "fill": 0.473,
+   "name": "Plated stir fry / pasta",
+   "tags": [
+    "food",
+    "menu-icon"
+   ],
+   "solid": false
   },
   "369": {
    "col": 1,
@@ -2111,7 +2113,13 @@
   "385": {
    "col": 1,
    "row": 24,
-   "fill": 0.441
+   "fill": 0.441,
+   "name": "Plated salad",
+   "tags": [
+    "food",
+    "menu-icon"
+   ],
+   "solid": false
   },
   "386": {
    "col": 2,
@@ -2198,7 +2206,13 @@
   "400": {
    "col": 0,
    "row": 25,
-   "fill": 0.227
+   "fill": 0.227,
+   "name": "Bottle (beer; tint for wine)",
+   "tags": [
+    "drink",
+    "menu-icon"
+   ],
+   "solid": false
   },
   "401": {
    "col": 1,
@@ -3057,7 +3071,13 @@
   "569": {
    "col": 9,
    "row": 35,
-   "fill": 0.148
+   "fill": 0.148,
+   "name": "Glass (tint it for iced coffee, juice\u2026)",
+   "tags": [
+    "drink",
+    "menu-icon"
+   ],
+   "solid": false
   },
   "570": {
    "col": 10,
@@ -3779,7 +3799,13 @@
   "744": {
    "col": 8,
    "row": 46,
-   "fill": 0.551
+   "fill": 0.551,
+   "name": "Strawberry cake",
+   "tags": [
+    "food",
+    "menu-icon"
+   ],
+   "solid": false
   },
   "745": {
    "col": 9,
@@ -3939,7 +3965,13 @@
   "778": {
    "col": 10,
    "row": 48,
-   "fill": 0.516
+   "fill": 0.516,
+   "name": "Burger",
+   "tags": [
+    "food",
+    "menu-icon"
+   ],
+   "solid": false
   },
   "779": {
    "col": 11,
@@ -3949,7 +3981,13 @@
   "780": {
    "col": 12,
    "row": 48,
-   "fill": 0.656
+   "fill": 0.656,
+   "name": "Fries (striped box)",
+   "tags": [
+    "food",
+    "menu-icon"
+   ],
+   "solid": false
   },
   "781": {
    "col": 13,

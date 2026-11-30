@@ -1,10 +1,10 @@
 [
-  {"id": "burger", "name": "Burger", "category": "food", "price": 12, "sheet": "kitchen", "frame": 1, "tint": null, "station": "grill", "allergens": ["Gluten"]},
-  {"id": "salad", "name": "Salad", "category": "food", "price": 9, "sheet": "kitchen", "frame": 2, "tint": null, "station": "salad", "allergens": []},
-  {"id": "coffee", "name": "Coffee", "category": "drink", "price": 3, "sheet": "kitchen", "frame": 6, "tint": null, "station": null, "allergens": []},
-  {"id": "cake", "name": "Cake", "category": "food", "price": 7, "sheet": "kitchen", "frame": 7, "tint": null, "station": "dessert", "allergens": ["Gluten", "Egg", "Dairy"]},
+  {"id": "burger", "name": "Burger", "category": "food", "price": 12, "sheet": "kitchen", "frame": 778, "tint": null, "station": "grill", "allergens": ["Gluten"]},
+  {"id": "salad", "name": "Salad", "category": "food", "price": 9, "sheet": "kitchen", "frame": 385, "tint": null, "station": "salad", "allergens": []},
+  {"id": "coffee", "name": "Coffee", "category": "drink", "price": 3, "sheet": "kitchen", "frame": 569, "tint": 9067066, "station": null, "allergens": []},
+  {"id": "cake", "name": "Cake", "category": "food", "price": 7, "sheet": "kitchen", "frame": 744, "tint": null, "station": "dessert", "allergens": ["Gluten", "Egg", "Dairy"]},
   {"id": "beer", "name": "Beer", "category": "drink", "price": 6, "sheet": "kitchen", "frame": 400, "tint": null, "station": null, "allergens": ["Gluten"]},
   {"id": "wine", "name": "Wine", "category": "drink", "price": 9, "sheet": "kitchen", "frame": 400, "tint": 9120338, "station": null, "allergens": []},
-  {"id": "fries", "name": "Fries", "category": "food", "price": 6, "sheet": "kitchen", "frame": 384, "tint": null, "station": "fry", "allergens": []},
-  {"id": "stirfry", "name": "Stir Fry", "category": "food", "price": 13, "sheet": "kitchen", "frame": 385, "tint": null, "station": "saute", "allergens": ["Soy"]}
+  {"id": "fries", "name": "Fries", "category": "food", "price": 6, "sheet": "kitchen", "frame": 780, "tint": null, "station": "fry", "allergens": []},
+  {"id": "stirfry", "name": "Stir Fry", "category": "food", "price": 13, "sheet": "kitchen", "frame": 368, "tint": null, "station": "saute", "allergens": ["Soy"]}
 ]
