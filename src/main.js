@@ -6,6 +6,8 @@ import { ComponentEditorScene } from './scenes/ComponentEditor.js';
 import { GuestEditorScene } from './scenes/GuestEditor.js';
 import { MenuEditorScene } from './scenes/MenuEditor.js';
 import { GameScene } from './scenes/Game.js';
+import { ShopScene } from './scenes/Shop.js';
+import { OverlayScene } from './scenes/Overlay.js';
 
 const config = {
   type: Phaser.AUTO,
@@ -17,7 +19,8 @@ const config = {
     width: '100%',
     height: '100%'
   },
-  scene: [BootScene, MenuScene, FloorPlanEditorScene, ComponentEditorScene, GuestEditorScene, MenuEditorScene, GameScene],
+  // Overlay last: launched scenes draw in this order, so it sits on top.
+  scene: [BootScene, MenuScene, FloorPlanEditorScene, ComponentEditorScene, GuestEditorScene, MenuEditorScene, GameScene, ShopScene, OverlayScene],
   dom: { createContainer: true },
   input: { activePointers: 3 }
 };

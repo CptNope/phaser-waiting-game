@@ -1,0 +1,118 @@
+import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
+import { UPGRADES, loadCareer, newCareer, canBuy, buy, rating, starString, dayConfig } from '../data/career.js';
+import { Sfx } from '../core/Sfx.js';
+
+/**
+ * Between days in career mode: yesterday's report, the upgrade shop, and
+ * the button into the next shift. Rebuilds on resize; scrolls (wheel or
+ * drag) when the cards don't fit, which happens on a phone held sideways.
+ */
+export class ShopScene extends Phaser.Scene {
+  constructor() { super('Shop'); }
+
+  create() {
+    this.career = loadCareer() || newCareer();
+    this.cameras.main.setBackgroundColor('#1b1b22');
+    this.build();
+    this._resize = () => this.build();
+    this.scale.on('resize', this._resize);
+    this.events.once('shutdown', () => this.scale.off('resize', this._resize));
+
+    this.input.on('wheel', (_p, _o, _dx, dy) => this.scrollBy(dy * 0.6));
+    this.input.on('pointerdown', (p) => { this._drag = { y: p.y, scroll: this.cameras.main.scrollY, moved: false }; Sfx.unlock(); });
+    this.input.on('pointermove', (p) => {
+      if (!this._drag || !p.isDown) return;
+      if (Math.abs(p.y - this._drag.y) > 6) this._drag.moved = true;
+      this.cameras.main.scrollY = Phaser.Math.Clamp(this._drag.scroll - (p.y - this._drag.y), 0, this.maxScroll);
+    });
+    this.input.on('pointerup', () => { setTimeout(() => { this._drag = null; }, 0); });
+    this.input.keyboard.on('keydown-ENTER', () => this.startDay());
+    this.input.keyboard.on('keydown-ESC', () => this.scene.start('Menu'));
+  }
+
+  scrollBy(d) {
+    const cam = this.cameras.main;
+    cam.scrollY = Phaser.Math.Clamp(cam.scrollY + d, 0, this.maxScroll || 0);
+  }
+
+  build() {
+    this.children.removeAll(true);
+    const c = this.career;
+    const w = this.scale.width, h = this.scale.height;
+    const last = c.history[c.history.length - 1];
+    const cfg = dayConfig(c);
+    const txt = (x, y, s, size, color, opts = {}) => this.add.text(x, y, s, {
+      fontFamily: 'system-ui', fontSize: `${size}px`, color, fontStyle: opts.bold ? 'bold' : 'normal',
+      align: opts.align || 'left', wordWrap: opts.wrap ? { width: opts.wrap } : undefined
+    }).setOrigin(opts.ox ?? 0, 0);
+
+    let y = 16;
+    txt(w / 2, y, `Day ${c.day} — The Corner Bistro`, w < 500 ? 20 : 26, '#ffe9a8', { bold: true, ox: 0.5 }); y += 38;
+    txt(w / 2, y, `Rating ${rating(c).toFixed(1)}  ${starString(rating(c))}     Bank $${c.money}`, 16, '#e6e6f0', { ox: 0.5 }); y += 26;
+    if (last) {
+      txt(w / 2, y, `Yesterday: ${starString(last.stars)}  ·  $${last.earned}  ·  served ${last.served}  ·  unhappy ${last.angry}`, 13, '#8fb6ff', { ox: 0.5, align: 'center', wrap: w - 24 });
+      y += 24;
+    }
+    txt(w / 2, y, `Today: about ${cfg.parties} parties over ${Math.floor(cfg.shiftLength / 60)}:${String(cfg.shiftLength % 60).padStart(2, '0')}`, 13, '#9a9aae', { ox: 0.5 });
+    y += 30;
+
+    // Upgrade cards: two columns when there's room.
+    const cols = w >= 720 ? 2 : 1;
+    const gap = 10;
+    const cardW = Math.min(cols === 2 ? 360 : 460, (w - 24 - gap * (cols - 1)) / cols);
+    const cardH = 92;
+    const x0 = (w - (cardW * cols + gap * (cols - 1))) / 2;
+    UPGRADES.forEach((up, i) => {
+      const cx = x0 + (i % cols) * (cardW + gap);
+      const cy = y + Math.floor(i / cols) * (cardH + gap);
+      this.card(cx, cy, cardW, cardH, up);
+    });
+    y += Math.ceil(UPGRADES.length / cols) * (cardH + gap) + 8;
+
+    // Start / menu.
+    const bw = Math.min(260, (w - 36) / 2);
+    this.button(w / 2 - bw / 2 - 6, y + 24, bw, 46, `Start Day ${c.day}  ▶`, () => this.startDay(), true);
+    this.button(w / 2 + bw / 2 + 6, y + 24, bw, 46, 'Menu', () => this.scene.start('Menu'));
+    y += 60;
+
+    const contentH = y + 12;
+    this.maxScroll = Math.max(0, contentH - h);
+    this.cameras.main.scrollY = Phaser.Math.Clamp(this.cameras.main.scrollY, 0, this.maxScroll);
+  }
+
+  card(x, y, w, h, up) {
+    const c = this.career;
+    const lvl = c.upgrades[up.id] || 0;
+    const maxed = lvl >= up.costs.length;
+    const cost = maxed ? null : up.costs[lvl];
+    const affordable = !maxed && canBuy(c, up.id);
+    this.add.rectangle(x, y, w, h, 0x2b2b39).setOrigin(0).setStrokeStyle(1, affordable ? 0x9aff9a : 0x4a4a5e);
+    this.add.text(x + 12, y + 10, `${up.icon}  ${up.name}`, { fontFamily: 'system-ui', fontSize: '15px', color: '#ffe9a8', fontStyle: 'bold' });
+    // Level pips.
+    for (let i = 0; i < up.costs.length; i++) {
+      this.add.rectangle(x + w - 14 - (up.costs.length - 1 - i) * 14, y + 18, 10, 10, i < lvl ? 0x9aff9a : 0x44445a).setOrigin(0.5);
+    }
+    this.add.text(x + 12, y + 34, up.blurb, { fontFamily: 'system-ui', fontSize: '12px', color: '#c9c9d6', wordWrap: { width: w - 130 } });
+    this.add.text(x + 12, y + h - 30, maxed ? `${up.effect(lvl)} · maxed` : `Now: ${up.effect(lvl)}  →  ${up.effect(lvl + 1)}`,
+      { fontFamily: 'system-ui', fontSize: '11px', color: '#8fb6ff', wordWrap: { width: w - 130 } });
+    if (!maxed) {
+      this.button(x + w - 62, y + h - 30, 100, 34, `Buy $${cost}`, () => {
+        if (buy(c, up.id)) { Sfx.play('cash'); this.build(); }
+        else Sfx.play('error');
+      }, affordable, !affordable);
+    }
+  }
+
+  button(cx, cy, w, h, label, fn, primary = false, dim = false) {
+    const bg = this.add.rectangle(cx, cy, w, h, primary ? 0x3f5a3a : 0x3a3a4d).setStrokeStyle(2, primary ? 0x9aff9a : 0x8fb6ff)
+      .setInteractive({ useHandCursor: true }).setAlpha(dim ? 0.5 : 1);
+    this.add.text(cx, cy, label, { fontFamily: 'system-ui', fontSize: '14px', color: '#e6e6f0', fontStyle: 'bold' }).setOrigin(0.5).setAlpha(dim ? 0.6 : 1);
+    bg.on('pointerup', () => { if (this._drag?.moved) return; fn(); });
+    return bg;
+  }
+
+  startDay() {
+    Sfx.play('click');
+    this.scene.start('Game', { mode: 'career' });
+  }
+}

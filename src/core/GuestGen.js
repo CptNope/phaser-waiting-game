@@ -1,0 +1,98 @@
+// Builds a day's worth of guests for career mode: who comes, when, in what
+// party sizes, what they'll order and what they're allergic to. Pure data —
+// the Game scene turns the schedule into sprites as the clock reaches each
+// `at`.
+import { CHARACTERS } from '../data/catalog.js';
+
+const FIRST_NAMES = ['Ava', 'Ben', 'Cleo', 'Dev', 'Eli', 'Fay', 'Gus', 'Hana', 'Ivo', 'June',
+  'Kai', 'Lena', 'Milo', 'Nia', 'Omar', 'Pia', 'Quin', 'Rosa', 'Sol', 'Tess', 'Uma', 'Vic',
+  'Wren', 'Xan', 'Yara', 'Zed', 'Ada', 'Bo', 'Cy', 'Dot'];
+
+// Small seeded PRNG so a day can be replayed or tested deterministically.
+export function rng(seed) {
+  let s = (seed >>> 0) || 1;
+  return () => {
+    s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0;
+    return s / 4294967296;
+  };
+}
+
+const pick = (r, arr) => arr[Math.floor(r() * arr.length)];
+
+function weighted(r, table) {
+  const total = table.reduce((n, [, w]) => n + w, 0);
+  let x = r() * total;
+  for (const [v, w] of table) { if ((x -= w) <= 0) return v; }
+  return table[table.length - 1][0];
+}
+
+/**
+ * Arrival times with a lunch-and-dinner shape: two bumps, the second
+ * bigger, nobody in the last stretch so the room can empty out. The first
+ * party always arrives right away so the shift never opens on dead air.
+ */
+function arrivalTimes(r, count, shiftLength) {
+  const last = Math.max(20, shiftLength - 40);
+  const times = [2];
+  for (let i = 1; i < count; i++) {
+    const peak = r() < 0.4 ? 0.3 : 0.68;
+    const t = peak * last + (r() + r() + r() - 1.5) * last * 0.25;
+    times.push(Math.max(6, Math.min(last, t)));
+  }
+  return times.sort((a, b) => a - b);
+}
+
+/**
+ * @param {object} cfg       dayConfig() result
+ * @param {object[]} menu    menu items
+ * @param {object[]} personas optional roster (Guests & Staff editor) to
+ *                            borrow looks and names from
+ * @param {number} seed
+ * @returns {{ at: number, party: object[] }[]}
+ */
+export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
+  const r = rng(seed);
+  const drinks = menu.filter(m => m.category === 'drink');
+  const foods = menu.filter(m => m.category === 'food');
+  // Only allergens something on the menu actually contains can matter.
+  const menuAllergens = [...new Set(menu.flatMap(m => m.allergens || []))];
+  const sizes = cfg.bigParties
+    ? [[1, 12], [2, 38], [3, 15], [4, 25], [6, 10]]
+    : [[1, 15], [2, 45], [3, 15], [4, 25]];
+
+  const times = arrivalTimes(r, cfg.parties, cfg.shiftLength);
+  let n = 0;
+  return times.map((at, i) => {
+    // Day 1's first table is a simple two-top for the tutorial.
+    const bar = !(cfg.tutorial && i === 0) && r() < cfg.barShare;
+    const size = bar ? weighted(r, [[1, 60], [2, 40]])
+      : (cfg.tutorial && i === 0) ? 2 : weighted(r, sizes);
+    const party = [];
+    for (let k = 0; k < size; k++) {
+      const persona = personas.length && r() < 0.35 ? pick(r, personas) : null;
+      const charName = persona?.appearance?.charName || persona?.charName || pick(r, CHARACTERS);
+      const allergic = !(cfg.tutorial && i === 0) && menuAllergens.length && r() < cfg.allergyChance;
+      const allergies = allergic ? [pick(r, menuAllergens)] : [];
+      // About half the allergic guests "want" something they can't have —
+      // that's the order the waiter has to catch.
+      let food = foods.length ? pick(r, foods) : null;
+      if (allergic && foods.length && r() < 0.55) {
+        const risky = foods.filter(f => (f.allergens || []).includes(allergies[0]));
+        if (risky.length) food = pick(r, risky);
+      }
+      party.push({
+        id: `d${cfg.day}_${n++}`,
+        name: persona?.name || pick(r, FIRST_NAMES),
+        charName,
+        appearance: persona?.appearance?.mode === 'custom' ? persona.appearance : { mode: 'preset', charName },
+        patience: Math.round((55 + r() * 35) * cfg.patienceMult),
+        drinkOrder: drinks.length ? pick(r, drinks).id : null,
+        foodOrder: bar ? null : food?.id || null,
+        allergies,
+        prefersBar: bar,
+        groupSize: k === 0 ? size : undefined,
+      });
+    }
+    return { at, party };
+  });
+}
