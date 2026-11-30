@@ -100,6 +100,14 @@ export class GameScene extends Phaser.Scene {
     this._chokepoints = null;
     this._targetKey = null;
     this._hintTimer = null;
+    // Objects from last shift were destroyed on shutdown; drop the
+    // references so nothing (a resize, a layout pass) touches them before
+    // they're rebuilt — that crashed the second career start.
+    this.tutorial = null;
+    this.trayIcons = null;
+    this._traySig = null;
+    this.steam = {};
+    this.cooking = {};
     this.plan = Storage.loadPlan() || DEFAULT_FLOOR_PLAN;
     this.guestDefs = Storage.loadGuests() || DEFAULT_GUESTS;
     this.npcDefs = Storage.loadNPCs() || DEFAULT_NPCS;
@@ -1126,7 +1134,7 @@ export class GameScene extends Phaser.Scene {
     const preferH = horiz ? ax >= ay * 0.8 : ax > ay * 1.25;
     w.facing = preferH ? (vx < 0 ? 'left' : 'right') : (vy < 0 ? 'up' : 'down');
 
-    const step = WAITER_SPEED * dt;
+    const step = WAITER_SPEED * this.mods.speedMult * dt;   // Running Shoes upgrade
     const moved = this.moveWaiterBy(vx * step, vy * step);
     this.moving = moved;
     if (moved) {
