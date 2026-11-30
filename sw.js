@@ -30,31 +30,20 @@ const SHELL = [
   './src/core/Sfx.js',
   './src/core/Settings.js',
   './src/core/Tutorial.js',
-  './game-assets/fx/burst.png',
-  './game-assets/fx/burst-gold.png',
-  './game-assets/fx/poof.png',
-  './game-assets/fx/confetti.png',
-  './game-assets/fx/food-pickup.png',
-  './game-assets/fx/drink-pickup.png',
-  // Summary only. Per-sheet detail under game-assets/asset-index/ and the themed
-  // PNGs are fetched on demand and picked up by the runtime cache below.
+  './game-assets/art/cache.json',
   './game-assets/asset-index.json',
-  './game-assets/default-menu.json',
-  './game-assets/tiles/1_Generic_48x48.png',
-  './game-assets/tiles/12_Kitchen_48x48.png',
-  './game-assets/tiles/extras_48x48.png',
-  './game-assets/tiles/Room_Builder_48x48.png',
-  './game-assets/tiles/Room_Builder_Floors_48x48.png',
-  './game-assets/tiles/Room_Builder_Walls_48x48.png',
-  './game-assets/tiles/Room_Builder_3d_walls_48x48.png',
-  './game-assets/tiles/Room_Builder_borders_48x48.png',
-  './game-assets/ui/UI_48x48.png',
-  './game-assets/ui/icon.png'
+  './game-assets/default-menu.json'
 ];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting())
+    caches.open(CACHE).then(async (cache) => {
+      await cache.addAll(SHELL);
+      const manifest = await cache.match('./game-assets/art/cache.json');
+      await cache.addAll(await manifest.json());
+      await cache.add('https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js').catch(() => {});
+      await self.skipWaiting();
+    })
   );
 });
 

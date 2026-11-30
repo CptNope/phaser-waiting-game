@@ -1,27 +1,17 @@
 # Art spec: regenerating the game's art
 
-The game currently uses the LimeZu Modern Interiors pack, plus a few pieces
-drawn for it (`tools/build_extras.py`). This file lists everything the game
-draws, with an image-generator prompt for each, so the whole set can be
-replaced with original art.
+The shipped art is rendered from original pixel drawings in
+`tools/build_original_art.py`. Run `python tools/build_original_art.py`
+with Pillow and Node.js installed to regenerate the assets and editor index.
 
-## How to generate
-
-- Start **every** prompt with the style block below, so the set matches.
-- Generate **one object, or one strip of poses, per prompt**. Image
-  generators can't hold a whole sprite-sheet grid.
-- Generate large (about 8×), then scale down with **nearest-neighbour** to
-  the sizes below, cut the colours to about 32, and clean up in Aseprite or
-  Pixelorama. Art is drawn on a 16 px grid and shown at ×3, so one art pixel
-  is 3×3 screen pixels at 48 px per tile.
-- **Characters**: make each character's front idle first, then give that
-  image back as a reference for every other pose of the same character.
-- The effects in `game-assets/fx/` are MIT-licensed (pixelfx) and can stay.
+For future sprites, work on a 16px-per-tile grid and export at 3× using
+nearest-neighbor scaling. Design one object or one directional strip at a
+time, using the same front-idle reference across each character’s poses.
 
 ### Style block (paste first, every time)
 
 ```
-Pixel art game asset, top-down 3/4 view (like Stardew Valley / Modern Interiors), cozy modern restaurant, clean 1px dark navy outlines, soft flat shading with one highlight and one shadow tone, limited palette of about 32 colours, warm lighting, light coming from the top-left, no anti-aliasing, no blur, no text, transparent background, crisp hard pixel edges, drawn on a 16×16 pixel grid per tile
+Pixel art game asset, top-down 3/4 view, cozy modern restaurant, clean 1px dark navy outlines, soft flat shading with one highlight and one shadow tone, limited palette of about 32 colours, warm lighting, light coming from the top-left, no anti-aliasing, no blur, no text, transparent background, crisp hard pixel edges, drawn on a 16×16 pixel grid per tile
 ```
 
 ## Characters
@@ -40,9 +30,8 @@ every strip.
 [Character], seated on an invisible chair, back view (facing away from the viewer), shoulders and back of head visible, 1 frame, 48×96.
 ```
 
-The pack has no back-view sit. Today, guests seated below a table use the
-standing back view hidden behind the chair back. A real back-view sit would
-look better.
+The rear sit is a distinct pose and uses the chair back for depth. The
+front sit is clipped at the table edge.
 
 **Cast:**
 - **Waiter:** white jacket, black apron, small tray.
@@ -124,17 +113,13 @@ Drink icon: white mug of black coffee with steam / cup of tea on a saucer / cola
 Small white speech bubble with: a yellow exclamation mark / a green dollar sign / a red heart / an angry red scribble / three dots.
 ```
 
-## Where the files go
+## Runtime files
 
-```
-game-assets/art/characters/<name>/idle.png, walk_right.png, walk_up.png, walk_left.png, walk_down.png, sit.png, sit_back.png
-game-assets/art/tiles/      floors and walls
-game-assets/art/kitchen/    e.g. range_top.png, fryer_top_l.png
-game-assets/art/bar/        e.g. bar_taps_l.png, liquor_top_a.png
-game-assets/art/dining/     e.g. table_walnut_w2_top_l.png, chair_front_back.png
-game-assets/art/food/       one icon per menu item, named by its id (coffee.png, burger.png …)
-```
+- `game-assets/art/characters/cast.png` and `cast.json` contain named preset strips.
+- `game-assets/art/characters/layers/` contains layered customization pages.
+- `game-assets/art/tiles/`, `kitchen/`, `bar/` and `dining/` contain the editor sheets.
+- `game-assets/art/fx/` and `ui/` contain original effects and PWA icons.
+- `game-assets/asset-index.json` maps each named sheet to its PNG and its frame details.
 
-Use plain names and send partial sets. Once the art is in place, the code
-moves to a small manifest that loads art by name instead of frame numbers,
-and the pack files come out of the repo.
+The generator records semantic names for editor frames and retains the built-in
+restaurant's existing sheet and frame IDs so saved designs can keep using them.
