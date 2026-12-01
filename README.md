@@ -98,7 +98,12 @@ To rebuild them and the editor index from source, use Python with Pillow and Nod
 
     python tools/build_original_art.py
 
-See [the art spec](docs/ART_SPEC.md) for palette, poses, dimensions, and asset layout.
+See [the art spec](docs/ART_SPEC.md) for palette, poses, dimensions, and asset layout,
+and [the sprite list](docs/SPRITES.md) for every sprite the game needs: where each
+PNG goes, its size and what to draw. Finished art goes in `art-src/`; check it with
+`python3 tools/sprites.py check`, then rebuild. The game is ready for sprites it
+doesn't have yet (trays, carry poses, emotes, more dishes) and uses each one as
+soon as it exists.
 
 Saved plans and menus retain the frame IDs used by the built-in restaurant.
 If a design used other frames from the older themed palettes, replace those
@@ -114,8 +119,11 @@ sw.js                   Offline cache
 src/                    Game, editor scenes, and data
 tools/
   build_original_art.py Original art, texture atlas and editor index generator
+  sprites.py            The sprite list (writes docs/SPRITES.md) and art-src/ checker
+art-src/                Finished sprites waiting to be packed (see docs/SPRITES.md)
 docs/
   ART_SPEC.md           Art direction and runtime asset layout
+  SPRITES.md            Every sprite: file path, size and description
   ASSETS.md             Editor palette guide
 game-assets/
   art/                  Original cast, layers, props, floors, walls, effects and icons

@@ -81,6 +81,17 @@ export class BootScene extends Phaser.Scene {
       }
     }
 
+    // Walking with a tray, once the waiter's carry strip is drawn.
+    if (this.textures.exists('waiter_carry') && !this.anims.exists('waiter_carry_down')) {
+      for (const [dir, frames] of Object.entries(RUN_FRAMES)) {
+        this.anims.create({
+          key: `waiter_carry_${dir}`,
+          frames: frames.map(f => ({ key: 'waiter_carry', frame: f })),
+          frameRate: 10, repeat: -1
+        });
+      }
+    }
+
     // Warm the default-menu cache now so every later loadMenuItems() call
     // (Guest Editor, Menu Editor, Game) resolves instantly from cache.
     await loadDefaultMenuItems();

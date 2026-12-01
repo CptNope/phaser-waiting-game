@@ -1,6 +1,6 @@
 // Service worker for Waiting Game PWA.
 // Caches the app shell and game assets for offline play.
-const CACHE = 'waiting-game-v13';
+const CACHE = 'waiting-game-v14';
 const SHELL = [
   './',
   './index.html',
@@ -18,6 +18,8 @@ const SHELL = [
   './src/data/defaults.js',
   './src/data/catalog.js',
   './src/data/assetIndex.js',
+  './src/data/art.js',
+  './src/data/artNames.js',
   './src/data/menu.js',
   './src/data/career.js',
   './src/data/characterGenerator.js',

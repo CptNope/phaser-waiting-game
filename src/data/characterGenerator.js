@@ -5,77 +5,57 @@ export const LAYER_ORDER = ['body', 'eyes', 'outfit', 'hairstyle', 'accessory'];
 function pad2(n) { return String(n).padStart(2, '0'); }
 function range(n, start = 1) { return Array.from({ length: n }, (_, i) => i + start); }
 
-// --- Bodies / Eyes (adult) ---------------------------------------------
-export const BODIES = range(9).map(n => ({
-  id: `${n}`, label: `Body ${n}`
-}));
+// The catalog is this game's own (see docs/SPRITES.md, "Customization
+// layers"). It replaced a copy of a commercial character generator's
+// catalog; appearances saved with those ids still load through
+// legacyVariant() below.
 
-export const EYES = range(7).map(n => ({
-  id: `${n}`, label: `Eyes ${n}`
-}));
+const SKIN_TONES = ['Fair', 'Light', 'Tan', 'Deep'];
+const EYE_STYLES = ['Bright', 'Bright, blush', 'Calm', 'Calm, blush'];
+// Seven hair colours, matching the hair ramps in docs/ART_SPEC.md.
+const HAIR_COLORS = ['Brown', 'Black', 'Blonde', 'Red', 'Plum', 'Grey', 'Chestnut'];
+const CLOTH_COLORS = ['Teal', 'Red', 'Blue', 'Green', 'Purple', 'Sand'];
 
-// --- Bodies / Eyes (kids) ------------------------------------------------
-export const BODIES_KIDS = range(4).map(n => ({
-  id: `${n}`, label: `Body ${n}`
-}));
+// --- Bodies / Eyes -------------------------------------------------------
+export const BODIES = SKIN_TONES.map((label, i) => ({ id: `${i + 1}`, label }));
+export const EYES = EYE_STYLES.map((label, i) => ({ id: `${i + 1}`, label }));
+export const BODIES_KIDS = BODIES;
+export const EYES_KIDS = EYES;
 
-export const EYES_KIDS = range(6).map(n => ({
-  id: `${n}`, label: `Eyes ${n}`
-}));
+function styled(styles, colors, idOf) {
+  return styles.flatMap((name, i) => colors.map((color, j) => ({
+    id: idOf(i + 1, j + 1), style: i + 1, color: j + 1, label: `${name}, ${color.toLowerCase()}`
+  })));
+}
+const pairId = (style, color) => `${pad2(style)}_${pad2(color)}`;
 
-// --- Outfits (adult): 33 styles, variable color-variant counts ----------
-const OUTFIT_STYLE_COLORS = [10, 4, 4, 3, 5, 4, 4, 3, 3, 5, 4, 3, 4, 5, 3, 3, 3, 4, 4, 3, 4, 4, 4, 4, 5, 3, 3, 4, 4, 3, 5, 5, 3];
-export const OUTFITS = OUTFIT_STYLE_COLORS.flatMap((colors, i) => {
-  const style = i + 1;
-  return range(colors).map(color => ({
-    id: `${pad2(style)}_${pad2(color)}`, style, color,
-    label: `Outfit ${style}.${color}`
-  }));
-});
+// --- Outfits ---------------------------------------------------------------
+export const OUTFIT_STYLES = ['T-shirt', 'Polo', 'Button-up', 'Blouse', 'Sweater', 'Hoodie',
+  'Sundress', 'Suit', 'Cardigan', 'Striped tee', 'Overalls', 'Waistcoat'];
+export const OUTFITS = styled(OUTFIT_STYLES, CLOTH_COLORS, pairId);
+const KID_OUTFIT_STYLES = ['T-shirt', 'Striped tee', 'Dungarees', 'Hoodie', 'Dress', 'Pyjamas'];
+export const OUTFITS_KIDS = KID_OUTFIT_STYLES.map((label, i) => ({ id: `${i + 1}`, style: i + 1, label }));
 
-// --- Hairstyles (adult): 29 styles, 7 colors each except 27-29 (6) ------
-const HAIRSTYLE_STYLE_COLORS = [...range(26).map(() => 7), 6, 6, 6];
-export const HAIRSTYLES = HAIRSTYLE_STYLE_COLORS.flatMap((colors, i) => {
-  const style = i + 1;
-  return range(colors).map(color => ({
-    id: `${pad2(style)}_${pad2(color)}`, style, color,
-    label: `Hairstyle ${style}.${color}`
-  }));
-});
+// --- Hairstyles --------------------------------------------------------------
+export const HAIR_STYLES = ['Bob', 'Shoulder length', 'Bun', 'Short crop', 'Spiky',
+  'Curly', 'Buzz cut', 'Ponytail', 'Pigtails'];
+export const HAIRSTYLES = styled(HAIR_STYLES, HAIR_COLORS, pairId);
+export const HAIRSTYLES_KIDS = styled(HAIR_STYLES.slice(0, 6).concat('Ponytail'), HAIR_COLORS,
+  (style, color) => `${style}_${color}`);
 
-// --- Outfits / Hairstyles (kids) ----------------------------------------
-export const OUTFITS_KIDS = [
-  { id: '1', label: 'Outfit 1' },
-  { id: '2', label: 'Outfit 2' },
-  { id: '3', label: 'Outfit 3' },
-  { id: '4', label: 'Outfit 4' },
-  { id: '5', label: 'Outfit 5' },
-  { id: '6', label: 'Pajama Frog' },
-  { id: '7', label: 'Pajama Tiger' }
-];
-
-const HAIRSTYLE_KIDS_STYLE_COLORS = [5, 5, 5, 5, 5, 5];
-export const HAIRSTYLES_KIDS = HAIRSTYLE_KIDS_STYLE_COLORS.flatMap((colors, i) => {
-  const style = i + 1;
-  return range(colors).map(color => ({
-    id: `${style}_${color}`, style, color,
-    label: `Hairstyle ${style}.${color}`
-  }));
-});
-
-// --- Accessories (same choices, drawn at each character scale) ---------
+// --- Accessories ---------------------------------------------------------------
+// [id, name, colours, look]. `look` picks which drawing tools/build_original_art.py
+// uses until real art exists for it; replacement art just follows the name.
 const ACCESSORY_STYLES = [
-  ['01', 'Ladybug', 4], ['02', 'Bee', 3], ['03', 'Backpack', 10], ['04', 'Snapback', 6],
-  ['05', 'Dino_Snapback', 3], ['06', 'Policeman_Hat', 6], ['07', 'Bataclava', 3],
-  ['08', 'Detective_Hat', 3], ['09', 'Zombie_Brain', 3], ['10', 'Bolt', 3],
-  ['11', 'Beanie', 5], ['12', 'Mustache', 5], ['13', 'Beard', 5], ['14', 'Gloves', 4],
-  ['15', 'Glasses', 6], ['16', 'Monocle', 3], ['17', 'Medical_Mask', 5], ['18', 'Chef', 3],
-  ['19', 'Party_Cone', 4]
+  ['01', 'Cap', 6, 4], ['02', 'Beanie', 5, 11], ['03', 'Fedora', 3, 8],
+  ['04', 'Glasses', 4, 15], ['05', 'Mustache', 4, 12], ['06', 'Beard', 4, 13],
+  ['07', 'Party hat', 4, 19], ['08', 'Chef hat', 1, 18], ['09', 'Tote bag', 4, 3],
+  ['10', 'Hair clip', 4, 1]
 ];
-export const ACCESSORIES = ACCESSORY_STYLES.flatMap(([style, name, colors]) =>
+export const ACCESSORIES = ACCESSORY_STYLES.flatMap(([id, name, colors, look]) =>
   range(colors).map(color => ({
-    id: `${style}_${pad2(color)}`, style, color,
-    label: `${name.replace(/_/g, ' ')} ${color}`
+    id: `${id}_${pad2(color)}`, style: look, color,
+    label: colors > 1 ? `${name} ${color}` : name
   }))
 );
 
@@ -99,11 +79,33 @@ export const CATEGORIES = {
   accessory: category('Accessory', 'accessory', ACCESSORIES, ACCESSORIES)
 };
 
+// Accessories of the old catalog, by its style number, to the closest one now.
+const LEGACY_ACCESSORY = { 4: '01', 5: '01', 6: '01', 11: '02', 8: '03', 15: '04', 16: '04',
+  12: '05', 13: '06', 19: '07', 18: '08', 3: '09', 1: '10', 2: '10' };
+
+/**
+ * An id saved under the old catalog, mapped onto this one: numbered styles
+ * and colours wrap around, accessories map to their nearest match (or none).
+ */
+function legacyVariant(category, list, id) {
+  const parts = String(id).split('_').map(n => parseInt(n, 10));
+  if (parts.some(Number.isNaN)) return null;
+  if (category === 'accessory') {
+    const mapped = LEGACY_ACCESSORY[parts[0]];
+    return mapped ? list.find(v => v.id.startsWith(mapped + '_')) || null : null;
+  }
+  if (parts.length === 1) return list[(parts[0] - 1) % list.length] || null;
+  const styles = [...new Set(list.map(v => v.style))];
+  const style = styles[(parts[0] - 1) % styles.length];
+  const ofStyle = list.filter(v => v.style === style);
+  return ofStyle[(parts[1] - 1) % ofStyle.length] || null;
+}
+
 /** Find a manifest entry by id within a category (respecting the kid flag). */
 export function findVariant(category, kid, id) {
   if (id == null) return null;
   const list = kid ? CATEGORIES[category].kids : CATEGORIES[category].adult;
-  return list.find(v => v.id === id) || null;
+  return list.find(v => v.id === id) || legacyVariant(category, list, id);
 }
 
 /** Pick a random variant id (or null for accessory, which allows "none"). */
