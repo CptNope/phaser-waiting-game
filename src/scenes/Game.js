@@ -5,6 +5,7 @@ import { TILE, charKeys, IDLE_FRAMES, IDLE_FRAME_DOWN, SIT_FRAMES, RUN_FRAMES, S
 const CHAR_ORIGIN_Y = 0.75;
 import { loadAssetIndex, ensureSheetTexture } from '../data/assetIndex.js';
 import { Storage } from '../core/Storage.js';
+import { Pad } from '../core/Gamepad.js';
 import { DEFAULT_FLOOR_PLAN, DEFAULT_GUESTS, DEFAULT_NPCS } from '../data/defaults.js';
 import { loadMenuItems, loadDefaultMenuItems } from '../data/menu.js';
 import { restaurantById, planFor, EXCLUSIVE_ITEMS, restaurantReady } from '../data/restaurants.js';
@@ -1255,7 +1256,15 @@ export class GameScene extends Phaser.Scene {
     const dt = Phaser.Math.Clamp(this.game.loop.delta / 1000, 0, 0.1);
     // NPCs finish their walks even after the whistle, so nobody freezes mid-step.
     this.updateActors(dt);
-    if (!this.shiftActive) return;
+    Pad.poll();
+    if (!this.shiftActive) {
+      // Free Shift's own result card: A plays again, B goes to the menu.
+      if (this.mode === 'free' && Pad.pressed('a')) this.scene.restart();
+      else if (this.mode === 'free' && Pad.pressed('b')) this.scene.start('Menu');
+      return;
+    }
+    if (Pad.pressed('a') || Pad.pressed('x')) this.interact();
+    if (Pad.pressed('start')) { this.openPause(); return; }
     this.handleMovement(dt);
     this.positionCarry(this.waiterCarry, this.waiter, this.waiter.facing);
     this.updateGuests(dt);
@@ -1276,6 +1285,8 @@ export class GameScene extends Phaser.Scene {
   moveInput() {
     const stick = this.mobileControls?.moveVector;
     if (stick && (stick.x || stick.y)) return stick;
+    const pad = Pad.move();
+    if (pad.x || pad.y) return pad;
     const k = (a, b) => (a.isDown || b.isDown ? 1 : 0);
     return {
       x: k(this.cursors.right, this.wasd.D) - k(this.cursors.left, this.wasd.A),
@@ -2174,11 +2185,8 @@ export class GameScene extends Phaser.Scene {
           const ratio = Phaser.Math.Clamp(g.patience / g.maxPatience, 0, 1);
           g.patienceFill.width = 36 * ratio;
           // Waiting guests show blue→yellow; seated show green→red
-          if (g.state === 'waiting') {
-            g.patienceFill.fillColor = ratio > 0.5 ? 0x8fb6ff : (ratio > 0.25 ? 0xffe9a8 : 0xff6c6c);
-          } else {
-            g.patienceFill.fillColor = ratio > 0.5 ? 0x6cff6c : (ratio > 0.25 ? 0xffe9a8 : 0xff6c6c);
-          }
+          const pal = this.patiencePalette(g.state === 'waiting');
+          g.patienceFill.fillColor = ratio > 0.5 ? pal[0] : (ratio > 0.25 ? pal[1] : pal[2]);
         }
       }
     }
@@ -3286,6 +3294,9 @@ export class GameScene extends Phaser.Scene {
 
   tickShift() {
     if (!this.shiftActive) return;
+    // The music picks up with the room: guests waiting on something.
+    const busy = this.guests.filter(g => PATIENCE_STATES.has(g.state)).length;
+    Sfx.setIntensity(busy / 16);
     this.shiftTime -= 1;
     if (this.shiftTime > 0) return;
     if (this.mode === 'free') { this.endShift(); return; }
@@ -3353,6 +3364,7 @@ export class GameScene extends Phaser.Scene {
   endShift() {
     if (!this.shiftActive) return;
     this.shiftActive = false;
+    Sfx.setIntensity(0);
     for (const g of this.guests) this.clearGuestUI(g);
     this.waitingGroups = [];
     this.barWaitingGroups = [];
@@ -3614,6 +3626,16 @@ export class GameScene extends Phaser.Scene {
     g.tableProp = this.add.image(p.x, p.y, ref.sheet, ref.frame).setDisplaySize(26, 26).setDepth(9);
     g.tablePropKey = key;
     this.worldOnly(g.tableProp);
+  }
+
+  /**
+   * Patience bar colours, full → low. The colour-blind setting swaps
+   * green/red for blue/orange/purple (Okabe-Ito), which stay distinct for
+   * red-green colour blindness; the bar's length always carries it too.
+   */
+  patiencePalette(waiting) {
+    if (Settings.get().colorblind) return waiting ? [0x56b4e9, 0xf0e442, 0xcc79a7] : [0x0072b2, 0xe69f00, 0xcc79a7];
+    return waiting ? [0x8fb6ff, 0xffe9a8, 0xff6c6c] : [0x6cff6c, 0xffe9a8, 0xff6c6c];
   }
 
   /** Pop a drawn emote over someone for a moment (no-op until it's drawn). */

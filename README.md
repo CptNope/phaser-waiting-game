@@ -27,6 +27,14 @@ Or any static server will do (`npx serve`, `php -S`, etc.).
 
 On touch: drag on the left half to steer (analog), tap anywhere to act.
 
+With a controller: left stick or d-pad to move, **A** (or X) to act, **Start**
+to pause; on menus and cards A picks the highlighted button and B backs out.
+
+Settings (pause menu or main menu) have music and effects volume, a
+**vibration / rumble** switch (phones and controllers) and a
+**colour-blind friendly** palette for the patience bars. The music speeds up
+and adds layers as the room fills up.
+
 ## What's in the box
 
 - **Career mode** — days that get busier, random guests with lunch and
