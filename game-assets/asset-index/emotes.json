@@ -1,1 +1,1 @@
-{"key":"emotes","cols":16,"rows":1,"tile":48,"frames":{},"objects":[]}
+{"key":"emotes","cols":16,"rows":1,"tile":48,"frames":{"0":{"name":"Emote: Ready to order","fill":0.512},"1":{"name":"Emote: Wants the check","fill":0.512},"2":{"name":"Emote: Happy","fill":0.512},"3":{"name":"Emote: Angry","fill":0.512},"4":{"name":"Emote: Waiting","fill":0.512},"5":{"name":"Emote: Impatient","fill":0.512},"6":{"name":"Emote: Allergy","fill":0.512},"7":{"name":"Emote: Thanks","fill":0.512}},"objects":[]}
