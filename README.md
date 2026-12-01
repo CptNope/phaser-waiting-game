@@ -3,6 +3,8 @@
 A browser-based waiting-tables simulation built with [Phaser 3](https://phaser.io),
 with original pixel art. It's a PWA — installable, works offline, no backend.
 
+![A dinner rush: guests ordering, the health inspector visiting, a combo running](docs/media/dinner-rush.gif)
+
 Seat guests, take orders, pick up food from the kitchen, deliver before patience
 runs out. Design your own floor plans and guest rosters in the in-app editors.
 
@@ -26,6 +28,14 @@ Or any static server will do (`npx serve`, `php -S`, etc.).
 - **Esc / P** — pause (volume, restart, quit); **Enter** continues from result cards
 
 On touch: drag on the left half to steer (analog), tap anywhere to act.
+
+With a controller: left stick or d-pad to move, **A** (or X) to act, **Start**
+to pause; on menus and cards A picks the highlighted button and B backs out.
+
+Settings (pause menu or main menu) have music and effects volume, a
+**vibration / rumble** switch (phones and controllers) and a
+**colour-blind friendly** palette for the patience bars. The music speeds up
+and adds layers as the room fills up.
 
 ## What's in the box
 

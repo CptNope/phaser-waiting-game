@@ -2,6 +2,7 @@ import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.
 import { loadCareer, newCareer, saveCareer, rating, starString, todayKey } from '../data/career.js';
 import { Settings } from '../core/Settings.js';
 import { Sfx } from '../core/Sfx.js';
+import { Pad } from '../core/Gamepad.js';
 
 export class MenuScene extends Phaser.Scene {
   constructor() { super('Menu'); }
@@ -59,7 +60,7 @@ export class MenuScene extends Phaser.Scene {
     // Keep the hint short and within the bottom safe margin.
     const controlsHint = narrow
       ? 'Drag left side to move • tap to serve • \u2261 pause'
-      : 'WASD/Arrows move • E or Space to serve • Esc pause';
+      : 'WASD/Arrows move • E or Space to serve • Esc pause • controllers work too (stick, A, Start)';
     this.add.text(width / 2, height - 20, controlsHint, {
       fontFamily: 'system-ui', fontSize: narrow ? '13px' : '14px', color: '#6b6b7a'
     }).setOrigin(0.5);
@@ -67,6 +68,13 @@ export class MenuScene extends Phaser.Scene {
     this.input.on('pointerdown', () => Sfx.unlock());
     this.input.keyboard.on('keydown', () => Sfx.unlock());
     this.input.keyboard.on('keydown-ENTER', () => buttons[0].action());
+    this._padStart = () => buttons[0].action();
+  }
+
+  /** Controller: A starts (or continues) the career. */
+  update() {
+    Pad.poll();
+    if (!this.scene.isPaused() && (Pad.pressed('a') || Pad.pressed('start'))) this._padStart?.();
   }
 
   go(key, data) {
