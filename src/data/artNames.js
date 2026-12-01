@@ -56,7 +56,8 @@ export const ART_NAMES = {
   'emotes/waiting': ['emotes', 4],
   'emotes/impatient': ['emotes', 5],
   'emotes/allergy': ['emotes', 6],
-  'emotes/thanks': ['emotes', 7]
+  'emotes/thanks': ['emotes', 7],
+  'emotes/dessert': ['emotes', 8]
 };
 
 export const NEW_SHEETS = {

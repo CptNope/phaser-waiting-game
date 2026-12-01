@@ -53,7 +53,11 @@ function arrivalTimes(r, count, shiftLength) {
 export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
   const r = rng(seed);
   const drinks = menu.filter(m => m.category === 'drink');
-  const foods = menu.filter(m => m.category === 'food');
+  const allFoods = menu.filter(m => m.category === 'food');
+  // Desserts come after the main, if the waiter offers them in time.
+  const desserts = allFoods.filter(m => m.station === 'dessert');
+  const mains = allFoods.filter(m => m.station !== 'dessert');
+  const foods = mains.length ? mains : allFoods;
   // Only allergens something on the menu actually contains can matter.
   const menuAllergens = [...new Set(menu.flatMap(m => m.allergens || []))];
   const sizes = cfg.bigParties
@@ -88,6 +92,7 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
         patience: Math.round((55 + r() * 35) * cfg.patienceMult),
         drinkOrder: drinks.length ? pick(r, drinks).id : null,
         foodOrder: bar ? null : food?.id || null,
+        dessertOrder: !bar && desserts.length ? pick(r, desserts).id : null,
         allergies,
         prefersBar: bar,
         groupSize: k === 0 ? size : undefined,
