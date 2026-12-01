@@ -5,6 +5,7 @@ import { TILE, charKeys, IDLE_FRAMES, IDLE_FRAME_DOWN, SIT_FRAMES, RUN_FRAMES, S
 const CHAR_ORIGIN_Y = 0.75;
 import { loadAssetIndex, ensureSheetTexture } from '../data/assetIndex.js';
 import { Storage } from '../core/Storage.js';
+import { Pad } from '../core/Gamepad.js';
 import { DEFAULT_FLOOR_PLAN, DEFAULT_GUESTS, DEFAULT_NPCS } from '../data/defaults.js';
 import { loadMenuItems, loadDefaultMenuItems } from '../data/menu.js';
 import { restaurantById, planFor, EXCLUSIVE_ITEMS, restaurantReady } from '../data/restaurants.js';
@@ -1139,6 +1140,8 @@ export class GameScene extends Phaser.Scene {
     this.carryBg?.setSize(w, barH);
     this.carryText?.setPosition(pad, barH + Math.round((barH - this.hudFontSize()) / 2));
     this.carryText?.setFontSize(mainFont);
+    this.comboText?.setPosition(w - pad, barH + Math.round((barH - this.hudFontSize()) / 2));
+    this.comboText?.setFontSize(mainFont);
     // Hint text: above mobile controls area on small screens
     const hintY = w < 900 ? h - 180 : h - 24;
     this.hintText?.setPosition(w / 2, hintY);
@@ -1159,6 +1162,8 @@ export class GameScene extends Phaser.Scene {
     // Row 2: the carry tray, always its own full-width line.
     this.carryBg = this.add.rectangle(0, barH, this.scale.width, barH, 0x000000, 0.55).setOrigin(0).setDepth(1000);
     this.carryText = this.add.text(pad, barH + Math.round((barH - this.hudFontSize()) / 2), '', { fontFamily: 'system-ui', fontSize: mainFont, color: '#9aff9a' }).setDepth(1001);
+    // The combo sits at the right end of the tray row.
+    this.comboText = this.add.text(this.scale.width - pad, barH + Math.round((barH - this.hudFontSize()) / 2), '', { fontFamily: 'system-ui', fontSize: mainFont, fontStyle: 'bold', color: '#ff9ad5' }).setOrigin(1, 0).setDepth(1001);
     // The tray as pictures of what's on it (drinks, dishes, dirty plates),
     // with a little backing chip each so dark sprites read on the HUD.
     this.trayIcons = [];
@@ -1178,7 +1183,7 @@ export class GameScene extends Phaser.Scene {
       align: 'center', wordWrap: { width: Math.min(560, this.scale.width - 32) }
     }).setOrigin(0.5).setDepth(1001).setVisible(false);
     // HUD renders only on the fixed UI camera — no zoom/follow distortion.
-    this.uiOnly([this.hudBg, this.carryBg, this.scoreText, this.timeText, this.carryText, this.hintText]);
+    this.uiOnly([this.hudBg, this.carryBg, this.scoreText, this.timeText, this.carryText, this.comboText, this.hintText]);
     this.updateHUD();
   }
 
@@ -1186,28 +1191,37 @@ export class GameScene extends Phaser.Scene {
     const waiting = this.waitingGroups.reduce((n, g) => n + g.length, 0);
     const barWaiting = this.barWaitingGroups.reduce((n, g) => n + g.length, 0);
     const activeTables = this.activeTableCount(this.plan.tables.filter(t => !t.isBar));
-    // On narrow screens the status row can't fit everything without running
-    // into the time display — keep only the essentials there and drop the
-    // rest; nothing here is otherwise unavailable (the tray has its own row).
+    // The status row must never run into the time display: essentials
+    // first, then optional counters only while they fit (nothing here is
+    // otherwise unavailable: the pickup labels and the tray show the rest).
     const narrow = this.scale.width < 560;
     const parts = [`$${this.score}`, `Served ${this.served}`, `Tables ${activeTables}/${this.maxActiveTables}`];
     if (this.mode === 'career') parts.unshift(narrow ? `D${this.career.day}` : `Day ${this.career.day} ${starString(rating(this.career))}`);
     if (this.mode === 'daily') parts.unshift('Daily');
+    const optional = [];
     if (!narrow) {
       parts.splice(parts.indexOf(`Served ${this.served}`) + 1, 0, `Unhappy ${this.angry}`);
-      if (waiting > 0) parts.push(`Waiting ${waiting}`);
-      if (barWaiting > 0) parts.push(`Bar wait ${barWaiting}`);
-      if (this.readyFood.length > 0) parts.push(`Food ready ${this.readyFood.length}`);
-      if (this.readyDrinks.length > 0) parts.push(`Drinks ready ${this.readyDrinks.length}`);
-      if (this.dirtyTables.size > 0) parts.push(`Dirty ${this.dirtyTables.size}`);
-      if (this.host?.party) parts.push(`Seating ${this.host.party.length}`);
+      if (waiting > 0) optional.push(`Waiting ${waiting}`);
+      if (barWaiting > 0) optional.push(`Bar wait ${barWaiting}`);
+      if (this.readyFood.length > 0) optional.push(`Food ready ${this.readyFood.length}`);
+      if (this.readyDrinks.length > 0) optional.push(`Drinks ready ${this.readyDrinks.length}`);
+      if (this.dirtyTables.size > 0) optional.push(`Dirty ${this.dirtyTables.size}`);
+      if (this.host?.party) optional.push(`Seating ${this.host.party.length}`);
     }
-    if (this.combo >= 2) parts.push(`Combo ${this.combo} (+${Math.round(Math.min(this.combo, COMBO_MAX) * COMBO_STEP * 100)}% tips)`);
-    this.scoreText.setText(parts.join('  •  '));
     this.timeText.setText(!this.shiftActive ? 'Shift over'
       : this.doorsClosed ? 'Last call'
       : this.mode !== 'free' ? `Doors close ${this.formatTime(this.shiftTime)}`
       : `Time ${this.formatTime(this.shiftTime)}`);
+    const room = this.timeText.x - this.timeText.width - 16 - this.scoreText.x;
+    let shown = optional.length;
+    this.scoreText.setText([...parts, ...optional].join('  •  '));
+    while (shown > 0 && this.scoreText.width > room) {
+      shown--;
+      this.scoreText.setText([...parts, ...optional.slice(0, shown)].join('  •  '));
+    }
+    const comboLabel = this.combo < 2 ? '' : narrow ? `Combo ${this.combo}`
+      : `Combo ${this.combo}  +${Math.round(Math.min(this.combo, COMBO_MAX) * COMBO_STEP * 100)}% tips`;
+    if (this.comboText.text !== comboLabel) this.comboText.setText(comboLabel);
 
     // Pickup labels double as counters, and light up when something's waiting.
     const wrongAtPass = this.readyFood.filter(o => o.wrong).length;
@@ -1255,7 +1269,15 @@ export class GameScene extends Phaser.Scene {
     const dt = Phaser.Math.Clamp(this.game.loop.delta / 1000, 0, 0.1);
     // NPCs finish their walks even after the whistle, so nobody freezes mid-step.
     this.updateActors(dt);
-    if (!this.shiftActive) return;
+    Pad.poll();
+    if (!this.shiftActive) {
+      // Free Shift's own result card: A plays again, B goes to the menu.
+      if (this.mode === 'free' && Pad.pressed('a')) this.scene.restart();
+      else if (this.mode === 'free' && Pad.pressed('b')) this.scene.start('Menu');
+      return;
+    }
+    if (Pad.pressed('a') || Pad.pressed('x')) this.interact();
+    if (Pad.pressed('start')) { this.openPause(); return; }
     this.handleMovement(dt);
     this.positionCarry(this.waiterCarry, this.waiter, this.waiter.facing);
     this.updateGuests(dt);
@@ -1276,6 +1298,8 @@ export class GameScene extends Phaser.Scene {
   moveInput() {
     const stick = this.mobileControls?.moveVector;
     if (stick && (stick.x || stick.y)) return stick;
+    const pad = Pad.move();
+    if (pad.x || pad.y) return pad;
     const k = (a, b) => (a.isDown || b.isDown ? 1 : 0);
     return {
       x: k(this.cursors.right, this.wasd.D) - k(this.cursors.left, this.wasd.A),
@@ -2174,11 +2198,8 @@ export class GameScene extends Phaser.Scene {
           const ratio = Phaser.Math.Clamp(g.patience / g.maxPatience, 0, 1);
           g.patienceFill.width = 36 * ratio;
           // Waiting guests show blue→yellow; seated show green→red
-          if (g.state === 'waiting') {
-            g.patienceFill.fillColor = ratio > 0.5 ? 0x8fb6ff : (ratio > 0.25 ? 0xffe9a8 : 0xff6c6c);
-          } else {
-            g.patienceFill.fillColor = ratio > 0.5 ? 0x6cff6c : (ratio > 0.25 ? 0xffe9a8 : 0xff6c6c);
-          }
+          const pal = this.patiencePalette(g.state === 'waiting');
+          g.patienceFill.fillColor = ratio > 0.5 ? pal[0] : (ratio > 0.25 ? pal[1] : pal[2]);
         }
       }
     }
@@ -3286,6 +3307,9 @@ export class GameScene extends Phaser.Scene {
 
   tickShift() {
     if (!this.shiftActive) return;
+    // The music picks up with the room: guests waiting on something.
+    const busy = this.guests.filter(g => PATIENCE_STATES.has(g.state)).length;
+    Sfx.setIntensity(busy / 16);
     this.shiftTime -= 1;
     if (this.shiftTime > 0) return;
     if (this.mode === 'free') { this.endShift(); return; }
@@ -3353,6 +3377,7 @@ export class GameScene extends Phaser.Scene {
   endShift() {
     if (!this.shiftActive) return;
     this.shiftActive = false;
+    Sfx.setIntensity(0);
     for (const g of this.guests) this.clearGuestUI(g);
     this.waitingGroups = [];
     this.barWaitingGroups = [];
@@ -3614,6 +3639,16 @@ export class GameScene extends Phaser.Scene {
     g.tableProp = this.add.image(p.x, p.y, ref.sheet, ref.frame).setDisplaySize(26, 26).setDepth(9);
     g.tablePropKey = key;
     this.worldOnly(g.tableProp);
+  }
+
+  /**
+   * Patience bar colours, full → low. The colour-blind setting swaps
+   * green/red for blue/orange/purple (Okabe-Ito), which stay distinct for
+   * red-green colour blindness; the bar's length always carries it too.
+   */
+  patiencePalette(waiting) {
+    if (Settings.get().colorblind) return waiting ? [0x56b4e9, 0xf0e442, 0xcc79a7] : [0x0072b2, 0xe69f00, 0xcc79a7];
+    return waiting ? [0x8fb6ff, 0xffe9a8, 0xff6c6c] : [0x6cff6c, 0xffe9a8, 0xff6c6c];
   }
 
   /** Pop a drawn emote over someone for a moment (no-op until it's drawn). */

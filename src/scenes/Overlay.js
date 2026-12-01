@@ -1,4 +1,5 @@
 import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
+import { Pad } from '../core/Gamepad.js';
 import { Settings } from '../core/Settings.js';
 import { Sfx } from '../core/Sfx.js';
 
@@ -68,6 +69,10 @@ export class OverlayScene extends Phaser.Scene {
         items.push({ settingsRow: { key, label }, y });
         y += 40;
       }
+      for (const [key, label] of [['vibrate', 'Vibration / rumble'], ['colorblind', 'Colour-blind friendly colours']]) {
+        items.push({ toggleRow: { key, label }, y });
+        y += 40;
+      }
     }
 
     const btnH = 42, gap = 8;
@@ -81,6 +86,7 @@ export class OverlayScene extends Phaser.Scene {
     this.add.rectangle(px, py, pw, ph, 0x2b2b39, 1).setOrigin(0).setStrokeStyle(2, 0xffe9a8);
     for (const it of items) {
       if (it.obj) it.obj.setPosition(w / 2, py + it.y);
+      else if (it.toggleRow) this.toggleRow(px + pad, py + it.y, pw - pad * 2, it.toggleRow);
       else this.settingsRow(px + pad, py + it.y, pw - pad * 2, it.settingsRow);
     }
     buttons.forEach((b, i) => {
@@ -96,6 +102,21 @@ export class OverlayScene extends Phaser.Scene {
       bg.on('pointerout', () => bg.setFillStyle(b.primary ? 0x3f5a3a : 0x3a3a4d));
       bg.on('pointerup', () => this.choose(b.value));
     });
+  }
+
+  /** "Vibration            [ On ]" */
+  toggleRow(x, y, width, { key, label }) {
+    this.add.text(x, y + 10, label, { fontFamily: 'system-ui', fontSize: '14px', color: '#c9c9d6' });
+    const bx = x + width - 40;
+    const r = this.add.rectangle(bx, y + 18, 70, 30, 0x3a3a4d).setStrokeStyle(1, 0x8fb6ff).setInteractive({ useHandCursor: true });
+    const t = this.add.text(bx, y + 18, '', { fontFamily: 'system-ui', fontSize: '14px', fontStyle: 'bold', color: '#e6e6f0' }).setOrigin(0.5);
+    const paint = () => {
+      const on = !!Settings.get()[key];
+      t.setText(on ? 'On' : 'Off');
+      r.setFillStyle(on ? 0x3f5a3a : 0x3a3a4d).setStrokeStyle(1, on ? 0x9aff9a : 0x8fb6ff);
+    };
+    r.on('pointerup', () => { Settings.set({ [key]: !Settings.get()[key] }); Sfx.play('click'); paint(); });
+    paint();
   }
 
   /** "Music   [-]  ■■■■□□□□□□  [+]" */
@@ -124,6 +145,18 @@ export class OverlayScene extends Phaser.Scene {
     btn(barX, '−', () => step(-1));
     btn(barX + barW + 44, '+', () => step(1));
     paint();
+  }
+
+  /** Controller: A picks the highlighted (primary) button, B backs out. */
+  update() {
+    Pad.poll();
+    const d = this.data_;
+    if (Pad.pressed('a') || Pad.pressed('start')) {
+      const p = d.buttons?.find(b => b.primary) || d.buttons?.[0];
+      if (p) this.choose(p.value);
+    } else if (Pad.pressed('b') && d.escValue !== undefined) {
+      this.choose(d.escValue);
+    }
   }
 
   choose(value) {

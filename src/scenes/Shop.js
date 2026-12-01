@@ -3,6 +3,7 @@ import { UPGRADES, loadCareer, newCareer, canBuy, buy, rating, starString, dayCo
 import { RESTAURANTS, restaurantById, restaurantReady } from '../data/restaurants.js';
 import { loadDefaultMenuItems } from '../data/menu.js';
 import { Sfx } from '../core/Sfx.js';
+import { Pad } from '../core/Gamepad.js';
 
 /**
  * Between days in career mode: yesterday's report, the upgrade shop, and
@@ -152,6 +153,13 @@ export class ShopScene extends Phaser.Scene {
     this.add.text(cx, cy, label, { fontFamily: 'system-ui', fontSize: '14px', color: '#e6e6f0', fontStyle: 'bold' }).setOrigin(0.5).setAlpha(dim ? 0.6 : 1);
     bg.on('pointerup', () => { if (this._drag?.moved) return; fn(); });
     return bg;
+  }
+
+  /** Controller: A starts the day, B goes back to the menu. */
+  update() {
+    Pad.poll();
+    if (Pad.pressed('a') || Pad.pressed('start')) this.startDay();
+    else if (Pad.pressed('b')) this.scene.start('Menu');
   }
 
   startDay() {

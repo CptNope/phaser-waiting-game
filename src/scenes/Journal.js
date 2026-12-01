@@ -2,6 +2,7 @@ import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.
 import { ACHIEVEMENTS, loadAchievements } from '../data/achievements.js';
 import { loadCareer, starString, todayKey } from '../data/career.js';
 import { Sfx } from '../core/Sfx.js';
+import { Pad } from '../core/Gamepad.js';
 
 /**
  * The Journal: achievements (locked ones greyed out), lifetime totals, the
@@ -27,6 +28,14 @@ export class JournalScene extends Phaser.Scene {
     });
     this.input.on('pointerup', () => { setTimeout(() => { this._drag = null; }, 0); });
     this.input.keyboard.on('keydown-ESC', () => this.leave());
+  }
+
+  /** Controller: B (or A) goes back; the stick scrolls. */
+  update() {
+    Pad.poll();
+    if (Pad.pressed('b') || Pad.pressed('a')) { this.leave(); return; }
+    const m = Pad.move();
+    if (m.y) this.scrollBy(m.y * 14);
   }
 
   scrollBy(d) {
