@@ -19,6 +19,14 @@ export function rng(seed) {
 
 const pick = (r, arr) => arr[Math.floor(r() * arr.length)];
 
+// Special requests, by kitchen station. The kitchen gets them wrong now and then.
+export const REQUESTS = {
+  grill: ['no onions', 'well done', 'no cheese', 'medium rare'],
+  fry: ['extra crispy', 'no salt', 'sauce on the side'],
+  saute: ['extra spicy', 'no garlic', 'mild'],
+  salad: ['dressing on the side', 'no croutons', 'no tomato'],
+};
+
 const KIDS = GUEST_CHARACTERS.filter(n => n.startsWith('Kid_'));
 const ADULTS = GUEST_CHARACTERS.filter(n => !n.startsWith('Kid_'));
 
@@ -86,7 +94,7 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
     const critic = i === criticAt;
     const regular = regularAt.get(i);
     const bar = !(cfg.tutorial && i === 0) && !critic && !regular && r() < cfg.barShare;
-    const size = critic ? 1
+    const size = cfg.forceSize ? cfg.forceSize : critic ? 1
       : bar ? weighted(r, [[1, 60], [2, 40]])
       : (cfg.tutorial && i === 0) ? 2 : weighted(r, sizes);
     // Who the party is: changes how they want to be served.
@@ -136,6 +144,8 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
         // Someone who might become a regular, if they leave happy.
         def.regular = { returning: false };
       }
+      const reqs = REQUESTS[food?.station];
+      if (cfg.requests && !bar && reqs && r() < 0.25) def.request = pick(r, reqs);
       party.push(def);
     }
     return { at, party };
