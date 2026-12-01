@@ -2,7 +2,7 @@
 // party sizes, what they'll order and what they're allergic to. Pure data —
 // the Game scene turns the schedule into sprites as the clock reaches each
 // `at`.
-import { CHARACTERS } from '../data/catalog.js';
+import { GUEST_CHARACTERS } from '../data/catalog.js';
 
 const FIRST_NAMES = ['Ava', 'Ben', 'Cleo', 'Dev', 'Eli', 'Fay', 'Gus', 'Hana', 'Ivo', 'June',
   'Kai', 'Lena', 'Milo', 'Nia', 'Omar', 'Pia', 'Quin', 'Rosa', 'Sol', 'Tess', 'Uma', 'Vic',
@@ -70,7 +70,7 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
     const party = [];
     for (let k = 0; k < size; k++) {
       const persona = personas.length && r() < 0.35 ? pick(r, personas) : null;
-      const charName = persona?.appearance?.charName || persona?.charName || pick(r, CHARACTERS);
+      const charName = persona?.appearance?.charName || persona?.charName || pick(r, GUEST_CHARACTERS);
       const allergic = !(cfg.tutorial && i === 0) && menuAllergens.length && r() < cfg.allergyChance;
       const allergies = allergic ? [pick(r, menuAllergens)] : [];
       // About half the allergic guests "want" something they can't have —

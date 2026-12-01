@@ -1,0 +1,830 @@
+#!/usr/bin/env python3
+"""
+The game's sprite list: every sprite it draws, the new ones it is ready for,
+and where each finished PNG goes. This file is the source of truth; it writes
+
+    game-assets/art/sprites.json   the list as data (for tools and other AIs)
+    docs/SPRITES.md                the brief, a table per group with sizes
+    src/data/artNames.js           runtime names of the sprites on new sheets
+
+Drop finished art into art-src/ at the path the list gives it, then run
+tools/build_original_art.py: any sprite with a file in art-src/ replaces the
+generated placeholder at the same sheet and frame, so floor plans, menus and
+saved games keep working. Sprites listed as "new" appear in game as soon as
+they exist.
+
+    python3 tools/sprites.py            # rewrite the three files above
+    python3 tools/sprites.py check      # what's delivered, missing or wrong
+
+Art can be delivered at 1× (16 px per tile, 16×32 per character frame) or
+3× (48 px per tile, 48×96 per character frame); 3× is resampled to 1×
+before packing, so it must be clean nearest-neighbour pixel art.
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from functools import lru_cache
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / 'art-src'
+OUT_JSON = ROOT / 'game-assets/art/sprites.json'
+OUT_DOC = ROOT / 'docs/SPRITES.md'
+OUT_JS = ROOT / 'src/data/artNames.js'
+TILE = 16          # art pixels per tile
+SCALE = 3          # export scale (48 px tiles in game)
+SHEET_COLS = 16
+
+SPRITES: list[dict] = []
+
+# --------------------------------------------------------------------------
+# Declaring sprites
+
+def obj(id, title, sheet, grid, describe, *, priority=1, notes=None):
+    """An existing sprite: `grid` is rows of frame ids on `sheet` (None = no tile)."""
+    SPRITES.append(dict(kind='tiles', id=id, title=title, sheet=sheet, grid=grid,
+                        describe=describe, priority=priority, notes=notes, status='replace'))
+
+
+def new(id, title, sheet, w, h, describe, *, priority=2, hook=None, menu=None, notes=None):
+    """A sprite the game doesn't have yet: w×h tiles, packed onto `sheet`."""
+    SPRITES.append(dict(kind='tiles', id=id, title=title, sheet=sheet, w=w, h=h,
+                        describe=describe, priority=priority, hook=hook, menu=menu,
+                        notes=notes, status='new'))
+
+
+# New sheets: where they live and what they hold. Frames are assigned in
+# declaration order, so only ever append to them.
+NEW_SHEETS = {
+    'service': ('game-assets/art/service/props.png', 'Service props & decor'),
+    'menu': ('game-assets/art/menu/icons.png', 'More menu items'),
+    'emotes': ('game-assets/art/ui/emotes.png', 'Speech-bubble emotes'),
+}
+
+# --------------------------------------------------------------------------
+# Floors and walls
+
+for slug, title, frames, look in [
+    ('floor-honey-oak', 'Dining floor, honey oak planks', (180, 181, 182, 195, 196, 197),
+     'warm honey-coloured oak planks running left to right, staggered seams'),
+    ('floor-kitchen-checker', 'Kitchen floor, grey and white checker', (72, 73, 74, 87, 88, 89),
+     'grey-and-white checker tiles, slightly worn, with thin grout lines'),
+    ('floor-smoked-oak', 'Bar floor, smoked oak', (402, 403, 404, 417, 418, 419),
+     'dark smoked-oak planks, a touch of sheen'),
+    ('floor-slate', 'Lobby floor, slate', (428, 429, 430, 443, 444, 445),
+     'dark blue-grey slate flagstones'),
+]:
+    obj(f'tiles/{slug}', title, 'room_floors', [list(frames[:3]), list(frames[3:])],
+        f'A 3×2 block of seamless floor tiles: {look}. The six tiles are variants '
+        'of the same floor that must tile with each other in any order; they differ '
+        'by one or two small details (a knot, a scuff, a shifted seam), not colour. '
+        'Low contrast: floors are the background.')
+
+for slug, title, cap, base, look in [
+    ('wall-ivory', 'Dining room wall, ivory wallpaper', 193, 225, 'ivory wallpaper with a faint vertical pattern'),
+    ('wall-mulberry', 'Bar wall, mulberry panelling', 87, 119, 'deep mulberry-red wood panelling'),
+    ('wall-ceramic', 'Kitchen wall, white ceramic tile', 471, 503, 'white square ceramic tiles with grey grout'),
+]:
+    obj(f'tiles/{slug}', title, 'room_walls', [[cap], [base]],
+        f'The face of an interior wall, two tiles tall: {look}. Upper tile has a '
+        'moulding or cap along its top; lower tile ends in a darker baseboard. '
+        'Seamless left to right.')
+
+# --------------------------------------------------------------------------
+# Kitchen
+
+obj('kitchen/worktop', 'Steel worktop (left end, middle, right end)', 'kitchen', [[100, 101, 102]],
+    'Stainless-steel worktop seen from above in 3/4 view: bright top surface with a '
+    'highlight line, a short dark front edge. Three tiles: left end, middle '
+    '(repeats), right end.')
+obj('kitchen/cabinet-front', 'Cabinet front under a worktop', 'kitchen', [[103, 104]],
+    'The steel cabinet front that sits under the worktop row: drawers and doors '
+    'with handles. Two tiles: middle (repeats), right end.')
+obj('kitchen/range-gas', 'Gas range', 'kitchen', [[184], [200]],
+    'Commercial gas range: top tile is four round burners with cast-iron grates; '
+    'bottom tile is the oven door with a window and knobs.')
+obj('kitchen/range-dark', 'Gas range, dark (spare)', 'kitchen', [[185], [201]],
+    'A second range in black enamel, same layout as the gas range.', priority=3)
+obj('kitchen/range-induction', 'Induction range (sauté)', 'kitchen', [[216], [232]],
+    'Induction range: blue-black glass top with four ring marks and a pan; '
+    'oven door below.')
+obj('kitchen/fridge', 'Commercial fridge', 'kitchen', [[377, 378], [393, 394], [409, 410]],
+    'Two-door stainless commercial fridge, 2 tiles wide and 3 tall: top with a '
+    'vent grille, body with two long handles, base with feet.')
+obj('kitchen/sink', 'Double sink', 'kitchen', [[136, 137]],
+    'Double stainless sink set into a worktop, with a gooseneck tap.')
+obj('kitchen/butcher-block', 'Butcher-block prep counter', 'kitchen', [[122, 123]],
+    'Wooden butcher-block counter with a chef\'s knife, chopped herbs and a tomato.')
+obj('kitchen/pastry-display', 'Pastry display case', 'kitchen', [[628, 629]],
+    'Glass display case with cakes, tarts and donuts on two shelves.')
+obj('kitchen/dry-goods-rack', 'Dry-goods rack', 'kitchen', [[519, 520], [535, 536]],
+    'Wire shelving, 2×2 tiles, with flour sacks, jars, cans and boxes.')
+obj('kitchen/serving-pass', 'Serving pass (food pickup)', 'kitchen', [[541, 542, 543]],
+    'The pass between kitchen and dining room, 3 tiles wide: a steel counter '
+    'with a heat lamp and a glass sneeze guard. Plates wait here for pickup.')
+obj('kitchen/pickup-plate', 'Plate at the pass', 'kitchen', [[0]],
+    'A covered plate with a ticket clipped to it, marking where food is picked up.')
+obj('kitchen/plate-stack', 'Stack of plates', 'kitchen', [[354]],
+    'A stack of clean white plates. Also used, tinted grey, as the dirty-dish '
+    'icon on the tray and on tables waiting to be bussed.')
+obj('kitchen/fryer', 'Deep fryer', 'extras', [[0, 1], [2, 3]],
+    'Commercial deep fryer, 2×2 tiles: top row is two vats of golden oil, each '
+    'with a wire basket of fries hooked over the edge; bottom row is the steel '
+    'cabinet front with knobs and vents.')
+obj('kitchen/pictures', 'Framed pictures (still life, landscape)', 'kitchen', [[474, 475]],
+    'Two small framed pictures for a wall: a still life of fruit and a landscape.',
+    priority=1)
+obj('kitchen/bottle-set', 'Bottle set (spare)', 'kitchen', [[236]],
+    'A few sauce and oil bottles on a counter.', priority=3)
+
+# --------------------------------------------------------------------------
+# Bar
+
+obj('bar/counter', 'Bar counter (top, middle, bottom rows)', 'kitchen', [[76, 77], [92, 93], [108, 109]],
+    'Walnut bar counter seen from above, 2 tiles wide: top-end row, middle row '
+    '(repeats), bottom-end row.')
+obj('bar/counter-taps', 'Bar counter with beer taps', 'extras', [[10, 11]],
+    'The middle bar-counter row with a chrome tower of three beer taps (red, '
+    'green, gold handles) and a drip tray.')
+obj('bar/counter-glasses', 'Bar counter with a glass rack', 'extras', [[12, 13]],
+    'The middle bar-counter row with a rack of clean glasses upside down.')
+for i, mix in enumerate(['amber whiskey, green wine, clear vodka, red liqueur',
+                         'blue gin, amber rum, green wine, amber whiskey',
+                         'red liqueur, clear vodka, amber rum, green wine']):
+    obj(f'bar/liquor-shelf-{"abc"[i]}', f'Liquor shelf {"ABC"[i]}', 'extras', [[4 + 2 * i], [5 + 2 * i]],
+        f'Wall shelf, 1 tile wide and 2 tall: dark wood back, two shelves of bottles '
+        f'({mix}) with gold labels, a small two-door cabinet below.')
+obj('bar/stool', 'Round bar stool', 'generic', [[195]],
+    'Round wooden bar stool with a chrome footrest, seen from above at 3/4.')
+
+# --------------------------------------------------------------------------
+# Dining room and lobby
+
+for finish, small, one, two in [
+    ('oak', (539, 555), (553, 569, 585), ((550, 551), (566, 567), (582, 583))),
+    ('honey', (542, 558), (596, 612, 628), ((593, 594), (609, 610), (625, 626))),
+    ('cherry', (571, 587), (601, 617, 633), ((598, 599), (614, 615), (630, 631))),
+    ('walnut', (574, 590), (548, 564, 580), ((545, 546), (561, 562), (577, 578))),
+]:
+    obj(f'dining/table-{finish}-small', f'Small table, {finish}', 'generic', [[small[0]], [small[1]]],
+        f'Small square {finish} table for two, seen from above in 3/4: tabletop '
+        'tile with a 2-px front edge, then its legs and shadow in the tile below.')
+    obj(f'dining/table-{finish}-1w', f'Table 1 wide, {finish}', 'generic', [[one[0]], [one[1]], [one[2]]],
+        f'A {finish} table one tile wide, built in rows: top-edge row, middle row '
+        '(repeats for longer tables), legs row in the tile below.')
+    obj(f'dining/table-{finish}-2w', f'Table 2 wide, {finish}', 'generic', [list(r) for r in two],
+        f'A {finish} table two tiles wide: top-edge row, middle row (repeats), legs row.')
+
+for cloth, base in [('burgundy', 32), ('linen', 41), ('red-check', 50), ('pink-check', 59)]:
+    obj(f'dining/cloth-{cloth}-1w', f'Tablecloth 1 wide, {cloth.replace("-", " ")}', 'extras',
+        [[base], [base + 1], [base + 2]],
+        f'A table under a {cloth.replace("-", " ")} tablecloth, one tile wide: top row, '
+        'middle row (repeats), and the hem hanging into the tile below with fold lines.')
+    obj(f'dining/cloth-{cloth}-2w', f'Tablecloth 2 wide, {cloth.replace("-", " ")}', 'extras',
+        [[base + 3, base + 4], [base + 5, base + 6], [base + 7, base + 8]],
+        f'The same {cloth.replace("-", " ")} tablecloth two tiles wide: top, middle (repeats), hem.')
+
+obj('dining/chair-side-right', 'Dining chair, side view, facing right', 'kitchen', [[648], [664]],
+    'Honey-wood dining chair seen from the side, facing right: the back is a post '
+    'on the left rising into the upper tile; the seat is at the top of the lower '
+    'tile with two legs.')
+obj('dining/chair-side-left', 'Dining chair, side view, facing left', 'kitchen', [[212], [228]],
+    'The same chair facing left (back on the right).')
+obj('dining/chair-front', 'Dining chair, front view', 'generic', [[178], [194]],
+    'The same chair facing the viewer: back panel in the upper tile, seat and '
+    'front legs in the lower tile. Guests sitting above a table use it.')
+obj('dining/chair-back-panel', 'Dining chair back, seen from behind', 'generic', [[179]],
+    'The back of the same chair seen from behind: the back panel, drawn in front '
+    'of a guest who sits below a table with their back to the viewer.')
+obj('dining/chair-light-right', 'Pale chair facing right (old plans)', 'kitchen', [[182], [198]],
+    'Light-oak version of the side chair facing right.', priority=3)
+obj('dining/chair-light-left', 'Pale chair facing left (old plans)', 'kitchen', [[213], [229]],
+    'Light-oak version of the side chair facing left.', priority=3)
+obj('dining/round-side-table', 'Round side table', 'generic', [[55]],
+    'Small round side table with a little plant or lamp.')
+obj('dining/waiting-bench', 'Waiting bench', 'generic', [[78]],
+    'Padded wooden bench seat for the lobby.')
+obj('dining/doormat', 'Doormat', 'generic', [[187, 188]], 'Coir doormat, 2 tiles wide.')
+obj('dining/potted-palm', 'Potted palm', 'generic', [[429], [445]], 'Potted palm, 1 tile wide and 2 tall.')
+obj('dining/potted-ficus', 'Potted ficus', 'generic', [[478], [494]], 'Potted ficus, 1 tile wide and 2 tall.')
+obj('dining/window', 'Window', 'generic', [[710, 711]], 'Wall window, 2 tiles wide, with sill and curtains.')
+obj('dining/host-podium', 'Host podium', 'generic', [[1015], [1031]],
+    'Host podium with a reservation book and a small brass lamp, 1×2 tiles.')
+obj('dining/glass-door', 'Glass front door, closed', 'generic', [[1040], [1041]],
+    'Glass front door, 1 tile wide and 2 tall, closed.')
+obj('dining/glass-door-open', 'Glass front door, open', 'generic', [[1042], [1043]],
+    'The same door swung open.')
+
+# --------------------------------------------------------------------------
+# Food and drink icons (menu)
+
+for slug, title, frame, look in [
+    ('burger', 'Burger', ('kitchen', 778), 'burger with lettuce and tomato on a plate'),
+    ('fries', 'Fries', ('kitchen', 780), 'fries in a red-and-white striped box'),
+    ('salad', 'Garden salad', ('kitchen', 385), 'green salad in a bowl'),
+    ('stirfry', 'Stir fry', ('kitchen', 368), 'stir-fried noodles and vegetables on a plate'),
+    ('cake', 'Strawberry cake', ('kitchen', 744), 'slice of strawberry layer cake on a plate'),
+    ('coffee', 'Coffee', ('extras', 16), 'white mug of black coffee with steam'),
+    ('tea', 'Hot tea', ('extras', 17), 'tea cup on a saucer'),
+    ('soda', 'Cola', ('extras', 18), 'glass of cola with ice and a red straw'),
+    ('lemonade', 'Lemonade', ('extras', 19), 'glass of lemonade with a lemon slice and straw'),
+    ('oj', 'Orange juice', ('extras', 20), 'glass of orange juice'),
+    ('milkshake', 'Milkshake', ('extras', 21), 'pink milkshake with whipped cream, a cherry and a straw'),
+    ('beer', 'Draft beer', ('extras', 22), 'mug of draft beer with a foam head'),
+    ('wine', 'Red wine', ('extras', 23), 'glass of red wine'),
+    ('whitewine', 'White wine', ('extras', 24), 'glass of white wine'),
+    ('cocktail', 'Martini', ('extras', 25), 'martini glass with an olive on a pick'),
+    ('whiskey', 'Whiskey', ('extras', 26), 'whiskey on the rocks in a tumbler'),
+    ('water', 'Sparkling water', ('extras', 27), 'glass of sparkling water with a lime wedge'),
+]:
+    obj(f'menu/{slug}', title, frame[0], [[frame[1]]],
+        f'Menu icon: {look}. Fills most of the tile, bold silhouette, details at '
+        'least 2 art pixels thick (it is shown at about half size on tables).')
+
+# New menu items. `menu` is the entry added to the default menu; it appears in
+# game once its icon exists.
+MENU_NEW = [
+    # id, name, category, price, station, allergens, look
+    ('tiramisu', 'Tiramisu', 'food', 8, 'dessert', ['Dairy', 'Egg', 'Gluten'], 'square of tiramisu dusted with cocoa'),
+    ('cheesecake', 'Cheesecake', 'food', 8, 'dessert', ['Dairy', 'Egg', 'Gluten'], 'slice of cheesecake with berry sauce'),
+    ('sundae', 'Ice Cream Sundae', 'food', 7, 'dessert', ['Dairy', 'Nuts'], 'ice cream sundae in a glass with sauce, nuts and a cherry'),
+    ('applepie', 'Apple Pie', 'food', 7, 'dessert', ['Gluten', 'Dairy'], 'slice of lattice apple pie with a scoop of vanilla'),
+    ('brownie', 'Brownie', 'food', 6, 'dessert', ['Gluten', 'Egg', 'Dairy'], 'chocolate brownie with a drizzle'),
+    ('cremebrulee', 'Crème Brûlée', 'food', 8, 'dessert', ['Dairy', 'Egg'], 'crème brûlée in a ramekin with a cracked caramel top'),
+    ('spaghetti', 'Spaghetti Bolognese', 'food', 14, 'saute', ['Gluten'], 'plate of spaghetti with meat sauce and basil'),
+    ('pizza', 'Margherita Pizza', 'food', 13, 'grill', ['Gluten', 'Dairy'], 'small whole margherita pizza on a board'),
+    ('steak', 'Steak Frites', 'food', 22, 'grill', [], 'grilled steak with fries on a plate'),
+    ('salmon', 'Grilled Salmon', 'food', 19, 'grill', ['Fish'], 'grilled salmon fillet with lemon and greens'),
+    ('tacos', 'Fish Tacos', 'food', 13, 'fry', ['Fish', 'Gluten'], 'two fish tacos with slaw'),
+    ('clubsandwich', 'Club Sandwich', 'food', 12, 'salad', ['Gluten', 'Egg'], 'club sandwich cut in triangles with a pick'),
+    ('soup', 'Tomato Soup', 'food', 7, 'saute', ['Dairy'], 'bowl of tomato soup with a swirl of cream'),
+    ('wings', 'Chicken Wings', 'food', 11, 'fry', [], 'chicken wings with a dip'),
+    ('breadbasket', 'Bread Basket', 'food', 4, 'salad', ['Gluten'], 'basket of bread rolls with butter'),
+    ('nachos', 'Nachos', 'food', 9, 'fry', ['Dairy'], 'nachos with melted cheese and jalapeños'),
+    ('onionrings', 'Onion Rings', 'food', 6, 'fry', ['Gluten'], 'stack of onion rings'),
+    ('calamari', 'Fried Calamari', 'food', 11, 'fry', ['Shellfish', 'Gluten'], 'fried calamari rings with a lemon wedge'),
+    ('espresso', 'Espresso', 'drink', 3, None, [], 'espresso in a small cup on a saucer'),
+    ('hotchocolate', 'Hot Chocolate', 'drink', 4, None, ['Dairy'], 'mug of hot chocolate with marshmallows'),
+    ('icedcoffee', 'Iced Coffee', 'drink', 4, None, ['Dairy'], 'tall glass of iced coffee with milk swirling in'),
+    ('icedtea', 'Iced Tea', 'drink', 3, None, [], 'glass of iced tea with lemon'),
+    ('smoothie', 'Berry Smoothie', 'drink', 6, None, ['Dairy'], 'purple berry smoothie with a straw'),
+    ('mojito', 'Mojito', 'drink', 10, None, [], 'mojito with mint leaves, lime and ice'),
+    ('sangria', 'Sangria', 'drink', 9, None, [], 'glass of sangria with orange slices'),
+]
+for mid, name, cat, price, station, allergens, look in MENU_NEW:
+    new(f'menu/{mid}', name, 'menu', 1, 1,
+        f'Menu icon: {look}. Fills most of the tile, bold silhouette, details at '
+        'least 2 art pixels thick.',
+        hook='Added to the default menu once the icon exists.',
+        menu=dict(id=mid, name=name, category=cat, price=price, station=station,
+                  allergens=allergens, tint=None))
+
+# --------------------------------------------------------------------------
+# Service: what staff carry, what lands on tables, and new decor
+
+new('service/tray', 'Serving tray (empty)', 'service', 1, 1,
+    'Round serving tray seen from above at 3/4: brushed-steel rim, cork surface, '
+    'filling the lower two thirds of the tile. Drawn on its own; the game lays '
+    'the carried dishes and drinks on top at half size.',
+    hook='Carried by the waiter and runners above the hand, with the items on it '
+         '(until it exists, the game draws a plain tray).')
+new('service/bus-tub', 'Bus tub with dirty dishes', 'service', 1, 1,
+    'Grey plastic bus tub with dirty plates, a cup and cutlery sticking out.',
+    hook='Carried by runners when they bus a table, and by the waiter when the tray holds dirty dishes.')
+new('service/check-folder', 'Check folder', 'service', 1, 1,
+    'Black leather bill folder lying on a table, a white receipt peeking out.',
+    hook='On the table in front of a guest who wants the check.')
+new('service/tip-coins', 'Tip on the table', 'service', 1, 1,
+    'A few gold coins and a folded green note.',
+    hook='Left on the table for a moment after a guest pays.')
+new('service/menu-card', 'Menu card', 'service', 1, 1,
+    'Small folded menu standing on a table, cream card with a dark cover.',
+    hook='In front of seated guests who are waiting to order.')
+new('service/table-setting', 'Table setting', 'service', 1, 1,
+    'Folded napkin with a fork and knife, seen from above.', priority=3)
+new('service/vase', 'Bud vase', 'service', 1, 1, 'Small glass vase with one red flower.', priority=3)
+new('service/candle', 'Table candle', 'service', 1, 1, 'Short candle in a glass holder, lit.', priority=3)
+new('service/espresso-machine', 'Espresso machine', 'service', 1, 1,
+    'Chrome two-group espresso machine on a counter, cups on top.', priority=3)
+new('service/soda-fountain', 'Soda fountain', 'service', 1, 1,
+    'Soda fountain with four nozzles and colourful labels, on a counter.', priority=3)
+new('service/cash-register', 'Cash register', 'service', 1, 1,
+    'Vintage cash register on a counter.', priority=3)
+new('service/pos-terminal', 'Order terminal', 'service', 1, 1,
+    'Touch-screen order terminal on a stand.', priority=3)
+new('service/dish-rack', 'Dish rack', 'service', 2, 1,
+    'Drying rack full of clean plates and glasses, 2 tiles wide.', priority=3)
+new('service/trash-bin', 'Kitchen bin', 'service', 1, 1, 'Steel pedal bin.', priority=3)
+new('service/wet-floor-sign', 'Wet floor sign', 'service', 1, 1, 'Yellow folding wet-floor sign.', priority=3)
+new('service/chalkboard', 'Specials chalkboard', 'service', 1, 2,
+    'Wall chalkboard listing specials in chalk scribbles (no real text), wooden frame.', priority=3)
+new('service/wall-clock', 'Wall clock', 'service', 1, 1, 'Round wall clock.', priority=3)
+new('service/high-chair', 'High chair', 'service', 1, 2, 'Wooden child\'s high chair.', priority=3)
+new('service/coat-rack', 'Coat rack', 'service', 1, 2, 'Standing coat rack with a coat and an umbrella.', priority=3)
+new('service/rug', 'Dining rug', 'service', 3, 2, 'Patterned rug in warm reds and creams, 3×2 tiles.', priority=3)
+new('service/pizza-oven', 'Pizza oven', 'service', 2, 2,
+    'Brick pizza oven with a glowing arched mouth, 2×2 tiles.', priority=3)
+new('service/wine-bucket', 'Wine bucket', 'service', 1, 1, 'Steel ice bucket with a wine bottle.', priority=3)
+
+# Emotes: speech bubbles over guests. 48×48 frames, bubble about 30 px.
+for slug, title, look, hook in [
+    ('order', 'Ready to order', 'yellow exclamation mark', 'Replaces the "!" over guests ready to order.'),
+    ('check', 'Wants the check', 'green dollar sign', 'Replaces the "$" over guests ready to pay.'),
+    ('happy', 'Happy', 'red heart', 'Pops over a guest who pays happy.'),
+    ('angry', 'Angry', 'red angry scribble', 'Pops over a guest who walks out.'),
+    ('waiting', 'Waiting', 'three dots', 'Over guests waiting for their food.'),
+    ('impatient', 'Impatient', 'small clock', 'Over guests whose patience is nearly gone.'),
+    ('allergy', 'Allergy', 'orange warning triangle', 'Over a guest during the allergy check.'),
+    ('thanks', 'Thanks', 'yellow sparkle', 'Pops when a guest is thanked for a caught allergy.'),
+]:
+    new(f'emotes/{slug}', f'Emote: {title}', 'emotes', 1, 1,
+        f'Small white speech bubble with a dark outline and a tail at the bottom '
+        f'middle, containing a {look}. Bubble about 10×10 art px, in the top two '
+        'thirds of the tile.', hook=hook)
+
+# --------------------------------------------------------------------------
+# Characters
+
+CAST = [
+    # name, kind, description
+    ('Theo', 'guest', 'young man, light skin, short brown crop, teal T-shirt, jeans'),
+    ('Priya', 'guest', 'woman, tan skin, long black hair in a side braid, mustard blouse, dark trousers'),
+    ('Rosa', 'guest', 'woman, medium skin, curly red-brown bob, green sundress'),
+    ('Kenji', 'guest', 'young man, light skin, spiky black hair, navy hoodie'),
+    ('Marcus', 'guest', 'broad-shouldered man, deep skin, buzz cut, red polo shirt'),
+    ('Dmitri', 'guest', 'tall man, fair skin, blond side part, grey sweater, round glasses'),
+    ('Mr_Okafor', 'guest', 'businessman, deep skin, short black hair, charcoal suit, blue tie'),
+    ('Ms_Laurent', 'guest', 'businesswoman, fair skin, blonde bun, navy blazer and skirt'),
+    ('Diego', 'guest', 'man, tan skin, black curly hair, mustache, striped T-shirt'),
+    ('Walter', 'guest', 'older man, light skin, grey hair at the sides, brown waistcoat over a white shirt'),
+    ('Kid_Mia', 'kid', 'girl about 8, medium skin, pigtails, pink dress'),
+    ('Kid_Zoe', 'kid', 'girl about 10, deep skin, high ponytail, striped tee and dungarees'),
+    ('Kid_Leo', 'kid', 'boy about 7, light skin, red cap, green T-shirt'),
+    ('Hana', 'guest', 'woman, light skin, black bob with bangs, lavender cardigan'),
+    ('Grace', 'guest', 'woman, deep skin, afro puff, teal sweater, gold earrings'),
+    ('Nana_Ruth', 'guest', 'older woman, fair skin, grey bun, cardigan, glasses'),
+    ('Omar', 'guest', 'man, tan skin, short beard, olive button-up shirt'),
+    ('Felix', 'guest', 'young man, fair skin, ginger hair under a beanie, plaid shirt'),
+    ('Sam', 'guest', 'young adult, medium skin, short purple hair, oversized hoodie'),
+    ('Andre', 'guest', 'man, medium skin, locs tied back, white tee under a denim jacket'),
+    ('Host', 'staff', 'host: neat bun, dark blazer with a gold name pin'),
+    ('Bartender', 'staff', 'bartender: short beard, striped shirt, black waistcoat, rolled sleeves'),
+    ('GrillCook', 'staff', 'cook in chef whites and a tall white hat, red apron'),
+    ('FryCook', 'staff', 'cook in chef whites and a tall white hat, orange apron'),
+    ('SauteCook', 'staff', 'cook in chef whites and a tall white hat, blue apron'),
+    ('SaladCook', 'staff', 'cook in chef whites and a tall white hat, green apron'),
+    ('PastryCook', 'staff', 'cook in chef whites and a tall white hat, pink apron'),
+    ('RunnerA', 'staff', 'food runner: black polo shirt, teal cap'),
+    ('RunnerB', 'staff', 'food runner: black polo shirt, red cap'),
+    ('Waiter', 'player', 'the player, a waiter: tidy brown hair, white shirt, black waistcoat, black apron to the knees'),
+]
+DIRS = 'right, back (up), left, front (down)'
+STRIPS = {
+    # strip: (frames, needed by, description)
+    'idle': (4, ('guest', 'kid', 'staff', 'player'), f'Standing, one frame per direction: {DIRS}.'),
+    'walk': (24, ('guest', 'kid', 'staff', 'player'),
+             f'Walk cycle, 6 frames per direction in the order {DIRS}: contact, down, '
+             'passing, contact (other leg), down, passing.'),
+    'sit': (4, ('guest', 'kid', 'staff', 'player'),
+            'Seated on an invisible chair, one frame per direction: side view facing right, '
+            'back view, side view facing left, front view. Forearms rest forward as if on a table.'),
+    'carry': (24, ('staff', 'player'),
+              f'Walk cycle holding a tray up at shoulder height with the right hand, 6 frames '
+              f'per direction ({DIRS}). The tray itself is drawn by the game; leave the hand empty.'),
+    'carry-idle': (4, ('staff', 'player'), f'Standing with the hand raised for a tray, one frame per direction ({DIRS}).'),
+    'eat': (8, ('guest', 'kid'),
+            'Seated and eating, 2 frames per direction in the same order as "sit": fork '
+            'down, fork up to the mouth.'),
+}
+
+
+def char_slug(name):
+    return name.lower().replace('_', '-')
+
+
+def char_key(name):
+    return ''.join(c for c in name.lower() if c.isalnum())
+
+
+for name, kind, look in CAST:
+    for strip, (frames, kinds, how) in STRIPS.items():
+        if kind not in kinds:
+            continue
+        SPRITES.append(dict(
+            kind='strip', id=f'characters/{char_slug(name)}/{strip}', title=f'{name.replace("_", " ")}: {strip}',
+            character=name, key=char_key(name), strip=strip, frames=frames, look=look,
+            describe=f'{look}. {how}', priority=1 if strip in ('idle', 'walk', 'sit') else 2,
+            status='replace' if strip in ('idle', 'walk', 'sit') else 'new',
+            hook=None if strip in ('idle', 'walk', 'sit') else (
+                'Used while carrying a tray.' if strip.startswith('carry') else 'Used while eating.')))
+
+# --------------------------------------------------------------------------
+# Customization layers (the Guests & Staff editor's Custom tab)
+
+LAYER_RAMPS = {
+    # category: (which reference ramp the drawing uses, what it is recoloured to)
+    'body': ('skin, medium', 'each skin tone'),
+    'eyes': (None, None),
+    'outfit': ('shirt, teal', 'each outfit colour'),
+    'hairstyle': ('hair, brown', 'each hair colour'),
+    'accessory': ('shirt, teal', 'each accessory colour'),
+}
+
+
+@lru_cache(maxsize=None)
+def layer_catalog():
+    command = '''
+      import { CATEGORIES } from './src/data/characterGenerator.js';
+      console.log(JSON.stringify(CATEGORIES));
+    '''
+    return json.loads(subprocess.check_output(['node', '--input-type=module', '-e', command], cwd=ROOT))
+
+
+def layer_styles():
+    """One drawing per style; colours are palette swaps of the reference ramp."""
+    out = []
+    for category, cat in layer_catalog().items():
+        for population, key in (('adult', 'adult'), ('kid', 'kids')):
+            seen = {}
+            for v in cat[key]:
+                style = (1 if category == 'body' else int(v['id'].split('_')[0])
+                         if category == 'accessory' else v.get('style', int(v['id'])))
+                label = v['label'].split(',')[0] if category in ('outfit', 'hairstyle') else v['label']
+                if category == 'accessory':
+                    label = label.rstrip(' 0123456789')
+                seen.setdefault(style, label)
+            for style, label in seen.items():
+                out.append((population, category, style, label))
+    return out
+
+
+def declare_layers():
+    for population, category, style, label in layer_styles():
+        ramp, recolor = LAYER_RAMPS[category]
+        if category == 'body':
+            what = 'Bare body (skin, outline, no hair or clothes)'
+        else:
+            what = f'{category.title()}: {label}'
+        SPRITES.append(dict(
+            kind='layer', id=f'layers/{population}-{category}/{style:02d}',
+            title=f'{population.title()}. {what}', population=population, category=category, style=style,
+            describe=(f'{what}, drawn alone on a transparent background in 8 poses '
+                      '(standing right, back, left, front; then seated right, back, left, front), '
+                      'lined up with the reference body so layers stack.'
+                      + (f' Use the reference {ramp} ramp; the game recolours it to {recolor}.' if ramp else '')),
+            priority=3, status='replace'))
+
+# --------------------------------------------------------------------------
+# Effects and app icons
+
+FX_LIST = [
+    ('food-pickup', 'Food pickup', 48, 48, 16, 'a plate lifting off the pass with a small sparkle'),
+    ('drink-pickup', 'Drink pickup', 48, 48, 16, 'a glass lifting off the bar with a splash'),
+    ('burst', 'Burst', 96, 84, 25, 'white star burst when something is served'),
+    ('burst-gold', 'Gold burst', 96, 84, 25, 'gold coins and sparkles when a guest pays'),
+    ('poof', 'Poof', 96, 84, 24, 'grey cloud puff when an angry guest leaves'),
+    ('confetti', 'Confetti', 144, 108, 37, 'confetti shower when a whole table pays happy'),
+]
+for slug, title, w, h, n, look in FX_LIST:
+    SPRITES.append(dict(kind='fx', id=f'fx/{slug}', title=title, w=w, h=h, frames=n,
+                        describe=f'One-shot effect: {look}. {n} frames of {w}×{h} px, 12 per row, '
+                                 'left to right then top to bottom. Delivered at final size (not 1×).',
+                        priority=2, status='replace'))
+for size in (192, 512):
+    SPRITES.append(dict(kind='icon', id=f'ui/app-icon-{size}', title=f'App icon {size}', size=size,
+                        describe=f'App icon, {size}×{size} px, delivered at final size: the waiter with a '
+                                 'tray on a warm background, readable at small sizes.',
+                        priority=2, status='replace'))
+
+
+# --------------------------------------------------------------------------
+# Packing new sprites and building outputs
+
+def pack():
+    """Assign frames on the new sheets (declaration order, first fit)."""
+    used = {k: set() for k in NEW_SHEETS}
+    for s in SPRITES:
+        if s.get('status') != 'new' or s['kind'] != 'tiles':
+            continue
+        taken = used[s['sheet']]
+        w, h = s['w'], s['h']
+        i = 0
+        while True:
+            col, row = i % SHEET_COLS, i // SHEET_COLS
+            if col + w <= SHEET_COLS and all((row + dy) * SHEET_COLS + col + dx not in taken
+                                             for dy in range(h) for dx in range(w)):
+                break
+            i += 1
+        grid = [[(row + dy) * SHEET_COLS + col + dx for dx in range(w)] for dy in range(h)]
+        s['grid'] = grid
+        taken.update(f for r in grid for f in r)
+
+
+def src_path(s):
+    ext = '.png'
+    return SRC / (s['id'] + ext)
+
+
+def expected_size(s):
+    """Size of the delivered file at 1×, plus whether 3× is allowed."""
+    if s['kind'] == 'tiles':
+        g = s['grid']
+        return (len(g[0]) * TILE, len(g) * TILE), True
+    if s['kind'] == 'strip':
+        return (s['frames'] * 16, 32), True
+    if s['kind'] == 'layer':
+        return (8 * 16, 32), True
+    if s['kind'] == 'fx':
+        cols = 12
+        rows = (s['frames'] + cols - 1) // cols
+        return (min(s['frames'], cols) * s['w'], rows * s['h']), False
+    if s['kind'] == 'icon':
+        return (s['size'], s['size']), False
+    raise ValueError(s)
+
+
+def load_src(s):
+    """The delivered image at 1× (RGBA), or None. Raises ValueError if the size is wrong."""
+    p = src_path(s)
+    if not p.exists():
+        return None
+    im = Image.open(p).convert('RGBA')
+    (w, h), scalable = expected_size(s)
+    if im.size == (w, h):
+        return im
+    if scalable and im.size == (w * SCALE, h * SCALE):
+        return im.resize((w, h), Image.Resampling.NEAREST)
+    allowed = f'{w}×{h}' + (f' or {w * SCALE}×{h * SCALE}' if scalable else '')
+    raise ValueError(f'{p.relative_to(ROOT)} is {im.size[0]}×{im.size[1]}, expected {allowed}')
+
+
+def size_text(s):
+    (w, h), scalable = expected_size(s)
+    return f'{w * SCALE}×{h * SCALE}' if scalable else f'{w}×{h}'
+
+
+def manifest():
+    pack()
+    entries = []
+    for s in SPRITES:
+        e = {k: v for k, v in s.items() if v is not None and k not in ('look',)}
+        e['file'] = str(src_path(s).relative_to(ROOT))
+        e['size'] = size_text(s)
+        entries.append(e)
+    return entries
+
+
+def runtime_names():
+    names = {}
+    for s in SPRITES:
+        if s['kind'] == 'tiles' and s.get('status') == 'new':
+            names[s['id']] = [s['sheet'], s['grid'][0][0]]
+    return names
+
+
+# --------------------------------------------------------------------------
+# The brief
+
+GROUPS = [
+    ('tiles', 'Floors and walls'), ('kitchen', 'Kitchen'), ('bar', 'Bar'),
+    ('dining', 'Dining room and lobby'), ('menu', 'Menu icons'), ('service', 'Service and decor'),
+    ('emotes', 'Emotes'), ('characters', 'Characters'), ('layers', 'Customization layers'),
+    ('fx', 'Effects'), ('ui', 'App icons'),
+]
+PRIORITY = {1: '1: replaces art on screen now', 2: '2: new, used by the game as soon as it exists',
+            3: '3: nice to have (editor, decor, custom looks)'}
+
+
+def write_doc(entries):
+    total = len(entries)
+    by_p = {p: sum(1 for e in entries if e['priority'] == p) for p in (1, 2, 3)}
+    lines = [
+        '# Sprite list',
+        '',
+        '<!-- Generated by tools/sprites.py from its sprite list. Edit that file, then run it. -->',
+        '',
+        'Every sprite the Waiting Game draws, and the new ones it is ready for. '
+        'Each row says **where the PNG goes**, its **size**, and what to draw. '
+        'Follow [ART_SPEC.md](ART_SPEC.md) for the style (16 px per tile, 3/4 '
+        'view, chibi characters, 4-tone ramps, light from the top left).',
+        '',
+        f'{total} sprites: {by_p[1]} replace art that is on screen now, {by_p[2]} are new '
+        f'and used by the game as soon as they exist, {by_p[3]} are extras.',
+        '',
+        '## How to deliver',
+        '',
+        '1. Save each PNG at the path in the **File** column, under `art-src/`. '
+        'Transparent background, no padding, nothing else in the image.',
+        '2. Tiles and characters can be drawn at **1×** (16 px per tile, 16×32 per '
+        'character frame) or exported at **3×** (48 px per tile, 48×96 per frame) '
+        'with nearest-neighbour scaling. The **Size** column gives 3×. Effects and '
+        'app icons are delivered at the size given.',
+        '3. Multi-tile sprites are **one image**: a 2×3-tile table is one 96×144 PNG; '
+        'the build cuts it into tiles.',
+        '4. Character strips are one row of frames, left to right, in the order the '
+        'row describes. Feet on the bottom row of every frame.',
+        '5. Run `python3 tools/sprites.py check` to see what is delivered, missing '
+        'or the wrong size, then `python3 tools/build_original_art.py` to pack it '
+        'into the game. Anything not delivered keeps its generated placeholder.',
+        '',
+        '**Priority** ' + ' · '.join(PRIORITY.values()) + '.',
+        '',
+        '**Recolouring.** Customization layers are drawn once per style using the '
+        'reference ramps in `docs/art-reference/reference.json` (skin = the medium '
+        'skin ramp, hair = the brown ramp, clothes and accessories = the teal '
+        'shirt ramp); the build swaps those exact colours for every skin tone, hair '
+        'colour and outfit colour. Keep to those hex values in recoloured areas.',
+        '',
+    ]
+    for group, title in GROUPS:
+        rows = [e for e in entries if e['id'].split('/')[0] == group]
+        if not rows:
+            continue
+        lines += [f'## {title}', '']
+        if group == 'characters':
+            lines += [
+                'Each character has its own folder. Frames are 48×96 (two tiles tall). '
+                'Strips per kind: guests and kids need `idle`, `walk`, `sit` and `eat`; '
+                'staff and the waiter need `idle`, `walk`, `sit`, `carry` and `carry-idle`.',
+                '',
+                '| Character | Look |',
+                '|---|---|',
+            ]
+            for name, kind, look in CAST:
+                lines.append(f'| `{char_slug(name)}` ({kind}) | {look} |')
+            lines += ['', '| Strip | Frames | Size | Priority | What |', '|---|---|---|---|---|']
+            for strip, (frames, kinds, how) in STRIPS.items():
+                pr = 1 if strip in ('idle', 'walk', 'sit') else 2
+                lines.append(f'| `{strip}.png` | {frames} | {frames * 48}×96 | {pr} | '
+                             f'{how} For: {", ".join(kinds)}. |')
+            lines.append('')
+            continue
+        lines += ['| File | Size | Priority | What to draw | In game |', '|---|---|---|---|---|']
+        for e in rows:
+            where = e.get('hook') or (f'`{e["sheet"]}` ' + ', '.join(str(f) for r in e['grid'] for f in r)
+                                      if e['kind'] == 'tiles' else '')
+            lines.append(f'| `{e["file"].removeprefix("art-src/")}` | {e["size"]} | {e["priority"]} | '
+                         f'**{e["title"]}.** {e["describe"]} | {where} |')
+        lines.append('')
+    OUT_DOC.write_text('\n'.join(lines), encoding='utf-8')
+
+
+def write_js(names):
+    body = ',\n'.join(f"  '{k}': ['{v[0]}', {v[1]}]" for k, v in names.items())
+    OUT_JS.write_text(
+        '// Generated by tools/sprites.py. Sheet and frame of each sprite on the\n'
+        '// new sheets, by name. The game shows one only once it has been drawn\n'
+        '// (see art.js).\n'
+        f'export const ART_NAMES = {{\n{body}\n}};\n\n'
+        'export const NEW_SHEETS = ' + json.dumps({k: v[0] for k, v in NEW_SHEETS.items()}, indent=2)
+        + ';\n', encoding='utf-8')
+
+
+MENU_FILE = ROOT / 'game-assets/default-menu.json'
+
+
+def sync_menu():
+    """Add any new menu item that isn't in the default menu yet (it stays
+    hidden in game until its icon is drawn)."""
+    items = json.loads(MENU_FILE.read_text(encoding='utf-8'))
+    have = {i['id'] for i in items}
+    order = ['id', 'name', 'category', 'price', 'sheet', 'frame', 'tint', 'station', 'allergens']
+    added = 0
+    for s in SPRITES:
+        m = s.get('menu')
+        if m and m['id'] not in have:
+            e = dict(m, sheet=s['sheet'], frame=s['grid'][0][0])
+            items.append({k: e[k] for k in order})
+            added += 1
+    if added:
+        MENU_FILE.write_text('[\n' + ',\n'.join('  ' + json.dumps(i, ensure_ascii=False) for i in items)
+                             + '\n]\n', encoding='utf-8')
+    return added
+
+
+def build():
+    declare_layers()
+    entries = manifest()
+    sync_menu()
+    OUT_JSON.write_text(json.dumps({
+        'generatedBy': 'tools/sprites.py',
+        'about': 'Every sprite the game uses or is ready for. Put each finished PNG at `file`; '
+                 'see docs/SPRITES.md.',
+        'newSheets': {k: {'path': v[0], 'theme': v[1]} for k, v in NEW_SHEETS.items()},
+        'sprites': entries,
+    }, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
+    write_doc(entries)
+    write_js(runtime_names())
+    print(f'wrote {len(entries)} sprites to {OUT_JSON.relative_to(ROOT)}, '
+          f'{OUT_DOC.relative_to(ROOT)} and {OUT_JS.relative_to(ROOT)}')
+
+
+def check():
+    declare_layers()
+    pack()
+    done, missing, bad = [], [], []
+    for s in SPRITES:
+        try:
+            im = load_src(s)
+        except ValueError as e:
+            bad.append(str(e))
+            continue
+        if im is None:
+            missing.append(s)
+            continue
+        data = list(im.get_flattened_data() if hasattr(im, 'get_flattened_data') else im.getdata())
+        colours = len({p for p in data if p[3]})
+        alpha = {p[3] for p in data}
+        note = ''
+        if colours > 64 and s['kind'] not in ('fx', 'icon'):
+            note = f' ({colours} colours: more than the palette allows)'
+        if s['kind'] not in ('icon',) and len(alpha - {0, 255}) > 1:
+            note += ' (semi-transparent pixels: expected hard edges)'
+        done.append(f'{s["id"]}{note}')
+    print(f'delivered {len(done)}, missing {len(missing)}, wrong size {len(bad)} (of {len(SPRITES)})')
+    for line in bad:
+        print('  WRONG  ', line)
+    for line in done:
+        if '(' in line:
+            print('  CHECK  ', line)
+    for p in (1, 2, 3):
+        left = [s['id'] for s in missing if s['priority'] == p]
+        if left:
+            print(f'  missing, priority {p}: {len(left)}')
+            for i in left[:200]:
+                print('    ', i)
+    unknown = [p for p in SRC.rglob('*.png')
+               if str(p.relative_to(SRC).with_suffix('')) not in {s['id'] for s in SPRITES}] if SRC.exists() else []
+    for p in unknown:
+        print('  UNKNOWN', p.relative_to(ROOT), '(not on the list; check the name)')
+
+
+# --------------------------------------------------------------------------
+# Used by tools/build_original_art.py
+
+def overrides():
+    """Delivered art: {'tiles': {(sheet, frame): img16}, 'strips': {(key, strip): img},
+    'layers': {(population, category, style): img}, 'fx': {slug: path}, 'icons': {size: path},
+    'new_names': {(sheet, frame): title}}. Wrong-size files are reported and skipped."""
+    declare_layers()
+    pack()
+    out = dict(tiles={}, strips={}, layers={}, fx={}, icons={}, new_names={})
+    for s in SPRITES:
+        try:
+            im = load_src(s)
+        except ValueError as e:
+            print('art-src:', e)
+            continue
+        if im is None:
+            continue
+        if s['kind'] == 'tiles':
+            for r, row in enumerate(s['grid']):
+                for c, frame in enumerate(row):
+                    if frame is None:
+                        continue
+                    out['tiles'][(s['sheet'], frame)] = im.crop((c * TILE, r * TILE, (c + 1) * TILE, (r + 1) * TILE))
+                    if s['status'] == 'new':
+                        n = sum(len(x) for x in s['grid'])
+                        part = f' ({r * len(row) + c + 1}/{n})' if n > 1 else ''
+                        out['new_names'][(s['sheet'], frame)] = s['title'] + part
+        elif s['kind'] == 'strip':
+            out['strips'][(s['key'], s['strip'])] = im
+        elif s['kind'] == 'layer':
+            out['layers'][(s['population'], s['category'], s['style'])] = im
+        elif s['kind'] == 'fx':
+            out['fx'][s['id'].split('/')[1]] = src_path(s)
+        elif s['kind'] == 'icon':
+            out['icons'][s['size']] = src_path(s)
+    return out
+
+
+def recolor(im, mapping):
+    """Swap exact colours: mapping is {'#rrggbb': '#rrggbb'}."""
+    def rgb(h):
+        return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+    table = {rgb(a): rgb(b) for a, b in mapping.items()}
+    out = im.copy()
+    px = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            r, g, b, a = px[x, y]
+            if a and (r, g, b) in table:
+                px[x, y] = table[(r, g, b)] + (a,)
+    return out
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] == ['check']:
+        try:
+            check()
+        except BrokenPipeError:   # piped into head
+            pass
+    elif not sys.argv[1:]:
+        build()
+    else:
+        print(__doc__)
+        sys.exit(2)
