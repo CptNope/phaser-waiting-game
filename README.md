@@ -46,7 +46,17 @@ On touch: drag on the left half to steer (analog), tap anywhere to act.
   who leaves happy may become a **regular**, and when they come back you're
   asked "The usual?" — remember their order for a much bigger tip. From day
   3 a **food critic** sometimes comes in disguise (watch for someone taking
-  notes): their review counts heavily toward the day's stars. Allergies matter: catch a
+  notes): their review counts heavily toward the day's stars.
+- **Busier, messier shifts** — guests sometimes have a **special request**
+  ("no onions"), shown on their order ticket. The kitchen gets about one in
+  five wrong: you spot it at the pass and send it back, but a fast runner
+  will happily deliver it (no tip). **Careful** runners check and send it
+  back themselves, but walk slower; runners tire after many deliveries in a
+  row. Chain useful actions within 5 seconds for a **combo** (+3% tips per
+  step, up to +30%); a wasted visit breaks it. From day 3, **surprises**:
+  the kitchen runs out of a dish, a cook drops a tray and the kitchen slows,
+  a big party walks in unannounced, or the **health inspector** visits
+  (spotless room: +$15; dirty tables and spills: a fine). Allergies matter: catch a
   risky order before it reaches the kitchen.
 - **Sound and effects** — synthesised sound effects and music (no audio
   files), pixel-art sparkles, coin bursts and confetti, steam off the stoves.
