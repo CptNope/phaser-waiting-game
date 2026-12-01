@@ -55,7 +55,8 @@ export function newCareer() {
     earned: 0,         // lifetime
     ratings: [],       // stars per completed day, newest last
     upgrades: Object.fromEntries(UPGRADES.map(u => [u.id, 0])),
-    history: [],       // [{ day, served, angry, earned, stars }]
+    history: [],       // [{ day, served, angry, earned, stars, review? }]
+    regulars: [],      // [{ name, charName, appearance, drink, food, visits }]
   };
 }
 
@@ -63,6 +64,7 @@ export function loadCareer() {
   const c = Storage.loadCareer();
   if (!c || c.version !== 1) return null;
   for (const u of UPGRADES) c.upgrades[u.id] ??= 0;
+  c.regulars ??= [];
   return c;
 }
 
@@ -113,6 +115,9 @@ export function dayConfig(c) {
     barShare: tutorial ? 0.15 : 0.25,
     allergyChance: tutorial ? 0.25 : 0.3,
     bigParties: day >= 3,
+    personalities: day >= 2,       // families, dates, regulars-to-be
+    critic: day >= 3,              // some days, a food critic comes in
+    regulars: day >= 2 ? (c.regulars || []) : [],
   };
 }
 
@@ -143,11 +148,23 @@ export function shiftStars({ served, angry, satisfaction }) {
   return Math.max(1, Math.min(5, Math.round((1 + 4 * score) * 2) / 2));
 }
 
+/** Remember a guest who left happy as a regular (newest six kept). */
+export function addRegular(c, reg) {
+  c.regulars ??= [];
+  if (c.regulars.some(x => x.name === reg.name && x.charName === reg.charName)) return false;
+  c.regulars.push({ ...reg, visits: 1 });
+  if (c.regulars.length > 6) c.regulars.shift();
+  return true;
+}
+
 /** Records a finished day and advances the career. Returns the stars. */
 export function finishDay(c, result) {
-  const stars = shiftStars(result);
+  let stars = shiftStars(result);
+  // A critic's review counts for a lot.
+  if (result.review != null) stars = Math.max(1, Math.min(5, Math.round((0.6 * stars + 0.4 * result.review) * 2) / 2));
   c.ratings.push(stars);
-  c.history.push({ day: c.day, served: result.served, angry: result.angry, earned: result.earned, stars });
+  c.history.push({ day: c.day, served: result.served, angry: result.angry, earned: result.earned, stars,
+    ...(result.review != null ? { review: result.review } : {}) });
   c.money += result.earned;
   c.earned += result.earned;
   c.day += 1;
