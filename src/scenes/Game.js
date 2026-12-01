@@ -56,6 +56,9 @@ const PREP_MS = 3500;
 // finish a drink before they want the check / pay their tab.
 const EAT_MS = 8000;
 const DRINK_MS = 6000;
+// After the main course a guest has this long (seconds) to be offered
+// dessert or another round before they just ask for the check.
+const UPSELL_S = 10;
 
 // Waiter movement is free (pixel-based, any direction), not tile hops.
 // Speed is roughly the old one-tile-per-140ms pace. The collision box is the
@@ -91,7 +94,7 @@ const SIT_DROP_BOTTOM = 4;
 const PATIENCE_STATES = new Set(['waiting', 'seated', 'ordered_drink', 'drink_served', 'ordered_food', 'wants_check']);
 // Guest states the waiter can face-interact with at their seat.
 // 'eating' counts so you can still check in on a table mid-meal.
-const INTERACTABLE_STATES = new Set(['seated', 'ordered_drink', 'drink_served', 'ordered_food', 'eating', 'wants_check']);
+const INTERACTABLE_STATES = new Set(['seated', 'ordered_drink', 'drink_served', 'ordered_food', 'eating', 'finished', 'wants_check']);
 
 export class GameScene extends Phaser.Scene {
   constructor() { super('Game'); }
@@ -176,6 +179,7 @@ export class GameScene extends Phaser.Scene {
     this.served = 0;
     this.angry = 0;
     this.incidents = 0;        // allergic reactions
+    this.upsells = 0;          // desserts and extra rounds sold
     this.satisfaction = [];    // patience ratio of each guest who paid
     this.elapsed = 0;
     this.doorsClosed = false;
@@ -1363,6 +1367,10 @@ export class GameScene extends Phaser.Scene {
         // an allergy swap can change the dish.
         drink: def.drinkOrder || this.firstOf('drink'),
         food: def.foodOrder || this.firstOf('food'),
+        // What they might go for after the main, if offered in time.
+        dessert: def.dessertOrder || this.pickDessert(),
+        extras: [],        // earlier courses, still on the bill
+        course: null,      // null (main) | 'dessert' | 'round'
         allergies: def.allergies || [],
         patienceBar: null,
         patienceFill: null,
@@ -2038,6 +2046,17 @@ export class GameScene extends Phaser.Scene {
   updateGuests(dt) {
     for (const g of this.guests) {
       this.animateEating(g);
+      if (g.state === 'finished') {
+        g.upsellLeft -= dt;
+        if (g.upsellLeft <= 0) { this.askForCheck(g); continue; }
+        const ring = g.upsellRing;
+        if (ring?.active) {
+          const f = g.upsellLeft / UPSELL_S;
+          ring.clear().lineStyle(3, f > 0.35 ? 0xff9ad5 : 0xff6c6c, 1)
+            .beginPath().arc(0, 0, 16, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2, false).strokePath();
+        }
+        continue;
+      }
       if (PATIENCE_STATES.has(g.state)) {
         g.patience -= dt;
         if (g.patience <= 0) {
@@ -2137,6 +2156,7 @@ export class GameScene extends Phaser.Scene {
       if (p.deliver) parts.push(`Serve ${p.deliver}`);
       if (p.checks) parts.push(`Bring ${plural(p.checks, 'check')}`);
       if (p.orders) parts.push(`Take ${plural(p.orders, 'order')}`);
+      if (p.offers) parts.push('Offer dessert');
       out.push({
         key: 'table', table: t, tiles: [...this.tableCells(t), ...gs.map(g => g.seat)],
         actionable: parts.length > 0,
@@ -2149,15 +2169,16 @@ export class GameScene extends Phaser.Scene {
 
   /** What handleTableInteraction() would do at this table, without doing it. */
   previewTable(gs) {
-    let deliver = 0, orders = 0, checks = 0;
+    let deliver = 0, orders = 0, checks = 0, offers = 0;
     for (const g of gs) {
       const has = (type) => this.carrying.some(c => c.type === type && c.guest === g);
-      if (g.state === 'ordered_drink' && has('drink')) { deliver++; orders++; }   // drink in, food order next
+      if (g.state === 'ordered_drink' && has('drink')) { deliver++; if (!g.course) orders++; }   // drink in, food order next
       else if (g.state === 'ordered_food' && has('food')) deliver++;
       else if (g.state === 'seated' || g.state === 'drink_served') orders++;
       else if (g.state === 'wants_check') checks++;
+      else if (g.state === 'finished') offers++;
     }
-    return { deliver, orders, checks };
+    return { deliver, orders, checks, offers };
   }
 
   /**
@@ -2303,7 +2324,7 @@ export class GameScene extends Phaser.Scene {
    */
   handleTableInteraction(table, facedGuest) {
     const tableGuests = this.guests.filter(g => g.table === table && INTERACTABLE_STATES.has(g.state));
-    let delivered = 0, drinksTaken = 0, foodTaken = 0, checks = 0;
+    let delivered = 0, drinksTaken = 0, foodTaken = 0, checks = 0, sold = 0, declined = 0;
     const allergyChecks = [];
 
     for (const g of tableGuests) if (g.state !== 'eating') g.patience = g.maxPatience;
@@ -2319,12 +2340,26 @@ export class GameScene extends Phaser.Scene {
       }
     }
 
-    // 2. Drop the check for anyone who's finished.
+    // 2. Anyone just done with their main gets offered dessert or another
+    //    round. Happier guests say yes more often; a "no" asks for the check.
+    for (const g of tableGuests) {
+      if (g.state !== 'finished') continue;
+      const ratio = Phaser.Math.Clamp(g.patience / g.maxPatience, 0, 1);
+      if (Math.random() < 0.3 + 0.55 * ratio) {
+        this.sellExtra(g, allergyChecks);
+        sold++;
+      } else {
+        g.state = 'wants_check';
+        declined++;
+      }
+    }
+
+    // 3. Drop the check for anyone who's finished.
     for (const g of tableGuests) {
       if (g.state === 'wants_check') { this.payCheck(g); checks++; }
     }
 
-    // 3. Drink orders.
+    // 4. Drink orders.
     for (const g of tableGuests) {
       if (g.state === 'seated') {
         g.state = 'ordered_drink';
@@ -2334,7 +2369,7 @@ export class GameScene extends Phaser.Scene {
       }
     }
 
-    // 4. Food orders — but a dish that contains something this guest is
+    // 5. Food orders — but a dish that contains something this guest is
     //    allergic to is held back for the waiter to decide (below).
     for (const g of tableGuests) {
       if (g.state === 'drink_served') {
@@ -2352,9 +2387,13 @@ export class GameScene extends Phaser.Scene {
     if (drinksTaken) this.events.emit('tut', 'order');
     if (foodTaken) this.events.emit('tut', 'foodOrder');
 
-    if (delivered || drinksTaken || foodTaken || checks) {
+    if (sold) { Sfx.play('thanks'); this.upsells += sold; }
+
+    if (delivered || drinksTaken || foodTaken || checks || sold || declined) {
       const parts = [];
       if (delivered) parts.push(`served ${delivered}`);
+      if (sold) parts.push(`sold ${sold} extra${sold > 1 ? 's' : ''}`);
+      if (declined && !sold) parts.push(`no dessert for ${declined}`);
       if (checks) parts.push(`${checks} check${checks > 1 ? 's' : ''} paid`);
       if (drinksTaken) parts.push(`took ${drinksTaken} drink order${drinksTaken > 1 ? 's' : ''}`);
       if (foodTaken) parts.push(`took ${foodTaken} food order${foodTaken > 1 ? 's' : ''}`);
@@ -2364,7 +2403,9 @@ export class GameScene extends Phaser.Scene {
     } else if (facedGuest.state === 'ordered_food') {
       this.hint(`Checked in — still waiting on ${this.itemName(facedGuest.food)}. Patience reset.`);
     } else if (facedGuest.state === 'eating') {
-      this.hint("They're enjoying their meal — come back for the check.");
+      this.hint(facedGuest.course
+        ? "They're enjoying it — come back for the check."
+        : "They're enjoying their meal — come back as they finish to offer dessert.");
     } else {
       this.hint('Checked in. Patience reset.');
     }
@@ -2399,8 +2440,11 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     const clash = this.allergyClash(g);
-    const safe = this.menuItems.filter(m => m.category === 'food' &&
+    const safeAll = this.menuItems.filter(m => m.category === 'food' &&
       !(m.allergens || []).some(a => g.allergies.includes(a)));
+    // Suggest something from the same course: a dessert for a dessert.
+    const sameCourse = safeAll.filter(m => (m.station === 'dessert') === (g.course === 'dessert'));
+    const safe = sameCourse.length ? sameCourse : safeAll;
     const swap = safe.length ? safe[Math.floor(Math.random() * safe.length)] : null;
     const dish = this.itemName(g.food);
     Sfx.play('alert');
@@ -2451,14 +2495,65 @@ export class GameScene extends Phaser.Scene {
       });
       return;
     }
-    const ms = EAT_MS * Phaser.Math.FloatBetween(0.75, 1.25);
-    this.time.delayedCall(ms, () => {
-      if (!this.guests.includes(g) || g.state !== 'eating') return;
-      g.state = 'wants_check';
-      // A fresh-ish clock for paying: nobody likes waiting for the check.
-      g.patience = g.maxPatience * 0.8;
-      this.events.emit('tut', 'wantsCheck');
-    });
+    const ms = EAT_MS * (g.course ? 0.6 : 1) * Phaser.Math.FloatBetween(0.75, 1.25);
+    this.time.delayedCall(ms, () => this.finishCourse(g));
+  }
+
+  /**
+   * Done eating or drinking. After the main course there's a short window
+   * to offer dessert or another round (see UPSELL_S); otherwise, or once
+   * it passes, they want the check.
+   */
+  finishCourse(g) {
+    if (!this.guests.includes(g) || g.state !== 'eating') return;
+    if (!g.course && !g.table?.isBar && !this.tutorial?.active && (g.dessert || g.drink)) {
+      g.state = 'finished';
+      g.upsellLeft = UPSELL_S;
+      if (!this._upsellHinted) {
+        this._upsellHinted = true;
+        this.hint('A guest finished their meal: get there quickly to offer dessert or another round.');
+      }
+      return;
+    }
+    this.askForCheck(g);
+  }
+
+  askForCheck(g) {
+    g.state = 'wants_check';
+    // A fresh-ish clock for paying: nobody likes waiting for the check.
+    g.patience = g.maxPatience * 0.8;
+    this.events.emit('tut', 'wantsCheck');
+  }
+
+  /** A random dessert from the menu (desserts are dishes from the dessert station). */
+  pickDessert() {
+    const d = this.menuItems.filter(m => m.category === 'food' && m.station === 'dessert');
+    return d.length ? d[Math.floor(Math.random() * d.length)].id : null;
+  }
+
+  /**
+   * They said yes: mostly dessert (it goes through the kitchen like any
+   * dish, allergy check included), otherwise another of their drink.
+   */
+  sellExtra(g, allergyChecks) {
+    g.patience = g.maxPatience;
+    if (g.dessert && (Math.random() < 0.7 || !g.drink)) {
+      g.extras.push(g.food);
+      g.food = g.dessert;
+      g.course = 'dessert';
+      g.state = 'ordered_food';
+      g.allergyChecked = false;
+      this.showOrderBubble(g, g.food);
+      if (this.allergyClash(g).length) allergyChecks.push(g);
+      else this.startCookPrep(g, g.food);
+    } else {
+      g.extras.push(g.drink);
+      g.course = 'round';
+      g.state = 'ordered_drink';
+      this.showOrderBubble(g, g.drink);
+      this.readyDrinks.push({ guest: g, item: g.drink });
+    }
+    g.plateIcon?.destroy(); g.plateIcon = null;   // the empty plate goes back
   }
 
   /** A bar guest's drink lands: they sip, then the bartender settles their tab. */
@@ -2497,7 +2592,8 @@ export class GameScene extends Phaser.Scene {
    */
   payCheck(g) {
     const ratio = Phaser.Math.Clamp(g.patience / g.maxPatience, 0, 1);
-    const bill = this.itemPrice(g.drink) + (g.table?.isBar ? 0 : this.itemPrice(g.food));
+    const bill = this.itemPrice(g.drink) + (g.table?.isBar ? 0 : this.itemPrice(g.food)) +
+      (g.extras || []).reduce((n, id) => n + this.itemPrice(id), 0);
     const tip = Math.round(bill * (0.08 + 0.22 * ratio)) + (g.thanked ? 3 : 0);
     this.satisfaction.push(ratio);
     this.addMoney(bill + tip);
@@ -2629,9 +2725,15 @@ export class GameScene extends Phaser.Scene {
    * matching item from the tray — this only touches the guest.
    */
   deliverDrinkStage(g) {
-    g.state = 'drink_served';
     if (g.orderBubble) { g.orderBubble.destroy(); g.orderBubble = null; }
     this.showPlate(g, g.drink);
+    if (g.course === 'round') {
+      // The extra round: they sip it, then want the check.
+      g.state = 'eating';
+      this.time.delayedCall(DRINK_MS * Phaser.Math.FloatBetween(0.8, 1.2), () => this.finishCourse(g));
+      return;
+    }
+    g.state = 'drink_served';
     this.events.emit('tut', 'drinkServed');
   }
 
@@ -2803,6 +2905,7 @@ export class GameScene extends Phaser.Scene {
       `${starString(stars)}  today`,
       `Earned $${this.score}  ·  Served ${this.served}  ·  Left unhappy ${this.angry}`,
     ];
+    if (this.upsells) lines.push(`Desserts and extra rounds sold: ${this.upsells}`);
     if (this.incidents) lines.push(`Allergic reactions: ${this.incidents}`);
     lines.push(`Restaurant rating ${rating(c).toFixed(1)} ★  ·  Bank $${c.money}`);
     this.mobileControls?.setVisible(false);
@@ -2843,6 +2946,7 @@ export class GameScene extends Phaser.Scene {
     txt(-55, `Score ${this.score}`, 30, '#ffffff', true);
     txt(-20, isBest ? 'New best!' : `Best ${best}`, 14, isBest ? '#9aff9a' : '#8fb6ff', isBest);
     txt(12, `Served ${this.served}   ·   Left angry ${this.angry}`, 15, '#e6e6f0');
+    if (this.upsells) txt(34, `Desserts and extra rounds sold ${this.upsells}`, 13, '#ff9ad5');
     const btn = (x, label, cb) => {
       const bg = this.add.rectangle(x, cy + 75, 140, 44, 0x3a3a4d, 1).setStrokeStyle(2, 0x8fb6ff)
         .setDepth(3002).setInteractive({ useHandCursor: true });
@@ -2899,6 +3003,7 @@ export class GameScene extends Phaser.Scene {
   needsAttention(g) {
     if (this.needsOrder(g)) return 'order';
     if (!g.table?.isBar && g.state === 'wants_check') return 'check';
+    if (g.state === 'finished') return 'dessert';
     // Only shown once their bubbles are drawn: nearly out of patience, and
     // waiting on food or drinks.
     if (!g.table?.isBar && PATIENCE_STATES.has(g.state) && g.seat &&
@@ -2925,6 +3030,14 @@ export class GameScene extends Phaser.Scene {
           const img = this.add.image(0, 6, emote.sheet, emote.frame).setScale(EMOTE_SCALE);
           c.add(img);
           this.worldOnly(c, img);
+        } else if (need === 'dessert') {
+          // Until emotes/dessert is drawn: the dessert they'd go for, in a bubble.
+          const item = this.menuById.get(g.dessert) || this.menuById.get(g.drink);
+          const dot = this.add.circle(0, 0, 13, 0xffffff).setStrokeStyle(2, 0xff9ad5);
+          const icon = this.add.image(0, 0, item?.sheet || 'kitchen', item?.frame ?? 0).setDisplaySize(20, 20);
+          if (item?.tint != null) icon.setTint(item.tint);
+          c.add([dot, icon]);
+          this.worldOnly(c, dot, icon);
         } else {
           const check = need === 'check';
           const dot = this.add.circle(0, 0, 9, check ? 0x7ee08a : 0xffd24a).setStrokeStyle(2, 0x1b1b22);
@@ -2932,7 +3045,14 @@ export class GameScene extends Phaser.Scene {
           c.add([dot, mark]);
           this.worldOnly(c, dot, mark);
         }
-        if (need === 'order' || need === 'check' || need === 'impatient') {
+        if (need === 'dessert') {
+          // A ring that empties as the offer window closes.
+          const ring = this.add.graphics();
+          c.add(ring);
+          this.worldOnly(c, ring);
+          g.upsellRing = ring;
+        }
+        if (need === 'order' || need === 'check' || need === 'impatient' || need === 'dessert') {
           this.tweens.add({ targets: c, scale: 1.18, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
         }
         g.attn = c;
@@ -2948,7 +3068,7 @@ export class GameScene extends Phaser.Scene {
    */
   updateTableProp(g) {
     const want = !g.seat || g.table?.isBar ? null
-      : g.state === 'seated' ? 'service/menu-card'
+      : g.state === 'seated' || g.state === 'finished' ? 'service/menu-card'
       : g.state === 'wants_check' ? 'service/check-folder' : null;
     const ref = want && art(want);
     const key = ref ? want : null;
@@ -2993,11 +3113,11 @@ export class GameScene extends Phaser.Scene {
     for (const guest of this.guests) {
       const need = this.needsAttention(guest);
       // Only jobs for the waiter get an arrow (not "waiting" or "impatient").
-      if ((need !== 'order' && need !== 'check') || tablesSeen.has(guest.table)) continue;
+      if ((need !== 'order' && need !== 'check' && need !== 'dessert') || tablesSeen.has(guest.table)) continue;
       tablesSeen.add(guest.table);
       const c = this.tableCenter(guest.table);
-      jobs.push({ x: c.x * TILE + TILE / 2, y: c.y * TILE + TILE / 2,
-        color: need === 'check' ? 0x7ee08a : 0xffd24a, label: need === 'check' ? '$' : '!' });
+      const look = { check: [0x7ee08a, '$'], order: [0xffd24a, '!'], dessert: [0xff9ad5, '+'] }[need];
+      jobs.push({ x: c.x * TILE + TILE / 2, y: c.y * TILE + TILE / 2, color: look[0], label: look[1] });
     }
     const k = this.plan.kitchen, b = this.plan.bar;
     if (k && this.readyFood.length) jobs.push({ x: k.x * TILE + TILE / 2, y: k.y * TILE + TILE / 2, color: 0xffcf9e, label: String(this.readyFood.length) });

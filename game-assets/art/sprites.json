@@ -2913,6 +2913,25 @@
    "size": "48×48"
   },
   {
+   "kind": "tiles",
+   "id": "emotes/dessert",
+   "title": "Emote: Dessert?",
+   "sheet": "emotes",
+   "w": 1,
+   "h": 1,
+   "describe": "Small white speech bubble with a dark outline and a tail at the bottom middle, containing a small pink slice of cake. Bubble about 10×10 art px, in the top two thirds of the tile.",
+   "priority": 2,
+   "hook": "Over a guest who just finished their main: offer dessert or another round before the ring runs out.",
+   "status": "new",
+   "grid": [
+    [
+     8
+    ]
+   ],
+   "file": "art-src/emotes/dessert.png",
+   "size": "48×48"
+  },
+  {
    "kind": "strip",
    "id": "characters/theo/idle",
    "title": "Theo: idle",

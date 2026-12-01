@@ -263,6 +263,19 @@ patience left (+$3 for a caught allergy) → `addMoney()`, gold burst, then
 `finalizeGuestVisit()` (served count, walk out). If every guest at a table
 has paid and they were happy on average, confetti.
 
+**Courses and upselling.** After the main, `finishCourse()` puts a dine-in
+guest in `finished` for `UPSELL_S` seconds (patience frozen, pink bubble with
+a draining ring, dessert menu card on the table, an edge arrow). A table
+visit in that window runs `sellExtra()` with a chance of `0.3 + 0.55 ×
+patience ratio`: usually dessert (`g.food` becomes `g.dessert`, back through
+`ordered_food` and the kitchen, allergy check included, eaten in 60% of
+`EAT_MS`), otherwise another of their drink (`g.course = 'round'`, through
+`ordered_drink`, then sipped). The earlier course moves to `g.extras`, which
+`payCheck()` adds to the bill, so the tip grows with it. A "no" or a missed
+window → `askForCheck()`. No offers during the tutorial or at the bar.
+Desserts are dishes with `station: 'dessert'`; `GuestGen` keeps them out of
+mains and gives each guest a `dessertOrder`.
+
 **Patience resets on every table visit.** `handleTableInteraction()` sets
 `g.patience = g.maxPatience` for every guest at the table before doing
 anything else, whether or not there was an order to take or an item to hand
