@@ -5,6 +5,10 @@ from PIL import Image, ImageColor, ImageDraw
 import json
 import math
 import random
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sprites as sprite_list  # noqa: E402  (tools/sprites.py)
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / 'game-assets/art'
@@ -44,6 +48,10 @@ SHEETS = {
     'generic': ('dining/props.png', 16, 'Dining & lobby', {}),
     'kitchen': ('kitchen/props.png', 16, 'Kitchen & food', {}),
     'extras': ('bar/props.png', 16, 'Bar, drinks & linens', {}),
+    # New sheets: filled only from delivered art in art-src/ (tools/sprites.py).
+    'service': ('service/props.png', 16, 'Service props & decor', {}),
+    'menu': ('menu/icons.png', 16, 'More menu items', {}),
+    'emotes': ('ui/emotes.png', 16, 'Speech-bubble emotes', {}),
     'room_floors': ('tiles/floors.png', 15, 'Floors', {}),
     'room_walls': ('tiles/walls.png', 32, 'Walls', {}),
 }
@@ -657,7 +665,9 @@ def character_layer(category, direction, seated, kid, style, variant=1, step=Non
     back = direction == 'up'
     skin = dict(zip(REF_SKIN, SKINS[(style - 1) % len(SKINS)]))
     hair = dict(zip(REF_HAIR, HAIRS[(variant - 1) % len(HAIRS)]))
-    cloth_index = (style + variant * 2) % len(CLOTH)
+    # Outfit colours follow the catalog's colour order (teal, red, blue,
+    # green, purple, sand), which matches the first six CLOTH ramps.
+    cloth_index = (variant - 1) % 6
     if uniform in ('waiter', 'chef'):
         cloth_index = 6
     elif uniform in ('host', 'runner', 'bar'):
@@ -805,31 +815,48 @@ def js_catalog():
     return json.loads(subprocess.check_output(['node', '--input-type=module', '-e', command], cwd=ROOT))
 
 
+# Atlas columns per strip: idle 0-3, sit 4-7, walk (run) 8-31, then the
+# optional strips.
+STRIP_COLUMNS = {'idle': 0, 'sit': 4, 'walk': 8, 'carry': 32, 'carry-idle': 56, 'eat': 60}
+
+
+def layer_palette(category, variant):
+    """Colour swaps from the reference ramps to this variant's ramp."""
+    pal = REFERENCE['palette']
+    if category == 'body':
+        return dict(zip((pal[c] for c in REF_SKIN), SKINS[(variant - 1) % len(SKINS)]))
+    if category == 'hairstyle':
+        return dict(zip((pal[c] for c in REF_HAIR), HAIRS[(variant - 1) % len(HAIRS)]))
+    if category in ('outfit', 'accessory'):
+        return dict(zip((pal[c] for c in REF_SHIRT), CLOTH[(variant - 1) % len(CLOTH)]))
+    return {}
+
+
 def characters():
     catalog = js_catalog()
     names = catalog['CHARACTERS'] + ['Waiter']
     roles = {'Waiter': 'waiter', 'Host': 'host', 'Bartender': 'bar',
              'GrillCook': 'chef', 'FryCook': 'chef', 'SauteCook': 'chef',
              'SaladCook': 'chef', 'PastryCook': 'chef', 'RunnerA': 'runner', 'RunnerB': 'runner'}
-    atlas = blank(32 * 16, len(names) * 32)
+    atlas = blank(68 * 16, len(names) * 32)
     frames = {}
     for i, name in enumerate(names):
         key = ''.join(c for c in name.lower() if c.isalnum())
         kid = name.lower().startswith('kid')
         uniform = roles.get(name)
         skin = 1 + (i * 5 + i // 3) % len(SKINS)
-        hairstyle = {'Kid_Abby': 9, 'kid_Karen': 8, 'kid_Oscar': 5, 'Old_woman_Jenny': 3,
-                     'Edward': 7, 'Conference_woman': 2}.get(name, 1 + (i * 5) % 9)
-        color = 6 if name in ('Old_woman_Jenny', 'Edward') else 1 + (i * 4) % len(HAIRS)
+        hairstyle = {'Kid_Mia': 9, 'Kid_Zoe': 8, 'Kid_Leo': 5, 'Nana_Ruth': 3,
+                     'Walter': 7, 'Ms_Laurent': 2}.get(name, 1 + (i * 5) % 9)
+        color = 6 if name in ('Nana_Ruth', 'Walter') else 1 + (i * 4) % len(HAIRS)
         options = [
             ('body', skin, 1), ('eyes', i % 7 + 1, 1),
             ('outfit', i + 1, i % 4 + 1), ('hairstyle', hairstyle, color),
         ]
         if uniform in ('chef', 'runner'):
             options.append(('accessory', 18 if uniform == 'chef' else 4, 1))
-        elif name == 'kid_Oscar':
+        elif name == 'Kid_Leo':
             options.append(('accessory', 4, 2))
-        elif name in ('Old_woman_Jenny', 'Conference_man', 'Rob'):
+        elif name in ('Nana_Ruth', 'Mr_Okafor', 'Felix'):
             options.append(('accessory', 15, 1))
         frame_specs = [(d, False, None) for d in DIRS] + [(d, True, None) for d in DIRS]
         frame_specs += [(d, False, n) for d in DIRS for n in range(6)]
@@ -837,11 +864,24 @@ def characters():
             pos = (col * 16, i * 32)
             for category, style, v in options:
                 atlas.alpha_composite(character_layer(category, d, sit, kid, style, v, step, uniform), pos)
+        # Delivered strips (art-src/characters/<name>/) replace the drawn ones;
+        # carry, carry-idle and eat only exist once delivered.
+        for strip, offset in STRIP_COLUMNS.items():
+            im = OVERRIDES['strips'].get((key, strip))
+            if im is not None:
+                atlas.paste(blank(im.width, 32), (offset * 16, i * 32))
+                atlas.alpha_composite(im, (offset * 16, i * 32))
         for suffix, offset, count in [('idle', 0, 4), ('sit', 4, 4), ('run', 8, 24)]:
             frames[f'{key}_{suffix}'] = {
                 'frame': {'x': offset * 48, 'y': i * 96, 'w': count * 48, 'h': 96},
                 'rotated': False, 'trimmed': False,
             }
+        for strip, suffix, count in [('carry', 'carry', 24), ('carry-idle', 'carryidle', 4), ('eat', 'eat', 8)]:
+            if (key, strip) in OVERRIDES['strips']:
+                frames[f'{key}_{suffix}'] = {
+                    'frame': {'x': STRIP_COLUMNS[strip] * 48, 'y': i * 96, 'w': count * 48, 'h': 96},
+                    'rotated': False, 'trimmed': False,
+                }
     save(atlas, 'characters/cast.png')
     write_json(ART / 'characters/cast.json', {'frames': frames})
 
@@ -853,6 +893,16 @@ def characters():
                 page = pages.setdefault(path, blank(8 * 16, 24 * 32))
                 style = int(entry['style'] if 'style' in entry else entry['id'])
                 variant = entry.get('color', 1)
+                # Delivered layers: one drawing per style (accessories by their
+                # catalog number), recoloured for this variant.
+                look = (1 if category == 'body' else
+                        int(entry['id'].split('_')[0]) if category == 'accessory' else style)
+                drawn = OVERRIDES['layers'].get(('kid' if kid else 'adult', category, look))
+                if drawn is not None:
+                    tone = int(entry['id']) if category == 'body' else variant
+                    page.alpha_composite(sprite_list.recolor(drawn, layer_palette(category, tone)),
+                                         (0, entry['row'] * 32))
+                    continue
                 for col, (d, seated) in enumerate(POSES):
                     image = character_layer(category, d, seated, kid, style, variant)
                     page.alpha_composite(image, (col * 16, entry['row'] * 32))
@@ -909,6 +959,9 @@ def effects():
                             d.point((x, y - 1), fill=CREAM)
             atlas.alpha_composite(frame, ((i % cols) * width, (i // cols) * height))
         save(atlas, f'fx/{name}.png')
+        if name in OVERRIDES['fx']:
+            # Delivered effects are final size already.
+            Image.open(OVERRIDES['fx'][name]).save(ART / f'fx/{name}.png', optimize=True)
 
 
 def ui():
@@ -923,6 +976,9 @@ def ui():
     d.point([(14, 17), (15, 16), (15, 18), (16, 17), (49, 21), (50, 20), (50, 22), (51, 21)], fill=CREAM)
     save(im, 'ui/icon.png')
     save(im, 'ui/icon-512.png', scale=8)
+    for size, name in ((192, 'icon.png'), (512, 'icon-512.png')):
+        if size in OVERRIDES['icons']:
+            Image.open(OVERRIDES['icons'][size]).convert('RGBA').save(ART / 'ui' / name, optimize=True)
 
 
 def write_json(path, data):
@@ -931,10 +987,23 @@ def write_json(path, data):
                     encoding='utf-8', newline='\n')
 
 
+# Art delivered to art-src/ (see docs/SPRITES.md), loaded once.
+OVERRIDES = sprite_list.overrides()
+
+
+def apply_tile_overrides():
+    """Delivered tiles replace the drawn placeholders at the same frame IDs."""
+    for (key, frame), im in OVERRIDES['tiles'].items():
+        frames = SHEETS[key][3]
+        name = frames[frame][0] if frame in frames else OVERRIDES['new_names'].get((key, frame), key)
+        frames[frame] = (name, im)
+
+
 def write_sheets():
+    apply_tile_overrides()
     summary = []
     for key, (path, cols, theme, frames) in SHEETS.items():
-        rows = max(frames) // cols + 1
+        rows = max(frames) // cols + 1 if frames else 1
         atlas = blank(cols * 16, rows * 16)
         details = {}
         for frame, (name, im) in sorted(frames.items()):
@@ -954,7 +1023,8 @@ def write_sheets():
 
 
 def write_cache_manifest():
-    paths = [p for p in ART.rglob('*') if p.is_file() and p.name != 'cache.json']
+    # sprites.json is the art brief (tools/sprites.py), not something the game loads.
+    paths = [p for p in ART.rglob('*') if p.is_file() and p.name not in ('cache.json', 'sprites.json')]
     paths.extend((ROOT / 'game-assets/asset-index').glob('*.json'))
     write_json(ART / 'cache.json', ['./' + path.relative_to(ROOT).as_posix() for path in sorted(paths)])
 
