@@ -42,11 +42,11 @@ function weighted(r, table) {
  * bigger, nobody in the last stretch so the room can empty out. The first
  * party always arrives right away so the shift never opens on dead air.
  */
-function arrivalTimes(r, count, shiftLength) {
+function arrivalTimes(r, count, shiftLength, lunchShare = 0.4) {
   const last = Math.max(20, shiftLength - 40);
   const times = [2];
   for (let i = 1; i < count; i++) {
-    const peak = r() < 0.4 ? 0.3 : 0.68;
+    const peak = r() < lunchShare ? 0.3 : 0.68;
     const t = peak * last + (r() + r() + r() - 1.5) * last * 0.25;
     times.push(Math.max(6, Math.min(last, t)));
   }
@@ -75,7 +75,7 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
     ? [[1, 12], [2, 38], [3, 15], [4, 25], [6, 10]]
     : [[1, 15], [2, 45], [3, 15], [4, 25]];
 
-  const times = arrivalTimes(r, cfg.parties, cfg.shiftLength);
+  const times = arrivalTimes(r, cfg.parties, cfg.shiftLength, cfg.lunchShare ?? 0.4);
   // A food critic, some days: one solo diner somewhere in the middle.
   const criticAt = cfg.critic && times.length > 3 && r() < 0.6
     ? 1 + Math.floor(r() * (times.length - 2)) : -1;
@@ -100,7 +100,7 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
     // Who the party is: changes how they want to be served.
     let kind = critic ? 'critic' : null;
     if (!kind && !bar && cfg.personalities) {
-      if (size === 2 && r() < 0.3) kind = 'date';
+      if (size === 2 && r() < (cfg.dateChance ?? 0.3)) kind = 'date';
       else if (size >= 3 && r() < 0.45) kind = 'family';
     }
     const party = [];
@@ -145,7 +145,7 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
         def.regular = { returning: false };
       }
       const reqs = REQUESTS[food?.station];
-      if (cfg.requests && !bar && reqs && r() < 0.25) def.request = pick(r, reqs);
+      if (cfg.requests && !bar && reqs && r() < (cfg.requestChance ?? 0.25)) def.request = pick(r, reqs);
       party.push(def);
     }
     return { at, party };

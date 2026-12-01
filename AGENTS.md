@@ -337,6 +337,19 @@ family (kid cast, 80% patience) and `regular` (`{ returning }`). In Game:
 - Reviews: career only. `maybeReview()` writes one for every memorable guest
   (critic, date, remembered usual, wrong dish, spill) and ~30% of the rest
   (50% of walk-outs); `career.reviews` keeps the newest 30.
+- Restaurants (`data/restaurants.js`): each is `buildFloorPlan(theme)` (the
+  Bistro's skeleton in `defaults.js` with other floors, wall faces, tables
+  and name), a `menu` of ids from the default menu, `cfg` merged into
+  `dayConfig()` (`lunchShare` → `arrivalTimes()`, `barShare`, `dateChance`,
+  `requestChance`, `allergyBoost`, `partyMult`, `bigParties`) and `mods`
+  merged into `modsFor()` (`tipMult`, `eatMult`, `patienceMult`). Floors and
+  walls not drawn yet fall back (`planFor()` checks `isPainted`); a
+  restaurant with `needsMenu` stays "coming soon" until that many of its
+  exclusive dishes are drawn (`restaurantReady()`), and Game falls back to
+  the Bistro (rules too) if it can't open. `EXCLUSIVE_ITEMS` stay off the
+  Bistro's default menu. Career: `restaurant`, `unlocked`, `unlockRestaurant()`,
+  `moveTo()`; the Shop lists them. The Floor Plan and Menu editors only
+  shape the Bistro and Free Shift.
 - Upgrades `dessertcase`, `training`, `music` → `mods.upsellBonus`,
   `mistakeMult`, `eatMult` (also in `FREE_MODS`/`DAILY_MODS`).
 

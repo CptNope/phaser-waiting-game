@@ -6,7 +6,8 @@ const CHAR_ORIGIN_Y = 0.75;
 import { loadAssetIndex, ensureSheetTexture } from '../data/assetIndex.js';
 import { Storage } from '../core/Storage.js';
 import { DEFAULT_FLOOR_PLAN, DEFAULT_GUESTS, DEFAULT_NPCS } from '../data/defaults.js';
-import { loadMenuItems } from '../data/menu.js';
+import { loadMenuItems, loadDefaultMenuItems } from '../data/menu.js';
+import { restaurantById, planFor, EXCLUSIVE_ITEMS, restaurantReady } from '../data/restaurants.js';
 import { art } from '../data/art.js';
 import { MobileControls, isTouchDevice } from '../core/MobileControls.js';
 import { bakeAppearanceTextures } from '../core/AppearanceCompositor.js';
@@ -135,12 +136,30 @@ export class GameScene extends Phaser.Scene {
     this.guestDefs = Storage.loadGuests() || DEFAULT_GUESTS;
     this.npcDefs = Storage.loadNPCs() || DEFAULT_NPCS;
     this.menuItems = await loadMenuItems();
+    // Career at another restaurant: its own room and menu (the Floor Plan and
+    // Menu editors shape the Bistro and Free Shift).
+    this.restaurant = restaurantById(this.mode === 'career' ? loadCareer()?.restaurant : 'bistro');
+    if (this.restaurant.theme) {
+      const own = (await loadDefaultMenuItems()).filter(m => this.restaurant.menu.includes(m.id));
+      if (own.some(m => m.category === 'food') && restaurantReady(this.restaurant, own)) {
+        this.plan = planFor(this.restaurant);
+        this.menuItems = own;
+      } else {
+        this.restaurant = restaurantById('bistro');
+      }
+    }
+    if (!this.restaurant.theme && !Storage.loadMenu()) {
+      // Dishes that belong to another restaurant stay off the Bistro's default menu.
+      this.menuItems = this.menuItems.filter(m => !EXCLUSIVE_ITEMS.has(m.id));
+    }
     this.menuById = new Map(this.menuItems.map(m => [m.id, m]));
     if (this.mode === 'career') {
       this.career = loadCareer() || newCareer();
       saveCareer(this.career);
-      this.mods = modsFor(this.career);
-      this.dayCfg = dayConfig(this.career);
+      // If the career's restaurant couldn't open (its art isn't drawn yet), play the Bistro's rules too.
+      const here = { ...this.career, restaurant: this.restaurant.id };
+      this.mods = modsFor(here);
+      this.dayCfg = dayConfig(here);
     } else if (this.mode === 'daily') {
       // Same guests and surprises for everyone today; nothing is saved but the best score.
       this.career = null;
@@ -272,7 +291,7 @@ export class GameScene extends Phaser.Scene {
       this.hint(`Daily Challenge ${this.dailyKey}: ${this.dayCfg.parties} parties, the same for everyone today. Doors close in ${this.formatTime(this.shiftTime)}.`);
     } else if (this.mode === 'career') {
       const criticDue = this.schedule?.some(p => p.party.some(d => d.kind === 'critic'));
-      this.hint(`Day ${this.career.day} — ${this.dayCfg.parties} parties expected. Doors close in ${this.formatTime(this.shiftTime)}.` +
+      this.hint(`${this.restaurant.name}, day ${this.career.day} — ${this.dayCfg.parties} parties expected. Doors close in ${this.formatTime(this.shiftTime)}.` +
         (criticDue ? ' Word is a food critic is coming in: watch for someone taking notes.' : ''));
     }
     // `once`, not `on`: scene event listeners outlive a restart, so `on`
@@ -2820,6 +2839,7 @@ export class GameScene extends Phaser.Scene {
     let tipMult = 1;
     if (g.kind === 'date') tipMult = g.interruptions ? Math.max(0.3, 1 - 0.35 * g.interruptions) : 1.25;
     if (g.knewUsual) tipMult *= 1.6;
+    tipMult *= this.mods.tipMult ?? 1;
     if (!g.table?.isBar) tipMult *= 1 + COMBO_STEP * Math.min(this.combo, COMBO_MAX);
     if (g.wrongDish) tipMult = 0;
     const requestBonus = g.request && !g.wrongDish ? 2 : 0;
@@ -3363,7 +3383,7 @@ export class GameScene extends Phaser.Scene {
       ? this.satisfaction.reduce((a, b) => a + b, 0) / this.satisfaction.length : null;
     c.reviews = [...this.reviews.map(r => ({ ...r, day })), ...(c.reviews || [])].slice(0, 30);
     const stars = finishDay(c, { served: this.served, angry: this.angry, earned: this.score, satisfaction, review: this.criticReview });
-    const unlocked = this.shiftAchievements({ stars, day });
+    const unlocked = this.shiftAchievements({ stars, day, restaurants: c.unlocked?.length || 1 });
     Sfx.play('fanfare');
     const lines = [
       `${starString(stars)}  today`,
