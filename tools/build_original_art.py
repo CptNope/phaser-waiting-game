@@ -999,6 +999,33 @@ def apply_tile_overrides():
         frames[frame] = (name, im)
 
 
+def extrude_edges(atlas, frames, cols):
+    """Copy each opaque tile's edge pixels into the empty frames around it.
+
+    At a fractional camera zoom the GPU can sample a pixel past a frame's
+    edge; next to an empty frame that pixel is transparent and shows up as a
+    thin dark line between rows of floor. The empty frames are never drawn
+    (the editors only list painted ones), so filling their borders is free.
+    """
+    px = atlas.load()
+    rows = atlas.height // 16
+    for frame in frames:
+        fx, fy = frame % cols, frame // cols
+        for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+            nx, ny = fx + dx, fy + dy
+            if not (0 <= nx < cols and 0 <= ny < rows) or (ny * cols + nx) in frames:
+                continue
+            for i in range(16):
+                for d in range(2):   # two art pixels deep
+                    if dy:
+                        sx, sy = fx * 16 + i, fy * 16 + (0 if dy < 0 else 15)
+                        tx, ty = sx, (fy * 16 - 1 - d) if dy < 0 else (fy * 16 + 16 + d)
+                    else:
+                        sx, sy = fx * 16 + (0 if dx < 0 else 15), fy * 16 + i
+                        tx, ty = (fx * 16 - 1 - d) if dx < 0 else (fx * 16 + 16 + d), sy
+                    px[tx, ty] = px[sx, sy]
+
+
 def write_sheets():
     apply_tile_overrides()
     summary = []
@@ -1012,6 +1039,8 @@ def write_sheets():
             # Give the editor semantic names while preserving existing frame IDs.
             fill = sum(1 for a in im.getchannel('A').getdata() if a) / 256
             details[frame] = {'name': name, 'fill': round(fill, 3)}
+        if key in ('room_floors', 'room_walls'):
+            extrude_edges(atlas, frames, cols)
         save(atlas, path)
         detail = f'game-assets/asset-index/{key}.json'
         kind = 'tileset' if key.startswith('room_') else 'objects'
