@@ -1,5 +1,5 @@
 import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
-import { CHARACTERS, ALLERGENS, STATION_KEYS, charKeys, IDLE_FRAME_DOWN, IDLE_FRAMES } from '../data/catalog.js';
+import { CHARACTERS, ALLERGENS, STATION_KEYS, charKeys, canonicalCharacter, IDLE_FRAME_DOWN, IDLE_FRAMES } from '../data/catalog.js';
 import { Storage } from '../core/Storage.js';
 import { DEFAULT_GUESTS, DEFAULT_NPCS } from '../data/defaults.js';
 import { loadMenuItems } from '../data/menu.js';
@@ -252,7 +252,7 @@ export class GuestEditorScene extends Phaser.Scene {
     const g = this.entities.find(x => x.id === this.editingId);
     if (!g) return;
     if (tab === 'preset' && g.appearance?.mode !== 'preset') {
-      g.appearance = { mode: 'preset', charName: g.appearance?.charName || g.charName || 'Adam' };
+      g.appearance = { mode: 'preset', charName: g.appearance?.charName || g.charName || 'Theo' };
     } else if (tab === 'custom' && g.appearance?.mode !== 'custom') {
       g.appearance = { mode: 'custom', custom: defaultCustomAppearance(false) };
     }
@@ -754,7 +754,7 @@ export class GuestEditorScene extends Phaser.Scene {
   menuName(id) { return this.menuItems.find(m => m.id === id)?.name || id; }
 
   ensureAppearanceDefaults(g) {
-    if (!g.appearance) g.appearance = { mode: 'preset', charName: g.charName || 'Adam' };
+    if (!g.appearance) g.appearance = { mode: 'preset', charName: g.charName || 'Theo' };
   }
 
   /** Throws if a custom entity's layer textures aren't loaded yet — callers decide the fallback. */
@@ -762,7 +762,7 @@ export class GuestEditorScene extends Phaser.Scene {
     if (g.appearance?.mode === 'custom' && g.appearance.custom) {
       return bakeAppearanceTextures(this, g.appearance.custom);
     }
-    return charKeys(g.appearance?.charName || g.charName || 'Adam');
+    return charKeys(g.appearance?.charName || g.charName || 'Theo');
   }
 
   loadEditing() {
@@ -775,7 +775,7 @@ export class GuestEditorScene extends Phaser.Scene {
       this.updateCustomRowLabels();
       this.updateCustomPreview();
     } else {
-      const keys = charKeys(g.appearance.charName || g.charName || 'Adam');
+      const keys = charKeys(g.appearance.charName || g.charName || 'Theo');
       this.setPreviewTexture(keys.idle);
     }
 
@@ -793,7 +793,7 @@ export class GuestEditorScene extends Phaser.Scene {
     }
 
     // Highlight selected character.
-    const activeCharName = g.appearance.charName || g.charName;
+    const activeCharName = canonicalCharacter(g.appearance.charName || g.charName);
     for (const b of this.charButtons) {
       b.bg.setFillStyle(b.name === activeCharName ? 0x4a4a5e : 0x2b2b39);
     }

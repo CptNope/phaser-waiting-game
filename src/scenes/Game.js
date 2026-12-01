@@ -7,6 +7,7 @@ import { loadAssetIndex, ensureSheetTexture } from '../data/assetIndex.js';
 import { Storage } from '../core/Storage.js';
 import { DEFAULT_FLOOR_PLAN, DEFAULT_GUESTS, DEFAULT_NPCS } from '../data/defaults.js';
 import { loadMenuItems } from '../data/menu.js';
+import { art } from '../data/art.js';
 import { MobileControls, isTouchDevice } from '../core/MobileControls.js';
 import { bakeAppearanceTextures } from '../core/AppearanceCompositor.js';
 import { isCustomTexKey, customIdFromTexKey, registerCustomSprite } from '../core/ComponentSprites.js';
@@ -30,7 +31,7 @@ function resolveCharacterKeys(scene, def) {
       console.warn('Custom appearance not loaded, using fallback:', e.message);
     }
   }
-  return charKeys(def.appearance?.charName || def.charName || 'Adam');
+  return charKeys(def.appearance?.charName || def.charName || 'Theo');
 }
 
 const DIRS = {
@@ -75,6 +76,9 @@ const BEST_KEY = 'waiting-game.best-score';
 // Seated above a table (facing the viewer) or below it (back to the viewer),
 // a guest sits this many px lower than a standing one, and is drawn only
 // down to TABLE_EDGE px into the table tile — the tabletop hides the rest.
+// Carried trays: how many items show on one, and the grey dirty-dish icon.
+const CARRY_SLOTS = 6;
+const DIRTY_ICON = { sheet: 'kitchen', frame: 354, tint: 0x9a9a9a };
 const SIT_DROP_TOP = 14;
 const SIT_DROP_BOTTOM = 4;
 
@@ -413,6 +417,7 @@ export class GameScene extends Phaser.Scene {
     this.waiter.facing = 'down';
     this.moving = false;
     this.worldOnly(this.waiter);
+    this.waiterCarry = this.makeCarry();
   }
 
   /** The tile an actor's anchor is in. */
@@ -514,6 +519,7 @@ export class GameScene extends Phaser.Scene {
     this.drinkPickupLabel = pickupLabel;
 
     this.bartender = { sprite, badge, idleKey: keys.idle, runKey: keys.run, post, state: 'idle' };
+    this.addCarrying(this.bartender, keys);
   }
 
   /** Stand-in text label at the food pickup point until a sprite is chosen. */
@@ -579,7 +585,9 @@ export class GameScene extends Phaser.Scene {
       }).setOrigin(0.5).setDepth(52);
       this.worldOnly(badge);
 
-      return { sprite, badge, idleKey: keys.idle, runKey: keys.run, post, state: 'idle' };
+      const runner = { sprite, badge, idleKey: keys.idle, runKey: keys.run, post, state: 'idle' };
+      this.addCarrying(runner, keys);
+      return runner;
     });
   }
 
@@ -792,6 +800,7 @@ export class GameScene extends Phaser.Scene {
   faceActor(a, dx, dy) {
     if (!a.idleKey) return;
     const dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+    a.facingDir = dir;
     if (a.walk && a.runKey) { a.walk.direction = dir; return; }
     const frame = IDLE_FRAMES[dir];
     if (a.sprite.texture.key !== a.idleKey || a.sprite.frame.name !== frame) a.sprite.setTexture(a.idleKey, frame);
@@ -806,6 +815,93 @@ export class GameScene extends Phaser.Scene {
     a.patienceFill?.setPosition(x - 18, y - 80);
     a.orderBubble?.setPosition(x, y - 88);
     a.attn?.setPosition(x, y - 92);
+    if (a.carryC) this.positionCarry(a.carryC, a.sprite, a.walk?.direction || a.facingDir || 'down');
+  }
+
+  // ------------------------------------------------------------ carrying
+
+  /**
+   * A tray that follows a server, holding small copies of what they carry.
+   * Uses the drawn tray (`service/tray`) once it exists; until then, a plain
+   * steel tray drawn here. Dirty dishes go in the bus tub when it's drawn.
+   */
+  makeCarry() {
+    const c = this.add.container(0, 0).setVisible(false);
+    const tray = art('service/tray');
+    if (tray) {
+      c.tray = this.add.image(0, 2, tray.sheet, tray.frame).setScale(0.75);
+    } else {
+      const g = this.add.graphics();
+      g.fillStyle(0x2b2135, 1).fillEllipse(0, 3, 38, 15);
+      g.fillStyle(0x8d9aa8, 1).fillEllipse(0, 2, 35, 12);
+      g.fillStyle(0xc3cdd3, 1).fillEllipse(0, 1, 31, 9);
+      g.fillStyle(0xeef3f4, 1).fillEllipse(-6, -1, 11, 3);
+      c.tray = g;
+    }
+    const tub = art('service/bus-tub');
+    c.tub = tub ? this.add.image(0, -4, tub.sheet, tub.frame).setScale(0.75).setVisible(false) : null;
+    c.icons = Array.from({ length: CARRY_SLOTS }, () => this.add.image(0, 0, 'kitchen', 0).setVisible(false));
+    c.add([c.tray, ...(c.tub ? [c.tub] : []), ...c.icons]);
+    this.worldOnly(c);
+    c._sig = '';
+    return c;
+  }
+
+  /** Give a walking NPC a tray, and remember its carry poses if they're drawn. */
+  addCarrying(actor, keys) {
+    actor.carryC = this.makeCarry();
+    actor.baseIdleKey = actor.idleKey;
+    actor.baseRunKey = actor.runKey;
+    actor.carryKeys = this.textures.exists(keys.carry) && this.textures.exists(keys.carryIdle)
+      ? { run: keys.carry, idle: keys.carryIdle } : null;
+  }
+
+  /** What a menu item or tray entry looks like: { sheet, frame, tint } or 'dirty'. */
+  carryIcon(entry) {
+    if (entry === 'dirty' || entry?.type === 'dirty_dish') return 'dirty';
+    const id = typeof entry === 'string' ? entry : entry?.item;
+    return this.menuById.get(id) || null;
+  }
+
+  /**
+   * Put things on a tray (menu item ids, tray entries or 'dirty'); an empty
+   * list hides it. An NPC with drawn carry poses switches to them.
+   */
+  setCarry(c, entries, actor = null) {
+    if (!c) return;
+    const items = entries.map(e => this.carryIcon(e)).filter(Boolean);
+    const sig = items.map(i => i === 'dirty' ? 'd' : `${i.sheet}:${i.frame}`).join(',');
+    if (actor?.carryKeys) {
+      actor.runKey = items.length ? actor.carryKeys.run : actor.baseRunKey;
+      actor.idleKey = items.length ? actor.carryKeys.idle : actor.baseIdleKey;
+    }
+    if (sig === c._sig) return;
+    c._sig = sig;
+    const tubOnly = items.length > 0 && items.every(i => i === 'dirty') && c.tub;
+    c.tray.setVisible(!tubOnly);
+    c.tub?.setVisible(!!tubOnly);
+    const shown = tubOnly ? [] : items.slice(0, CARRY_SLOTS).map(i => (i === 'dirty' ? DIRTY_ICON : i));
+    const n = shown.length;
+    const back = n > 3 ? Math.ceil(n / 2) : 0;   // back row first, so the front row overlaps it
+    c.icons.forEach((img, k) => {
+      const it = shown[k];
+      if (!it || !this.textures.exists(it.sheet)) { img.setVisible(false); return; }
+      const inBack = k < back;
+      const rowN = inBack ? back : n - back;
+      const col = inBack ? k : k - back;
+      img.setTexture(it.sheet, it.frame).setScale(0.46)
+        .setPosition((col - (rowN - 1) / 2) * 11, inBack ? -10 : -5).setVisible(true);
+      if (it.tint != null) img.setTint(it.tint); else img.clearTint();
+    });
+    c.setVisible(items.length > 0);
+  }
+
+  /** Hold the tray up beside the shoulder, behind the body when walking away. */
+  positionCarry(c, sprite, facing) {
+    if (!c?.visible) return;
+    const side = facing === 'left' ? -1 : 1;
+    c.setPosition(sprite.x + side * 18, sprite.y - 12);
+    c.setDepth(sprite.depth + (facing === 'up' ? -0.0004 : 0.0004));
   }
 
   setupInput() {
@@ -1046,6 +1142,7 @@ export class GameScene extends Phaser.Scene {
 
   /** Row 2 of the HUD: "Tray 2/4" and an icon per item, rebuilt only on change. */
   updateTray() {
+    this.setCarry(this.waiterCarry, this.carrying);
     const sig = this.carrying.map(c => c.item).join(',') + '|' + this.carryCap + '|' + this.scale.width;
     if (sig === this._traySig) return;
     this._traySig = sig;
@@ -1083,6 +1180,7 @@ export class GameScene extends Phaser.Scene {
     this.updateActors(dt);
     if (!this.shiftActive) return;
     this.handleMovement(dt);
+    this.positionCarry(this.waiterCarry, this.waiter, this.waiter.facing);
     this.updateGuests(dt);
     this.handleSpawning(dt);
     this.updateHost();
@@ -1121,7 +1219,7 @@ export class GameScene extends Phaser.Scene {
     if (len < 0.08) {
       if (w.anims.isPlaying) {
         w.anims.stop();
-        w.setTexture('waiter_idle', IDLE_FRAMES[w.facing] ?? IDLE_FRAME_DOWN);
+        w.setTexture(this.waiterIdleKey(), IDLE_FRAMES[w.facing] ?? IDLE_FRAME_DOWN);
       }
       this.moving = false;
       return;
@@ -1139,18 +1237,25 @@ export class GameScene extends Phaser.Scene {
     const moved = this.moveWaiterBy(vx * step, vy * step);
     this.moving = moved;
     if (moved) {
-      w.anims.play(`waiter_${w.facing}`, true);
+      // Walking with something on the tray uses the carry cycle when it's drawn.
+      const carryAnim = this.carrying.length && this.anims.exists(`waiter_carry_${w.facing}`);
+      w.anims.play(carryAnim ? `waiter_carry_${w.facing}` : `waiter_${w.facing}`, true);
       w.anims.timeScale = Phaser.Math.Clamp(Math.min(1, len) * 1.25, 0.6, 1.25);
     } else if (w.anims.isPlaying) {
       // Pushing into a wall: turn to face it, but don't run on the spot.
       w.anims.stop();
-      w.setTexture('waiter_idle', IDLE_FRAMES[w.facing] ?? IDLE_FRAME_DOWN);
+      w.setTexture(this.waiterIdleKey(), IDLE_FRAMES[w.facing] ?? IDLE_FRAME_DOWN);
     } else {
-      w.setTexture('waiter_idle', IDLE_FRAMES[w.facing] ?? IDLE_FRAME_DOWN);
+      w.setTexture(this.waiterIdleKey(), IDLE_FRAMES[w.facing] ?? IDLE_FRAME_DOWN);
     }
     w.setDepth(charDepth(w.y));
     const t = this.tileOf(w);
     w.tileX = t.x; w.tileY = t.y;
+  }
+
+  /** Standing pose: tray raised when carrying and that pose is drawn. */
+  waiterIdleKey() {
+    return this.carrying.length && this.textures.exists('waiter_carryidle') ? 'waiter_carryidle' : 'waiter_idle';
   }
 
   /** True if the waiter's feet box at (x, y) overlaps a solid or off-map tile. */
@@ -1247,6 +1352,7 @@ export class GameScene extends Phaser.Scene {
         sprite: this.add.image(door.x * TILE + TILE / 2, door.y * TILE + TILE / 2, keys.idle, IDLE_FRAME_DOWN).setOrigin(0.5, CHAR_ORIGIN_Y).setDepth(charDepth(door.y * TILE + TILE / 2)),
         idleKey: keys.idle,
         sitKey: keys.sit,
+        eatKey: keys.eat,
         runKey: keys.run || null,
         patience: def.patience * this.mods.patienceMult,
         maxPatience: def.patience * this.mods.patienceMult,
@@ -1416,8 +1522,10 @@ export class GameScene extends Phaser.Scene {
         return;
       }
       runner.state = 'delivering';
+      this.setCarry(runner.carryC, [order.item], runner);
       this.walkStaffToGuest(runner, g, () => {
         if (g.state === 'ordered_food' && this.guests.includes(g)) this.serveFood(g);
+        this.setCarry(runner.carryC, [], runner);
         this.returnRunner(runner);
       });
     });
@@ -1436,7 +1544,9 @@ export class GameScene extends Phaser.Scene {
       const dish = this.plan.dish;
       if (!dish) { this.returnRunner(runner); return; }
       runner.state = 'returning-dish';
+      this.setCarry(runner.carryC, ['dirty'], runner);
       this.walkActorTo(runner, dish.x, dish.y, () => {
+        this.setCarry(runner.carryC, [], runner);
         this.addMoney(2);
         this.popText(runner.sprite.x, runner.sprite.y - 60, '+$2', '#c9f2a0');
         this.returnRunner(runner);
@@ -1445,6 +1555,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   returnRunner(runner) {
+    this.setCarry(runner.carryC, [], runner);
     runner.state = 'returning';
     this.walkActorTo(runner, runner.post.x, runner.post.y, () => { runner.state = 'idle'; });
   }
@@ -1718,6 +1829,7 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     b.state = 'delivering';
+    this.setCarry(b.carryC, [g.drink], b);
     this.walkStaffToGuest(b, g, () => {
       if (this.guests.includes(g) && g.state === 'ordered_drink') this.serveBarDrink(g);
       this.returnBartender();
@@ -1727,6 +1839,7 @@ export class GameScene extends Phaser.Scene {
   returnBartender() {
     const b = this.bartender;
     if (!b) return;
+    this.setCarry(b.carryC, [], b);
     b.state = 'returning';
     this.walkActorTo(b, b.post.x, b.post.y, () => { b.state = 'idle'; });
   }
@@ -1921,6 +2034,7 @@ export class GameScene extends Phaser.Scene {
 
   updateGuests(dt) {
     for (const g of this.guests) {
+      this.animateEating(g);
       if (PATIENCE_STATES.has(g.state)) {
         g.patience -= dt;
         if (g.patience <= 0) {
@@ -1936,6 +2050,23 @@ export class GameScene extends Phaser.Scene {
           }
         }
       }
+    }
+  }
+
+  /**
+   * Seated guests with a drawn eating strip (2 frames per direction) lift
+   * their fork while they eat, then settle back into the seated pose.
+   */
+  animateEating(g) {
+    const eating = g.state === 'eating' && g.seat && g.eatKey && this.textures.exists(g.eatKey);
+    if (eating) {
+      const dir = { right: 0, up: 1, left: 2, down: 3 }[this.seatFacing(g.seat, g.table)] ?? 3;
+      const frame = dir * 2 + (Math.floor(this.time.now / 450) % 2);
+      if (g.sprite.texture.key !== g.eatKey || g.sprite.frame.name !== frame) g.sprite.setTexture(g.eatKey, frame);
+      g._eating = true;
+    } else if (g._eating) {
+      g._eating = false;
+      if (g.seat && g.state === 'wants_check') this.poseSeated(g);
     }
   }
 
@@ -2287,6 +2418,7 @@ export class GameScene extends Phaser.Scene {
           g.thanked = true;
           this.showOrderBubble(g, g.food);
           this.popText(g.sprite.x, g.sprite.y - 70, 'Thank you!', '#9aff9a');
+          this.popEmote(g.sprite, 'thanks');
           Sfx.play('thanks');
         } else {
           g.allergyRisk = true;
@@ -2337,6 +2469,12 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** Their drink or dish on the table in front of them. */
+  /** The spot on the table in front of a seated guest (plates, menu cards). */
+  tableSpot(g) {
+    const off = { left: [0.62, 0], right: [-0.62, 0], top: [0, 0.85], bottom: [0.22, -1.05] }[g.seat.side] || [0, 0];
+    return { x: (g.seat.x + off[0]) * TILE + TILE / 2, y: (g.seat.y + off[1]) * TILE + TILE / 2 - 4 };
+  }
+
   showPlate(g, itemId) {
     g.plateIcon?.destroy();
     const item = this.menuById.get(itemId);
@@ -2344,9 +2482,7 @@ export class GameScene extends Phaser.Scene {
     // On the table in front of them: past the edge for side seats, well onto
     // the top for a guest above it (whose chest hides the near edge), and
     // beside the head of a guest seen from behind.
-    const off = { left: [0.62, 0], right: [-0.62, 0], top: [0, 0.85], bottom: [0.22, -1.05] }[g.seat.side] || [0, 0];
-    const x = (g.seat.x + off[0]) * TILE + TILE / 2;
-    const y = (g.seat.y + off[1]) * TILE + TILE / 2 - 4;
+    const { x, y } = this.tableSpot(g);
     g.plateIcon = this.add.image(x, y, item.sheet, item.frame).setDisplaySize(26, 26).setDepth(9);
     if (item.tint != null) g.plateIcon.setTint(item.tint);
     this.worldOnly(g.plateIcon);
@@ -2369,6 +2505,15 @@ export class GameScene extends Phaser.Scene {
       this.events.emit('tut', 'check');
     }
     const table = g.table;
+    if (ratio >= 0.6) this.popEmote(g.sprite, 'happy');
+    const tipArt = !table?.isBar && g.seat && art('service/tip-coins');
+    if (tipArt) {
+      // The tip stays on the table for a moment after they get up.
+      const p = this.tableSpot(g);
+      const coins = this.add.image(p.x, p.y, tipArt.sheet, tipArt.frame).setDisplaySize(26, 26).setDepth(9);
+      this.worldOnly(coins);
+      this.tweens.add({ targets: coins, alpha: 0, delay: 2200, duration: 500, onComplete: () => coins.destroy() });
+    }
     this.finalizeGuestVisit(g);
     // A whole table paid and they were happy: confetti for turning it well.
     if (table && !table.isBar && !this.guests.some(o => o.table === table && o.state !== 'served')) {
@@ -2529,6 +2674,7 @@ export class GameScene extends Phaser.Scene {
     this.clearGuestUI(g);
     this.dropOrdersFor(g);
     this.popText(g.sprite.x, g.sprite.y - 70, `-$${penalty}  left angry`, '#ff8a8a');
+    this.popEmote(g.sprite, 'angry');
     this.playFx('poof', g.sprite.x, g.sprite.y + 10, 0.8);
     this.cameras.main.shake(120, 0.002);
     if (wasWaiting && g.group) {
@@ -2738,6 +2884,7 @@ export class GameScene extends Phaser.Scene {
     if (g.patienceBar) { g.patienceBar.destroy(); g.patienceFill.destroy(); g.patienceBar = null; g.patienceFill = null; }
     if (g.attn) { g.attn.destroy(); g.attn = null; }
     if (g.plateIcon) { g.plateIcon.destroy(); g.plateIcon = null; }
+    if (g.tableProp) { g.tableProp.destroy(); g.tableProp = null; }
   }
 
   /** Does this dine-in guest need the waiter to come take an order? */
@@ -2749,6 +2896,12 @@ export class GameScene extends Phaser.Scene {
   needsAttention(g) {
     if (this.needsOrder(g)) return 'order';
     if (!g.table?.isBar && g.state === 'wants_check') return 'check';
+    // Only shown once their bubbles are drawn: nearly out of patience, and
+    // waiting on food or drinks.
+    if (!g.table?.isBar && PATIENCE_STATES.has(g.state) && g.seat &&
+        g.patience / g.maxPatience < 0.25 && art('emotes/impatient')) return 'impatient';
+    if (!g.table?.isBar && (g.state === 'ordered_food' || g.state === 'ordered_drink') &&
+        art('emotes/waiting')) return 'waiting';
     return null;
   }
 
@@ -2762,17 +2915,55 @@ export class GameScene extends Phaser.Scene {
       const need = this.needsAttention(g);
       if (g.attn && g.attnKind !== need) { g.attn.destroy(); g.attn = null; }
       if (need && !g.attn) {
-        const check = need === 'check';
         const c = this.add.container(g.sprite.x, g.sprite.y - 92).setDepth(61);
-        const dot = this.add.circle(0, 0, 9, check ? 0x7ee08a : 0xffd24a).setStrokeStyle(2, 0x1b1b22);
-        const mark = this.add.text(0, 0, check ? '$' : '!', { fontFamily: 'system-ui', fontSize: '13px', fontStyle: 'bold', color: '#1b1b22' }).setOrigin(0.5);
-        c.add([dot, mark]);
-        this.worldOnly(c, dot, mark);
-        this.tweens.add({ targets: c, scale: 1.18, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        const emote = art(`emotes/${need}`);
+        if (emote) {
+          // The drawn speech bubble, once it exists.
+          const img = this.add.image(0, 4, emote.sheet, emote.frame);
+          c.add(img);
+          this.worldOnly(c, img);
+        } else {
+          const check = need === 'check';
+          const dot = this.add.circle(0, 0, 9, check ? 0x7ee08a : 0xffd24a).setStrokeStyle(2, 0x1b1b22);
+          const mark = this.add.text(0, 0, check ? '$' : '!', { fontFamily: 'system-ui', fontSize: '13px', fontStyle: 'bold', color: '#1b1b22' }).setOrigin(0.5);
+          c.add([dot, mark]);
+          this.worldOnly(c, dot, mark);
+        }
+        if (need === 'order' || need === 'check' || need === 'impatient') {
+          this.tweens.add({ targets: c, scale: 1.18, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        }
         g.attn = c;
         g.attnKind = need;
       }
+      this.updateTableProp(g);
     }
+  }
+
+  /**
+   * Things on the table in front of a dine-in guest, once they're drawn: a
+   * menu card while they decide, the check folder when they want to pay.
+   */
+  updateTableProp(g) {
+    const want = !g.seat || g.table?.isBar ? null
+      : g.state === 'seated' ? 'service/menu-card'
+      : g.state === 'wants_check' ? 'service/check-folder' : null;
+    const ref = want && art(want);
+    const key = ref ? want : null;
+    if (g.tableProp && g.tablePropKey !== key) { g.tableProp.destroy(); g.tableProp = null; }
+    if (!ref || g.tableProp) return;
+    const p = this.tableSpot(g);
+    g.tableProp = this.add.image(p.x, p.y, ref.sheet, ref.frame).setDisplaySize(26, 26).setDepth(9);
+    g.tablePropKey = key;
+    this.worldOnly(g.tableProp);
+  }
+
+  /** Pop a drawn emote over someone for a moment (no-op until it's drawn). */
+  popEmote(sprite, name) {
+    const ref = art(`emotes/${name}`);
+    if (!ref) return;
+    const img = this.add.image(sprite.x, sprite.y - 92, ref.sheet, ref.frame).setDepth(61);
+    this.worldOnly(img);
+    this.tweens.add({ targets: img, y: img.y - 18, alpha: 0, delay: 600, duration: 700, onComplete: () => img.destroy() });
   }
 
   /** Pool of edge-of-screen arrows pointing at off-screen jobs. */
@@ -2798,7 +2989,8 @@ export class GameScene extends Phaser.Scene {
     const tablesSeen = new Set();
     for (const guest of this.guests) {
       const need = this.needsAttention(guest);
-      if (!need || tablesSeen.has(guest.table)) continue;
+      // Only jobs for the waiter get an arrow (not "waiting" or "impatient").
+      if ((need !== 'order' && need !== 'check') || tablesSeen.has(guest.table)) continue;
       tablesSeen.add(guest.table);
       const c = this.tableCenter(guest.table);
       jobs.push({ x: c.x * TILE + TILE / 2, y: c.y * TILE + TILE / 2,

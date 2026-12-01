@@ -1,7 +1,8 @@
 # Art spec: how to make the sprites look good
 
 This is the art direction for every sprite in the game: tiles, props,
-characters, food and drink icons. It works whether the art is drawn by hand
+characters, food and drink icons. The list of sprites itself (every file,
+its size and what to draw) is [SPRITES.md](SPRITES.md). This guide works whether the art is drawn by hand
 in Aseprite, generated with an image model and cleaned up, or rendered by
 `tools/build_original_art.py`.
 

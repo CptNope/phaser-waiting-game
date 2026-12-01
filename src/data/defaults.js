@@ -294,22 +294,22 @@ function buildDefaultGuests() {
   // seat themselves at the bar, order only a drink, and leave — foodOrder
   // is unused for them.
   return [
-    { id: 'g1',  name: 'Adam',   charName: 'Adam',            patience: 75, drinkOrder: 'beer',   foodOrder: null,     prefersBar: true,  groupSize: 2 },
-    { id: 'g2',  name: 'Lucy',   charName: 'Lucy',            patience: 60, drinkOrder: 'wine',   foodOrder: null,     prefersBar: true,  groupSize: 2 },
-    { id: 'g3',  name: 'Molly',  charName: 'Molly',           patience: 90, drinkOrder: 'coffee', foodOrder: null,     prefersBar: true,  groupSize: 1 },
-    { id: 'g4',  name: 'Rob',    charName: 'Rob',             patience: 65, drinkOrder: 'beer',   foodOrder: 'cake',   groupSize: 4 },
-    { id: 'g5',  name: 'Amelia', charName: 'Amelia',          patience: 80, drinkOrder: 'wine',   foodOrder: 'burger', groupSize: 4 },
-    { id: 'g6',  name: 'Dan',    charName: 'Dan',             patience: 70, drinkOrder: 'coffee', foodOrder: 'stirfry', groupSize: 4 },
-    { id: 'g7',  name: 'Bob',    charName: 'Bob',             patience: 85, drinkOrder: 'beer',   foodOrder: 'burger', groupSize: 4 },
-    { id: 'g8',  name: 'Ash',    charName: 'Ash',             patience: 75, drinkOrder: 'wine',   foodOrder: 'cake',   groupSize: 6 },
-    { id: 'g9',  name: 'Bruce',  charName: 'Bruce',           patience: 80, drinkOrder: 'coffee', foodOrder: 'burger', groupSize: 6 },
-    { id: 'g10', name: 'Edward', charName: 'Edward',          patience: 70, drinkOrder: 'beer',   foodOrder: 'fries',  groupSize: 6 },
-    { id: 'g11', name: 'Jenny',  charName: 'Old_woman_Jenny', patience: 95, drinkOrder: 'wine',   foodOrder: 'cake',   groupSize: 6 },
-    { id: 'g12', name: 'Pier',   charName: 'Pier',            patience: 65, drinkOrder: 'coffee', foodOrder: 'salad',  groupSize: 6 },
-    { id: 'g13', name: 'Roki',   charName: 'Roki',            patience: 75, drinkOrder: 'beer',   foodOrder: 'stirfry', groupSize: 6 },
-    { id: 'g14', name: 'Samuel', charName: 'Samuel',          patience: 80, drinkOrder: 'wine',   foodOrder: 'cake',   groupSize: 3 },
-    { id: 'g15', name: 'Abby',   charName: 'Kid_Abby',        patience: 55, drinkOrder: 'coffee', foodOrder: 'cake',   groupSize: 3 },
-    { id: 'g16', name: 'Oscar',  charName: 'kid_Oscar',       patience: 55, drinkOrder: 'beer',   foodOrder: 'fries',  groupSize: 3 },
+    { id: 'g1',  name: 'Theo',   charName: 'Theo',      patience: 75, drinkOrder: 'beer',      foodOrder: null,      prefersBar: true, groupSize: 2 },
+    { id: 'g2',  name: 'Hana',   charName: 'Hana',      patience: 60, drinkOrder: 'wine',      foodOrder: null,      prefersBar: true, groupSize: 2 },
+    { id: 'g3',  name: 'Grace',  charName: 'Grace',     patience: 90, drinkOrder: 'coffee',    foodOrder: null,      prefersBar: true, groupSize: 1 },
+    { id: 'g4',  name: 'Felix',  charName: 'Felix',     patience: 65, drinkOrder: 'beer',      foodOrder: 'cake',    groupSize: 4 },
+    { id: 'g5',  name: 'Rosa',   charName: 'Rosa',      patience: 80, drinkOrder: 'wine',      foodOrder: 'burger',  groupSize: 4 },
+    { id: 'g6',  name: 'Diego',  charName: 'Diego',     patience: 70, drinkOrder: 'coffee',    foodOrder: 'stirfry', groupSize: 4 },
+    { id: 'g7',  name: 'Marcus', charName: 'Marcus',    patience: 85, drinkOrder: 'beer',      foodOrder: 'burger',  groupSize: 4 },
+    { id: 'g8',  name: 'Kenji',  charName: 'Kenji',     patience: 75, drinkOrder: 'wine',      foodOrder: 'cake',    groupSize: 6 },
+    { id: 'g9',  name: 'Dmitri', charName: 'Dmitri',    patience: 80, drinkOrder: 'coffee',    foodOrder: 'burger',  groupSize: 6 },
+    { id: 'g10', name: 'Walter', charName: 'Walter',    patience: 70, drinkOrder: 'beer',      foodOrder: 'fries',   groupSize: 6 },
+    { id: 'g11', name: 'Ruth',   charName: 'Nana_Ruth', patience: 95, drinkOrder: 'wine',      foodOrder: 'cake',    groupSize: 6 },
+    { id: 'g12', name: 'Omar',   charName: 'Omar',      patience: 65, drinkOrder: 'coffee',    foodOrder: 'salad',   groupSize: 6 },
+    { id: 'g13', name: 'Sam',    charName: 'Sam',       patience: 75, drinkOrder: 'beer',      foodOrder: 'stirfry', groupSize: 6 },
+    { id: 'g14', name: 'Andre',  charName: 'Andre',     patience: 80, drinkOrder: 'wine',      foodOrder: 'cake',    groupSize: 3 },
+    { id: 'g15', name: 'Mia',    charName: 'Kid_Mia',   patience: 55, drinkOrder: 'lemonade',  foodOrder: 'cake',    groupSize: 3 },
+    { id: 'g16', name: 'Leo',    charName: 'Kid_Leo',   patience: 55, drinkOrder: 'soda',      foodOrder: 'fries',   groupSize: 3 },
   ];
 }
 

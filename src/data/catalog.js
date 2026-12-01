@@ -23,7 +23,11 @@ export const SHEETS = [
   ['kitchen', 'kitchen/props.png'],
   ['room_floors', 'tiles/floors.png'],
   ['room_walls', 'tiles/walls.png'],
-  ['extras', 'bar/props.png']
+  ['extras', 'bar/props.png'],
+  // Sheets for new sprites (docs/SPRITES.md); empty until art is delivered.
+  ['service', 'service/props.png'],
+  ['menu', 'menu/icons.png'],
+  ['emotes', 'ui/emotes.png']
 ].map(([key, file]) => ({ key, path: ART + '/' + file, frameW: TILE, frameH: TILE }));
 
 // Built-in bar, appliance and linen frames.
@@ -38,18 +42,52 @@ export const EXTRAS = {
   },
 };
 
-// Original cast. Saved preset names remain stable.
+// Original cast (see docs/SPRITES.md). The guests used to carry the names of
+// a commercial asset pack's characters; saved rosters that still use those
+// names resolve through LEGACY_CHARACTER_NAMES.
 // idle/run sheets use a plain 48×96 grid (characters are 2 tiles tall).
 export const CHAR_FRAME_W = 48;
 export const CHAR_FRAME_H = 96;
 
-export const CHARACTERS = [
-  'Adam', 'Alex', 'Amelia', 'Ash', 'Bob', 'Bruce',
-  'Conference_man', 'Conference_woman', 'Dan', 'Edward',
-  'Kid_Abby', 'kid_Karen', 'kid_Oscar', 'Lucy', 'Molly',
-  'Old_woman_Jenny', 'Pier', 'Rob', 'Roki', 'Samuel',
+export const GUEST_CHARACTERS = [
+  'Theo', 'Priya', 'Rosa', 'Kenji', 'Marcus', 'Dmitri',
+  'Mr_Okafor', 'Ms_Laurent', 'Diego', 'Walter',
+  'Kid_Mia', 'Kid_Zoe', 'Kid_Leo', 'Hana', 'Grace',
+  'Nana_Ruth', 'Omar', 'Felix', 'Sam', 'Andre'
+];
+export const STAFF_CHARACTERS = [
   'Host', 'Bartender', 'GrillCook', 'FryCook', 'SauteCook', 'SaladCook', 'PastryCook', 'RunnerA', 'RunnerB'
 ];
+export const CHARACTERS = [...GUEST_CHARACTERS, ...STAFF_CHARACTERS];
+
+// Old preset name -> current cast member, for rosters saved before the rename.
+export const LEGACY_CHARACTER_NAMES = {
+  Adam: 'Theo',
+  Alex: 'Priya',
+  Amelia: 'Rosa',
+  Ash: 'Kenji',
+  Bob: 'Marcus',
+  Bruce: 'Dmitri',
+  Conference_man: 'Mr_Okafor',
+  Conference_woman: 'Ms_Laurent',
+  Dan: 'Diego',
+  Edward: 'Walter',
+  Kid_Abby: 'Kid_Mia',
+  kid_Karen: 'Kid_Zoe',
+  kid_Oscar: 'Kid_Leo',
+  Lucy: 'Hana',
+  Molly: 'Grace',
+  Old_woman_Jenny: 'Nana_Ruth',
+  Pier: 'Omar',
+  Rob: 'Felix',
+  Roki: 'Sam',
+  Samuel: 'Andre',
+};
+
+/** The current cast name for a (possibly old) preset name. */
+export function canonicalCharacter(name) {
+  return LEGACY_CHARACTER_NAMES[name] || name;
+}
 
 export const CAST_ATLAS = {
   key: 'cast_art',
@@ -75,8 +113,11 @@ export const RUN_FRAMES = {
 
 // Helper: get sheet keys for a character name.
 export function charKeys(name) {
-  const key = name.toLowerCase().replace(/[^a-z0-9]/g, '');
-  return { idle: `${key}_idle`, sit: `${key}_sit`, run: key + '_run' };
+  const key = canonicalCharacter(name).toLowerCase().replace(/[^a-z0-9]/g, '');
+  // carry / carryIdle (walking and standing with a tray) and eat (seated,
+  // 2 frames per direction) are optional strips: callers check exists().
+  return { idle: `${key}_idle`, sit: `${key}_sit`, run: key + '_run',
+    carry: key + '_carry', carryIdle: key + '_carryidle', eat: key + '_eat' };
 }
 
 // Menu items now live in game-assets/default-menu.json (+ any user save under
