@@ -66,6 +66,13 @@ On touch: drag on the left half to steer (analog), tap anywhere to act.
   written by the guests of your career as they leave; and three more shop
   upgrades: a dessert case (more yeses to dessert), kitchen training
   (fewer wrong special requests) and background music (faster meals).
+- **Four restaurants** — career mode starts at The Corner Bistro; from day
+  5, 9 and 13 you can buy **Route 9 Diner** (big lunch rush, counter seats,
+  quick eaters, smaller checks), **Hana Sushi Bar** (two-tops, more special
+  requests and allergies, generous tips) and **Skyline Rooftop** (mostly a
+  dinner crowd, lots of dates, the best tips), each with its own room and
+  menu. Move between the ones you own from the Shop; upgrades and money come
+  with you. The sushi bar opens once its dishes are drawn (see docs/SPRITES.md).
 - **Sound and effects** — synthesised sound effects and music (no audio
   files), pixel-art sparkles, coin bursts and confetti, steam off the stoves.
 - **First-shift tutorial**, pause menu with volume settings.

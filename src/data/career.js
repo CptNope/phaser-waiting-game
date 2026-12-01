@@ -3,6 +3,7 @@
 // the Game scene reads `modsFor(career)` and `dayConfig(career)`, the Shop
 // scene buys upgrades, Storage persists the whole object.
 import { Storage } from '../core/Storage.js';
+import { restaurantById } from './restaurants.js';
 
 /**
  * Upgrades. `costs[i]` buys level i+1. `effect(level)` describes the level
@@ -76,6 +77,8 @@ export function newCareer() {
     history: [],       // [{ day, served, angry, earned, stars, review? }]
     regulars: [],      // [{ name, charName, appearance, drink, food, visits }]
     reviews: [],       // newest first: [{ day, name, stars, text }]
+    restaurant: 'bistro',
+    unlocked: ['bistro'],
   };
 }
 
@@ -85,6 +88,8 @@ export function loadCareer() {
   for (const u of UPGRADES) c.upgrades[u.id] ??= 0;
   c.regulars ??= [];
   c.reviews ??= [];
+  c.restaurant ??= 'bistro';
+  c.unlocked ??= ['bistro'];
   return c;
 }
 
@@ -105,28 +110,30 @@ export function starString(v) {
 /** Gameplay numbers implied by the bought upgrades. */
 export function modsFor(c) {
   const u = c?.upgrades || {};
+  const r = restaurantById(c?.restaurant).mods || {};
   return {
+    tipMult: r.tipMult ?? 1,
     runners: u.runners || 0,
     carryCap: 4 + (u.tray || 0),
     prepMult: Math.pow(0.8, u.kitchen || 0),
-    patienceMult: 1 + 0.1 * (u.comfort || 0),
+    patienceMult: (1 + 0.1 * (u.comfort || 0)) * (r.patienceMult ?? 1),
     speedMult: 1 + 0.1 * (u.shoes || 0),
     maxActiveTables: 3 + (u.section || 0),
     upsellBonus: 0.1 * (u.dessertcase || 0),
     mistakeMult: Math.pow(0.5, u.training || 0),
-    eatMult: Math.pow(0.88, u.music || 0),
+    eatMult: Math.pow(0.88, u.music || 0) * (r.eatMult ?? 1),
   };
 }
 
 /** Free Shift: the original fixed roster with the full staff. */
-export const FREE_MODS = { runners: 2, carryCap: 4, prepMult: 1, patienceMult: 1, speedMult: 1, maxActiveTables: 3,
+export const FREE_MODS = { tipMult: 1, runners: 2, carryCap: 4, prepMult: 1, patienceMult: 1, speedMult: 1, maxActiveTables: 3,
   upsellBonus: 0, mistakeMult: 1, eatMult: 1 };
 
 /**
  * Daily Challenge: the same restaurant, guests and surprises for everyone
  * on a given date, with a fixed mid-career setup. Not saved to the career.
  */
-export const DAILY_MODS = { runners: 1, carryCap: 5, prepMult: 0.8, patienceMult: 1.1, speedMult: 1.1, maxActiveTables: 4,
+export const DAILY_MODS = { tipMult: 1, runners: 1, carryCap: 5, prepMult: 0.8, patienceMult: 1.1, speedMult: 1.1, maxActiveTables: 4,
   upsellBonus: 0.1, mistakeMult: 1, eatMult: 1 };
 
 /** Today's date as YYYY-MM-DD (local time), the daily challenge's id. */
@@ -159,15 +166,20 @@ export function dayConfig(c) {
   const day = c.day;
   const r = rating(c);
   const tutorial = day === 1;
+  const rest = restaurantById(c.restaurant).cfg || {};
   return {
+    restaurant: c.restaurant || 'bistro',
+    lunchShare: rest.lunchShare,
+    dateChance: rest.dateChance,
+    requestChance: rest.requestChance,
     day,
     tutorial,
     shiftLength: Math.min(240, 150 + 15 * (day - 1)),
-    parties: tutorial ? 5 : Math.round(5 + day * 1.4 + (r - 3) * 1.5),
+    parties: tutorial ? 5 : Math.round((5 + day * 1.4 + (r - 3) * 1.5) * (rest.partyMult ?? 1)),
     patienceMult: Math.max(0.75, 1.15 - 0.05 * (day - 1)),
-    barShare: tutorial ? 0.15 : 0.25,
-    allergyChance: tutorial ? 0.25 : 0.3,
-    bigParties: day >= 3,
+    barShare: tutorial ? 0.15 : (rest.barShare ?? 0.25),
+    allergyChance: tutorial ? 0.25 : 0.3 + (rest.allergyBoost || 0),
+    bigParties: day >= 3 && rest.bigParties !== false,
     personalities: day >= 2,       // families, dates, regulars-to-be
     critic: day >= 3,              // some days, a food critic comes in
     regulars: day >= 2 ? (c.regulars || []) : [],
@@ -202,6 +214,27 @@ export function shiftStars({ served, angry, satisfaction }) {
   const happy = served / total;
   const score = 0.65 * happy + 0.35 * (satisfaction ?? happy);
   return Math.max(1, Math.min(5, Math.round((1 + 4 * score) * 2) / 2));
+}
+
+/** Can this career unlock restaurant `r` now? */
+export function canUnlock(c, r) {
+  return !!r.unlock && !c.unlocked.includes(r.id) && c.day >= r.unlock.day && c.money >= r.unlock.cost;
+}
+
+export function unlockRestaurant(c, r) {
+  if (!canUnlock(c, r)) return false;
+  c.money -= r.unlock.cost;
+  c.unlocked.push(r.id);
+  c.restaurant = r.id;
+  saveCareer(c);
+  return true;
+}
+
+export function moveTo(c, id) {
+  if (!c.unlocked.includes(id)) return false;
+  c.restaurant = id;
+  saveCareer(c);
+  return true;
 }
 
 /** Remember a guest who left happy as a regular (newest six kept). */
