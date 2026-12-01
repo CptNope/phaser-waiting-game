@@ -3,6 +3,8 @@
 A browser-based waiting-tables simulation built with [Phaser 3](https://phaser.io),
 with original pixel art. It's a PWA — installable, works offline, no backend.
 
+![A dinner rush: guests ordering, the health inspector visiting, a combo running](docs/media/dinner-rush.gif)
+
 Seat guests, take orders, pick up food from the kitchen, deliver before patience
 runs out. Design your own floor plans and guest rosters in the in-app editors.
 
