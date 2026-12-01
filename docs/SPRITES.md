@@ -4,7 +4,7 @@
 
 Every sprite the Waiting Game draws, and the new ones it is ready for. Each row says **where the PNG goes**, its **size**, and what to draw. Follow [ART_SPEC.md](ART_SPEC.md) for the style (16 px per tile, 3/4 view, chibi characters, 4-tone ramps, light from the top left).
 
-339 sprites: 168 replace art that is on screen now, 86 are new and used by the game as soon as they exist, 85 are extras.
+340 sprites: 168 replace art that is on screen now, 87 are new and used by the game as soon as they exist, 85 are extras.
 
 ## How to deliver
 
@@ -189,6 +189,7 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `emotes/impatient.png` | 48×48 | 2 | **Emote: Impatient.** Small white speech bubble with a dark outline and a tail at the bottom middle, containing a small clock. Bubble about 10×10 art px, in the top two thirds of the tile. | Over guests whose patience is nearly gone. |
 | `emotes/allergy.png` | 48×48 | 2 | **Emote: Allergy.** Small white speech bubble with a dark outline and a tail at the bottom middle, containing a orange warning triangle. Bubble about 10×10 art px, in the top two thirds of the tile. | Over a guest during the allergy check. |
 | `emotes/thanks.png` | 48×48 | 2 | **Emote: Thanks.** Small white speech bubble with a dark outline and a tail at the bottom middle, containing a yellow sparkle. Bubble about 10×10 art px, in the top two thirds of the tile. | Pops when a guest is thanked for a caught allergy. |
+| `emotes/dessert.png` | 48×48 | 2 | **Emote: Dessert?.** Small white speech bubble with a dark outline and a tail at the bottom middle, containing a small pink slice of cake. Bubble about 10×10 art px, in the top two thirds of the tile. | Over a guest who just finished their main: offer dessert or another round before the ring runs out. |
 
 ## Characters
 
