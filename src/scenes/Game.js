@@ -79,6 +79,9 @@ const BEST_KEY = 'waiting-game.best-score';
 // Carried trays: how many items show on one, and the grey dirty-dish icon.
 const CARRY_SLOTS = 6;
 const DIRTY_ICON = { sheet: 'kitchen', frame: 354, tint: 0x9a9a9a };
+// Emote bubbles fill their 48 px frame; at full size a busy table is a wall
+// of bubbles, so they're drawn smaller, about the size of a guest's head.
+const EMOTE_SCALE = 0.62;
 const SIT_DROP_TOP = 14;
 const SIT_DROP_BOTTOM = 4;
 
@@ -2919,7 +2922,7 @@ export class GameScene extends Phaser.Scene {
         const emote = art(`emotes/${need}`);
         if (emote) {
           // The drawn speech bubble, once it exists.
-          const img = this.add.image(0, 4, emote.sheet, emote.frame);
+          const img = this.add.image(0, 6, emote.sheet, emote.frame).setScale(EMOTE_SCALE);
           c.add(img);
           this.worldOnly(c, img);
         } else {
@@ -2961,7 +2964,7 @@ export class GameScene extends Phaser.Scene {
   popEmote(sprite, name) {
     const ref = art(`emotes/${name}`);
     if (!ref) return;
-    const img = this.add.image(sprite.x, sprite.y - 92, ref.sheet, ref.frame).setDepth(61);
+    const img = this.add.image(sprite.x, sprite.y - 86, ref.sheet, ref.frame).setScale(EMOTE_SCALE).setDepth(61);
     this.worldOnly(img);
     this.tweens.add({ targets: img, y: img.y - 18, alpha: 0, delay: 600, duration: 700, onComplete: () => img.destroy() });
   }

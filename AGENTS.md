@@ -94,7 +94,10 @@ sprite has a name and a file under `art-src/` (`art-src/kitchen/fryer.png`,
 `art-src/characters/theo/walk.png`…). Existing sprites map to their sheet and
 frame IDs; a delivered file replaces the generated placeholder there when
 `build_original_art.py` runs, so nothing that refers to frame numbers breaks.
-Characters deliver strips per cast member; customization layers deliver one
+Floor and wall tiles get their edge pixels copied into the empty frames
+around them (`extrude_edges()`): at a fractional zoom the GPU can sample just
+past a frame, and a transparent neighbour showed as a thin dark line across
+the floor. Characters deliver strips per cast member; customization layers deliver one
 drawing per style in the reference ramps, recoloured for every variant.
 Edit the list, then run `python3 tools/sprites.py` to regenerate
 `game-assets/art/sprites.json`, `docs/SPRITES.md`, `src/data/artNames.js` and
@@ -116,7 +119,7 @@ drawn:
   and NPCs switch to them while carrying.
 - **Eating**: a guest's `eat` strip (2 frames per direction) plays while
   eating (`animateEating()`).
-- **Emotes**: `emotes/order` and `emotes/check` replace the drawn "!" and "$";
+- **Emotes** (drawn at `EMOTE_SCALE`, about head size): `emotes/order` and `emotes/check` replace the drawn "!" and "$";
   `waiting` and `impatient` appear only once drawn; `happy`, `angry` and
   `thanks` pop (`popEmote()`).
 - **Table props**: `service/menu-card` before ordering, `service/check-folder`
