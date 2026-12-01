@@ -340,6 +340,8 @@ for slug, title, look, hook in [
     ('impatient', 'Impatient', 'small clock', 'Over guests whose patience is nearly gone.'),
     ('allergy', 'Allergy', 'orange warning triangle', 'Over a guest during the allergy check.'),
     ('thanks', 'Thanks', 'yellow sparkle', 'Pops when a guest is thanked for a caught allergy.'),
+    ('dessert', 'Dessert?', 'small pink slice of cake',
+     'Over a guest who just finished their main: offer dessert or another round before the ring runs out.'),
 ]:
     new(f'emotes/{slug}', f'Emote: {title}', 'emotes', 1, 1,
         f'Small white speech bubble with a dark outline and a tail at the bottom '

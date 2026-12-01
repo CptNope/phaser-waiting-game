@@ -35,7 +35,10 @@ On touch: drag on the left half to steer (analog), tap anywhere to act.
   room, running shoes, a bigger section). Progress saves. **Free Shift**
   plays your own guest roster instead.
 - **Real table service** — drinks, food, guests eat, then you bring the
-  check; tips depend on how long they waited. Allergies matter: catch a
+  check; tips depend on how long they waited. When a guest finishes their
+  main, a pink bubble with a ring appears: get there before the ring runs
+  out to offer dessert or another round. Happier guests say yes more often,
+  and every extra goes on the bill (and the tip). Allergies matter: catch a
   risky order before it reaches the kitchen.
 - **Sound and effects** — synthesised sound effects and music (no audio
   files), pixel-art sparkles, coin bursts and confetti, steam off the stoves.
