@@ -74,6 +74,8 @@ export class ShopScene extends Phaser.Scene {
     this.button(w / 2 - bw / 2 - 6, y + 24, bw, 46, `Start Day ${c.day}  ▶`, () => this.startDay(), true);
     this.button(w / 2 + bw / 2 + 6, y + 24, bw, 46, 'Menu', () => this.scene.start('Menu'));
     y += 60;
+    this.button(w / 2, y + 16, Math.min(260, w - 36), 36, 'Journal: reviews & achievements', () => this.scene.start('Journal', { back: 'Shop' }));
+    y += 44;
 
     const contentH = y + 12;
     this.maxScroll = Math.max(0, contentH - h);

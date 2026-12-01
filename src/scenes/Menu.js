@@ -1,5 +1,5 @@
 import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
-import { loadCareer, newCareer, saveCareer, rating, starString } from '../data/career.js';
+import { loadCareer, newCareer, saveCareer, rating, starString, todayKey } from '../data/career.js';
 import { Settings } from '../core/Settings.js';
 import { Sfx } from '../core/Sfx.js';
 
@@ -33,7 +33,11 @@ export class MenuScene extends Phaser.Scene {
     } else {
       buttons.push({ label: 'Start Career', action: () => { saveCareer(newCareer()); this.go('Game', { mode: 'career' }); }, primary: true });
     }
+    let dailyBest = 0;
+    try { dailyBest = Number(localStorage.getItem(`waiting-game.daily.${todayKey()}`)) || 0; } catch { /* ignore */ }
+    buttons.push({ label: `Daily Challenge${dailyBest ? ` — best today $${dailyBest}` : ' — same day for everyone'}`, action: () => this.go('Game', { mode: 'daily' }) });
     buttons.push({ label: 'Free Shift (your guest roster)', action: () => this.go('Game', { mode: 'free' }) });
+    buttons.push({ label: 'Journal (achievements, reviews)', action: () => this.go('Journal') });
     buttons.push({ label: 'Settings', action: () => this.openSettings() });
 
     // Scale button height and vertical spacing so everything fits on short screens.

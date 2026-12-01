@@ -58,6 +58,14 @@ On touch: drag on the left half to steer (analog), tap anywhere to act.
   a big party walks in unannounced, or the **health inspector** visits
   (spotless room: +$15; dirty tables and spills: a fine). Allergies matter: catch a
   risky order before it reaches the kitchen.
+- **More to come back for** — a **Daily Challenge** (the same guests and
+  surprises for everyone on a given date, a fixed mid-career setup, your
+  best score for the day, and a "Copy my result" line to share);
+  **achievements** (15, kept even if you start a new career); a
+  **Journal** with your achievements, lifetime totals and **guest reviews**
+  written by the guests of your career as they leave; and three more shop
+  upgrades: a dessert case (more yeses to dessert), kitchen training
+  (fewer wrong special requests) and background music (faster meals).
 - **Sound and effects** — synthesised sound effects and music (no audio
   files), pixel-art sparkles, coin bursts and confetti, steam off the stoves.
 - **First-shift tutorial**, pause menu with volume settings.

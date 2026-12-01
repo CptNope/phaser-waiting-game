@@ -323,6 +323,23 @@ family (kid cast, 80% patience) and `regular` (`{ returning }`). In Game:
   dining room, 18 s later grades `dirtyTables + spills`: A +$15, B, C −$20).
   `announce()` shows the banner; `eventsSeen` goes on the day card.
 
+**Progression** (`data/achievements.js`, `data/reviews.js`, `scenes/Journal.js`).
+- Modes: `career`, `free`, `daily`. Daily: `DAILY_MODS`, `dailyConfig(todayKey())`;
+  `generateDay()` and `planShiftEvents()` are seeded from `dailySeed(date)`
+  (`this.rand`), so guests and surprises match for everyone that day (runtime
+  rolls such as upsell yeses still vary). Best score per date in
+  `localStorage['waiting-game.daily.<date>']`; `showDailyResults()` copies a
+  share line to the clipboard. Free Shift and career are unaffected.
+- Achievements: `recordShift(summary)` at the end of every shift adds the
+  lifetime counters (served, usuals) and unlocks; stored apart from the
+  career in `waiting-game.achievements`. `shiftAchievements()` builds the
+  summary (counters: `allergyCatches`, `usuals`, `inspection`, `bestCombo`…).
+- Reviews: career only. `maybeReview()` writes one for every memorable guest
+  (critic, date, remembered usual, wrong dish, spill) and ~30% of the rest
+  (50% of walk-outs); `career.reviews` keeps the newest 30.
+- Upgrades `dessertcase`, `training`, `music` → `mods.upsellBonus`,
+  `mistakeMult`, `eatMult` (also in `FREE_MODS`/`DAILY_MODS`).
+
 **Patience resets on every table visit.** `handleTableInteraction()` sets
 `g.patience = g.maxPatience` for every guest at the table before doing
 anything else, whether or not there was an order to take or an item to hand
