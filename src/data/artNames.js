@@ -49,6 +49,7 @@ export const ART_NAMES = {
   'service/rug': ['service', 20],
   'service/pizza-oven': ['service', 23],
   'service/wine-bucket': ['service', 25],
+  'service/spill': ['service', 26],
   'emotes/order': ['emotes', 0],
   'emotes/check': ['emotes', 1],
   'emotes/happy': ['emotes', 2],
@@ -57,7 +58,8 @@ export const ART_NAMES = {
   'emotes/impatient': ['emotes', 5],
   'emotes/allergy': ['emotes', 6],
   'emotes/thanks': ['emotes', 7],
-  'emotes/dessert': ['emotes', 8]
+  'emotes/critic': ['emotes', 8],
+  'emotes/dessert': ['emotes', 9]
 };
 
 export const NEW_SHEETS = {

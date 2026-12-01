@@ -38,7 +38,15 @@ On touch: drag on the left half to steer (analog), tap anywhere to act.
   check; tips depend on how long they waited. When a guest finishes their
   main, a pink bubble with a ring appears: get there before the ring runs
   out to offer dessert or another round. Happier guests say yes more often,
-  and every extra goes on the bill (and the tip). Allergies matter: catch a
+  and every extra goes on the bill (and the tip).
+- **Guests with personalities** (career, from day 2) — **families** bring
+  kids, who get restless sooner and sometimes knock a drink over (mop it up
+  on your next visit, or the whole table gets impatient faster); couples on a
+  **date night** tip extra if you leave them alone while they eat; a guest
+  who leaves happy may become a **regular**, and when they come back you're
+  asked "The usual?" — remember their order for a much bigger tip. From day
+  3 a **food critic** sometimes comes in disguise (watch for someone taking
+  notes): their review counts heavily toward the day's stars. Allergies matter: catch a
   risky order before it reaches the kitchen.
 - **Sound and effects** — synthesised sound effects and music (no audio
   files), pixel-art sparkles, coin bursts and confetti, steam off the stoves.

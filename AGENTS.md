@@ -276,6 +276,30 @@ window → `askForCheck()`. No offers during the tutorial or at the bar.
 Desserts are dishes with `station: 'dessert'`; `GuestGen` keeps them out of
 mains and gives each guest a `dessertOrder`.
 
+**Personalities** (career only; `dayConfig()` turns them on from day 2,
+the critic from day 3). `GuestGen` sets `kind` on each def (`'family'`,
+`'date'`, `'critic'` or null), `kid` for the third and later members of a
+family (kid cast, 80% patience) and `regular` (`{ returning }`). In Game:
+- Kids: `updateQuirks()` may call `makeSpill()` once per kid; `this.spills`
+  maps table → puddle (art `service/spill`, else a drawn ellipse). While a
+  table has one its guests lose patience 1.6× as fast. The next table visit
+  mops it ("Mop spill" in the prompt); bussing the table clears it too.
+- Dates: a visit while the whole party is `eating` and nothing else needs
+  doing counts as an interruption (tip × max(0.3, 1 − 0.35 × n)); never
+  interrupted, tip × 1.25. Hearts (`emotes/happy`) pop while they eat.
+- Critic: one solo diner on some days from day 3, announced vaguely in the
+  day-start hint; scribbles (`emotes/critic`, else "✎"). On paying,
+  `personalityOnPay()` sets `criticReview` from patience left (−1 if there
+  was an allergic reaction today; 1 if they had one, or left angry, +$15
+  penalty). `finishDay()` blends it in: 60% shift stars, 40% review.
+- Regulars: `career.regulars` (newest 6, `addRegular()`). A happy guest
+  flagged `regular: { returning: false }` is saved with their drink and
+  main (`g.mainFood`, set by `startCookPrep()`). Returning regulars (≤2 a
+  day) come with their usual; taking their order opens "The usual?"
+  (`promptUsual()`, after any allergy prompts): the right combo gives
+  tip × 1.6. The table prompt shows "(Date night)", "(Family)" or
+  "(Regular: name)"; the critic is never labelled.
+
 **Patience resets on every table visit.** `handleTableInteraction()` sets
 `g.patience = g.maxPatience` for every guest at the table before doing
 anything else, whether or not there was an order to take or an item to hand
