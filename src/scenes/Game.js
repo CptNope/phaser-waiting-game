@@ -11,8 +11,11 @@ import { art } from '../data/art.js';
 import { MobileControls, isTouchDevice } from '../core/MobileControls.js';
 import { bakeAppearanceTextures } from '../core/AppearanceCompositor.js';
 import { isCustomTexKey, customIdFromTexKey, registerCustomSprite } from '../core/ComponentSprites.js';
-import { loadCareer, newCareer, saveCareer, modsFor, dayConfig, FREE_MODS, rating, starString, finishDay, addRegular } from '../data/career.js';
-import { generateDay } from '../core/GuestGen.js';
+import { loadCareer, newCareer, saveCareer, modsFor, dayConfig, FREE_MODS, rating, starString, finishDay, addRegular,
+  DAILY_MODS, dailyConfig, dailySeed, todayKey } from '../data/career.js';
+import { recordShift } from '../data/achievements.js';
+import { writeReview } from '../data/reviews.js';
+import { generateDay, rng } from '../core/GuestGen.js';
 import { Sfx } from '../core/Sfx.js';
 import { Settings } from '../core/Settings.js';
 import { Tutorial } from '../core/Tutorial.js';
@@ -109,7 +112,7 @@ export class GameScene extends Phaser.Scene {
   async create(data) {
     // Career (default): a generated day with upgrades and a rating. Free
     // Shift: the Guests & Staff roster exactly as written, full staff.
-    this.mode = data?.mode === 'free' ? 'free' : 'career';
+    this.mode = ['free', 'daily'].includes(data?.mode) ? data.mode : 'career';
     // Phaser reuses this scene object across restarts, so anything set on
     // `this` last shift is still here. Clear the flags update() keys off and
     // the per-map caches (the plan may have been edited in between).
@@ -138,6 +141,12 @@ export class GameScene extends Phaser.Scene {
       saveCareer(this.career);
       this.mods = modsFor(this.career);
       this.dayCfg = dayConfig(this.career);
+    } else if (this.mode === 'daily') {
+      // Same guests and surprises for everyone today; nothing is saved but the best score.
+      this.career = null;
+      this.mods = DAILY_MODS;
+      this.dailyKey = todayKey();
+      this.dayCfg = dailyConfig(this.dailyKey);
     } else {
       this.career = null;
       this.mods = FREE_MODS;
@@ -197,13 +206,20 @@ export class GameScene extends Phaser.Scene {
     this.inspector = null;
     this.eventsSeen = [];      // what happened today, for the day card
     this.shiftEvents = [];     // [{ at, type }] scheduled surprises
+    this.allergyCatches = 0;   // allergies caught (dish swapped)
+    this.usuals = 0;           // regulars' usual orders remembered
+    this.inspection = null;    // the health inspector's grade today
+    this.reviews = [];         // guest reviews written this shift (career)
     this.satisfaction = [];    // patience ratio of each guest who paid
     this.elapsed = 0;
     this.doorsClosed = false;
-    if (this.mode === 'career') {
-      // Arrivals come from a generated schedule; the Guests & Staff roster
-      // lends some of its names and looks.
-      this.schedule = generateDay(this.dayCfg, this.menuItems, this.guestDefs, Date.now());
+    if (this.dayCfg) {
+      // Arrivals come from a generated schedule; in career the Guests & Staff
+      // roster lends some of its names and looks. The daily challenge is
+      // seeded by the date, so everyone gets the same day.
+      const seed = this.mode === 'daily' ? dailySeed(this.dailyKey) : Date.now();
+      this.rand = this.mode === 'daily' ? rng(seed ^ 0x5eed) : Math.random;
+      this.schedule = generateDay(this.dayCfg, this.menuItems, this.mode === 'career' ? this.guestDefs : [], seed);
       this.planShiftEvents();
       this.queue = [];
       this.shiftTime = this.dayCfg.shiftLength;
@@ -252,7 +268,9 @@ export class GameScene extends Phaser.Scene {
     this.input.on('pointerdown', () => Sfx.unlock());
     this.input.keyboard.on('keydown', () => Sfx.unlock());
     Sfx.music(true);
-    if (this.mode === 'career') {
+    if (this.mode === 'daily') {
+      this.hint(`Daily Challenge ${this.dailyKey}: ${this.dayCfg.parties} parties, the same for everyone today. Doors close in ${this.formatTime(this.shiftTime)}.`);
+    } else if (this.mode === 'career') {
       const criticDue = this.schedule?.some(p => p.party.some(d => d.kind === 'critic'));
       this.hint(`Day ${this.career.day} — ${this.dayCfg.parties} parties expected. Doors close in ${this.formatTime(this.shiftTime)}.` +
         (criticDue ? ' Word is a food critic is coming in: watch for someone taking notes.' : ''));
@@ -1155,6 +1173,7 @@ export class GameScene extends Phaser.Scene {
     const narrow = this.scale.width < 560;
     const parts = [`$${this.score}`, `Served ${this.served}`, `Tables ${activeTables}/${this.maxActiveTables}`];
     if (this.mode === 'career') parts.unshift(narrow ? `D${this.career.day}` : `Day ${this.career.day} ${starString(rating(this.career))}`);
+    if (this.mode === 'daily') parts.unshift('Daily');
     if (!narrow) {
       parts.splice(parts.indexOf(`Served ${this.served}`) + 1, 0, `Unhappy ${this.angry}`);
       if (waiting > 0) parts.push(`Waiting ${waiting}`);
@@ -1168,7 +1187,7 @@ export class GameScene extends Phaser.Scene {
     this.scoreText.setText(parts.join('  •  '));
     this.timeText.setText(!this.shiftActive ? 'Shift over'
       : this.doorsClosed ? 'Last call'
-      : this.mode === 'career' ? `Doors close ${this.formatTime(this.shiftTime)}`
+      : this.mode !== 'free' ? `Doors close ${this.formatTime(this.shiftTime)}`
       : `Time ${this.formatTime(this.shiftTime)}`);
 
     // Pickup labels double as counters, and light up when something's waiting.
@@ -1537,7 +1556,7 @@ export class GameScene extends Phaser.Scene {
     const stationPost = this.plan.stations?.[stationKey] || this.plan.kitchen;
     const ms = PREP_MS * this.mods.prepMult * this.prepSlow * Phaser.Math.FloatBetween(0.85, 1.2);
     // A special request the kitchen might get wrong (spotted at the pass).
-    const wrong = !!g.request && !g.course && !g.requestRemade && Math.random() < MISTAKE_CHANCE;
+    const wrong = !!g.request && !g.course && !g.requestRemade && Math.random() < MISTAKE_CHANCE * (this.mods.mistakeMult ?? 1);
     this.setCooking(stationKey, +1);
     this.time.delayedCall(ms, () => {
       this.setCooking(stationKey, -1);
@@ -2446,7 +2465,7 @@ export class GameScene extends Phaser.Scene {
     for (const g of tableGuests) {
       if (g.state !== 'finished') continue;
       const ratio = Phaser.Math.Clamp(g.patience / g.maxPatience, 0, 1);
-      if (Math.random() < 0.3 + 0.55 * ratio) {
+      if (Math.random() < 0.3 + 0.55 * ratio + (this.mods.upsellBonus || 0)) {
         this.sellExtra(g, allergyChecks);
         sold++;
       } else {
@@ -2555,6 +2574,7 @@ export class GameScene extends Phaser.Scene {
       onChoose: (v) => {
         if (v === right) {
           g.knewUsual = true;
+          this.usuals++;
           this.popText(g.sprite.x, g.sprite.y - 70, 'You remembered!', '#9aff9a');
           this.popEmote(g.sprite, 'thanks');
           Sfx.play('thanks');
@@ -2575,6 +2595,7 @@ export class GameScene extends Phaser.Scene {
     if (g.kid && !g.spilled && !this.spills.has(g.table) && Math.random() < dt / 40) {
       g.spilled = true;
       this.makeSpill(g);
+      for (const o of g.group || []) o.sawSpill = true;
     }
     if (g.kind !== 'date' && g.kind !== 'critic') return;
     g.quirkT -= dt;
@@ -2657,6 +2678,7 @@ export class GameScene extends Phaser.Scene {
       onChoose: (v) => {
         g.allergyChecked = true;
         if (v === 'swap' && swap) {
+          this.allergyCatches++;
           g.food = swap.id;
           g.thanked = true;
           this.showOrderBubble(g, g.food);
@@ -2696,7 +2718,7 @@ export class GameScene extends Phaser.Scene {
       });
       return;
     }
-    const ms = EAT_MS * (g.course ? 0.6 : 1) * Phaser.Math.FloatBetween(0.75, 1.25);
+    const ms = EAT_MS * (this.mods.eatMult ?? 1) * (g.course ? 0.6 : 1) * Phaser.Math.FloatBetween(0.75, 1.25);
     this.time.delayedCall(ms, () => this.finishCourse(g));
   }
 
@@ -2803,6 +2825,7 @@ export class GameScene extends Phaser.Scene {
     const requestBonus = g.request && !g.wrongDish ? 2 : 0;
     const tip = Math.round(bill * (0.08 + 0.22 * ratio) * tipMult) + (g.thanked ? 3 : 0) + requestBonus;
     this.personalityOnPay(g, ratio);
+    this.maybeReview(g, ratio, false);
     this.satisfaction.push(g.wrongDish ? ratio * 0.5 : ratio);
     this.addMoney(bill + tip);
     this.popText(g.sprite.x, g.sprite.y - 70, `+$${bill + tip}`, '#ffe9a8');
@@ -2865,6 +2888,37 @@ export class GameScene extends Phaser.Scene {
 
   addMoney(n) { this.score = Math.max(0, this.score + n); }
 
+  /** Career only: some guests leave a short review (always the memorable ones). */
+  maybeReview(g, ratio, angry) {
+    if (this.mode !== 'career' || g.table?.isBar) return;
+    const memorable = g.kind === 'critic' || g.kind === 'date' || g.knewUsual || g.wrongDish || g.sawSpill;
+    if (!memorable && Math.random() > (angry ? 0.5 : 0.3)) return;
+    let stars = angry ? 1 : Math.round((1 + 4 * ratio) * 2) / 2;
+    if (g.wrongDish) stars = Math.min(stars, 2);
+    if (g.kind === 'date' && g.interruptions) stars = Math.max(1, stars - 1);
+    if (g.knewUsual) stars = Math.max(stars, 4.5);
+    if (g.kind === 'critic' && this.criticReview != null) stars = this.criticReview;
+    const main = g.mainFood || (g.course === 'dessert' ? g.extras.find(id => this.menuById.get(id)?.category === 'food') : g.food);
+    const text = writeReview({
+      stars, angry, critic: g.kind === 'critic', dish: main && this.itemName(main),
+      dessert: g.course === 'dessert' ? this.itemName(g.food) : null, request: g.request, wrongDish: g.wrongDish,
+      date: g.kind === 'date', interrupted: g.interruptions > 0, knewUsual: g.knewUsual,
+      regular: !!g.regular, spill: g.sawSpill,
+    });
+    this.reviews.push({ name: g.kind === 'critic' ? 'Food critic' : g.def.name, stars, text });
+  }
+
+  /** Unlock achievements for this shift; returns lines for the result card. */
+  shiftAchievements(extra = {}) {
+    const fresh = recordShift({
+      mode: this.mode, served: this.served, angry: this.angry, score: this.score, upsells: this.upsells,
+      bestCombo: this.bestCombo, criticReview: this.criticReview, inspection: this.inspection,
+      newRegulars: this.newRegulars.length, usuals: this.usuals, allergyCatches: this.allergyCatches, ...extra,
+    });
+    if (fresh.length) Sfx.play('fanfare');
+    return fresh.length ? [`🏆 New achievement${fresh.length > 1 ? 's' : ''}: ${fresh.map(a => `${a.icon} ${a.name}`).join('  ·  ')}`] : [];
+  }
+
   // ---------------------------------------------------------------- combo
 
   /** Another productive action: the combo grows if it came soon enough. */
@@ -2899,10 +2953,14 @@ export class GameScene extends Phaser.Scene {
     const bigTable = Math.max(0, ...this.plan.tables.filter(t => !t.isBar).map(t => this.seatsForTable(t).length));
     const types = ['eightySix', 'inspector', 'backup'];
     if (bigTable >= 6) types.push('walkIn');
-    Phaser.Utils.Array.Shuffle(types);
+    const rand = this.rand || Math.random;
+    for (let i = types.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [types[i], types[j]] = [types[j], types[i]];
+    }
     const len = this.dayCfg.shiftLength;
     this.shiftEvents = types.slice(0, n)
-      .map((type, i) => ({ type, at: len * (0.25 + 0.45 * ((i + Math.random()) / n)) }))
+      .map((type, i) => ({ type, at: len * (0.25 + 0.45 * ((i + rand()) / n)) }))
       .sort((a, b) => a.at - b.at);
   }
 
@@ -2973,6 +3031,7 @@ export class GameScene extends Phaser.Scene {
         const mess = this.dirtyTables.size + this.spills.size;
         const grade = mess === 0 ? 'A' : mess <= 2 ? 'B' : 'C';
         const money = { A: 15, B: 0, C: -20 }[grade];
+        this.inspection = grade;
         this.addMoney(money);
         this.eventsSeen.push(`inspection grade ${grade}`);
         this.popText(sprite.x, sprite.y - 100, `Grade ${grade}${money ? `  ${money > 0 ? '+' : '-'}$${Math.abs(money)}` : ''}`,
@@ -3170,6 +3229,7 @@ export class GameScene extends Phaser.Scene {
       this.time.delayedCall(600, () => this.hint(`That was the food critic! Their review: ${starString(1)}`));
     }
     this.angry += 1;
+    this.maybeReview(g, 0, true);
     this.addMoney(-penalty);
     Sfx.play('angry');
     // Note the old state before overwriting it — a guest who gives up while
@@ -3257,6 +3317,7 @@ export class GameScene extends Phaser.Scene {
       title: 'Paused',
       body: this.mode === 'career'
         ? `Day ${this.career.day}  ·  $${this.score} so far  ·  ${starString(rating(this.career))}`
+        : this.mode === 'daily' ? `Daily Challenge ${this.dailyKey}  ·  $${this.score} so far`
         : `Free shift  ·  $${this.score} so far`,
       settings: true,
       buttons,
@@ -3287,6 +3348,7 @@ export class GameScene extends Phaser.Scene {
     this.tutorial?.finish();
     this.trayIcons?.forEach(i => i.setVisible(false));
     if (this.mode === 'career') this.showDayResults();
+    else if (this.mode === 'daily') this.showDailyResults();
     else this.showResults();
   }
 
@@ -3299,7 +3361,9 @@ export class GameScene extends Phaser.Scene {
     const day = c.day;
     const satisfaction = this.satisfaction.length
       ? this.satisfaction.reduce((a, b) => a + b, 0) / this.satisfaction.length : null;
+    c.reviews = [...this.reviews.map(r => ({ ...r, day })), ...(c.reviews || [])].slice(0, 30);
     const stars = finishDay(c, { served: this.served, angry: this.angry, earned: this.score, satisfaction, review: this.criticReview });
+    const unlocked = this.shiftAchievements({ stars, day });
     Sfx.play('fanfare');
     const lines = [
       `${starString(stars)}  today`,
@@ -3312,6 +3376,8 @@ export class GameScene extends Phaser.Scene {
     if (this.newRegulars.length) lines.push(`New regular${this.newRegulars.length > 1 ? 's' : ''}: ${this.newRegulars.join(', ')}`);
     if (this.incidents) lines.push(`Allergic reactions: ${this.incidents}`);
     lines.push(`Restaurant rating ${rating(c).toFixed(1)} ★  ·  Bank $${c.money}`);
+    if (this.reviews.length) lines.push(`${this.reviews.length} new review${this.reviews.length > 1 ? 's' : ''} in the Journal`);
+    lines.push(...unlocked);
     this.mobileControls?.setVisible(false);
     this.scene.pause();
     this.scene.launch('Overlay', {
@@ -3323,6 +3389,50 @@ export class GameScene extends Phaser.Scene {
       ],
       escValue: 'menu',
       onChoose: (v) => this.scene.start(v === 'shop' ? 'Shop' : 'Menu')
+    });
+  }
+
+  /** Daily Challenge card: today's score, best today, and a shareable line. */
+  showDailyResults(copied = false) {
+    const key = `waiting-game.daily.${this.dailyKey}`;
+    if (!copied) {
+      this._dailyUnlocked = this.shiftAchievements();
+      try {
+        this._dailyBest = Number(localStorage.getItem(key)) || 0;
+        if (this.score > this._dailyBest) localStorage.setItem(key, String(this.score));
+      } catch { this._dailyBest = 0; }
+    }
+    const isBest = this.score > this._dailyBest;
+    const share = `Waiting Game daily ${this.dailyKey}: $${this.score} · ${this.served} served · ${this.angry} unhappy · best combo ${this.bestCombo}` +
+      (this.criticReview != null ? ` · critic ${starString(this.criticReview)}` : '') + `\n${location.origin}${location.pathname}`;
+    const lines = [
+      `Earned $${this.score}  ·  Served ${this.served}  ·  Left unhappy ${this.angry}`,
+      isBest ? 'Your best today!' : `Your best today: $${this._dailyBest}`,
+    ];
+    if (this.upsells) lines.push(`Desserts and extra rounds sold: ${this.upsells}`);
+    if (this.bestCombo >= 3) lines.push(`Best combo: ${this.bestCombo}`);
+    if (this.eventsSeen.length) lines.push(`Today: ${this.eventsSeen.join(' · ')}`);
+    if (this.criticReview != null) lines.push(`Food critic's review: ${starString(this.criticReview)}`);
+    lines.push(...this._dailyUnlocked);
+    if (copied) lines.push('Copied! Paste it anywhere to share.');
+    this.mobileControls?.setVisible(false);
+    this.scene.pause();
+    this.scene.launch('Overlay', {
+      title: `Daily Challenge ${this.dailyKey}`,
+      body: lines.join('\n'),
+      buttons: [
+        { label: 'Copy my result', value: 'copy', primary: true },
+        { label: 'Try again', value: 'again' },
+        { label: 'Menu', value: 'menu' },
+      ],
+      escValue: 'menu',
+      onChoose: (v) => {
+        if (v === 'copy') {
+          navigator.clipboard?.writeText(share).catch(() => {});
+          this.showDailyResults(true);
+        } else if (v === 'again') this.scene.restart({ mode: 'daily' });
+        else this.scene.start('Menu');
+      }
     });
   }
 
@@ -3351,6 +3461,8 @@ export class GameScene extends Phaser.Scene {
     txt(-20, isBest ? 'New best!' : `Best ${best}`, 14, isBest ? '#9aff9a' : '#8fb6ff', isBest);
     txt(12, `Served ${this.served}   ·   Left angry ${this.angry}`, 15, '#e6e6f0');
     if (this.upsells) txt(34, `Desserts and extra rounds sold ${this.upsells}`, 13, '#ff9ad5');
+    const unlocked = this.shiftAchievements();
+    if (unlocked.length) txt(-122, unlocked[0].length > 60 ? '🏆 New achievements! See the Journal.' : unlocked[0], 13, '#9aff9a', true);
     const btn = (x, label, cb) => {
       const bg = this.add.rectangle(x, cy + 75, 140, 44, 0x3a3a4d, 1).setStrokeStyle(2, 0x8fb6ff)
         .setDepth(3002).setInteractive({ useHandCursor: true });
