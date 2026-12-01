@@ -300,6 +300,29 @@ family (kid cast, 80% patience) and `regular` (`{ returning }`). In Game:
   tip × 1.6. The table prompt shows "(Date night)", "(Family)" or
   "(Regular: name)"; the critic is never labelled.
 
+**Special requests, combo, staff traits, shift events** (career).
+- `GuestGen` gives 25% of mains a `request` from `REQUESTS[station]` (day ≥
+  2); it shows as a ticket under the order bubble. `startCookPrep()` marks
+  the dish `wrong` with `MISTAKE_CHANCE` (never on a remake). The player's
+  `pickupFood()` sends every wrong dish back (`remakeDish()`) and takes the
+  good ones; the pickup prompt and pass label show the wrong count. A
+  runner with `trait: 'careful'` (walk 125 ms/tile) sends it back; a
+  `'fast'` one (85 ms) delivers it: `g.wrongDish` → no tip, half
+  satisfaction. A correct request earns +$2. Runner `fatigue` +1 per
+  delivery (−1 per 6 s idle at the post) slows them 6% per step (cap 8);
+  badge turns orange at 5. `walkActorTo()` uses `actor.walkMs` when no
+  duration is passed.
+- Combo: `bumpCombo()` on a productive table visit, pickup or bussing;
+  `COMBO_WINDOW_S` (5 s) between them or it lapses; an empty check-in
+  calls `breakCombo()`. Tips × (1 + 0.03 × min(combo, 10)) on dine-in checks.
+- `planShiftEvents()`: `dayConfig().events` (day 3-4: 1, day 5+: 2) drawn
+  from `eightySix` (`this.outOf`; `reorderOutOf()` swaps the dish at order
+  time, −15% patience), `backup` (`prepSlow` 1.6 for 30 s), `walkIn` (a
+  `forceSize` party for the biggest table, only if one seats 6+) and
+  `inspector` (`startInspection()`: an actor walks to the middle of the
+  dining room, 18 s later grades `dirtyTables + spills`: A +$15, B, C −$20).
+  `announce()` shows the banner; `eventsSeen` goes on the day card.
+
 **Patience resets on every table visit.** `handleTableInteraction()` sets
 `g.patience = g.maxPatience` for every guest at the table before doing
 anything else, whether or not there was an order to take or an item to hand
