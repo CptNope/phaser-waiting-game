@@ -350,6 +350,13 @@ family (kid cast, 80% patience) and `regular` (`{ returning }`). In Game:
   Bistro's default menu. Career: `restaurant`, `unlocked`, `unlockRestaurant()`,
   `moveTo()`; the Shop lists them. The Floor Plan and Menu editors only
   shape the Bistro and Free Shift.
+- Input and accessibility: `core/Gamepad.js` (`Pad.poll()` each frame in
+  Game, Overlay, Menu, Shop, Journal; `pressed()` is edge-triggered;
+  `move()` feeds `moveInput()`; `rumble()`). `Sfx.play()` also vibrates
+  (`HAPTICS` patterns) when `Settings.vibrate`. `Settings.colorblind` swaps
+  the patience bar palette (`patiencePalette()`, Okabe-Ito). `tickShift()`
+  sets `Sfx.setIntensity(waiting guests / 16)`: tempo 96 → 120 BPM, plus an
+  arpeggio and kick above 0.45.
 - Upgrades `dessertcase`, `training`, `music` → `mods.upsellBonus`,
   `mistakeMult`, `eatMult` (also in `FREE_MODS`/`DAILY_MODS`).
 
