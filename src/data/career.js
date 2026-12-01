@@ -45,6 +45,24 @@ export const UPGRADES = [
     costs: [120, 260],
     effect: (l) => `${3 + l} tables at once`,
   },
+  {
+    id: 'dessertcase', name: 'Dessert case', icon: '🍰',
+    blurb: 'Desserts on display by the door: guests say yes to dessert more often.',
+    costs: [60, 140],
+    effect: (l) => l === 0 ? 'No display' : `Dessert yes +${l * 10}%`,
+  },
+  {
+    id: 'training', name: 'Kitchen training', icon: '📋',
+    blurb: 'The line reads tickets properly: fewer special requests come up wrong.',
+    costs: [70, 150],
+    effect: (l) => `${Math.round(22 * Math.pow(0.5, l))}% of requests wrong`,
+  },
+  {
+    id: 'music', name: 'Background music', icon: '🎶',
+    blurb: 'An upbeat playlist: guests eat a little quicker and tables turn faster.',
+    costs: [50, 120],
+    effect: (l) => `Meals take ${Math.round(100 * Math.pow(0.88, l))}% of the time`,
+  },
 ];
 
 export function newCareer() {
@@ -57,6 +75,7 @@ export function newCareer() {
     upgrades: Object.fromEntries(UPGRADES.map(u => [u.id, 0])),
     history: [],       // [{ day, served, angry, earned, stars, review? }]
     regulars: [],      // [{ name, charName, appearance, drink, food, visits }]
+    reviews: [],       // newest first: [{ day, name, stars, text }]
   };
 }
 
@@ -65,6 +84,7 @@ export function loadCareer() {
   if (!c || c.version !== 1) return null;
   for (const u of UPGRADES) c.upgrades[u.id] ??= 0;
   c.regulars ??= [];
+  c.reviews ??= [];
   return c;
 }
 
@@ -92,11 +112,44 @@ export function modsFor(c) {
     patienceMult: 1 + 0.1 * (u.comfort || 0),
     speedMult: 1 + 0.1 * (u.shoes || 0),
     maxActiveTables: 3 + (u.section || 0),
+    upsellBonus: 0.1 * (u.dessertcase || 0),
+    mistakeMult: Math.pow(0.5, u.training || 0),
+    eatMult: Math.pow(0.88, u.music || 0),
   };
 }
 
 /** Free Shift: the original fixed roster with the full staff. */
-export const FREE_MODS = { runners: 2, carryCap: 4, prepMult: 1, patienceMult: 1, speedMult: 1, maxActiveTables: 3 };
+export const FREE_MODS = { runners: 2, carryCap: 4, prepMult: 1, patienceMult: 1, speedMult: 1, maxActiveTables: 3,
+  upsellBonus: 0, mistakeMult: 1, eatMult: 1 };
+
+/**
+ * Daily Challenge: the same restaurant, guests and surprises for everyone
+ * on a given date, with a fixed mid-career setup. Not saved to the career.
+ */
+export const DAILY_MODS = { runners: 1, carryCap: 5, prepMult: 0.8, patienceMult: 1.1, speedMult: 1.1, maxActiveTables: 4,
+  upsellBonus: 0.1, mistakeMult: 1, eatMult: 1 };
+
+/** Today's date as YYYY-MM-DD (local time), the daily challenge's id. */
+export function todayKey(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** A stable number from a date key, used to seed the day. */
+export function dailySeed(key) {
+  let h = 2166136261;
+  for (const ch of key) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+export function dailyConfig(key) {
+  return {
+    day: 'daily', daily: key, tutorial: false,
+    shiftLength: 200, parties: 15, patienceMult: 0.95,
+    barShare: 0.2, allergyChance: 0.3, bigParties: true,
+    personalities: true, critic: true, regulars: [],
+    requests: true, events: 2, staffTraits: true,
+  };
+}
 
 /**
  * How day N plays. Busier each day, a little busier still for a well-rated
