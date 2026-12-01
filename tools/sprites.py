@@ -757,8 +757,9 @@ def check():
             print(f'  missing, priority {p}: {len(left)}')
             for i in left[:200]:
                 print('    ', i)
-    unknown = [p for p in SRC.rglob('*.png')
-               if str(p.relative_to(SRC).with_suffix('')) not in {s['id'] for s in SPRITES}] if SRC.exists() else []
+    known = {s['id'] for s in SPRITES}
+    unknown = sorted(p for p in SRC.rglob('*.png')
+                     if p.relative_to(SRC).with_suffix('').as_posix() not in known)
     for p in unknown:
         print('  UNKNOWN', p.relative_to(ROOT), '(not on the list; check the name)')
 
