@@ -59,6 +59,13 @@ const DRINK_MS = 6000;
 // After the main course a guest has this long (seconds) to be offered
 // dessert or another round before they just ask for the check.
 const UPSELL_S = 10;
+// Productive actions within this many seconds of each other build a combo,
+// worth +3% on tips per step (up to +30%). A wasted visit breaks it.
+const COMBO_WINDOW_S = 5;
+const COMBO_MAX = 10;
+const COMBO_STEP = 0.03;
+// Chance the kitchen gets a special request wrong.
+const MISTAKE_CHANCE = 0.22;
 
 // Waiter movement is free (pixel-based, any direction), not tile hops.
 // Speed is roughly the old one-tile-per-140ms pace. The collision box is the
@@ -182,6 +189,14 @@ export class GameScene extends Phaser.Scene {
     this.upsells = 0;          // desserts and extra rounds sold
     this.criticReview = null;  // 1-5 stars, once the critic has been
     this.newRegulars = [];     // names of guests who'll be back
+    this.combo = 0;            // productive actions in a row (see COMBO_WINDOW_S)
+    this.comboT = 0;
+    this.bestCombo = 0;
+    this.outOf = null;         // a dish the kitchen ran out of today
+    this.prepSlow = 1;         // > 1 while the kitchen is backed up
+    this.inspector = null;
+    this.eventsSeen = [];      // what happened today, for the day card
+    this.shiftEvents = [];     // [{ at, type }] scheduled surprises
     this.satisfaction = [];    // patience ratio of each guest who paid
     this.elapsed = 0;
     this.doorsClosed = false;
@@ -189,6 +204,7 @@ export class GameScene extends Phaser.Scene {
       // Arrivals come from a generated schedule; the Guests & Staff roster
       // lends some of its names and looks.
       this.schedule = generateDay(this.dayCfg, this.menuItems, this.guestDefs, Date.now());
+      this.planShiftEvents();
       this.queue = [];
       this.shiftTime = this.dayCfg.shiftLength;
     } else {
@@ -597,7 +613,14 @@ export class GameScene extends Phaser.Scene {
       }).setOrigin(0.5).setDepth(52);
       this.worldOnly(badge);
 
-      const runner = { sprite, badge, idleKey: keys.idle, runKey: keys.run, post, state: 'idle' };
+      const runner = { sprite, badge, idleKey: keys.idle, runKey: keys.run, post, state: 'idle', fatigue: 0 };
+      if (this.dayCfg?.staffTraits) {
+        // Each shift a runner is either fast (but delivers whatever the
+        // kitchen hands them) or careful (slower, and sends wrong dishes back).
+        runner.trait = Math.random() < 0.5 ? 'fast' : 'careful';
+        runner.walkMs = runner.trait === 'fast' ? 85 : 125;
+        badge.setText(`${runnerDef.badge} · ${runner.trait}`);
+      }
       this.addCarrying(runner, keys);
       return runner;
     });
@@ -699,7 +722,9 @@ export class GameScene extends Phaser.Scene {
    * stale ticket on its next hop and stops instead of dragging the sprite back
    * along its old path.
    */
-  walkActorTo(actor, tx, ty, onArrive, duration = 110, opts = {}) {
+  walkActorTo(actor, tx, ty, onArrive, duration = null, opts = {}) {
+    // Staff walk at their own pace (runner traits, fatigue); 110 ms a tile otherwise.
+    duration = duration ?? (actor.walkMs ? actor.walkMs * (1 + 0.06 * Math.min(actor.fatigue || 0, 8)) : 110);
     // A newer walk simply replaces `actor.walk`; the old chain's onArrive is
     // dropped with it. That is the whole "walk ticket" mechanism now.
     actor._walkTicket = (actor._walkTicket || 0) + 1;
@@ -763,12 +788,12 @@ export class GameScene extends Phaser.Scene {
         return;
       }
     }
-    this.walkActorTo(actor, seat.x, seat.y, onArrive, 110, { approach: true });
+    this.walkActorTo(actor, seat.x, seat.y, onArrive, null, { approach: true });
   }
 
   /** Every NPC that can walk: guests plus the walking staff. */
   staffActors() {
-    return [this.host, this.bartender, ...(this.foodRunners || [])].filter(Boolean);
+    return [this.host, this.bartender, ...(this.foodRunners || []), this.inspector].filter(Boolean);
   }
 
   /**
@@ -1139,6 +1164,7 @@ export class GameScene extends Phaser.Scene {
       if (this.dirtyTables.size > 0) parts.push(`Dirty ${this.dirtyTables.size}`);
       if (this.host?.party) parts.push(`Seating ${this.host.party.length}`);
     }
+    if (this.combo >= 2) parts.push(`Combo ${this.combo} (+${Math.round(Math.min(this.combo, COMBO_MAX) * COMBO_STEP * 100)}% tips)`);
     this.scoreText.setText(parts.join('  •  '));
     this.timeText.setText(!this.shiftActive ? 'Shift over'
       : this.doorsClosed ? 'Last call'
@@ -1146,7 +1172,8 @@ export class GameScene extends Phaser.Scene {
       : `Time ${this.formatTime(this.shiftTime)}`);
 
     // Pickup labels double as counters, and light up when something's waiting.
-    this.setPickupLabel(this.foodPickupLabel, 'FOOD PICKUP', this.readyFood.length, '#ffe9a8');
+    const wrongAtPass = this.readyFood.filter(o => o.wrong).length;
+    this.setPickupLabel(this.foodPickupLabel, wrongAtPass ? `FOOD PICKUP · ${wrongAtPass} WRONG` : 'FOOD PICKUP', this.readyFood.length, '#ffe9a8');
     this.setPickupLabel(this.drinkPickupLabel, 'DRINK PICKUP', this.readyDrinks.length, '#a8e6ff');
 
     this.updateTray();
@@ -1194,6 +1221,7 @@ export class GameScene extends Phaser.Scene {
     this.handleMovement(dt);
     this.positionCarry(this.waiterCarry, this.waiter, this.waiter.facing);
     this.updateGuests(dt);
+    this.updateCombo(dt);
     this.handleSpawning(dt);
     this.updateHost();
     this.updateBarWaiting();
@@ -1317,6 +1345,7 @@ export class GameScene extends Phaser.Scene {
   handleSpawning(dt) {
     this.elapsed += dt;
     if (this.doorsClosed) return;
+    while (this.shiftEvents.length && this.shiftEvents[0].at <= this.elapsed) this.runShiftEvent(this.shiftEvents.shift().type);
     if (this.schedule) {
       // Career: parties arrive when the clock reaches their slot.
       while (this.schedule.length && this.schedule[0].at <= this.elapsed) {
@@ -1381,6 +1410,7 @@ export class GameScene extends Phaser.Scene {
         kid: !!def.kid,
         regular: def.regular || null,
         interruptions: 0,  // dates: visits while they were eating
+        request: def.request || null,   // "no onions": a special request on the main
         quirkT: 4 + Math.random() * 6,   // timer for hearts / scribbles
         allergies: def.allergies || [],
         patienceBar: null,
@@ -1505,14 +1535,22 @@ export class GameScene extends Phaser.Scene {
     if (!g.course) g.mainFood = food;
     const stationKey = this.menuById.get(food)?.station || 'grill';
     const stationPost = this.plan.stations?.[stationKey] || this.plan.kitchen;
-    const ms = PREP_MS * this.mods.prepMult * Phaser.Math.FloatBetween(0.85, 1.2);
+    const ms = PREP_MS * this.mods.prepMult * this.prepSlow * Phaser.Math.FloatBetween(0.85, 1.2);
+    // A special request the kitchen might get wrong (spotted at the pass).
+    const wrong = !!g.request && !g.course && !g.requestRemade && Math.random() < MISTAKE_CHANCE;
     this.setCooking(stationKey, +1);
     this.time.delayedCall(ms, () => {
       this.setCooking(stationKey, -1);
       if (g.state !== 'ordered_food' || !this.guests.includes(g)) return; // left angry meanwhile
-      this.readyFood.push({ guest: g, item: food, stationPost });
+      this.readyFood.push({ guest: g, item: food, stationPost, wrong });
       Sfx.play('blip');
     });
+  }
+
+  /** A dish the kitchen got wrong goes back for a (correct) remake. */
+  remakeDish(order) {
+    order.guest.requestRemade = true;
+    this.startCookPrep(order.guest, order.item);
   }
 
   /**
@@ -1528,6 +1566,12 @@ export class GameScene extends Phaser.Scene {
   updateFoodRunners() {
     for (const runner of this.foodRunners) {
       if (runner.state !== 'idle') continue;
+      // A breather at their post wears off the fatigue (one step per 6 s).
+      if (runner.fatigue > 0 && this.elapsed - (runner.restAt ?? 0) > 6) {
+        runner.fatigue--;
+        runner.restAt = this.elapsed;
+      }
+      runner.badge.setBackgroundColor(runner.fatigue >= 5 ? '#ffcf9e' : '#c9f2a0');
       if (this.readyFood.length > 0) this.dispatchRunnerToFood(runner);
       else if (this.dirtyTables.size > 0) this.dispatchRunnerToBus(runner);
     }
@@ -1544,10 +1588,20 @@ export class GameScene extends Phaser.Scene {
         this.returnRunner(runner);
         return;
       }
+      if (order.wrong && runner.trait === 'careful') {
+        this.popText(runner.sprite.x, runner.sprite.y - 60, 'Sent back', '#ffcf9e');
+        this.remakeDish(order);
+        this.returnRunner(runner);
+        return;
+      }
       runner.state = 'delivering';
+      runner.fatigue = (runner.fatigue || 0) + 1;
       this.setCarry(runner.carryC, [order.item], runner);
       this.walkStaffToGuest(runner, g, () => {
-        if (g.state === 'ordered_food' && this.guests.includes(g)) this.serveFood(g);
+        if (g.state === 'ordered_food' && this.guests.includes(g)) {
+          if (order.wrong) g.wrongDish = true;
+          this.serveFood(g);
+        }
         this.setCarry(runner.carryC, [], runner);
         this.returnRunner(runner);
       });
@@ -1573,14 +1627,14 @@ export class GameScene extends Phaser.Scene {
         this.addMoney(2);
         this.popText(runner.sprite.x, runner.sprite.y - 60, '+$2', '#c9f2a0');
         this.returnRunner(runner);
-      }, 110, { approach: true });
+      }, null, { approach: true });
     });
   }
 
   returnRunner(runner) {
     this.setCarry(runner.carryC, [], runner);
     runner.state = 'returning';
-    this.walkActorTo(runner, runner.post.x, runner.post.y, () => { runner.state = 'idle'; });
+    this.walkActorTo(runner, runner.post.x, runner.post.y, () => { runner.state = 'idle'; runner.restAt = this.elapsed; });
   }
 
   /** Which table (if any) has a footprint tile at (x,y). */
@@ -2124,10 +2178,13 @@ export class GameScene extends Phaser.Scene {
 
     const k = this.plan.kitchen;
     if (k) {
-      const n = Math.min(room, this.readyFood.length);
+      const wrong = this.readyFood.filter(o => o.wrong).length;
+      const n = Math.min(room, this.readyFood.length - wrong);
+      const back = wrong ? `Send back ${wrong} wrong` : '';
       out.push({
-        key: 'kitchen', tiles: [k], actionable: n > 0,
-        label: n > 0 ? `Pick up ${plural(n, 'dish', 'dishes')}` : (this.readyFood.length ? 'Tray full' : 'No food ready'),
+        key: 'kitchen', tiles: [k], actionable: n > 0 || wrong > 0,
+        label: n > 0 ? `Pick up ${plural(n, 'dish', 'dishes')}${back ? ' · ' + back : ''}`
+          : back || (this.readyFood.length ? 'Tray full' : 'No food ready'),
         run: () => this.pickupFood()
       });
     }
@@ -2245,12 +2302,22 @@ export class GameScene extends Phaser.Scene {
     const room = this.carryCap - this.carrying.length;
     if (room <= 0) { Sfx.play('error'); this.hint('Tray is full.'); return; }
     if (this.readyFood.length === 0) { Sfx.play('blip'); this.hint('No dishes ready at the pass yet.'); return; }
+    // You check the tickets as you load the tray: wrong dishes go back.
+    const wrong = this.readyFood.filter(o => o.wrong);
+    this.readyFood = this.readyFood.filter(o => !o.wrong);
+    for (const o of wrong) this.remakeDish(o);
     const take = this.readyFood.splice(0, room);
     for (const o of take) this.carrying.push({ type: 'food', item: o.item, guest: o.guest });
-    Sfx.play('pickup');
-    if (this.plan.kitchen) this.playFx('foodPickup', this.plan.kitchen.x * TILE + TILE / 2, this.plan.kitchen.y * TILE + TILE / 2);
-    this.events.emit('tut', 'foodPicked');
-    this.hint(`Picked up ${take.length} dish${take.length > 1 ? 'es' : ''}.`);
+    if (take.length) {
+      Sfx.play('pickup');
+      if (this.plan.kitchen) this.playFx('foodPickup', this.plan.kitchen.x * TILE + TILE / 2, this.plan.kitchen.y * TILE + TILE / 2);
+      this.events.emit('tut', 'foodPicked');
+      this.bumpCombo();
+    }
+    const parts = [];
+    if (take.length) parts.push(`Picked up ${take.length} dish${take.length > 1 ? 'es' : ''}`);
+    if (wrong.length) parts.push(`sent back ${wrong.map(o => `the ${this.itemName(o.item)} (${o.guest.request})`).join(', ')}`);
+    this.hint(parts.join('; ').replace(/^./, c => c.toUpperCase()) + '.');
   }
 
   pickupDrinks() {
@@ -2260,6 +2327,7 @@ export class GameScene extends Phaser.Scene {
     const take = this.readyDrinks.splice(0, room);
     for (const o of take) this.carrying.push({ type: 'drink', item: o.item, guest: o.guest });
     Sfx.play('pickup');
+    this.bumpCombo();
     if (this.plan.bar) this.playFx('drinkPickup', this.plan.bar.x * TILE + TILE / 2, this.plan.bar.y * TILE + TILE / 2);
     this.events.emit('tut', 'drinksPicked');
     this.hint(`Picked up ${take.length} drink${take.length > 1 ? 's' : ''}.`);
@@ -2270,6 +2338,7 @@ export class GameScene extends Phaser.Scene {
     if (this.carrying.length >= this.carryCap) { Sfx.play('error'); this.hint('Tray is full.'); return; }
     this.carrying.push({ type: 'dirty_dish', item: 'dirty_dish', guest: null });
     this.clearTableDirty(t);
+    this.bumpCombo();
     Sfx.play('dishes');
     this.events.emit('tut', 'bussed');
     this.hint('Picked up a dirty dish — drop it at the dish return.');
@@ -2407,6 +2476,7 @@ export class GameScene extends Phaser.Scene {
     for (const g of tableGuests) {
       if (g.state === 'drink_served') {
         g.state = 'ordered_food';
+        if (g.food === this.outOf) this.reorderOutOf(g);
         this.showOrderBubble(g, g.food);
         foodTaken++;
         const clash = this.allergyClash(g);
@@ -2421,6 +2491,8 @@ export class GameScene extends Phaser.Scene {
     if (foodTaken) this.events.emit('tut', 'foodOrder');
 
     if (sold) { Sfx.play('thanks'); this.upsells += sold; }
+    if (delivered || drinksTaken || foodTaken || checks || sold || mopped) this.bumpCombo();
+    else if (!declined) this.breakCombo();
 
     if (delivered || drinksTaken || foodTaken || checks || sold || declined || mopped) {
       const parts = [];
@@ -2602,6 +2674,11 @@ export class GameScene extends Phaser.Scene {
 
   /** Dish arrives (from the waiter or a runner): the guest eats, then wants the check. */
   serveFood(g) {
+    if (g.wrongDish) {
+      Sfx.play('error');
+      this.popText(g.sprite.x, g.sprite.y - 90, "That's not what I asked for!", '#ff8a8a');
+      this.hint(`The runner brought ${g.def.name} the wrong ${this.itemName(g.food)} (${g.request}). No tip from them.`);
+    }
     g.state = 'eating';
     if (g.orderBubble) { g.orderBubble.destroy(); g.orderBubble = null; }
     this.showPlate(g, g.food);
@@ -2721,9 +2798,12 @@ export class GameScene extends Phaser.Scene {
     let tipMult = 1;
     if (g.kind === 'date') tipMult = g.interruptions ? Math.max(0.3, 1 - 0.35 * g.interruptions) : 1.25;
     if (g.knewUsual) tipMult *= 1.6;
-    const tip = Math.round(bill * (0.08 + 0.22 * ratio) * tipMult) + (g.thanked ? 3 : 0);
+    if (!g.table?.isBar) tipMult *= 1 + COMBO_STEP * Math.min(this.combo, COMBO_MAX);
+    if (g.wrongDish) tipMult = 0;
+    const requestBonus = g.request && !g.wrongDish ? 2 : 0;
+    const tip = Math.round(bill * (0.08 + 0.22 * ratio) * tipMult) + (g.thanked ? 3 : 0) + requestBonus;
     this.personalityOnPay(g, ratio);
-    this.satisfaction.push(ratio);
+    this.satisfaction.push(g.wrongDish ? ratio * 0.5 : ratio);
     this.addMoney(bill + tip);
     this.popText(g.sprite.x, g.sprite.y - 70, `+$${bill + tip}`, '#ffe9a8');
     if (!g.table?.isBar) {
@@ -2784,6 +2864,155 @@ export class GameScene extends Phaser.Scene {
   }
 
   addMoney(n) { this.score = Math.max(0, this.score + n); }
+
+  // ---------------------------------------------------------------- combo
+
+  /** Another productive action: the combo grows if it came soon enough. */
+  bumpCombo() {
+    this.combo = this.comboT > 0 ? this.combo + 1 : 1;
+    this.comboT = COMBO_WINDOW_S;
+    this.bestCombo = Math.max(this.bestCombo, this.combo);
+    if (this.combo === 5 || this.combo === COMBO_MAX) {
+      Sfx.play('fanfare');
+      this.popText(this.waiter.x, this.waiter.y - 90, `Combo ${this.combo}!`, '#ff9ad5');
+    }
+  }
+
+  breakCombo() {
+    if (this.combo >= 3) this.popText(this.waiter.x, this.waiter.y - 90, 'Combo broken', '#8f8fa8');
+    this.combo = 0;
+    this.comboT = 0;
+  }
+
+  updateCombo(dt) {
+    if (this.comboT <= 0) return;
+    this.comboT -= dt;
+    if (this.comboT <= 0) this.combo = 0;
+  }
+
+  // ---------------------------------------------------------- shift events
+
+  /** Career, from day 3: a surprise or two in the middle of the shift. */
+  planShiftEvents() {
+    const n = this.dayCfg?.events || 0;
+    if (!n) return;
+    const bigTable = Math.max(0, ...this.plan.tables.filter(t => !t.isBar).map(t => this.seatsForTable(t).length));
+    const types = ['eightySix', 'inspector', 'backup'];
+    if (bigTable >= 6) types.push('walkIn');
+    Phaser.Utils.Array.Shuffle(types);
+    const len = this.dayCfg.shiftLength;
+    this.shiftEvents = types.slice(0, n)
+      .map((type, i) => ({ type, at: len * (0.25 + 0.45 * ((i + Math.random()) / n)) }))
+      .sort((a, b) => a.at - b.at);
+  }
+
+  runShiftEvent(type) {
+    Sfx.play('alert');
+    if (type === 'eightySix') {
+      const mains = this.menuItems.filter(m => m.category === 'food' && m.station !== 'dessert');
+      const popular = this.guests.map(g => g.food).filter(id => mains.some(m => m.id === id));
+      const pick = popular[0] || mains[Math.floor(Math.random() * mains.length)]?.id;
+      if (!pick) return;
+      this.outOf = pick;
+      this.eventsSeen.push(`out of ${this.itemName(pick)}`);
+      this.announce(`The kitchen is out of ${this.itemName(pick)}! Guests who want it will pick something else.`);
+    } else if (type === 'backup') {
+      this.prepSlow = 1.6;
+      this.eventsSeen.push('kitchen backup');
+      this.announce('A cook dropped a tray: the kitchen is slow for 30 seconds.');
+      this.time.delayedCall(30000, () => { this.prepSlow = 1; if (this.shiftActive) this.hint('The kitchen has caught up.'); });
+    } else if (type === 'walkIn') {
+      const big = Math.max(...this.plan.tables.filter(t => !t.isBar).map(t => this.seatsForTable(t).length));
+      const size = Math.min(8, big);
+      const [p] = generateDay({ ...this.dayCfg, parties: 1, forceSize: size, barShare: 0, critic: false,
+        regulars: [], personalities: false, tutorial: false }, this.menuItems, [], Date.now());
+      p.party.forEach((d, i) => { d.id = `walkin_${i}`; });
+      this.schedule.unshift({ at: this.elapsed, party: p.party });
+      this.eventsSeen.push(`walk-in party of ${size}`);
+      this.announce(`A party of ${size} just walked in without a reservation!`);
+    } else if (type === 'inspector') {
+      this.startInspection();
+    }
+  }
+
+  /** A guest whose dish is off the menu today picks another (a bit put out). */
+  reorderOutOf(g) {
+    const safe = this.menuItems.filter(m => m.category === 'food' && m.station !== 'dessert' && m.id !== this.outOf &&
+      !(m.allergens || []).some(a => g.allergies.includes(a)));
+    if (!safe.length) return;
+    const was = this.itemName(g.food);
+    g.food = safe[Math.floor(Math.random() * safe.length)].id;
+    g.request = null;
+    g.patience = Math.max(1, g.patience - g.maxPatience * 0.15);
+    this.popText(g.sprite.x, g.sprite.y - 100, `No ${was}? I'll have the ${this.itemName(g.food)}.`, '#ffcf9e');
+  }
+
+  /**
+   * The health inspector walks the dining room for a while. Dirty tables and
+   * spills when they leave cost a fine; a spotless room earns a bonus.
+   */
+  startInspection() {
+    const tables = this.plan.tables.filter(t => !t.isBar);
+    if (!tables.length) return;
+    const cx = tables.reduce((n, t) => n + this.tableCenter(t).x, 0) / tables.length;
+    const cy = tables.reduce((n, t) => n + this.tableCenter(t).y, 0) / tables.length;
+    const spot = this.nearestWalkable(Math.round(cx), Math.round(cy));
+    const door = this.plan.door || { x: 1, y: 0 };
+    const keys = resolveCharacterKeys(this, { charName: 'Mr_Okafor' });
+    const sprite = this.add.image(door.x * TILE + TILE / 2, door.y * TILE + TILE / 2, keys.idle, IDLE_FRAME_DOWN)
+      .setOrigin(0.5, CHAR_ORIGIN_Y).setDepth(10);
+    const badge = this.add.text(sprite.x, sprite.y - 78, 'INSPECTOR', {
+      fontFamily: 'system-ui', fontSize: '9px', fontStyle: 'bold', color: '#1b1b22', backgroundColor: '#ffcf9e', padding: { x: 3, y: 1 }
+    }).setOrigin(0.5).setDepth(52);
+    this.worldOnly(sprite, badge);
+    this.inspector = { sprite, badge, idleKey: keys.idle, runKey: keys.run, state: 'inspecting', walkMs: 150 };
+    this.announce('The health inspector is here! Keep tables bussed and floors clean until they leave.');
+    this.walkActorTo(this.inspector, spot.x, spot.y, () => {
+      this.time.delayedCall(18000, () => {
+        if (!this.inspector) return;
+        const mess = this.dirtyTables.size + this.spills.size;
+        const grade = mess === 0 ? 'A' : mess <= 2 ? 'B' : 'C';
+        const money = { A: 15, B: 0, C: -20 }[grade];
+        this.addMoney(money);
+        this.eventsSeen.push(`inspection grade ${grade}`);
+        this.popText(sprite.x, sprite.y - 100, `Grade ${grade}${money ? `  ${money > 0 ? '+' : '-'}$${Math.abs(money)}` : ''}`,
+          grade === 'A' ? '#9aff9a' : grade === 'B' ? '#ffe9a8' : '#ff8a8a');
+        Sfx.play(grade === 'C' ? 'angry' : 'cash');
+        this.hint(grade === 'A' ? 'Spotless! The inspector gave you an A.'
+          : `Inspection grade ${grade}: ${mess} dirty table${mess === 1 ? '' : 's'} or spill${mess === 1 ? '' : 's'}.`);
+        this.walkActorTo(this.inspector, door.x, door.y, () => {
+          sprite.destroy(); badge.destroy();
+          this.inspector = null;
+        });
+      });
+    });
+  }
+
+  /** Walkable tile nearest (x, y). */
+  nearestWalkable(x, y) {
+    for (let r = 0; r < 6; r++) {
+      for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= this.cols || ny >= this.rows) continue;
+        if (!this.solids[this.idx(nx, ny)] && !this.tableAt(nx, ny)) return { x: nx, y: ny };
+      }
+    }
+    return { x, y };
+  }
+
+  /** A big banner across the top of the screen for a few seconds. */
+  announce(msg) {
+    this._banner?.destroy();
+    const y = this.hudBarHeight() * 2 + 40;
+    const t = this.add.text(this.scale.width / 2, y, msg, {
+      fontFamily: 'system-ui', fontSize: '17px', fontStyle: 'bold', color: '#1b1b22',
+      backgroundColor: '#ffd24a', padding: { x: 14, y: 8 }, align: 'center',
+      wordWrap: { width: Math.min(620, this.scale.width - 40) }
+    }).setOrigin(0.5).setDepth(1600);
+    this.uiOnly(t);
+    this._banner = t;
+    this.tweens.add({ targets: t, alpha: 0, delay: 4200, duration: 600, onComplete: () => t.destroy() });
+  }
 
   /** Background-load the effect sheets; effects simply don't play until they're in. */
   loadFx() {
@@ -2874,6 +3103,15 @@ export class GameScene extends Phaser.Scene {
     if (item?.tint != null) icon.setTint(item.tint);
     g.orderBubble.add([bg, icon]);
     this.worldOnly(g.orderBubble, bg, icon);
+    if (g.request && itemId === g.food && !g.course) {
+      // The special request, on a ticket under the bubble.
+      const tag = this.add.text(0, 20, g.request, {
+        fontFamily: 'system-ui', fontSize: '9px', fontStyle: 'bold', color: '#1b1b22',
+        backgroundColor: '#ffe9a8', padding: { x: 3, y: 1 }
+      }).setOrigin(0.5);
+      g.orderBubble.add(tag);
+      this.worldOnly(tag);
+    }
   }
 
   /**
@@ -3068,6 +3306,8 @@ export class GameScene extends Phaser.Scene {
       `Earned $${this.score}  ·  Served ${this.served}  ·  Left unhappy ${this.angry}`,
     ];
     if (this.upsells) lines.push(`Desserts and extra rounds sold: ${this.upsells}`);
+    if (this.bestCombo >= 3) lines.push(`Best combo: ${this.bestCombo}`);
+    if (this.eventsSeen.length) lines.push(`Today: ${this.eventsSeen.join(' · ')}`);
     if (this.criticReview != null) lines.push(`Food critic's review: ${starString(this.criticReview)}`);
     if (this.newRegulars.length) lines.push(`New regular${this.newRegulars.length > 1 ? 's' : ''}: ${this.newRegulars.join(', ')}`);
     if (this.incidents) lines.push(`Allergic reactions: ${this.incidents}`);

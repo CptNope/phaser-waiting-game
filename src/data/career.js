@@ -118,6 +118,9 @@ export function dayConfig(c) {
     personalities: day >= 2,       // families, dates, regulars-to-be
     critic: day >= 3,              // some days, a food critic comes in
     regulars: day >= 2 ? (c.regulars || []) : [],
+    requests: day >= 2,            // "no onions": the kitchen sometimes gets it wrong
+    events: day < 3 ? 0 : day < 5 ? 1 : 2,   // surprises during the shift
+    staffTraits: true,
   };
 }
 
