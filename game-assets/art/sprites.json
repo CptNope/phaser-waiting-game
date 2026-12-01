@@ -2762,6 +2762,25 @@
   },
   {
    "kind": "tiles",
+   "id": "service/spill",
+   "title": "Spilled drink",
+   "sheet": "service",
+   "w": 1,
+   "h": 1,
+   "describe": "A puddle of spilled drink on the floor: light blue-white, irregular oval about 12×7 art px, a highlight, a tipped-over cup at one edge. Seen from above.",
+   "priority": 2,
+   "hook": "Appears by a kid's seat when they knock a drink over; the waiter mops it up on the next table visit.",
+   "status": "new",
+   "grid": [
+    [
+     26
+    ]
+   ],
+   "file": "art-src/service/spill.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
    "id": "emotes/order",
    "title": "Emote: Ready to order",
    "sheet": "emotes",
@@ -2914,6 +2933,25 @@
   },
   {
    "kind": "tiles",
+   "id": "emotes/critic",
+   "title": "Emote: Critic scribbling",
+   "sheet": "emotes",
+   "w": 1,
+   "h": 1,
+   "describe": "Small white speech bubble with a dark outline and a tail at the bottom middle, containing a tiny notepad with a pencil. Bubble about 10×10 art px, in the top two thirds of the tile.",
+   "priority": 2,
+   "hook": "Pops now and then over the food critic (who is otherwise in disguise).",
+   "status": "new",
+   "grid": [
+    [
+     8
+    ]
+   ],
+   "file": "art-src/emotes/critic.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
    "id": "emotes/dessert",
    "title": "Emote: Dessert?",
    "sheet": "emotes",
@@ -2925,7 +2963,7 @@
    "status": "new",
    "grid": [
     [
-     8
+     9
     ]
    ],
    "file": "art-src/emotes/dessert.png",

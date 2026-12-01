@@ -329,6 +329,10 @@ new('service/rug', 'Dining rug', 'service', 3, 2, 'Patterned rug in warm reds an
 new('service/pizza-oven', 'Pizza oven', 'service', 2, 2,
     'Brick pizza oven with a glowing arched mouth, 2×2 tiles.', priority=3)
 new('service/wine-bucket', 'Wine bucket', 'service', 1, 1, 'Steel ice bucket with a wine bottle.', priority=3)
+new('service/spill', 'Spilled drink', 'service', 1, 1,
+    'A puddle of spilled drink on the floor: light blue-white, irregular oval about 12×7 art px, '
+    'a highlight, a tipped-over cup at one edge. Seen from above.', priority=2,
+    hook='Appears by a kid\'s seat when they knock a drink over; the waiter mops it up on the next table visit.')
 
 # Emotes: speech bubbles over guests. 48×48 frames, bubble about 30 px.
 for slug, title, look, hook in [
@@ -340,6 +344,8 @@ for slug, title, look, hook in [
     ('impatient', 'Impatient', 'small clock', 'Over guests whose patience is nearly gone.'),
     ('allergy', 'Allergy', 'orange warning triangle', 'Over a guest during the allergy check.'),
     ('thanks', 'Thanks', 'yellow sparkle', 'Pops when a guest is thanked for a caught allergy.'),
+    ('critic', 'Critic scribbling', 'tiny notepad with a pencil',
+     'Pops now and then over the food critic (who is otherwise in disguise).'),
     ('dessert', 'Dessert?', 'small pink slice of cake',
      'Over a guest who just finished their main: offer dessert or another round before the ring runs out.'),
 ]:
