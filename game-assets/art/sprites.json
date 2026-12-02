@@ -110,6 +110,98 @@
   },
   {
    "kind": "tiles",
+   "id": "tiles/floor-diner-checker",
+   "title": "Route 9 Diner floor, black and white checker",
+   "sheet": "room_floors",
+   "grid": [
+    [
+     0,
+     1,
+     2
+    ],
+    [
+     15,
+     16,
+     17
+    ]
+   ],
+   "describe": "A 3×2 block of seamless floor tiles: classic diner floor of black and white square tiles, glossy, a few scuffs. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/floor-diner-checker.png",
+   "size": "144×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "tiles/floor-tatami",
+   "title": "Hana Sushi Bar floor, tatami",
+   "sheet": "room_floors",
+   "grid": [
+    [
+     3,
+     4,
+     5
+    ],
+    [
+     18,
+     19,
+     20
+    ]
+   ],
+   "describe": "A 3×2 block of seamless floor tiles: pale green-gold tatami mats with dark cloth borders, woven texture in rows. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/floor-tatami.png",
+   "size": "144×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "tiles/floor-bamboo",
+   "title": "Hana Sushi Bar floor, bamboo",
+   "sheet": "room_floors",
+   "grid": [
+    [
+     6,
+     7,
+     8
+    ],
+    [
+     21,
+     22,
+     23
+    ]
+   ],
+   "describe": "A 3×2 block of seamless floor tiles: light honey bamboo planks with visible nodes, narrow boards. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/floor-bamboo.png",
+   "size": "144×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "tiles/floor-deck",
+   "title": "Skyline Rooftop floor, teak decking",
+   "sheet": "room_floors",
+   "grid": [
+    [
+     9,
+     10,
+     11
+    ],
+    [
+     24,
+     25,
+     26
+    ]
+   ],
+   "describe": "A 3×2 block of seamless floor tiles: weathered grey-brown teak deck boards with dark gaps between them. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/floor-deck.png",
+   "size": "144×96"
+  },
+  {
+   "kind": "tiles",
    "id": "tiles/wall-ivory",
    "title": "Dining room wall, ivory wallpaper",
    "sheet": "room_walls",
@@ -163,6 +255,63 @@
    "priority": 1,
    "status": "replace",
    "file": "art-src/tiles/wall-ceramic.png",
+   "size": "48×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "tiles/wall-diner-mint",
+   "title": "Route 9 Diner wall, mint and chrome",
+   "sheet": "room_walls",
+   "grid": [
+    [
+     1
+    ],
+    [
+     33
+    ]
+   ],
+   "describe": "The face of an interior wall, two tiles tall: mint-green tiles with a chrome strip along the cap and a red stripe above the baseboard. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/wall-diner-mint.png",
+   "size": "48×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "tiles/wall-shoji",
+   "title": "Hana Sushi Bar wall, shoji screens",
+   "sheet": "room_walls",
+   "grid": [
+    [
+     4
+    ],
+    [
+     36
+    ]
+   ],
+   "describe": "The face of an interior wall, two tiles tall: paper shoji screens in a dark wooden lattice, warm light behind the paper. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/wall-shoji.png",
+   "size": "48×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "tiles/wall-skyline",
+   "title": "Skyline Rooftop wall, glass railing",
+   "sheet": "room_walls",
+   "grid": [
+    [
+     7
+    ],
+    [
+     39
+    ]
+   ],
+   "describe": "The face of an interior wall, two tiles tall: glass balustrade with a steel top rail and the city skyline at dusk seen through it. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/wall-skyline.png",
    "size": "48×96"
   },
   {
@@ -2339,6 +2488,393 @@
   },
   {
    "kind": "tiles",
+   "id": "menu/nigiri",
+   "title": "Salmon Nigiri",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: two salmon nigiri on a small wooden board. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "nigiri",
+    "name": "Salmon Nigiri",
+    "category": "food",
+    "price": 12,
+    "station": "salad",
+    "allergens": [
+     "Fish"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     25
+    ]
+   ],
+   "file": "art-src/menu/nigiri.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/maki",
+   "title": "California Roll",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: six maki roll slices with a dab of wasabi. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "maki",
+    "name": "California Roll",
+    "category": "food",
+    "price": 11,
+    "station": "salad",
+    "allergens": [
+     "Shellfish",
+     "Egg"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     26
+    ]
+   ],
+   "file": "art-src/menu/maki.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/sashimi",
+   "title": "Tuna Sashimi",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: slices of red tuna sashimi on shredded radish. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "sashimi",
+    "name": "Tuna Sashimi",
+    "category": "food",
+    "price": 16,
+    "station": "salad",
+    "allergens": [
+     "Fish"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     27
+    ]
+   ],
+   "file": "art-src/menu/sashimi.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/ramen",
+   "title": "Tonkotsu Ramen",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: bowl of ramen with egg, nori and pork. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "ramen",
+    "name": "Tonkotsu Ramen",
+    "category": "food",
+    "price": 14,
+    "station": "saute",
+    "allergens": [
+     "Gluten",
+     "Egg",
+     "Soy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     28
+    ]
+   ],
+   "file": "art-src/menu/ramen.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/miso",
+   "title": "Miso Soup",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: small lacquer bowl of miso soup with tofu and scallion. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "miso",
+    "name": "Miso Soup",
+    "category": "food",
+    "price": 5,
+    "station": "saute",
+    "allergens": [
+     "Soy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     29
+    ]
+   ],
+   "file": "art-src/menu/miso.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/tempura",
+   "title": "Shrimp Tempura",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: golden shrimp tempura on paper with a dipping sauce. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "tempura",
+    "name": "Shrimp Tempura",
+    "category": "food",
+    "price": 13,
+    "station": "fry",
+    "allergens": [
+     "Shellfish",
+     "Gluten"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     30
+    ]
+   ],
+   "file": "art-src/menu/tempura.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/gyoza",
+   "title": "Gyoza",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: five pan-fried gyoza in a row. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "gyoza",
+    "name": "Gyoza",
+    "category": "food",
+    "price": 9,
+    "station": "fry",
+    "allergens": [
+     "Gluten",
+     "Soy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     31
+    ]
+   ],
+   "file": "art-src/menu/gyoza.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/edamame",
+   "title": "Edamame",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: bowl of green edamame pods with sea salt. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "edamame",
+    "name": "Edamame",
+    "category": "food",
+    "price": 5,
+    "station": "salad",
+    "allergens": [
+     "Soy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     32
+    ]
+   ],
+   "file": "art-src/menu/edamame.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/mochi",
+   "title": "Mochi",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: three pastel mochi balls (pink, white, green). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "mochi",
+    "name": "Mochi",
+    "category": "food",
+    "price": 6,
+    "station": "dessert",
+    "allergens": [],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     33
+    ]
+   ],
+   "file": "art-src/menu/mochi.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/matcha",
+   "title": "Matcha Ice Cream",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: scoop of green matcha ice cream in a small bowl. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "matcha",
+    "name": "Matcha Ice Cream",
+    "category": "food",
+    "price": 6,
+    "station": "dessert",
+    "allergens": [
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     34
+    ]
+   ],
+   "file": "art-src/menu/matcha.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/greentea",
+   "title": "Green Tea",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: handleless cup of green tea. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "greentea",
+    "name": "Green Tea",
+    "category": "drink",
+    "price": 3,
+    "station": null,
+    "allergens": [],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     35
+    ]
+   ],
+   "file": "art-src/menu/greentea.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/sake",
+   "title": "Sake",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: small sake flask with a tiny cup. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "sake",
+    "name": "Sake",
+    "category": "drink",
+    "price": 9,
+    "station": null,
+    "allergens": [],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     36
+    ]
+   ],
+   "file": "art-src/menu/sake.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/ramune",
+   "title": "Ramune",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: blue ramune soda bottle with a marble in the neck. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "ramune",
+    "name": "Ramune",
+    "category": "drink",
+    "price": 4,
+    "station": null,
+    "allergens": [],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     37
+    ]
+   ],
+   "file": "art-src/menu/ramune.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
    "id": "service/tray",
    "title": "Serving tray (empty)",
    "sheet": "service",
@@ -2762,6 +3298,25 @@
   },
   {
    "kind": "tiles",
+   "id": "service/spill",
+   "title": "Spilled drink",
+   "sheet": "service",
+   "w": 1,
+   "h": 1,
+   "describe": "A puddle of spilled drink on the floor: light blue-white, irregular oval about 12×7 art px, a highlight, a tipped-over cup at one edge. Seen from above.",
+   "priority": 2,
+   "hook": "Appears by a kid's seat when they knock a drink over; the waiter mops it up on the next table visit.",
+   "status": "new",
+   "grid": [
+    [
+     26
+    ]
+   ],
+   "file": "art-src/service/spill.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
    "id": "emotes/order",
    "title": "Emote: Ready to order",
    "sheet": "emotes",
@@ -2914,6 +3469,25 @@
   },
   {
    "kind": "tiles",
+   "id": "emotes/critic",
+   "title": "Emote: Critic scribbling",
+   "sheet": "emotes",
+   "w": 1,
+   "h": 1,
+   "describe": "Small white speech bubble with a dark outline and a tail at the bottom middle, containing a tiny notepad with a pencil. Bubble about 10×10 art px, in the top two thirds of the tile.",
+   "priority": 2,
+   "hook": "Pops now and then over the food critic (who is otherwise in disguise).",
+   "status": "new",
+   "grid": [
+    [
+     8
+    ]
+   ],
+   "file": "art-src/emotes/critic.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
    "id": "emotes/dessert",
    "title": "Emote: Dessert?",
    "sheet": "emotes",
@@ -2925,7 +3499,7 @@
    "status": "new",
    "grid": [
     [
-     8
+     9
     ]
    ],
    "file": "art-src/emotes/dessert.png",

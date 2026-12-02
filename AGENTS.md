@@ -276,6 +276,90 @@ window → `askForCheck()`. No offers during the tutorial or at the bar.
 Desserts are dishes with `station: 'dessert'`; `GuestGen` keeps them out of
 mains and gives each guest a `dessertOrder`.
 
+**Personalities** (career only; `dayConfig()` turns them on from day 2,
+the critic from day 3). `GuestGen` sets `kind` on each def (`'family'`,
+`'date'`, `'critic'` or null), `kid` for the third and later members of a
+family (kid cast, 80% patience) and `regular` (`{ returning }`). In Game:
+- Kids: `updateQuirks()` may call `makeSpill()` once per kid; `this.spills`
+  maps table → puddle (art `service/spill`, else a drawn ellipse). While a
+  table has one its guests lose patience 1.6× as fast. The next table visit
+  mops it ("Mop spill" in the prompt); bussing the table clears it too.
+- Dates: a visit while the whole party is `eating` and nothing else needs
+  doing counts as an interruption (tip × max(0.3, 1 − 0.35 × n)); never
+  interrupted, tip × 1.25. Hearts (`emotes/happy`) pop while they eat.
+- Critic: one solo diner on some days from day 3, announced vaguely in the
+  day-start hint; scribbles (`emotes/critic`, else "✎"). On paying,
+  `personalityOnPay()` sets `criticReview` from patience left (−1 if there
+  was an allergic reaction today; 1 if they had one, or left angry, +$15
+  penalty). `finishDay()` blends it in: 60% shift stars, 40% review.
+- Regulars: `career.regulars` (newest 6, `addRegular()`). A happy guest
+  flagged `regular: { returning: false }` is saved with their drink and
+  main (`g.mainFood`, set by `startCookPrep()`). Returning regulars (≤2 a
+  day) come with their usual; taking their order opens "The usual?"
+  (`promptUsual()`, after any allergy prompts): the right combo gives
+  tip × 1.6. The table prompt shows "(Date night)", "(Family)" or
+  "(Regular: name)"; the critic is never labelled.
+
+**Special requests, combo, staff traits, shift events** (career).
+- `GuestGen` gives 25% of mains a `request` from `REQUESTS[station]` (day ≥
+  2); it shows as a ticket under the order bubble. `startCookPrep()` marks
+  the dish `wrong` with `MISTAKE_CHANCE` (never on a remake). The player's
+  `pickupFood()` sends every wrong dish back (`remakeDish()`) and takes the
+  good ones; the pickup prompt and pass label show the wrong count. A
+  runner with `trait: 'careful'` (walk 125 ms/tile) sends it back; a
+  `'fast'` one (85 ms) delivers it: `g.wrongDish` → no tip, half
+  satisfaction. A correct request earns +$2. Runner `fatigue` +1 per
+  delivery (−1 per 6 s idle at the post) slows them 6% per step (cap 8);
+  badge turns orange at 5. `walkActorTo()` uses `actor.walkMs` when no
+  duration is passed.
+- Combo: `bumpCombo()` on a productive table visit, pickup or bussing;
+  `COMBO_WINDOW_S` (5 s) between them or it lapses; an empty check-in
+  calls `breakCombo()`. Tips × (1 + 0.03 × min(combo, 10)) on dine-in checks.
+- `planShiftEvents()`: `dayConfig().events` (day 3-4: 1, day 5+: 2) drawn
+  from `eightySix` (`this.outOf`; `reorderOutOf()` swaps the dish at order
+  time, −15% patience), `backup` (`prepSlow` 1.6 for 30 s), `walkIn` (a
+  `forceSize` party for the biggest table, only if one seats 6+) and
+  `inspector` (`startInspection()`: an actor walks to the middle of the
+  dining room, 18 s later grades `dirtyTables + spills`: A +$15, B, C −$20).
+  `announce()` shows the banner; `eventsSeen` goes on the day card.
+
+**Progression** (`data/achievements.js`, `data/reviews.js`, `scenes/Journal.js`).
+- Modes: `career`, `free`, `daily`. Daily: `DAILY_MODS`, `dailyConfig(todayKey())`;
+  `generateDay()` and `planShiftEvents()` are seeded from `dailySeed(date)`
+  (`this.rand`), so guests and surprises match for everyone that day (runtime
+  rolls such as upsell yeses still vary). Best score per date in
+  `localStorage['waiting-game.daily.<date>']`; `showDailyResults()` copies a
+  share line to the clipboard. Free Shift and career are unaffected.
+- Achievements: `recordShift(summary)` at the end of every shift adds the
+  lifetime counters (served, usuals) and unlocks; stored apart from the
+  career in `waiting-game.achievements`. `shiftAchievements()` builds the
+  summary (counters: `allergyCatches`, `usuals`, `inspection`, `bestCombo`…).
+- Reviews: career only. `maybeReview()` writes one for every memorable guest
+  (critic, date, remembered usual, wrong dish, spill) and ~30% of the rest
+  (50% of walk-outs); `career.reviews` keeps the newest 30.
+- Restaurants (`data/restaurants.js`): each is `buildFloorPlan(theme)` (the
+  Bistro's skeleton in `defaults.js` with other floors, wall faces, tables
+  and name), a `menu` of ids from the default menu, `cfg` merged into
+  `dayConfig()` (`lunchShare` → `arrivalTimes()`, `barShare`, `dateChance`,
+  `requestChance`, `allergyBoost`, `partyMult`, `bigParties`) and `mods`
+  merged into `modsFor()` (`tipMult`, `eatMult`, `patienceMult`). Floors and
+  walls not drawn yet fall back (`planFor()` checks `isPainted`); a
+  restaurant with `needsMenu` stays "coming soon" until that many of its
+  exclusive dishes are drawn (`restaurantReady()`), and Game falls back to
+  the Bistro (rules too) if it can't open. `EXCLUSIVE_ITEMS` stay off the
+  Bistro's default menu. Career: `restaurant`, `unlocked`, `unlockRestaurant()`,
+  `moveTo()`; the Shop lists them. The Floor Plan and Menu editors only
+  shape the Bistro and Free Shift.
+- Input and accessibility: `core/Gamepad.js` (`Pad.poll()` each frame in
+  Game, Overlay, Menu, Shop, Journal; `pressed()` is edge-triggered;
+  `move()` feeds `moveInput()`; `rumble()`). `Sfx.play()` also vibrates
+  (`HAPTICS` patterns) when `Settings.vibrate`. `Settings.colorblind` swaps
+  the patience bar palette (`patiencePalette()`, Okabe-Ito). `tickShift()`
+  sets `Sfx.setIntensity(waiting guests / 16)`: tempo 96 → 120 BPM, plus an
+  arpeggio and kick above 0.45.
+- Upgrades `dessertcase`, `training`, `music` → `mods.upsellBonus`,
+  `mistakeMult`, `eatMult` (also in `FREE_MODS`/`DAILY_MODS`).
+
 **Patience resets on every table visit.** `handleTableInteraction()` sets
 `g.patience = g.maxPatience` for every guest at the table before doing
 anything else, whether or not there was an order to take or an item to hand

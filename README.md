@@ -3,6 +3,8 @@
 A browser-based waiting-tables simulation built with [Phaser 3](https://phaser.io),
 with original pixel art. It's a PWA — installable, works offline, no backend.
 
+![A dinner rush: guests ordering, the health inspector visiting, a combo running](docs/media/dinner-rush.gif)
+
 Seat guests, take orders, pick up food from the kitchen, deliver before patience
 runs out. Design your own floor plans and guest rosters in the in-app editors.
 
@@ -27,6 +29,14 @@ Or any static server will do (`npx serve`, `php -S`, etc.).
 
 On touch: drag on the left half to steer (analog), tap anywhere to act.
 
+With a controller: left stick or d-pad to move, **A** (or X) to act, **Start**
+to pause; on menus and cards A picks the highlighted button and B backs out.
+
+Settings (pause menu or main menu) have music and effects volume, a
+**vibration / rumble** switch (phones and controllers) and a
+**colour-blind friendly** palette for the patience bars. The music speeds up
+and adds layers as the room fills up.
+
 ## What's in the box
 
 - **Career mode** — days that get busier, random guests with lunch and
@@ -38,8 +48,41 @@ On touch: drag on the left half to steer (analog), tap anywhere to act.
   check; tips depend on how long they waited. When a guest finishes their
   main, a pink bubble with a ring appears: get there before the ring runs
   out to offer dessert or another round. Happier guests say yes more often,
-  and every extra goes on the bill (and the tip). Allergies matter: catch a
+  and every extra goes on the bill (and the tip).
+- **Guests with personalities** (career, from day 2) — **families** bring
+  kids, who get restless sooner and sometimes knock a drink over (mop it up
+  on your next visit, or the whole table gets impatient faster); couples on a
+  **date night** tip extra if you leave them alone while they eat; a guest
+  who leaves happy may become a **regular**, and when they come back you're
+  asked "The usual?" — remember their order for a much bigger tip. From day
+  3 a **food critic** sometimes comes in disguise (watch for someone taking
+  notes): their review counts heavily toward the day's stars.
+- **Busier, messier shifts** — guests sometimes have a **special request**
+  ("no onions"), shown on their order ticket. The kitchen gets about one in
+  five wrong: you spot it at the pass and send it back, but a fast runner
+  will happily deliver it (no tip). **Careful** runners check and send it
+  back themselves, but walk slower; runners tire after many deliveries in a
+  row. Chain useful actions within 5 seconds for a **combo** (+3% tips per
+  step, up to +30%); a wasted visit breaks it. From day 3, **surprises**:
+  the kitchen runs out of a dish, a cook drops a tray and the kitchen slows,
+  a big party walks in unannounced, or the **health inspector** visits
+  (spotless room: +$15; dirty tables and spills: a fine). Allergies matter: catch a
   risky order before it reaches the kitchen.
+- **More to come back for** — a **Daily Challenge** (the same guests and
+  surprises for everyone on a given date, a fixed mid-career setup, your
+  best score for the day, and a "Copy my result" line to share);
+  **achievements** (15, kept even if you start a new career); a
+  **Journal** with your achievements, lifetime totals and **guest reviews**
+  written by the guests of your career as they leave; and three more shop
+  upgrades: a dessert case (more yeses to dessert), kitchen training
+  (fewer wrong special requests) and background music (faster meals).
+- **Four restaurants** — career mode starts at The Corner Bistro; from day
+  5, 9 and 13 you can buy **Route 9 Diner** (big lunch rush, counter seats,
+  quick eaters, smaller checks), **Hana Sushi Bar** (two-tops, more special
+  requests and allergies, generous tips) and **Skyline Rooftop** (mostly a
+  dinner crowd, lots of dates, the best tips), each with its own room and
+  menu. Move between the ones you own from the Shop; upgrades and money come
+  with you. The sushi bar opens once its dishes are drawn (see docs/SPRITES.md).
 - **Sound and effects** — synthesised sound effects and music (no audio
   files), pixel-art sparkles, coin bursts and confetti, steam off the stoves.
 - **First-shift tutorial**, pause menu with volume settings.

@@ -27,6 +27,19 @@ export const ART_NAMES = {
   'menu/smoothie': ['menu', 22],
   'menu/mojito': ['menu', 23],
   'menu/sangria': ['menu', 24],
+  'menu/nigiri': ['menu', 25],
+  'menu/maki': ['menu', 26],
+  'menu/sashimi': ['menu', 27],
+  'menu/ramen': ['menu', 28],
+  'menu/miso': ['menu', 29],
+  'menu/tempura': ['menu', 30],
+  'menu/gyoza': ['menu', 31],
+  'menu/edamame': ['menu', 32],
+  'menu/mochi': ['menu', 33],
+  'menu/matcha': ['menu', 34],
+  'menu/greentea': ['menu', 35],
+  'menu/sake': ['menu', 36],
+  'menu/ramune': ['menu', 37],
   'service/tray': ['service', 0],
   'service/bus-tub': ['service', 1],
   'service/check-folder': ['service', 2],
@@ -49,6 +62,7 @@ export const ART_NAMES = {
   'service/rug': ['service', 20],
   'service/pizza-oven': ['service', 23],
   'service/wine-bucket': ['service', 25],
+  'service/spill': ['service', 26],
   'emotes/order': ['emotes', 0],
   'emotes/check': ['emotes', 1],
   'emotes/happy': ['emotes', 2],
@@ -57,7 +71,8 @@ export const ART_NAMES = {
   'emotes/impatient': ['emotes', 5],
   'emotes/allergy': ['emotes', 6],
   'emotes/thanks': ['emotes', 7],
-  'emotes/dessert': ['emotes', 8]
+  'emotes/critic': ['emotes', 8],
+  'emotes/dessert': ['emotes', 9]
 };
 
 export const NEW_SHEETS = {

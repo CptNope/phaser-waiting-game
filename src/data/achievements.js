@@ -1,0 +1,56 @@
+// Achievements: unlocked at the end of a shift from what happened in it,
+// plus a few lifetime counters. Kept in localStorage, separate from the
+// career, so starting a new career doesn't wipe them.
+const KEY = 'waiting-game.achievements';
+
+/** `test(s, life)`: s = this shift's summary, life = lifetime counters (after this shift). */
+export const ACHIEVEMENTS = [
+  { id: 'first-shift', icon: '🎉', name: 'Opening night', desc: 'Finish your first shift.', test: () => true },
+  { id: 'perfect', icon: '😊', name: 'Perfect shift', desc: 'Serve 10 or more guests with nobody leaving unhappy.', test: (s) => s.served >= 10 && s.angry === 0 },
+  { id: 'big-night', icon: '💰', name: 'Big night', desc: 'Earn $500 in one shift.', test: (s) => s.score >= 500 },
+  { id: 'combo-10', icon: '⚡', name: 'In the zone', desc: 'Reach a combo of 10.', test: (s) => s.bestCombo >= 10 },
+  { id: 'upsell-10', icon: '🍰', name: 'Would you like dessert?', desc: 'Sell 10 desserts or extra rounds in one shift.', test: (s) => s.upsells >= 10 },
+  { id: 'good-catch', icon: '⚠️', name: 'Good catch', desc: 'Catch a guest\'s allergy before the kitchen cooks it.', test: (s) => s.allergyCatches > 0 },
+  { id: 'rave', icon: '📝', name: 'Rave review', desc: 'Get five stars from the food critic.', test: (s) => s.criticReview >= 5 },
+  { id: 'spotless', icon: '🧽', name: 'Spotless', desc: 'Get an A from the health inspector.', test: (s) => s.inspection === 'A' },
+  { id: 'familiar-face', icon: '🙋', name: 'Familiar face', desc: 'Gain your first regular.', test: (s) => s.newRegulars > 0 },
+  { id: 'the-usual', icon: '☕', name: 'I know what you like', desc: 'Remember 5 regulars\' usual orders.', test: (_s, l) => l.usuals >= 5 },
+  { id: 'served-100', icon: '🍽️', name: 'Busy bistro', desc: 'Serve 100 guests in total.', test: (_s, l) => l.served >= 100 },
+  { id: 'served-500', icon: '🏆', name: 'Neighbourhood favourite', desc: 'Serve 500 guests in total.', test: (_s, l) => l.served >= 500 },
+  { id: 'five-star', icon: '⭐', name: 'Five stars', desc: 'Get a five-star day in career mode.', test: (s) => s.stars >= 5 },
+  { id: 'day-10', icon: '📅', name: 'Ten days in', desc: 'Finish day 10 of a career.', test: (s) => s.day >= 10 },
+  { id: 'expansion', icon: '🏙️', name: 'Under new management', desc: 'Open a second restaurant.', test: (s) => s.restaurants >= 2 },
+  { id: 'daily', icon: '🗓️', name: 'Challenger', desc: 'Finish a Daily Challenge.', test: (s) => s.mode === 'daily' },
+];
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
+}
+function save(d) {
+  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* private mode */ }
+}
+
+/** { unlocked: { id: 'YYYY-MM-DD' }, life: { served, usuals } } */
+export function loadAchievements() {
+  const d = load();
+  return { unlocked: d.unlocked || {}, life: { served: 0, usuals: 0, ...(d.life || {}) } };
+}
+
+/**
+ * Add this shift to the lifetime counters and unlock whatever it earned.
+ * Returns the newly unlocked achievements.
+ */
+export function recordShift(s) {
+  const d = loadAchievements();
+  d.life.served += s.served || 0;
+  d.life.usuals += s.usuals || 0;
+  const fresh = [];
+  for (const a of ACHIEVEMENTS) {
+    if (d.unlocked[a.id]) continue;
+    let ok = false;
+    try { ok = !!a.test(s, d.life); } catch { ok = false; }
+    if (ok) { d.unlocked[a.id] = new Date().toISOString().slice(0, 10); fresh.push(a); }
+  }
+  save(d);
+  return fresh;
+}
