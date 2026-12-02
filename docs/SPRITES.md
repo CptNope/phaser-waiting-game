@@ -4,7 +4,7 @@
 
 Every sprite the Waiting Game draws, and the new ones it is ready for. Each row says **where the PNG goes**, its **size**, and what to draw. Follow [ART_SPEC.md](ART_SPEC.md) for the style (16 px per tile, 3/4 view, chibi characters, 4-tone ramps, light from the top left).
 
-340 sprites: 168 replace art that is on screen now, 87 are new and used by the game as soon as they exist, 85 are extras.
+362 sprites: 175 replace art that is on screen now, 102 are new and used by the game as soon as they exist, 85 are extras.
 
 ## How to deliver
 
@@ -26,9 +26,16 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `tiles/floor-kitchen-checker.png` | 144×96 | 1 | **Kitchen floor, grey and white checker.** A 3×2 block of seamless floor tiles: grey-and-white checker tiles, slightly worn, with thin grout lines. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 72, 73, 74, 87, 88, 89 |
 | `tiles/floor-smoked-oak.png` | 144×96 | 1 | **Bar floor, smoked oak.** A 3×2 block of seamless floor tiles: dark smoked-oak planks, a touch of sheen. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 402, 403, 404, 417, 418, 419 |
 | `tiles/floor-slate.png` | 144×96 | 1 | **Lobby floor, slate.** A 3×2 block of seamless floor tiles: dark blue-grey slate flagstones. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 428, 429, 430, 443, 444, 445 |
+| `tiles/floor-diner-checker.png` | 144×96 | 1 | **Route 9 Diner floor, black and white checker.** A 3×2 block of seamless floor tiles: classic diner floor of black and white square tiles, glossy, a few scuffs. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 0, 1, 2, 15, 16, 17 |
+| `tiles/floor-tatami.png` | 144×96 | 1 | **Hana Sushi Bar floor, tatami.** A 3×2 block of seamless floor tiles: pale green-gold tatami mats with dark cloth borders, woven texture in rows. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 3, 4, 5, 18, 19, 20 |
+| `tiles/floor-bamboo.png` | 144×96 | 1 | **Hana Sushi Bar floor, bamboo.** A 3×2 block of seamless floor tiles: light honey bamboo planks with visible nodes, narrow boards. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 6, 7, 8, 21, 22, 23 |
+| `tiles/floor-deck.png` | 144×96 | 1 | **Skyline Rooftop floor, teak decking.** A 3×2 block of seamless floor tiles: weathered grey-brown teak deck boards with dark gaps between them. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 9, 10, 11, 24, 25, 26 |
 | `tiles/wall-ivory.png` | 48×96 | 1 | **Dining room wall, ivory wallpaper.** The face of an interior wall, two tiles tall: ivory wallpaper with a faint vertical pattern. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 193, 225 |
 | `tiles/wall-mulberry.png` | 48×96 | 1 | **Bar wall, mulberry panelling.** The face of an interior wall, two tiles tall: deep mulberry-red wood panelling. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 87, 119 |
 | `tiles/wall-ceramic.png` | 48×96 | 1 | **Kitchen wall, white ceramic tile.** The face of an interior wall, two tiles tall: white square ceramic tiles with grey grout. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 471, 503 |
+| `tiles/wall-diner-mint.png` | 48×96 | 1 | **Route 9 Diner wall, mint and chrome.** The face of an interior wall, two tiles tall: mint-green tiles with a chrome strip along the cap and a red stripe above the baseboard. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 1, 33 |
+| `tiles/wall-shoji.png` | 48×96 | 1 | **Hana Sushi Bar wall, shoji screens.** The face of an interior wall, two tiles tall: paper shoji screens in a dark wooden lattice, warm light behind the paper. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 4, 36 |
+| `tiles/wall-skyline.png` | 48×96 | 1 | **Skyline Rooftop wall, glass railing.** The face of an interior wall, two tiles tall: glass balustrade with a steel top rail and the city skyline at dusk seen through it. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 7, 39 |
 
 ## Kitchen
 
@@ -149,6 +156,19 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `menu/smoothie.png` | 48×48 | 2 | **Berry Smoothie.** Menu icon: purple berry smoothie with a straw. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
 | `menu/mojito.png` | 48×48 | 2 | **Mojito.** Menu icon: mojito with mint leaves, lime and ice. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
 | `menu/sangria.png` | 48×48 | 2 | **Sangria.** Menu icon: glass of sangria with orange slices. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/nigiri.png` | 48×48 | 2 | **Salmon Nigiri.** Menu icon: two salmon nigiri on a small wooden board. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/maki.png` | 48×48 | 2 | **California Roll.** Menu icon: six maki roll slices with a dab of wasabi. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/sashimi.png` | 48×48 | 2 | **Tuna Sashimi.** Menu icon: slices of red tuna sashimi on shredded radish. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/ramen.png` | 48×48 | 2 | **Tonkotsu Ramen.** Menu icon: bowl of ramen with egg, nori and pork. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/miso.png` | 48×48 | 2 | **Miso Soup.** Menu icon: small lacquer bowl of miso soup with tofu and scallion. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/tempura.png` | 48×48 | 2 | **Shrimp Tempura.** Menu icon: golden shrimp tempura on paper with a dipping sauce. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/gyoza.png` | 48×48 | 2 | **Gyoza.** Menu icon: five pan-fried gyoza in a row. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/edamame.png` | 48×48 | 2 | **Edamame.** Menu icon: bowl of green edamame pods with sea salt. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/mochi.png` | 48×48 | 2 | **Mochi.** Menu icon: three pastel mochi balls (pink, white, green). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/matcha.png` | 48×48 | 2 | **Matcha Ice Cream.** Menu icon: scoop of green matcha ice cream in a small bowl. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/greentea.png` | 48×48 | 2 | **Green Tea.** Menu icon: handleless cup of green tea. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/sake.png` | 48×48 | 2 | **Sake.** Menu icon: small sake flask with a tiny cup. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/ramune.png` | 48×48 | 2 | **Ramune.** Menu icon: blue ramune soda bottle with a marble in the neck. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
 
 ## Service and decor
 
@@ -176,6 +196,7 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `service/rug.png` | 144×96 | 3 | **Dining rug.** Patterned rug in warm reds and creams, 3×2 tiles. | `service` 20, 21, 22, 36, 37, 38 |
 | `service/pizza-oven.png` | 96×96 | 3 | **Pizza oven.** Brick pizza oven with a glowing arched mouth, 2×2 tiles. | `service` 23, 24, 39, 40 |
 | `service/wine-bucket.png` | 48×48 | 3 | **Wine bucket.** Steel ice bucket with a wine bottle. | `service` 25 |
+| `service/spill.png` | 48×48 | 2 | **Spilled drink.** A puddle of spilled drink on the floor: light blue-white, irregular oval about 12×7 art px, a highlight, a tipped-over cup at one edge. Seen from above. | Appears by a kid's seat when they knock a drink over; the waiter mops it up on the next table visit. |
 
 ## Emotes
 
@@ -189,6 +210,7 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `emotes/impatient.png` | 48×48 | 2 | **Emote: Impatient.** Small white speech bubble with a dark outline and a tail at the bottom middle, containing a small clock. Bubble about 10×10 art px, in the top two thirds of the tile. | Over guests whose patience is nearly gone. |
 | `emotes/allergy.png` | 48×48 | 2 | **Emote: Allergy.** Small white speech bubble with a dark outline and a tail at the bottom middle, containing a orange warning triangle. Bubble about 10×10 art px, in the top two thirds of the tile. | Over a guest during the allergy check. |
 | `emotes/thanks.png` | 48×48 | 2 | **Emote: Thanks.** Small white speech bubble with a dark outline and a tail at the bottom middle, containing a yellow sparkle. Bubble about 10×10 art px, in the top two thirds of the tile. | Pops when a guest is thanked for a caught allergy. |
+| `emotes/critic.png` | 48×48 | 2 | **Emote: Critic scribbling.** Small white speech bubble with a dark outline and a tail at the bottom middle, containing a tiny notepad with a pencil. Bubble about 10×10 art px, in the top two thirds of the tile. | Pops now and then over the food critic (who is otherwise in disguise). |
 | `emotes/dessert.png` | 48×48 | 2 | **Emote: Dessert?.** Small white speech bubble with a dark outline and a tail at the bottom middle, containing a small pink slice of cake. Bubble about 10×10 art px, in the top two thirds of the tile. | Over a guest who just finished their main: offer dessert or another round before the ring runs out. |
 
 ## Characters

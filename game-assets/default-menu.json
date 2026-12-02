@@ -40,5 +40,18 @@
   {"id": "icedtea", "name": "Iced Tea", "category": "drink", "price": 3, "sheet": "menu", "frame": 21, "tint": null, "station": null, "allergens": []},
   {"id": "smoothie", "name": "Berry Smoothie", "category": "drink", "price": 6, "sheet": "menu", "frame": 22, "tint": null, "station": null, "allergens": ["Dairy"]},
   {"id": "mojito", "name": "Mojito", "category": "drink", "price": 10, "sheet": "menu", "frame": 23, "tint": null, "station": null, "allergens": []},
-  {"id": "sangria", "name": "Sangria", "category": "drink", "price": 9, "sheet": "menu", "frame": 24, "tint": null, "station": null, "allergens": []}
+  {"id": "sangria", "name": "Sangria", "category": "drink", "price": 9, "sheet": "menu", "frame": 24, "tint": null, "station": null, "allergens": []},
+  {"id": "nigiri", "name": "Salmon Nigiri", "category": "food", "price": 12, "sheet": "menu", "frame": 25, "tint": null, "station": "salad", "allergens": ["Fish"]},
+  {"id": "maki", "name": "California Roll", "category": "food", "price": 11, "sheet": "menu", "frame": 26, "tint": null, "station": "salad", "allergens": ["Shellfish", "Egg"]},
+  {"id": "sashimi", "name": "Tuna Sashimi", "category": "food", "price": 16, "sheet": "menu", "frame": 27, "tint": null, "station": "salad", "allergens": ["Fish"]},
+  {"id": "ramen", "name": "Tonkotsu Ramen", "category": "food", "price": 14, "sheet": "menu", "frame": 28, "tint": null, "station": "saute", "allergens": ["Gluten", "Egg", "Soy"]},
+  {"id": "miso", "name": "Miso Soup", "category": "food", "price": 5, "sheet": "menu", "frame": 29, "tint": null, "station": "saute", "allergens": ["Soy"]},
+  {"id": "tempura", "name": "Shrimp Tempura", "category": "food", "price": 13, "sheet": "menu", "frame": 30, "tint": null, "station": "fry", "allergens": ["Shellfish", "Gluten"]},
+  {"id": "gyoza", "name": "Gyoza", "category": "food", "price": 9, "sheet": "menu", "frame": 31, "tint": null, "station": "fry", "allergens": ["Gluten", "Soy"]},
+  {"id": "edamame", "name": "Edamame", "category": "food", "price": 5, "sheet": "menu", "frame": 32, "tint": null, "station": "salad", "allergens": ["Soy"]},
+  {"id": "mochi", "name": "Mochi", "category": "food", "price": 6, "sheet": "menu", "frame": 33, "tint": null, "station": "dessert", "allergens": []},
+  {"id": "matcha", "name": "Matcha Ice Cream", "category": "food", "price": 6, "sheet": "menu", "frame": 34, "tint": null, "station": "dessert", "allergens": ["Dairy"]},
+  {"id": "greentea", "name": "Green Tea", "category": "drink", "price": 3, "sheet": "menu", "frame": 35, "tint": null, "station": null, "allergens": []},
+  {"id": "sake", "name": "Sake", "category": "drink", "price": 9, "sheet": "menu", "frame": 36, "tint": null, "station": null, "allergens": []},
+  {"id": "ramune", "name": "Ramune", "category": "drink", "price": 4, "sheet": "menu", "frame": 37, "tint": null, "station": null, "allergens": []}
 ]

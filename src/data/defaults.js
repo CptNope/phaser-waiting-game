@@ -42,7 +42,6 @@ const FLOOR = {
   lobby:   428,   // slate tile — reads as the entrance, not more dining room
 };
 const FLOOR_SHEET_COLS = 15;
-const floorAt = (kind, x, y) => ({ s: 'room_floors', f: FLOOR[kind] + (x % 3) + (y % 2) * FLOOR_SHEET_COLS });
 
 // Wallpaper faces in Room_Builder_Walls: [top row with cap, bottom row with
 // baseboard], middle column of each style.
@@ -92,7 +91,24 @@ const P = {
   doormat: [g(187), g(188)],
 };
 
-function buildDefaultFloorPlan() {
+// The Corner Bistro's dining room: [x, y, w, h, style, seats].
+const BISTRO_TABLES = [
+  [3, 12, 2, 2, 'checker', 'all'], [8, 12, 2, 2, 'light', 'ends'], [13, 12, 2, 2, 'linen', 'all'],
+  [18, 12, 2, 2, 'honey', 'sides'], [23, 12, 1, 2, 'red', 'sides'],
+  [3, 17, 2, 2, 'dark', 'ends'], [8, 17, 2, 2, 'wine', 'all'], [13, 17, 2, 2, 'rose', 'sides'],
+  [18, 17, 2, 2, 'checker', 'all'], [23, 17, 1, 2, 'honey', 'sides'],
+];
+
+/**
+ * Builds a restaurant on the Bistro's layout (kitchen, bar, dining room,
+ * lobby). A theme swaps the floors, the wall faces, the dining-room tables
+ * and the name; see data/restaurants.js.
+ * @param {object} theme { name, floors: {dining,kitchen,bar,lobby}, walls: {kitchen,bar,dining}, tables }
+ */
+export function buildFloorPlan(theme = {}) {
+  const FL = { ...FLOOR, ...(theme.floors || {}) };
+  const WL = { ...WALL, ...(theme.walls || {}) };
+  const floorAt = (kind, x, y) => ({ s: 'room_floors', f: FL[kind] + (x % 3) + (y % 2) * FLOOR_SHEET_COLS });
   const ground = new Array(COLS * ROWS).fill(null);
   const objects = new Array(COLS * ROWS).fill(null);
   const solids = new Array(COLS * ROWS).fill(false);
@@ -111,7 +127,7 @@ function buildDefaultFloorPlan() {
     }
   };
   const face = (x0, x1, y, style, row = 0) => {
-    for (let x = x0; x <= x1; x++) { ground[idx(x, y)] = { s: 'room_walls', f: WALL[style][row] }; solids[idx(x, y)] = true; }
+    for (let x = x0; x <= x1; x++) { ground[idx(x, y)] = { s: 'room_walls', f: WL[style][row] }; solids[idx(x, y)] = true; }
   };
 
   // --- Rooms (floors) ---
@@ -235,16 +251,7 @@ function buildDefaultFloorPlan() {
     for (const p of tableTiles(style, w, h)) put(tx + p.dx, ty + p.dy, { s: p.sheet, f: p.frame }, p.solid);
     tables.push({ x: tx, y: ty, w, h, seats });
   };
-  table(3, 12, 2, 2, 'checker', 'all');
-  table(8, 12, 2, 2, 'light', 'ends');
-  table(13, 12, 2, 2, 'linen', 'all');
-  table(18, 12, 2, 2, 'honey', 'sides');
-  table(23, 12, 1, 2, 'red', 'sides');
-  table(3, 17, 2, 2, 'dark', 'ends');
-  table(8, 17, 2, 2, 'wine', 'all');
-  table(13, 17, 2, 2, 'rose', 'sides');
-  table(18, 17, 2, 2, 'checker', 'all');
-  table(23, 17, 1, 2, 'honey', 'sides');
+  for (const t of theme.tables || BISTRO_TABLES) table(...t);
   // Pictures on the kitchen wall, plants in the corners.
   put(3, 9, P.picture1); put(10, 9, P.picture2); put(16, 9, P.picture1);
   put(1, 19, P.plantTop); put(1, 20, P.plant);
@@ -263,7 +270,7 @@ function buildDefaultFloorPlan() {
   put(26, 19, P.plantTop); put(26, 20, P.plant);
 
   return {
-    name: 'The Corner Bistro',
+    name: theme.name || 'The Corner Bistro',
     cols: COLS,
     rows: ROWS,
     tile: TILE,
@@ -406,7 +413,7 @@ function buildDefaultComponents() {
   ];
 }
 
-export const DEFAULT_FLOOR_PLAN = buildDefaultFloorPlan();
+export const DEFAULT_FLOOR_PLAN = buildFloorPlan();
 export const DEFAULT_GUESTS = buildDefaultGuests();
 export const DEFAULT_NPCS = buildDefaultNPCs();
 export const DEFAULT_COMPONENTS = buildDefaultComponents();

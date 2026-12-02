@@ -77,6 +77,15 @@ for slug, title, frames, look in [
      'dark smoked-oak planks, a touch of sheen'),
     ('floor-slate', 'Lobby floor, slate', (428, 429, 430, 443, 444, 445),
      'dark blue-grey slate flagstones'),
+    # Unlockable restaurants (until drawn, they fall back to the floors above).
+    ('floor-diner-checker', 'Route 9 Diner floor, black and white checker', (0, 1, 2, 15, 16, 17),
+     'classic diner floor of black and white square tiles, glossy, a few scuffs'),
+    ('floor-tatami', 'Hana Sushi Bar floor, tatami', (3, 4, 5, 18, 19, 20),
+     'pale green-gold tatami mats with dark cloth borders, woven texture in rows'),
+    ('floor-bamboo', 'Hana Sushi Bar floor, bamboo', (6, 7, 8, 21, 22, 23),
+     'light honey bamboo planks with visible nodes, narrow boards'),
+    ('floor-deck', 'Skyline Rooftop floor, teak decking', (9, 10, 11, 24, 25, 26),
+     'weathered grey-brown teak deck boards with dark gaps between them'),
 ]:
     obj(f'tiles/{slug}', title, 'room_floors', [list(frames[:3]), list(frames[3:])],
         f'A 3×2 block of seamless floor tiles: {look}. The six tiles are variants '
@@ -88,6 +97,12 @@ for slug, title, cap, base, look in [
     ('wall-ivory', 'Dining room wall, ivory wallpaper', 193, 225, 'ivory wallpaper with a faint vertical pattern'),
     ('wall-mulberry', 'Bar wall, mulberry panelling', 87, 119, 'deep mulberry-red wood panelling'),
     ('wall-ceramic', 'Kitchen wall, white ceramic tile', 471, 503, 'white square ceramic tiles with grey grout'),
+    ('wall-diner-mint', 'Route 9 Diner wall, mint and chrome', 1, 33,
+     'mint-green tiles with a chrome strip along the cap and a red stripe above the baseboard'),
+    ('wall-shoji', 'Hana Sushi Bar wall, shoji screens', 4, 36,
+     'paper shoji screens in a dark wooden lattice, warm light behind the paper'),
+    ('wall-skyline', 'Skyline Rooftop wall, glass railing', 7, 39,
+     'glass balustrade with a steel top rail and the city skyline at dusk seen through it'),
 ]:
     obj(f'tiles/{slug}', title, 'room_walls', [[cap], [base]],
         f'The face of an interior wall, two tiles tall: {look}. Upper tile has a '
@@ -275,6 +290,22 @@ MENU_NEW = [
     ('mojito', 'Mojito', 'drink', 10, None, [], 'mojito with mint leaves, lime and ice'),
     ('sangria', 'Sangria', 'drink', 9, None, [], 'glass of sangria with orange slices'),
 ]
+# Hana Sushi Bar's menu (the restaurant unlocks once these are drawn).
+MENU_NEW += [
+    ('nigiri', 'Salmon Nigiri', 'food', 12, 'salad', ['Fish'], 'two salmon nigiri on a small wooden board'),
+    ('maki', 'California Roll', 'food', 11, 'salad', ['Shellfish', 'Egg'], 'six maki roll slices with a dab of wasabi'),
+    ('sashimi', 'Tuna Sashimi', 'food', 16, 'salad', ['Fish'], 'slices of red tuna sashimi on shredded radish'),
+    ('ramen', 'Tonkotsu Ramen', 'food', 14, 'saute', ['Gluten', 'Egg', 'Soy'], 'bowl of ramen with egg, nori and pork'),
+    ('miso', 'Miso Soup', 'food', 5, 'saute', ['Soy'], 'small lacquer bowl of miso soup with tofu and scallion'),
+    ('tempura', 'Shrimp Tempura', 'food', 13, 'fry', ['Shellfish', 'Gluten'], 'golden shrimp tempura on paper with a dipping sauce'),
+    ('gyoza', 'Gyoza', 'food', 9, 'fry', ['Gluten', 'Soy'], 'five pan-fried gyoza in a row'),
+    ('edamame', 'Edamame', 'food', 5, 'salad', ['Soy'], 'bowl of green edamame pods with sea salt'),
+    ('mochi', 'Mochi', 'food', 6, 'dessert', [], 'three pastel mochi balls (pink, white, green)'),
+    ('matcha', 'Matcha Ice Cream', 'food', 6, 'dessert', ['Dairy'], 'scoop of green matcha ice cream in a small bowl'),
+    ('greentea', 'Green Tea', 'drink', 3, None, [], 'handleless cup of green tea'),
+    ('sake', 'Sake', 'drink', 9, None, [], 'small sake flask with a tiny cup'),
+    ('ramune', 'Ramune', 'drink', 4, None, [], 'blue ramune soda bottle with a marble in the neck'),
+]
 for mid, name, cat, price, station, allergens, look in MENU_NEW:
     new(f'menu/{mid}', name, 'menu', 1, 1,
         f'Menu icon: {look}. Fills most of the tile, bold silhouette, details at '
@@ -329,6 +360,10 @@ new('service/rug', 'Dining rug', 'service', 3, 2, 'Patterned rug in warm reds an
 new('service/pizza-oven', 'Pizza oven', 'service', 2, 2,
     'Brick pizza oven with a glowing arched mouth, 2×2 tiles.', priority=3)
 new('service/wine-bucket', 'Wine bucket', 'service', 1, 1, 'Steel ice bucket with a wine bottle.', priority=3)
+new('service/spill', 'Spilled drink', 'service', 1, 1,
+    'A puddle of spilled drink on the floor: light blue-white, irregular oval about 12×7 art px, '
+    'a highlight, a tipped-over cup at one edge. Seen from above.', priority=2,
+    hook='Appears by a kid\'s seat when they knock a drink over; the waiter mops it up on the next table visit.')
 
 # Emotes: speech bubbles over guests. 48×48 frames, bubble about 30 px.
 for slug, title, look, hook in [
@@ -340,6 +375,8 @@ for slug, title, look, hook in [
     ('impatient', 'Impatient', 'small clock', 'Over guests whose patience is nearly gone.'),
     ('allergy', 'Allergy', 'orange warning triangle', 'Over a guest during the allergy check.'),
     ('thanks', 'Thanks', 'yellow sparkle', 'Pops when a guest is thanked for a caught allergy.'),
+    ('critic', 'Critic scribbling', 'tiny notepad with a pencil',
+     'Pops now and then over the food critic (who is otherwise in disguise).'),
     ('dessert', 'Dessert?', 'small pink slice of cake',
      'Over a guest who just finished their main: offer dessert or another round before the ring runs out.'),
 ]:

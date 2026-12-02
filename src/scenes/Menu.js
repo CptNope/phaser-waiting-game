@@ -1,7 +1,8 @@
 import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
-import { loadCareer, newCareer, saveCareer, rating, starString } from '../data/career.js';
+import { loadCareer, newCareer, saveCareer, rating, starString, todayKey } from '../data/career.js';
 import { Settings } from '../core/Settings.js';
 import { Sfx } from '../core/Sfx.js';
+import { Pad } from '../core/Gamepad.js';
 
 export class MenuScene extends Phaser.Scene {
   constructor() { super('Menu'); }
@@ -33,7 +34,11 @@ export class MenuScene extends Phaser.Scene {
     } else {
       buttons.push({ label: 'Start Career', action: () => { saveCareer(newCareer()); this.go('Game', { mode: 'career' }); }, primary: true });
     }
+    let dailyBest = 0;
+    try { dailyBest = Number(localStorage.getItem(`waiting-game.daily.${todayKey()}`)) || 0; } catch { /* ignore */ }
+    buttons.push({ label: `Daily Challenge${dailyBest ? ` — best today $${dailyBest}` : ' — same day for everyone'}`, action: () => this.go('Game', { mode: 'daily' }) });
     buttons.push({ label: 'Free Shift (your guest roster)', action: () => this.go('Game', { mode: 'free' }) });
+    buttons.push({ label: 'Journal (achievements, reviews)', action: () => this.go('Journal') });
     buttons.push({ label: 'Settings', action: () => this.openSettings() });
 
     // Scale button height and vertical spacing so everything fits on short screens.
@@ -55,7 +60,7 @@ export class MenuScene extends Phaser.Scene {
     // Keep the hint short and within the bottom safe margin.
     const controlsHint = narrow
       ? 'Drag left side to move • tap to serve • \u2261 pause'
-      : 'WASD/Arrows move • E or Space to serve • Esc pause';
+      : 'WASD/Arrows move • E or Space to serve • Esc pause • controllers work too (stick, A, Start)';
     this.add.text(width / 2, height - 20, controlsHint, {
       fontFamily: 'system-ui', fontSize: narrow ? '13px' : '14px', color: '#6b6b7a'
     }).setOrigin(0.5);
@@ -63,6 +68,13 @@ export class MenuScene extends Phaser.Scene {
     this.input.on('pointerdown', () => Sfx.unlock());
     this.input.keyboard.on('keydown', () => Sfx.unlock());
     this.input.keyboard.on('keydown-ENTER', () => buttons[0].action());
+    this._padStart = () => buttons[0].action();
+  }
+
+  /** Controller: A starts (or continues) the career. */
+  update() {
+    Pad.poll();
+    if (!this.scene.isPaused() && (Pad.pressed('a') || Pad.pressed('start'))) this._padStart?.();
   }
 
   go(key, data) {
