@@ -221,7 +221,7 @@ export function buildFloorPlan(theme = {}) {
     if (y === 6) row = P.barTaps;       // taps by the bartender's pickup end
     put(barX, y, row[0]); put(barX + 1, y, row[1]);
   }
-  tables.push({ x: barX, y: barY0, w: 2, h: barY1 - barY0 + 1, isBar: true, seats: 'left', chair: 'stool' });
+  tables.push({ x: barX, y: barY0, w: 2, h: barY1 - barY0 + 1, isBar: true, seats: 'left', chair: theme.barChair || 'stool' });
   // Back bar: liquor shelves along the east wall.
   for (const [i, y] of [[0, 3], [1, 5]]) {
     put(34, y, P.liquor[i][0]); put(34, y + 1, P.liquor[i][1]);
@@ -232,7 +232,7 @@ export function buildFloorPlan(theme = {}) {
   // High-tops in the bar room (bar seating pool), on stools.
   for (const [tx, ty, seats] of [[20, 4, 'sides'], [24, 4, 'sides'], [20, 7, 'sides'], [24, 7, 'sides']]) {
     put(tx, ty, P.table1); put(tx, ty + 1, P.table1Legs, false);
-    tables.push({ x: tx, y: ty, w: 1, h: 1, isBar: true, seats, chair: 'stool' });
+    tables.push({ x: tx, y: ty, w: 1, h: 1, isBar: true, seats, chair: theme.barChair || 'stool' });
   }
   // Liquor shelves on the back wall behind the bartender's lane.
   put(32, 1, P.liquor[2][0]); put(33, 1, P.liquor[0][0]);
@@ -249,13 +249,17 @@ export function buildFloorPlan(theme = {}) {
   // (4-tops); finishes mix wood and tablecloths so it reads like a real room.
   const table = (tx, ty, w, h, style, seats) => {
     for (const p of tableTiles(style, w, h)) put(tx + p.dx, ty + p.dy, { s: p.sheet, f: p.frame }, p.solid);
-    tables.push({ x: tx, y: ty, w, h, seats });
+    tables.push({ x: tx, y: ty, w, h, seats, ...(theme.chair ? { chair: theme.chair } : {}) });
   };
   for (const t of theme.tables || BISTRO_TABLES) table(...t);
   // Pictures on the kitchen wall, plants in the corners.
   put(3, 9, P.picture1); put(10, 9, P.picture2); put(16, 9, P.picture1);
   put(1, 19, P.plantTop); put(1, 20, P.plant);
   put(24, 19, P.plantTop); put(24, 20, P.plant);
+  // A restaurant's own decor: { x, y, frames: [[...rows of {s, f}]], solid }.
+  for (const d of theme.decor || []) {
+    d.frames.forEach((row, dy) => row.forEach((cell, dx) => put(d.x + dx, d.y + dy, cell, d.solid ?? true)));
+  }
 
   // --- Lobby ---
   // Host podium beside the way into the dining room; waiting chairs along

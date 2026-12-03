@@ -52,6 +52,8 @@ SHEETS = {
     'service': ('service/props.png', 16, 'Service props & decor', {}),
     'menu': ('menu/icons.png', 16, 'More menu items', {}),
     'emotes': ('ui/emotes.png', 16, 'Speech-bubble emotes', {}),
+    'venue': ('venue/props.png', 16, 'Restaurant furniture & decor', {}),
+    'ui': ('ui/ui.png', 16, 'Interface', {}),
     'room_floors': ('tiles/floors.png', 15, 'Floors', {}),
     'room_walls': ('tiles/walls.png', 32, 'Walls', {}),
 }
@@ -834,7 +836,10 @@ def layer_palette(category, variant):
 
 def characters():
     catalog = js_catalog()
-    names = catalog['CHARACTERS'] + ['Waiter']
+    # New cast members join the atlas only once their idle strip is delivered.
+    extra = [n for n in sorted(sprite_list.NEW_CAST)
+             if (''.join(c for c in n.lower() if c.isalnum()), 'idle') in OVERRIDES['strips']]
+    names = catalog['CHARACTERS'] + ['Waiter'] + extra
     roles = {'Waiter': 'waiter', 'Host': 'host', 'Bartender': 'bar',
              'GrillCook': 'chef', 'FryCook': 'chef', 'SauteCook': 'chef',
              'SaladCook': 'chef', 'PastryCook': 'chef', 'RunnerA': 'runner', 'RunnerB': 'runner'}

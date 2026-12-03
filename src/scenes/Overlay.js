@@ -2,6 +2,7 @@ import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.
 import { Pad } from '../core/Gamepad.js';
 import { Settings } from '../core/Settings.js';
 import { Sfx } from '../core/Sfx.js';
+import { UIButton, FocusGroup, panel, FONT } from '../ui/Widgets.js';
 
 /**
  * A modal card drawn over a paused scene: the pause menu, the allergy
@@ -33,15 +34,11 @@ export class OverlayScene extends Phaser.Scene {
     kb.on('keydown', (e) => {
       const n = Number(e.key);
       if (n >= 1 && n <= (data.buttons?.length || 0)) this.choose(data.buttons[n - 1].value);
-      else if (e.key === 'Escape' && data.escValue !== undefined) this.choose(data.escValue);
-      else if (e.key === 'Enter') {
-        const p = data.buttons?.find(b => b.primary);
-        if (p) this.choose(p.value);
-      }
     });
   }
 
   build() {
+    this.focusGroup?.destroy();
     this.children.removeAll(true);
     const d = this.data_;
     const w = this.scale.width, h = this.scale.height;
@@ -54,13 +51,13 @@ export class OverlayScene extends Phaser.Scene {
     let y = pad;
     const text = (str, size, color, bold) => {
       const t = this.add.text(0, 0, str, {
-        fontFamily: 'system-ui', fontSize: `${size}px`, color, fontStyle: bold ? 'bold' : 'normal',
+        fontFamily: bold ? FONT : 'system-ui', fontSize: `${size}px`, color, fontStyle: bold ? 'bold' : 'normal',
         align: 'center', wordWrap: { width: pw - pad * 2 }, lineSpacing: 3
       }).setOrigin(0.5, 0).setDepth(2);   // created before the panel — keep them above it
       items.push({ obj: t, y }); y += t.height + 10;
       return t;
     };
-    if (d.title) text(d.title, 21, '#ffe9a8', true);
+    if (d.title) text(d.title, 24, '#ffe9a8', true).setShadow(0, 2, '#1b1b22', 0, false, true);
     if (d.body) text(d.body, 14, '#e6e6f0');
 
     if (d.settings) {
@@ -75,7 +72,7 @@ export class OverlayScene extends Phaser.Scene {
       }
     }
 
-    const btnH = 42, gap = 8;
+    const btnH = 44, gap = 8;
     const buttons = d.buttons || [];
     y += 6;
     const btnY0 = y;
@@ -83,24 +80,22 @@ export class OverlayScene extends Phaser.Scene {
 
     const ph = y;
     const px = (w - pw) / 2, py = Math.max(10, (h - ph) / 2);
-    this.add.rectangle(px, py, pw, ph, 0x2b2b39, 1).setOrigin(0).setStrokeStyle(2, 0xffe9a8);
+    panel(this, px, py, pw, ph).setDepth(0);
     for (const it of items) {
       if (it.obj) it.obj.setPosition(w / 2, py + it.y);
       else if (it.toggleRow) this.toggleRow(px + pad, py + it.y, pw - pad * 2, it.toggleRow);
       else this.settingsRow(px + pad, py + it.y, pw - pad * 2, it.settingsRow);
     }
-    buttons.forEach((b, i) => {
+    const made = buttons.map((b, i) => {
       const by = py + btnY0 + i * (btnH + gap);
-      const bg = this.add.rectangle(w / 2, by + btnH / 2, pw - pad * 2, btnH, b.primary ? 0x3f5a3a : 0x3a3a4d, 1)
-        .setStrokeStyle(2, b.primary ? 0x9aff9a : 0x8fb6ff).setInteractive({ useHandCursor: true });
       const label = buttons.length > 1 ? `${i + 1}.  ${b.label}` : b.label;
-      this.add.text(w / 2, by + btnH / 2, label, {
-        fontFamily: 'system-ui', fontSize: '15px', color: '#e6e6f0', fontStyle: 'bold',
-        wordWrap: { width: pw - pad * 2 - 16 }, align: 'center'
-      }).setOrigin(0.5);
-      bg.on('pointerover', () => bg.setFillStyle(b.primary ? 0x4c6e46 : 0x4a4a5e));
-      bg.on('pointerout', () => bg.setFillStyle(b.primary ? 0x3f5a3a : 0x3a3a4d));
-      bg.on('pointerup', () => this.choose(b.value));
+      return new UIButton(this, { x: w / 2, y: by + btnH / 2, w: pw - pad * 2, h: btnH, label, primary: !!b.primary,
+        size: 16, onClick: () => this.choose(b.value) }).setDepth(2);
+    });
+    // Arrows / Enter / controller; focus starts on the primary button.
+    const start = Math.max(0, buttons.findIndex(b => b.primary));
+    this.focusGroup = new FocusGroup(this, made, {
+      start, onBack: d.escValue !== undefined ? () => this.choose(d.escValue) : null,
     });
   }
 
@@ -149,14 +144,7 @@ export class OverlayScene extends Phaser.Scene {
 
   /** Controller: A picks the highlighted (primary) button, B backs out. */
   update() {
-    Pad.poll();
-    const d = this.data_;
-    if (Pad.pressed('a') || Pad.pressed('start')) {
-      const p = d.buttons?.find(b => b.primary) || d.buttons?.[0];
-      if (p) this.choose(p.value);
-    } else if (Pad.pressed('b') && d.escValue !== undefined) {
-      this.choose(d.escValue);
-    }
+    this.focusGroup?.update();
   }
 
   choose(value) {

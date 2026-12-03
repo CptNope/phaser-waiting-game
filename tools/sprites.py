@@ -63,6 +63,8 @@ NEW_SHEETS = {
     'service': ('game-assets/art/service/props.png', 'Service props & decor'),
     'menu': ('game-assets/art/menu/icons.png', 'More menu items'),
     'emotes': ('game-assets/art/ui/emotes.png', 'Speech-bubble emotes'),
+    'venue': ('game-assets/art/venue/props.png', 'Restaurant furniture & decor (Diner, Sushi Bar, Rooftop)'),
+    'ui': ('game-assets/art/ui/ui.png', 'Interface: logo, buttons, panels, icons, signs, badges'),
 }
 
 # --------------------------------------------------------------------------
@@ -364,6 +366,9 @@ new('service/spill', 'Spilled drink', 'service', 1, 1,
     'A puddle of spilled drink on the floor: light blue-white, irregular oval about 12×7 art px, '
     'a highlight, a tipped-over cup at one edge. Seen from above.', priority=2,
     hook='Appears by a kid\'s seat when they knock a drink over; the waiter mops it up on the next table visit.')
+new('service/mop-bucket', 'Mop and bucket', 'service', 1, 2,
+    'Yellow mop bucket on wheels with a wringer, a grey string mop standing in it. Seen from the front-top.',
+    priority=2, hook='Appears beside a spill for a moment while the waiter mops it up.')
 
 # Emotes: speech bubbles over guests. 48×48 frames, bubble about 30 px.
 for slug, title, look, hook in [
@@ -384,6 +389,135 @@ for slug, title, look, hook in [
         f'Small white speech bubble with a dark outline and a tail at the bottom '
         f'middle, containing a {look}. Bubble about 10×10 art px, in the top two '
         'thirds of the tile.', hook=hook)
+
+# --------------------------------------------------------------------------
+# Restaurant furniture & decor (Route 9 Diner, Hana Sushi Bar, Skyline Rooftop).
+# Each restaurant uses these only once they're drawn; until then it borrows
+# the Bistro's chairs and decor (see src/data/restaurants.js).
+
+CHAIR_NOTE = ('Match the Bistro\'s chairs exactly in size and placement: same 16 px '
+              'tile grid, same seat height, so seated guests line up.')
+new('venue/diner-chair-right', 'Diner chair, side view facing right', 'venue', 1, 2,
+    'Chrome-legged diner chair with a red vinyl seat and padded red back, seen from the side: '
+    'back on the left, seat facing right. Back in the upper tile, seat and legs in the lower.',
+    priority=1, notes=CHAIR_NOTE, hook='Chairs on the left side of Route 9 Diner tables.')
+new('venue/diner-chair-left', 'Diner chair, side view facing left', 'venue', 1, 2,
+    'The same diner chair mirrored: back on the right, seat facing left.',
+    priority=1, notes=CHAIR_NOTE, hook='Chairs on the right side of Route 9 Diner tables.')
+new('venue/diner-chair-front', 'Diner chair, front view', 'venue', 1, 2,
+    'The same diner chair seen from the front: red padded back in the upper tile, '
+    'seat and chrome legs in the lower.',
+    priority=1, notes=CHAIR_NOTE, hook='Chairs on the far side of Route 9 Diner tables (guest faces you).')
+new('venue/diner-chair-back', 'Diner chair, back view', 'venue', 1, 1,
+    'The red padded back of the diner chair seen from behind, with the top of the chrome frame. '
+    'Drawn in front of the seated guest, so keep it to the lower two thirds of the tile.',
+    priority=1, notes=CHAIR_NOTE, hook='Chairs on the near side of Route 9 Diner tables (guest faces away).')
+new('venue/diner-stool', 'Diner counter stool', 'venue', 1, 1,
+    'Round chrome counter stool with a red vinyl top, seen from the front-top.',
+    priority=2, hook='The Diner\'s bar seats.')
+new('venue/neon-open', 'Neon OPEN sign', 'venue', 2, 1,
+    'Wall-mounted neon sign reading OPEN in pink and blue tubes with a soft glow, on a dark backing board.',
+    priority=2, hook='On the Diner\'s dining-room wall.')
+new('venue/jukebox', 'Jukebox', 'venue', 1, 2,
+    'Classic rounded jukebox, wood and chrome, glowing orange and pink arch, speaker grille below.',
+    priority=2, hook='In a corner of the Diner.')
+new('venue/zabuton', 'Zabuton cushion', 'venue', 1, 1,
+    'Square floor cushion in deep indigo with a small white tie at each corner, seen from the front-top, '
+    'sitting low in the tile.', priority=1, notes=CHAIR_NOTE,
+    hook='The Sushi Bar\'s seats at its low tables (all four sides use the same cushion).')
+new('venue/paper-lantern', 'Paper lantern', 'venue', 1, 1,
+    'Red-and-white round paper lantern with black top and bottom bands, warm light inside, hanging from a short cord.',
+    priority=2, hook='On the Sushi Bar\'s walls.')
+new('venue/wall-scroll', 'Hanging scroll', 'venue', 1, 1,
+    'Small hanging scroll on a wooden rod against the wall: ink painting of a mountain and a crane, no lettering.',
+    priority=2, hook='On the Sushi Bar\'s walls.')
+new('venue/bonsai', 'Bonsai', 'venue', 1, 2,
+    'Bonsai pine in a shallow rectangular glazed pot on a small dark stand.',
+    priority=2, hook='In the Sushi Bar\'s corners, in place of the Bistro\'s plants.')
+new('venue/string-lights', 'String lights', 'venue', 2, 1,
+    'A sagging string of warm round bulbs between two hooks, glowing against the wall.',
+    priority=2, hook='Along the Skyline Rooftop\'s railing.')
+new('venue/patio-heater', 'Patio heater', 'venue', 1, 2,
+    'Tall steel patio heater, mushroom-shaped top glowing orange-red, round base.',
+    priority=2, hook='In the Rooftop\'s corners.')
+new('venue/planter', 'Tall planter', 'venue', 1, 2,
+    'Dark rectangular planter box with tall ornamental grasses and a few white flowers.',
+    priority=2, hook='In the Rooftop\'s corners, in place of the Bistro\'s plants.')
+
+# --------------------------------------------------------------------------
+# Interface (menus, buttons, cards). Drawn at the same 3× pixel scale as the
+# game. Until a piece is drawn the game draws a simple version itself.
+
+UI_NOTE = ('Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight '
+           'and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, '
+           'teal #2f6f73, berry #a83f5c, wood #8a5a3b.')
+new('ui/logo', 'Game logo', 'ui', 8, 3,
+    'WAITING GAME in chunky two-line pixel lettering (WAITING above GAME, GAME larger), cream '
+    'letters with a berry drop shadow, and a silver serving cloche with a little steam curl '
+    'replacing the dot area to the left of GAME. Transparent background, fill the 128×48 art px.',
+    priority=1, notes=UI_NOTE, hook='Title screen.')
+for slug, title, look in [
+    ('button', 'Button', 'dark plum (#2b2b39) face, lighter top edge, 1 px darker bottom lip'),
+    ('button-hover', 'Button, hovered or focused', 'the same button one step lighter, with a cream 1 px inner highlight'),
+    ('button-down', 'Button, pressed', 'the same button pushed down 1 px: no bottom lip, darker face'),
+    ('button-primary', 'Primary button', 'teal (#2f6f73) face, light teal top edge, dark teal bottom lip'),
+    ('button-primary-hover', 'Primary button, hovered or focused', 'the teal button one step lighter, cream inner highlight'),
+    ('button-disabled', 'Button, unavailable', 'flat grey face, no lip, low contrast'),
+]:
+    new(f'ui/{slug}', title, 'ui', 3, 1,
+        f'A pixel-art button cut in three 16×16 pieces: rounded left cap, a middle piece that the '
+        f'game stretches sideways (so it must be the same in every column), rounded right cap. '
+        f'Look: {look}. Leave the face empty: the game writes the label.',
+        priority=1, notes=UI_NOTE, hook='Every button on menus, cards and the shop.')
+new('ui/panel', 'Panel frame', 'ui', 3, 3,
+    'A 9-slice card frame: 4 rounded corners, 4 edges and a plain centre (#24242f) that the game '
+    'stretches; 1 px dark outline, a 2 px warm wood (#8a5a3b) border with a lighter top-left '
+    'highlight. Edges and centre must tile seamlessly.',
+    priority=1, notes=UI_NOTE, hook='Behind result cards, settings, shop cards and the Journal.')
+new('ui/badge-daily', 'Daily Challenge badge', 'ui', 2, 2,
+    'Round calendar-page badge with a gold ribbon: a tear-off calendar sheet with a star on it.',
+    priority=2, notes=UI_NOTE, hook='Next to the Daily Challenge button and on its result card.')
+for slug, title, look in [
+    ('career', 'Career', 'a small restaurant awning over a door'),
+    ('daily', 'Daily Challenge', 'a calendar page with a star'),
+    ('free', 'Free Shift', 'a stopwatch'),
+    ('journal', 'Journal', 'a closed notebook with a ribbon bookmark'),
+    ('settings', 'Settings', 'a cog'),
+    ('floorplan', 'Floor plan editor', 'a blueprint with a table drawn on it'),
+    ('components', 'Component editor', 'a stacked chair and table'),
+    ('guests', 'Guests & Staff editor', 'two heads side by side'),
+    ('menu', 'Menu editor', 'a folded menu card'),
+    ('back', 'Back', 'a left-pointing arrow'),
+    ('coin', 'Money', 'a gold coin'),
+    ('star', 'Rating', 'a gold star'),
+    ('lock', 'Locked', 'a padlock'),
+]:
+    new(f'ui/icon-{slug}', f'Icon: {title}', 'ui', 1, 1,
+        f'A 12×12 art px icon centred in the tile: {look}. Cream and gold on transparent, dark outline.',
+        priority=2, notes=UI_NOTE, hook='On buttons and labels.')
+for slug, name, look in [
+    ('bistro', 'The Corner Bistro', 'a wine-red awning sign with a wine glass, cream serif-like pixel lettering'),
+    ('diner', 'Route 9 Diner', 'a chrome-edged diner sign in red and mint with a highway shield showing 9'),
+    ('sushi', 'Hana Sushi Bar', 'a pale wood sign with an indigo cloth banner and a pink cherry blossom'),
+    ('rooftop', 'Skyline Rooftop', 'a dark navy sign with gold lettering and a tiny city skyline at dusk'),
+]:
+    new(f'ui/sign-{slug}', f'Restaurant sign: {name}', 'ui', 4, 2,
+        f'Hanging shop sign reading {name.upper()}: {look}. Lettering must be readable at 64×32 art px; '
+        'shorten to the main word if needed (BISTRO, DINER, HANA, SKYLINE).',
+        priority=2, notes=UI_NOTE, hook='Restaurant cards in the Shop and the title screen.')
+for slug, name, look in [
+    ('first-shift', 'Opening night', 'party popper'), ('perfect', 'Perfect shift', 'smiling plate'),
+    ('big-night', 'Big night', 'stack of coins'), ('combo-10', 'In the zone', 'lightning bolt'),
+    ('upsell-10', 'Would you like dessert?', 'slice of cake'), ('good-catch', 'Good catch', 'shield with a peanut'),
+    ('rave', 'Rave review', 'notepad with five stars'), ('spotless', 'Spotless', 'sparkling plate'),
+    ('familiar-face', 'Familiar face', 'waving hand'), ('the-usual', 'I know what you like', 'coffee cup with a heart'),
+    ('served-100', 'Busy bistro', 'cloche with 100'), ('served-500', 'Neighbourhood favourite', 'gold trophy'),
+    ('five-star', 'Five stars', 'big gold star'), ('day-10', 'Ten days in', 'calendar showing 10'),
+    ('expansion', 'Under new management', 'two shop fronts'), ('daily', 'Challenger', 'calendar with a ribbon'),
+]:
+    new(f'ui/ach-{slug}', f'Achievement: {name}', 'ui', 1, 1,
+        f'Achievement medal: a round gold-rimmed badge with a {look} on a teal centre, 14×14 art px.',
+        priority=3, notes=UI_NOTE, hook='The Journal\'s achievement cards (emoji until drawn).')
 
 # --------------------------------------------------------------------------
 # Characters
@@ -420,12 +554,17 @@ CAST = [
     ('RunnerA', 'staff', 'food runner: black polo shirt, teal cap'),
     ('RunnerB', 'staff', 'food runner: black polo shirt, red cap'),
     ('Waiter', 'player', 'the player, a waiter: tidy brown hair, white shirt, black waistcoat, black apron to the knees'),
+    # Used once drawn (until then the game borrows an existing look).
+    ('Inspector', 'npc', 'health inspector: grey suit, short grey hair, glasses, holding a clipboard against the chest'),
+    ('DinerCook', 'staff', 'diner short-order cook: white T-shirt, paper cap, red-and-white checked apron'),
+    ('SushiChef', 'staff', 'sushi chef: white chef coat with a high collar, indigo headband'),
+    ('SkyBartender', 'staff', 'rooftop bartender: black shirt, gold bow tie, slicked-back hair'),
 ]
 DIRS = 'right, back (up), left, front (down)'
 STRIPS = {
     # strip: (frames, needed by, description)
-    'idle': (4, ('guest', 'kid', 'staff', 'player'), f'Standing, one frame per direction: {DIRS}.'),
-    'walk': (24, ('guest', 'kid', 'staff', 'player'),
+    'idle': (4, ('guest', 'kid', 'staff', 'player', 'npc'), f'Standing, one frame per direction: {DIRS}.'),
+    'walk': (24, ('guest', 'kid', 'staff', 'player', 'npc'),
              f'Walk cycle, 6 frames per direction in the order {DIRS}: contact, down, '
              'passing, contact (other leg), down, passing.'),
     'sit': (4, ('guest', 'kid', 'staff', 'player'),
@@ -449,6 +588,9 @@ def char_key(name):
     return ''.join(c for c in name.lower() if c.isalnum())
 
 
+# Cast members the game doesn't draw yet: used once their strips exist.
+NEW_CAST = {'Inspector', 'DinerCook', 'SushiChef', 'SkyBartender'}
+
 for name, kind, look in CAST:
     for strip, (frames, kinds, how) in STRIPS.items():
         if kind not in kinds:
@@ -457,8 +599,9 @@ for name, kind, look in CAST:
             kind='strip', id=f'characters/{char_slug(name)}/{strip}', title=f'{name.replace("_", " ")}: {strip}',
             character=name, key=char_key(name), strip=strip, frames=frames, look=look,
             describe=f'{look}. {how}', priority=1 if strip in ('idle', 'walk', 'sit') else 2,
-            status='replace' if strip in ('idle', 'walk', 'sit') else 'new',
-            hook=None if strip in ('idle', 'walk', 'sit') else (
+            status='replace' if strip in ('idle', 'walk', 'sit') and name not in NEW_CAST else 'new',
+            hook='New cast member: appears once its idle and walk strips exist.' if name in NEW_CAST and strip in ('idle', 'walk', 'sit')
+            else None if strip in ('idle', 'walk', 'sit') else (
                 'Used while carrying a tray.' if strip.startswith('carry') else 'Used while eating.')))
 
 # --------------------------------------------------------------------------
@@ -621,7 +764,8 @@ def runtime_names():
     names = {}
     for s in SPRITES:
         if s['kind'] == 'tiles' and s.get('status') == 'new':
-            names[s['id']] = [s['sheet'], s['grid'][0][0]]
+            g = s['grid']
+            names[s['id']] = [s['sheet'], g[0][0]] + ([len(g[0]), len(g)] if len(g) > 1 or len(g[0]) > 1 else [])
     return names
 
 
@@ -713,10 +857,11 @@ def write_doc(entries):
 
 
 def write_js(names):
-    body = ',\n'.join(f"  '{k}': ['{v[0]}', {v[1]}]" for k, v in names.items())
+    body = ',\n'.join(f"  '{k}': ['{v[0]}', " + ', '.join(str(n) for n in v[1:]) + ']' for k, v in names.items())
     OUT_JS.write_text(
         '// Generated by tools/sprites.py. Sheet and frame of each sprite on the\n'
-        '// new sheets, by name. The game shows one only once it has been drawn\n'
+        '// new sheets, by name: [sheet, first frame, w, h] (w and h in tiles,\n'
+        '// left out for 1×1). The game shows one only once it has been drawn\n'
         '// (see art.js).\n'
         f'export const ART_NAMES = {{\n{body}\n}};\n\n'
         'export const NEW_SHEETS = ' + json.dumps({k: v[0] for k, v in NEW_SHEETS.items()}, indent=2)
