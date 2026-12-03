@@ -4,6 +4,7 @@
 // scene buys upgrades, Storage persists the whole object.
 import { Storage } from '../core/Storage.js';
 import { restaurantById } from './restaurants.js';
+import { ensureStaff } from './staff.js';
 import { THEMES, themeForDay, holidayFor, newWeek, weekOf } from './calendar.js';
 
 /**
@@ -12,10 +13,10 @@ import { THEMES, themeForDay, holidayFor, newWeek, weekOf } from './calendar.js'
  */
 export const UPGRADES = [
   {
-    id: 'runners', name: 'Hire a food runner', icon: '🏃',
-    blurb: 'Runners carry finished dishes from the pass to tables (and bus when idle).',
+    id: 'runners', name: 'Food runner position', icon: '🏃',
+    blurb: 'One more runner on shift. Hire them under Staff.',
     costs: [90, 200],
-    effect: (l) => l === 0 ? 'You run all the food yourself' : `${l} runner${l > 1 ? 's' : ''} on shift`,
+    effect: (l) => l === 0 ? 'You run all the food yourself' : `${l} position${l > 1 ? 's' : ''}`,
   },
   {
     id: 'tray', name: 'Bigger tray', icon: '🍽️',
@@ -81,6 +82,8 @@ export function newCareer() {
     restaurant: 'bistro',
     unlocked: ['bistro'],
     week: newWeek(1),   // this week's goals (data/calendar.js)
+    staff: [],          // hired runners (data/staff.js)
+    candidates: null,
   };
 }
 
@@ -93,6 +96,7 @@ export function loadCareer() {
   c.restaurant ??= 'bistro';
   c.unlocked ??= ['bistro'];
   c.week ??= newWeek(weekOf(c.day));
+  ensureStaff(c);
   return c;
 }
 

@@ -17,6 +17,7 @@ import { isCustomTexKey, customIdFromTexKey, registerCustomSprite } from '../cor
 import { loadCareer, newCareer, saveCareer, modsFor, dayConfig, FREE_MODS, rating, starString, finishDay, addRegular,
   DAILY_MODS, dailyConfig, dailySeed, todayKey } from '../data/career.js';
 import { recordShift } from '../data/achievements.js';
+import { runnerTuning, endOfDay } from '../data/staff.js';
 import { THEMES, weekdayOf, weekOf, recordDayForWeek, goalText, goalProgress, goalMet } from '../data/calendar.js';
 import { writeReview } from '../data/reviews.js';
 import { generateDay, rng } from '../core/GuestGen.js';
@@ -650,10 +651,18 @@ export class GameScene extends Phaser.Scene {
    * updateFoodRunners() dispatches them to fetch a ready dish.
    */
   spawnFoodRunners() {
-    // Career starts with none (you run the food); each hire adds one.
-    this.foodRunners = [0, 1].slice(0, this.mods.runners).map((i) => {
+    // Career: the runners you've hired (data/staff.js), one per paid
+    // position. Free Shift and the Daily Challenge get generic ones.
+    this.staffWork = {};
+    const hired = this.career ? (this.career.staff || []).slice(0, this.mods.runners) : null;
+    const count = hired ? hired.length : this.mods.runners;
+    this.foodRunners = [0, 1].slice(0, count).map((i) => {
       const post = this.plan.runnerPosts?.[i] || this.plan.kitchen || { x: 0, y: 0 };
-      const runnerDef = this.findNpc(n => n.kind === 'runner' && n.slot === i);
+      const member = hired?.[i];
+      const npc = this.findNpc(n => n.kind === 'runner' && n.slot === i);
+      const runnerDef = member
+        ? { ...npc, charName: member.look, appearance: { mode: 'preset', charName: member.look }, badge: member.name.toUpperCase() }
+        : npc;
       const keys = this.staffKeys(runnerDef);
       const sprite = this.add.image(
         post.x * TILE + TILE / 2, post.y * TILE + TILE / 2,
@@ -668,11 +677,16 @@ export class GameScene extends Phaser.Scene {
       this.worldOnly(badge);
 
       const runner = { sprite, badge, idleKey: keys.idle, runKey: keys.run, post, state: 'idle', fatigue: 0 };
-      if (this.dayCfg?.staffTraits) {
+      if (member) {
+        const t = runnerTuning(member);
+        Object.assign(runner, { staffId: member.id, walkMs: t.walkMs, sendBackChance: t.sendBackChance, fatigueStep: t.fatiguePerDelivery });
+        badge.setText(`${member.name.toUpperCase()}${member.morale < 35 ? ' · low' : ''}`);
+      } else if (this.dayCfg?.staffTraits) {
         // Each shift a runner is either fast (but delivers whatever the
         // kitchen hands them) or careful (slower, and sends wrong dishes back).
         runner.trait = Math.random() < 0.5 ? 'fast' : 'careful';
         runner.walkMs = runner.trait === 'fast' ? 85 : 125;
+        runner.sendBackChance = runner.trait === 'careful' ? 1 : 0;
         badge.setText(`${runnerDef.badge} · ${runner.trait}`);
       }
       this.addCarrying(runner, keys);
@@ -1666,14 +1680,15 @@ export class GameScene extends Phaser.Scene {
         this.returnRunner(runner);
         return;
       }
-      if (order.wrong && runner.trait === 'careful') {
+      if (order.wrong && Math.random() < (runner.sendBackChance ?? 0)) {
         this.popText(runner.sprite.x, runner.sprite.y - 60, 'Sent back', '#ffcf9e');
         this.remakeDish(order);
         this.returnRunner(runner);
         return;
       }
       runner.state = 'delivering';
-      runner.fatigue = (runner.fatigue || 0) + 1;
+      runner.fatigue = (runner.fatigue || 0) + (runner.fatigueStep ?? 1);
+      if (runner.staffId) this.staffWork[runner.staffId] = (this.staffWork[runner.staffId] || 0) + 1;
       this.setCarry(runner.carryC, [order.item], runner);
       this.walkStaffToGuest(runner, g, () => {
         if (g.state === 'ordered_food' && this.guests.includes(g)) {
@@ -3474,6 +3489,8 @@ export class GameScene extends Phaser.Scene {
       served: this.served, earned: this.score, upsells: this.upsells, stars,
       newRegulars: this.newRegulars.length, bestCombo: this.bestCombo, angry: this.angry,
     });
+    // Wages, morale and experience for the staff you employ.
+    const payroll = endOfDay(c, stars, this.staffWork || {});
     saveCareer(c);
     const unlocked = this.shiftAchievements({ stars, day, restaurants: c.unlocked?.length || 1, perfectWeek: weekReport?.perfect });
     Sfx.play('fanfare');
@@ -3487,6 +3504,8 @@ export class GameScene extends Phaser.Scene {
     if (this.criticReview != null) lines.push(`Food critic's review: ${starString(this.criticReview)}`);
     if (this.newRegulars.length) lines.push(`New regular${this.newRegulars.length > 1 ? 's' : ''}: ${this.newRegulars.join(', ')}`);
     if (this.incidents) lines.push(`Allergic reactions: ${this.incidents}`);
+    if (payroll.wages) lines.push(`Staff wages: −$${payroll.wages}`);
+    lines.push(...payroll.news);
     lines.push(`Restaurant rating ${rating(c).toFixed(1)} ★  ·  Bank $${c.money}`);
     if (this.reviews.length) lines.push(`${this.reviews.length} new review${this.reviews.length > 1 ? 's' : ''} in the Journal`);
     if (weekReport) {
