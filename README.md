@@ -141,8 +141,8 @@ week's goals and your restaurants. Full tables are in the
 | Move | WASD or arrow keys | Left stick or d-pad | Drag on the left half |
 | Act on what's outlined | E or Space | A (or X) | Tap anywhere |
 | Pause | Esc or P | Start | ≡ button |
-| Zoom | Mouse wheel | | Pinch, or + / − |
-| Menus | Arrows, Enter, Esc | D-pad, A, B | Tap |
+| Zoom | Mouse wheel | LB / RB | Pinch, or + / − |
+| Menus and the Shop | Arrows, Enter, Esc | D-pad or stick, A, B (Start starts the day) | Tap, drag to scroll |
 
 **Co-op:** press **A** on a second controller to join, or pause and pick
 **Add a second waiter** to share one keyboard (player 1: WASD + E / Space,

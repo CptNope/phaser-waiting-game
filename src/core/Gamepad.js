@@ -1,9 +1,9 @@
 // Controller support through the browser Gamepad API (no Phaser plugin
 // needed). Standard mapping: left stick or d-pad moves, A (or X) serves,
-// B backs out, Start pauses. `Pad.poll()` once per frame; `pressed(name, i)`
+// B backs out, Start pauses, LB / RB zoom. `Pad.poll()` once per frame; `pressed(name, i)`
 // is true only on the frame a button goes down. Controllers are numbered in
 // the order they're connected: 0 is player one, 1 is player two (co-op).
-const BUTTONS = { a: 0, b: 1, x: 2, y: 3, start: 9, up: 12, down: 13, left: 14, right: 15 };
+const BUTTONS = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, back: 8, start: 9, up: 12, down: 13, left: 14, right: 15 };
 const DEAD = 0.22;
 
 let pads = [];               // connected gamepads, compacted
@@ -41,6 +41,8 @@ export const Pad = {
   /** Left stick / d-pad of controller i, each axis in [-1, 1]. */
   move(i = 0) { return sticks[i] || { x: 0, y: 0 }; },
   pressed(name, i = 0) { return !!now[i]?.has(name) && !prev[i]?.has(name); },
+  /** True while controller i has any button held or its stick pushed. */
+  active(i = 0) { const m = sticks[i]; return !!(now[i]?.size || (m && (m.x || m.y))); },
   /** A short rumble on controller i, if it has one. */
   rumble(ms, strength = 0.5, i = 0) {
     pads[i]?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: strength, weakMagnitude: strength })?.catch?.(() => {});
