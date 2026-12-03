@@ -2,7 +2,7 @@ import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.
 import { UPGRADES, loadCareer, newCareer, saveCareer, canBuy, buy, rating, starString, dayConfig, canUnlock, unlockRestaurant, moveTo } from '../data/career.js';
 import { RESTAURANTS, restaurantById, restaurantReady } from '../data/restaurants.js';
 import { loadDefaultMenuItems } from '../data/menu.js';
-import { STAT_LABEL, wageFor, hireFee, trainCost, positions, canHire, hire, letGo, train, staffMeal, STAFF_MEAL_COST } from '../data/staff.js';
+import { STAT_LABEL, wageFor, hireFee, trainCost, positions, staffIn, ROLES, canHire, hire, letGo, train, staffMeal, STAFF_MEAL_COST } from '../data/staff.js';
 import { THEMES, weekdayOf, goalText, goalProgress, goalMet, goalReward, perfectBonus } from '../data/calendar.js';
 import { Sfx } from '../core/Sfx.js';
 import { Pad } from '../core/Gamepad.js';
@@ -107,8 +107,9 @@ export class ShopScene extends Phaser.Scene {
     y += Math.ceil(UPGRADES.length / cols) * (cardH + gap) + 8;
 
     // Staff: the runners you employ, and today's job candidates.
-    const open = positions(c);
-    txt(x0, y, `STAFF  ·  ${c.staff.length} of ${open} runner position${open === 1 ? '' : 's'} filled`, 12, '#9a9aae', { bold: true });
+    const open = positions(c, 'runner') + positions(c, 'busser');
+    txt(x0, y, `STAFF  ·  runners ${staffIn(c, 'runner').length}/${positions(c, 'runner')}  ·  bussers ${staffIn(c, 'busser').length}/${positions(c, 'busser')}` +
+      (c.upgrades.manager ? '  ·  manager on the floor' : ''), 12, '#9a9aae', { bold: true });
     if (c.staff.length) {
       this.button(x0 + cardW * cols + gap * (cols - 1) - 95, y + 6, 190, 28, `Staff meal $${STAFF_MEAL_COST} (+morale)`, () => {
         if (staffMeal(c)) { saveCareer(c); Sfx.play('cash'); this.build(); } else Sfx.play('error');
@@ -116,12 +117,13 @@ export class ShopScene extends Phaser.Scene {
     }
     y += 30;
     if (!open) {
-      txt(x0, y, 'Buy a food runner position above to start hiring.', 13, '#77778a'); y += 24;
+      txt(x0, y, 'Buy a food runner or busser position above to start hiring.', 13, '#77778a'); y += 24;
     }
     const staffH = 98;
     // Candidates show even when every position is filled, so you can see
     // who's available before letting someone go.
-    const people = [...c.staff.map(s => ({ s, hired: true })), ...(open ? (c.candidates || []).map(s => ({ s, hired: false })) : [])];
+    const people = [...c.staff.map(s => ({ s, hired: true })),
+      ...(c.candidates || []).filter(s => positions(c, s.role || 'runner') > 0).map(s => ({ s, hired: false }))];
     people.forEach(({ s, hired }, i) => {
       const cx = x0 + (i % cols) * (cardW + gap);
       const cy = y + Math.floor(i / cols) * (staffH + gap);
@@ -181,12 +183,13 @@ export class ShopScene extends Phaser.Scene {
     panel(this, x, y, w, h, { accent: hired ? C.teal : C.plumHi, accentHi: hired ? C.tealHi : C.plumHi, fill: 0x2b2b39 });
     const t = (tx, ty, str, size, color, bold = false) => this.add.text(tx, ty, str, {
       fontFamily: bold ? FONT : 'system-ui', fontSize: `${size}px`, color, fontStyle: bold ? 'bold' : 'normal' });
-    t(x + 12, y + 10, `${hired ? '🏃' : '📄'}  ${s.name}`, 16, '#ffe9a8', true);
-    t(x + 12, y + 32, hired ? `Wage $${wageFor(s)}/day  ·  ${s.days || 0} day${s.days === 1 ? '' : 's'} with you` : `Wage $${wageFor(s)}/day  ·  candidate`, 12, '#9a9aae');
+    const role = s.role || 'runner';
+    t(x + 12, y + 10, `${role === 'busser' ? '🧽' : '🏃'}  ${s.name}`, 16, '#ffe9a8', true);
+    t(x + 12, y + 32, `${ROLES[role]}  ·  $${wageFor(s)}/day  ·  ` + (hired ? `${s.days || 0} day${s.days === 1 ? '' : 's'} with you` : 'candidate'), 12, '#9a9aae');
     // Stats as pips.
     ['speed', 'care', 'stamina'].forEach((k, i) => {
       const sx = x + 12 + i * Math.min(110, (w - 140) / 3);
-      t(sx, y + 52, STAT_LABEL[k], 11, '#c9c9d6');
+      t(sx, y + 52, k === 'care' && role === 'busser' ? 'Care (mops)' : STAT_LABEL[k], 11, '#c9c9d6');
       for (let p = 0; p < 3; p++) {
         this.add.rectangle(sx + p * 12, y + 72, 9, 9, p < s[k] ? 0x8fb6ff : 0x44445a).setOrigin(0, 0.5);
       }
@@ -205,7 +208,7 @@ export class ShopScene extends Phaser.Scene {
       this.button(x + w - 40, y + 22, 64, 28, 'Let go', () => this.confirmLetGo(s), false);
     } else {
       const ok = canHire(c, s);
-      const full = c.staff.length >= positions(c);
+      const full = staffIn(c, role).length >= positions(c, role);
       this.button(x + w - 70, y + 30, 112, 34, full ? 'No open position' : `Hire $${hireFee(s)}`, () => {
         if (hire(c, s)) { saveCareer(c); Sfx.play('cash'); this.build(); } else Sfx.play('error');
       }, ok, !ok);

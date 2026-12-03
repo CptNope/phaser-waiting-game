@@ -41,7 +41,7 @@ export class Tutorial {
         event: 'foodPicked', target: () => centre(G.plan.kitchen) },
       { say: 'Serve it while it\'s hot.',
         event: 'foodServed', target: () => tableOf(g => G.carrying.some(c => c.guest === g && c.type === 'food')) },
-      { say: 'They eat, then a $ appears: bring the check. The more patience they have left, the bigger the tip.',
+      { say: 'They eat, then a green $ appears on the table: bring the check. The more patience they have left, the bigger the tip.',
         event: 'check', target: () => tableOf(g => g.state === 'wants_check' || g.state === 'eating') },
       { say: 'When a party leaves, the table needs clearing (the plate icon). Pick up the dishes, then drop them at the dish return by the kitchen door.',
         event: 'dropped', target: () => {
@@ -49,7 +49,7 @@ export class Tutorial {
           if (G.carrying.some(c => c.type === 'dirty_dish') || !t) return centre(G.plan.dish);
           return { x: G.tableCenter(t).x * TILE + TILE / 2, y: t.y * TILE - 6 };
         } },
-      { say: "That's the job! Visiting a table resets its patience bars. If a guest orders something they're allergic to, you'll be asked what to do. Earn tips, then spend them on upgrades between days.",
+      { say: "That's the job! Each table's marker shows what it needs; the ring around it is the table's patience, and visiting resets it. If a guest orders something they're allergic to, you'll be asked what to do. Earn tips, then spend them on upgrades between days.",
         wait: 9000 },
     ];
     this.onTut = (name) => { this.fired.add(name); };
