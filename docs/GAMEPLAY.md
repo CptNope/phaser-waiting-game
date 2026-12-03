@@ -1,0 +1,399 @@
+# Gameplay guide
+
+Everything the game does, with the numbers behind it. For how the code is put
+together see [ARCHITECTURE.md](ARCHITECTURE.md); for the player-facing summary
+see the [README](../README.md).
+
+- [Modes](#modes)
+- [Serving a table](#serving-a-table)
+- [Reading the floor: table markers](#reading-the-floor-table-markers)
+- [Money: bills, tips and penalties](#money-bills-tips-and-penalties)
+- [Stars and rating](#stars-and-rating)
+- [Guests](#guests)
+- [Shift surprises](#shift-surprises)
+- [Your staff](#your-staff)
+- [Career mode](#career-mode)
+- [The calendar: weekdays, themed days and holidays](#the-calendar-weekdays-themed-days-and-holidays)
+- [Weekly goals](#weekly-goals)
+- [Upgrades](#upgrades)
+- [Restaurants](#restaurants)
+- [Achievements](#achievements)
+- [Local co-op](#local-co-op)
+- [Controls](#controls)
+- [Settings and accessibility](#settings-and-accessibility)
+
+## Modes
+
+| Mode | Guests | Staff and upgrades | Length | Saved |
+| --- | --- | --- | --- | --- |
+| **Career** | Generated each day; busier every day | What you've bought and hired | 150 s on day 1, +15 s a day, up to 240 s | Yes: money, upgrades, staff, regulars, reviews, week |
+| **Daily Challenge** | The same for everyone on a given date (seeded from the date) | Fixed mid-career setup: 1 runner, 1 busser, a manager, tray 5, 4 tables | 200 s, 15 parties | Best score per date |
+| **Free Shift** | Your own roster from the Guests & Staff editor, a party every 8 s | Full staff: 2 runners, 1 busser, a manager, tray 4, 3 tables | 180 s | Best score |
+
+When the clock runs out the doors close: no more arrivals, parties still
+waiting for a table go home (no penalty), and the shift ends when the last
+table has paid.
+
+## Serving a table
+
+Every dine-in guest goes through the same steps. One visit to a table handles
+**the whole table**: it delivers anything on your tray for them, takes every
+order that's due, and drops the check for anyone who's ready to pay.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Queue: party arrives
+    Queue --> Seated: host walks them to a table
+    Seated --> OrderedDrink: you take drink orders
+    OrderedDrink --> DrinkServed: you bring drinks from the bar
+    DrinkServed --> OrderedFood: you take food orders
+    OrderedFood --> Eating: dish arrives (you or a runner)
+    Eating --> Finished: main course done
+    Finished --> OrderedFood: "Dessert?" yes
+    Finished --> OrderedDrink: "Another round?" yes
+    Finished --> WantsCheck: no, or window missed
+    WantsCheck --> Paid: you drop the check
+    Paid --> [*]: walks out, table is dirty
+```
+
+At any step where they're waiting on you, a guest whose patience runs out
+leaves angry: no money, and they count as unhappy.
+
+- **Patience** drains while a guest waits for you. Any visit to the table
+  refills it for everyone at that table, so checking in *is* service.
+- **The bar** has its own guests: some parties sit at the bar instead of
+  queueing, and the bartender looks after them entirely.
+- **The tray** carries 4 items (more with the Bigger Tray upgrade): drinks,
+  dishes and dirty plates in any mix. At the bar or the pass you pick up as
+  many ready items as fit.
+- **Courses:** when a guest finishes their main they have a 10 second
+  window. Visit the table in time and they may say yes to dessert (usually)
+  or another drink. The chance is 30% plus up to 55% more the happier they
+  are, plus the Dessert Case upgrade and some themed days.
+- **Allergies:** if a guest orders something they're allergic to, the game
+  stops and asks. Suggest a safe dish (+$3 on the tip) or send it as ordered
+  (they react and leave unhappy: −$15).
+- **Bussing:** when a party leaves, their table is dirty and can't be used.
+  Clear it yourself (take the plates to the dish return, +2 score each), or
+  let a busser or runner do it. Dirty tables still count toward your table
+  limit.
+
+## Reading the floor: table markers
+
+Each occupied dine-in table shows **one marker** in its middle: the most
+urgent thing it needs. The pause menu's **What the markers mean** shows this
+legend in the game, and each marker explains itself the first time it
+appears.
+
+| Marker | Meaning | What to do |
+| --- | --- | --- |
+| Green **$** | Someone wants the check | Visit the table |
+| A **dessert**, pink edge, with a draining ring | The dessert window is open | Visit before the ring runs out |
+| Yellow **!** | Ready to order | Visit the table |
+| The **dish or drink** itself, blue edge | It's ready at the pass or bar, or already on your tray | Pick it up and bring it |
+| Grey **dots** | The kitchen or bar is working on it | Nothing yet |
+
+- The **number** on the marker is how many guests at the table need that thing.
+- The **ring** around it is the patience of the least patient guest. It goes
+  from green to red, and the marker shakes when someone is about to leave.
+- What each guest ordered sits **on the table** in front of them, where the
+  plate will land. A special request shows as a little ticket.
+- Jobs off screen get an **edge arrow** pointing at them.
+- Bar guests keep their own small bubble and patience bar, since you don't
+  serve them. Guests waiting in the lobby show their wait as a blue bar.
+- Staff wear name badges: RUNNER, BUSSER, MANAGER, HOST, BARTENDER and the cooks.
+
+The order the marker picks, from most to least urgent: check, dessert, order,
+deliver, waiting.
+
+## Money: bills, tips and penalties
+
+A guest pays the **bill** (menu prices of everything they had, extras
+included) plus a **tip**:
+
+```
+tip = bill × (8% + 22% × patience left) × multipliers  + bonuses
+```
+
+| Multiplier or bonus | Effect |
+| --- | --- |
+| Combo | +3% per step, up to +30% at a combo of 10 |
+| Restaurant | Diner ×0.9, Sushi Bar ×1.15, Rooftop ×1.3 |
+| Themed day | Weekend ×1.1, Date Night ×1.1, Banquet ×1.05, Valentine's ×1.2, Holidays ×1.15 |
+| Date night couple | ×1.25 if you never interrupt their meal; each interruption costs 35% (down to ×0.3) |
+| Regular's "usual", remembered | ×1.6 |
+| Comped wrong dish (manager) | ×0.5 instead of no tip |
+| Wrong dish delivered | No tip, and only half the satisfaction |
+| Allergy caught | +$3 |
+| Special request made correctly | +$2 |
+
+| Penalty | Cost |
+| --- | --- |
+| Allergic reaction (sent as ordered) | −$15, counts as an unhappy guest |
+| Health inspector grade C | −$20 |
+| Wages (career, end of day) | Every hired runner and busser, plus $40 for a manager |
+
+**Combo:** chain useful actions (a productive table visit, a pickup, bussing)
+within 5 seconds of each other. A visit that does nothing breaks it.
+
+## Stars and rating
+
+```
+shift stars = 1 + 4 × (65% × share of guests who left happy
+                     + 35% × average patience left when they paid)
+```
+
+rounded to the nearest half star. If a food critic ate with you, their review
+counts for 40% of the day's stars. Your restaurant's **rating** is the average
+of the last five days; a well-rated restaurant gets a little busier.
+
+## Guests
+
+Guests arrive in parties that share one table. In career mode the day has a
+lunch rush and a dinner rush (the restaurant and theme decide the balance).
+
+| Kind | From | What's different |
+| --- | --- | --- |
+| **Families** | Day 2 | The third and later members are kids: 80% patience, and they may knock a drink over. A spill makes the whole table lose patience 1.6× as fast until someone mops it. |
+| **Date night** | Day 2 | Leave them alone while they eat and they tip ×1.25. Hearts pop while they eat. |
+| **Regulars** | Day 2 | A happy guest may become a regular (the newest six are kept). When they return, "The usual?" asks you to remember their order: right gets ×1.6 on the tip. |
+| **Food critic** | Day 3, some days | A solo diner who never gets a label; watch for someone taking notes. Their review (1–5) counts for 40% of the day's stars. The manager greeting them adds half a star. |
+| **Special requests** | Day 2 | About 25% of mains have one ("no onions"). The kitchen gets 22% of them wrong (halved by each level of Kitchen Training). You spot it at the pass and send it back. |
+| **Allergies** | Day 1 | About 30% of guests have one; about half of those pick something they can't have. |
+
+## Shift surprises
+
+From day 3 the career throws in one surprise a shift (two from day 5). Some
+themed days force one.
+
+| Event | What happens |
+| --- | --- |
+| **86'd dish** | The kitchen runs out of a dish. Anyone who orders it picks something else, and loses 15% patience. |
+| **Kitchen backup** | A cook drops a tray: the kitchen is 1.6× slower for 30 seconds. |
+| **Walk-in party** | A big party arrives unannounced for your biggest table (only if one seats 6 or more). |
+| **Health inspector** | An inspector walks to the middle of the dining room and 18 seconds later grades dirty tables and spills: **A** (none) +$15, **B** (one or two) nothing, **C** −$20. |
+
+## Your staff
+
+```mermaid
+flowchart LR
+    subgraph Always on shift
+      Host[Host<br/>seats parties]
+      Bar[Bartender<br/>makes drinks, serves the bar]
+      Cooks[Five cooks<br/>grill, fryer, sauté, salad, pastry]
+    end
+    subgraph Hired or bought
+      Runner[Food runners<br/>deliver dishes]
+      Busser[Bussers<br/>clear tables, mop spills]
+      Manager[Floor manager<br/>calms tables, comps, greets critics]
+    end
+    You((You)) -->|take orders, drinks, checks| Tables[(Tables)]
+    Runner -->|dishes| Tables
+    Busser -->|clean| Tables
+    Manager -->|apologise| Tables
+```
+
+| Role | What they do | Career | Free Shift / Daily |
+| --- | --- | --- | --- |
+| Food runner | Takes ready dishes to tables. Clears tables only when no busser is on shift. | Buy a position, then hire | 2 / 1 |
+| Busser | Clears dirty tables, mops spills (care 2+), walks the floor between jobs | Buy a position, then hire | 1 / 1 |
+| Floor manager | Apologises at the least patient table (under 40%, once every 30 s, +30% patience); comps a guest who got the wrong dish (half tip instead of none); greets the food critic (+½ star on the review) | One-time upgrade, $40 a day | 1 / 1 |
+
+**Hiring (career).** Each day the Shop offers two runner and two busser
+candidates. Each has three stats from 1 to 3:
+
+| Stat | Runner | Busser |
+| --- | --- | --- |
+| Speed | Walk speed: 125 / 105 / 85 ms per tile | Same |
+| Care | Sends a wrong dish back: never / half the time / always | Mops spills at 2 or more |
+| Stamina | Tiredness per delivery: 1.5 / 1 / 0.6 (tired runners slow down) | Same |
+
+| Cost | Formula |
+| --- | --- |
+| Daily wage | Runner $18 + $7 per extra stat point; busser $14 + $5 per extra point |
+| Hiring fee | Two days' wages |
+| Training (+1 to the weakest stat, +5 morale) | $50 + $30 per extra stat point |
+| Staff meal (+15 morale for everyone) | $30 |
+
+**Morale** starts at 70. After each day: +8 for 4½ stars or more, +3 for
+3½–4, −2 for 3, −8 for 2½ or less, and −6 more for anyone who made over 28
+deliveries. Under 35 a runner walks 15% slower; under 15 they quit.
+**Experience:** every 60 deliveries raises their weakest stat.
+
+## Career mode
+
+```mermaid
+flowchart LR
+    Menu([Main menu]) --> Day[Play the day]
+    Day --> Card[Day card:<br/>stars, money, review,<br/>week progress, payroll]
+    Card --> Shop[Shop:<br/>upgrades, staff,<br/>restaurants, Journal]
+    Shop --> Day
+    Card -.every 7th day.-> Week[Week report:<br/>goal rewards]
+    Week --> Shop
+```
+
+| Day | What's new |
+| --- | --- |
+| 1 (Monday) | Tutorial day: 5 parties, gentle patience, tips on screen |
+| 2 | Families, dates, regulars and special requests |
+| 3 | The food critic on some days, one shift surprise, big parties |
+| 5 | Two surprises a shift; Route 9 Diner can be bought |
+| 9 | Hana Sushi Bar can be bought |
+| 13 | Skyline Rooftop can be bought |
+
+Each day has more parties (about 5 + 1.4 per day, adjusted by your rating,
+the restaurant and the theme) and slightly less patient guests (115% on day 1,
+5% less each day, never below 75%).
+
+## The calendar: weekdays, themed days and holidays
+
+Day 1 is a Monday.
+
+| Weekday | Theme |
+| --- | --- |
+| Monday, Tuesday, Thursday | An ordinary day |
+| Wednesday | Rotates weekly: Date Night → Rainy Day → Banquet Night → Inspection Day → Critic's Table |
+| Friday, Saturday | Weekend rush |
+| Sunday | Alternates: Family Sunday, Sunday Brunch |
+
+Real dates override the weekday (career and Daily Challenge): **Valentine's
+Day** on 14 February, **Halloween** on 31 October, and **Holiday Party
+Season** from 18 December to the end of the year.
+
+| Theme | Guests | Bonus | Decor (once drawn) |
+| --- | --- | --- | --- |
+| 🎉 Weekend rush | 25% more parties | Tips ×1.1 | |
+| 👪 Family Sunday | 80% families, big parties | Desserts +15% | |
+| 🥞 Sunday Brunch | 95% lunch crowd | Meals 20% quicker | |
+| 💕 Date Night | 75% dates, evening crowd | Tips ×1.1 | Heart garland |
+| 🌧️ Rainy Day | 25% fewer parties | Patience ×1.25, desserts +15% | |
+| 🥂 Banquet Night | Big parties, a booked party for your biggest table | Tips ×1.05 | |
+| 📋 Inspection Day | | The health inspector always comes | |
+| 📝 Critic's Table | A critic always comes | | |
+| 💘 Valentine's Day | 90% dates, 15% more parties | Tips ×1.2 | Heart garland |
+| 🎃 Halloween | 85% families, 10% more parties | Desserts +20% | Pumpkin |
+| 🎄 Holiday Party Season | Big parties, 60% families, 15% more parties, a walk-in party | Tips ×1.15 | Holiday wreath |
+
+## Weekly goals
+
+Every career week (7 days) comes with three goals and a note from the owner.
+On the 7th day each goal met pays **$40 + $30 × week**, and meeting all three
+pays a further **$75 + $50 × week** (and the Perfect Week achievement).
+
+| Goal | Target in week *n* |
+| --- | --- |
+| Serve guests | 60 + 45*n* |
+| Earn money | $500 + $450*n* |
+| Sell desserts or extra rounds | 10 + 6*n* |
+| Days of 4½ stars or more | 2 + ⌊*n*/2⌋, up to 5 |
+| Gain new regulars | 1 + ⌊*n*/2⌋, up to 4 |
+| Reach a combo of… | 10 + 5*n* (best single shift) |
+| No more than … unhappy guests | 10 − *n*, at least 3 |
+
+The goals rotate through five sets:
+
+| Week | Goals |
+| --- | --- |
+| 1, 6, 11… | Serve, desserts, calm |
+| 2, 7, 12… | Earn, regulars, good days |
+| 3, 8, 13… | Serve, combo, calm |
+| 4, 9, 14… | Earn, desserts, good days |
+| 5, 10, 15… | Serve, regulars, combo |
+
+## Upgrades
+
+Bought in the Shop between career days. Prices are per level.
+
+| Upgrade | Levels and prices | Effect per level |
+| --- | --- | --- |
+| 🏃 Food runner position | $90, $200 | One more runner position (hire under Staff) |
+| 🧽 Busser position | $60, $140 | One more busser position (hire under Staff) |
+| 👔 Floor manager | $220 | A manager on the floor, $40 a day |
+| 🍽️ Bigger tray | $60, $150 | Carry one more item (4 → 6) |
+| 🔥 Faster kitchen | $50, $110, $200 | Prep time ×0.8 |
+| 🪴 Cosier dining room | $40, $90, $170 | Patience +10% |
+| 👟 Running shoes | $40, $100 | Walk speed +10% |
+| 🪑 Bigger section | $120, $260 | One more table at a time (3 → 5) |
+| 🍰 Dessert case | $60, $140 | Dessert yes +10% |
+| 📋 Kitchen training | $70, $150 | Special requests wrong: 22% → 11% → 5% |
+| 🎶 Background music | $50, $120 | Meals take ×0.88 as long |
+
+Upgrades, money and staff move with you between restaurants.
+
+## Restaurants
+
+| Restaurant | Unlock | Crowd | Rules |
+| --- | --- | --- | --- |
+| 🍷 **The Corner Bistro** | Start | A bit of everything, lunch and dinner rushes | Baseline |
+| 🍔 **Route 9 Diner** | Day 5, $300 | 60% lunch crowd, 35% at the counter, few dates | Meals 20% quicker, tips ×0.9 |
+| 🍣 **Hana Sushi Bar** | Day 9, $700 | Two-tops, 40% special requests, more allergies, no big parties | Tips ×1.15 |
+| 🌆 **Skyline Rooftop** | Day 13, $1,100 | 85% dinner crowd, 60% dates, 20% fewer parties | Tips ×1.3, patience ×0.95 |
+
+Each has its own floors, walls, tables, chairs, decor, menu and (once drawn)
+staff looks. Move between the ones you own from the Shop. The Floor Plan and
+Menu editors shape the Bistro and Free Shift only.
+
+## Achievements
+
+Kept across careers, shown in the Journal with the date you earned them.
+
+| | Achievement | How |
+| --- | --- | --- |
+| 🎉 | Opening night | Finish your first shift |
+| 😊 | Perfect shift | Serve 10+ guests with nobody leaving unhappy |
+| 💰 | Big night | Earn $500 in one shift |
+| ⚡ | In the zone | Reach a combo of 10 |
+| 🍰 | Would you like dessert? | Sell 10 desserts or extra rounds in one shift |
+| ⚠️ | Good catch | Catch an allergy before the kitchen cooks it |
+| 📝 | Rave review | Five stars from the food critic |
+| 🧽 | Spotless | An A from the health inspector |
+| 🙋 | Familiar face | Gain your first regular |
+| ☕ | I know what you like | Remember 5 regulars' usual orders |
+| 🍽️ | Busy bistro | Serve 100 guests in total |
+| 🏆 | Neighbourhood favourite | Serve 500 guests in total |
+| ⭐ | Five stars | A five-star career day |
+| 📅 | Ten days in | Finish day 10 of a career |
+| 🏙️ | Under new management | Open a second restaurant |
+| 🏅 | Perfect week | Meet all three of a week's goals |
+| 🗓️ | Challenger | Finish a Daily Challenge |
+
+The Journal also keeps **guest reviews** from your career (the newest 30):
+every memorable guest writes one (critics, dates, remembered usuals, wrong
+dishes, spills) and about a third of the rest.
+
+## Local co-op
+
+A second waiter can join any shift:
+
+- **Controller:** press **A** on a second controller.
+- **Keyboard:** pause, then **Add a second waiter**. Player 1 uses WASD +
+  E / Space, player 2 the arrow keys + Enter.
+
+You share money, the combo and the camera, which follows the midpoint and
+zooms out to keep you both in view. Each waiter carries their own tray.
+
+## Controls
+
+| Action | Keyboard | Controller | Touch |
+| --- | --- | --- | --- |
+| Move | WASD or arrows (diagonals work) | Left stick or d-pad | Drag on the left half of the screen |
+| Act on what's outlined | E or Space | A (or X) | Tap anywhere, or the E button |
+| Pause | Esc or P | Start | ≡ button |
+| Zoom | Mouse wheel | | Pinch, or the + / − buttons |
+| Menus | Arrows, Enter, Esc | D-pad or stick, A, B | Tap |
+| Player 2 (co-op) | Arrows + Enter | A on a second controller to join | |
+
+Anything within about a tile and a half counts as in reach, and the prompt
+above the waiter always says what E will do.
+
+## Settings and accessibility
+
+From the main menu or the pause menu:
+
+| Setting | |
+| --- | --- |
+| Music and effects volume | All sound is synthesised in the browser; the music speeds up (96 → 120 BPM) and adds layers as the room fills |
+| Vibration / rumble | Phones and controllers |
+| Colour-blind friendly | Swaps the patience colours for an Okabe-Ito palette |
+| Tutorial | Replay the first-shift tips |
