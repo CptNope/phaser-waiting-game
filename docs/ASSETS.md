@@ -3,6 +3,8 @@
 Run `python tools/build_original_art.py` to regenerate the sheets and their
 frame labels. The Floor Plan, Components and Menu editors use the same
 `game-assets/asset-index.json` manifest and display only populated frames.
+The `service`, `menu`, `emotes`, `venue` and `ui` sheets fill frame by frame
+in the order `tools/sprites.py` lists them, so only append to those.
 
 | Sheet key | Coverage |
 | --- | --- |
@@ -14,6 +16,8 @@ frame labels. The Floor Plan, Components and Menu editors use the same
 | `service` | Trays, bus tub, things on tables, service props and decor (filled as art is delivered) |
 | `menu` | More dishes and drinks (filled as art is delivered) |
 | `emotes` | Speech-bubble emotes (filled as art is delivered) |
+| `venue` | Each restaurant's own chairs, stools and decor (Diner, Sushi Bar, Rooftop) |
+| `ui` | Logo, buttons, panel, icons, restaurant signs and achievement medals. Not shown in the editors' palettes |
 
 The default restaurant's existing frame IDs are preserved. Older custom
 designs may refer to frames outside this catalog. Reassign those selections
