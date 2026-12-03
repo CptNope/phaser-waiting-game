@@ -28,7 +28,7 @@ export const UPGRADES = [
     id: 'kitchen', name: 'Faster kitchen', icon: '🔥',
     blurb: 'A better line: dishes come up sooner.',
     costs: [50, 110, 200],
-    effect: (l) => `Prep ${Math.round(100 * Math.pow(0.8, l))}% of the time`,
+    effect: (l) => `Prep time ${Math.round(100 * Math.pow(0.8, l))}%`,
   },
   {
     id: 'comfort', name: 'Cosier dining room', icon: '🪴',
@@ -56,7 +56,7 @@ export const UPGRADES = [
   },
   {
     id: 'manager', name: 'Floor manager', icon: '👔',
-    blurb: 'Walks the floor: calms impatient tables, comps wrong dishes, greets critics. $40 a day.',
+    blurb: 'Calms impatient tables, comps wrong dishes, greets critics. $40 a day.',
     costs: [220],
     effect: (l) => l === 0 ? 'No manager' : 'Manager on the floor',
   },
@@ -70,13 +70,13 @@ export const UPGRADES = [
     id: 'training', name: 'Kitchen training', icon: '📋',
     blurb: 'The line reads tickets properly: fewer special requests come up wrong.',
     costs: [70, 150],
-    effect: (l) => `${Math.round(22 * Math.pow(0.5, l))}% of requests wrong`,
+    effect: (l) => `${Math.round(22 * Math.pow(0.5, l))}% wrong`,
   },
   {
     id: 'music', name: 'Background music', icon: '🎶',
     blurb: 'An upbeat playlist: guests eat a little quicker and tables turn faster.',
     costs: [50, 120],
-    effect: (l) => `Meals take ${Math.round(100 * Math.pow(0.88, l))}% of the time`,
+    effect: (l) => `Meal time ${Math.round(100 * Math.pow(0.88, l))}%`,
   },
 ];
 

@@ -108,14 +108,19 @@ export class ShopScene extends Phaser.Scene {
 
     // Staff: the runners you employ, and today's job candidates.
     const open = positions(c, 'runner') + positions(c, 'busser');
-    txt(x0, y, `STAFF  ·  runners ${staffIn(c, 'runner').length}/${positions(c, 'runner')}  ·  bussers ${staffIn(c, 'busser').length}/${positions(c, 'busser')}` +
-      (c.upgrades.manager ? '  ·  manager on the floor' : ''), 12, '#9a9aae', { bold: true });
+    // One column (phones): the header wraps and the staff meal button gets
+    // its own line, so the two never overlap.
+    const rowW = cardW * cols + gap * (cols - 1);
+    const head = txt(x0, y, `STAFF  ·  runners ${staffIn(c, 'runner').length}/${positions(c, 'runner')}  ·  bussers ${staffIn(c, 'busser').length}/${positions(c, 'busser')}` +
+      (c.upgrades.manager ? '  ·  manager on the floor' : ''), 12, '#9a9aae', { bold: true, wrap: cols === 1 ? rowW : rowW - 200 });
     if (c.staff.length) {
-      this.button(x0 + cardW * cols + gap * (cols - 1) - 95, y + 6, 190, 28, `Staff meal $${STAFF_MEAL_COST} (+morale)`, () => {
+      const below = cols === 1;
+      this.button(below ? x0 + 95 : x0 + rowW - 95, below ? y + head.height + 22 : y + 6, 190, 28, `Staff meal $${STAFF_MEAL_COST} (+morale)`, () => {
         if (staffMeal(c)) { saveCareer(c); Sfx.play('cash'); this.build(); } else Sfx.play('error');
       }, false, c.money < STAFF_MEAL_COST);
+      if (below) y += 38;
     }
-    y += 30;
+    y += Math.max(30, head.height + 14);
     if (!open) {
       txt(x0, y, 'Buy a food runner or busser position above to start hiring.', 13, '#77778a'); y += 24;
     }
@@ -133,7 +138,10 @@ export class ShopScene extends Phaser.Scene {
 
     // Restaurants: unlock new ones, or move between the ones you have.
     txt(x0, y, 'RESTAURANTS', 12, '#9a9aae', { bold: true }); y += 20;
-    const restH = cardH + 22;   // room for a three-line blurb above the status
+    // Room for a three-line blurb above the status, plus the drawn sign
+    // (64 px tall on screen) above the blurb once the signs exist.
+    const signs = RESTAURANTS.some(r => artImage(this, `ui/sign-${r.id}`));
+    const restH = cardH + 22 + (signs ? 46 : 0);
     RESTAURANTS.forEach((r, i) => {
       const cx = x0 + (i % cols) * (cardW + gap);
       const cy = y + Math.floor(i / cols) * (restH + gap);
@@ -168,9 +176,11 @@ export class ShopScene extends Phaser.Scene {
     for (let i = 0; i < up.costs.length; i++) {
       this.add.rectangle(x + w - 14 - (up.costs.length - 1 - i) * 14, y + 18, 10, 10, i < lvl ? 0x9aff9a : 0x44445a).setOrigin(0.5);
     }
-    this.add.text(x + 12, y + 34, up.blurb, { fontFamily: 'system-ui', fontSize: '12px', color: '#c9c9d6', wordWrap: { width: w - 130 } });
-    this.add.text(x + 12, y + h - 30, maxed ? `${up.effect(lvl)} · maxed` : `Now: ${up.effect(lvl)}  →  ${up.effect(lvl + 1)}`,
-      { fontFamily: 'system-ui', fontSize: '11px', color: '#8fb6ff', wordWrap: { width: w - 130 } });
+    // With no Buy button the text can use the card's full width.
+    const textW = maxed ? w - 24 : w - 130;
+    this.add.text(x + 12, y + 34, up.blurb, { fontFamily: 'system-ui', fontSize: '12px', color: '#c9c9d6', wordWrap: { width: textW } });
+    this.add.text(x + 12, y + h - 26, maxed ? `${up.effect(lvl)} · maxed` : `Now: ${up.effect(lvl)}  →  ${up.effect(lvl + 1)}`,
+      { fontFamily: 'system-ui', fontSize: '11px', color: '#8fb6ff', wordWrap: { width: textW } });
     if (!maxed) {
       this.button(x + w - 62, y + h - 30, 100, 34, `Buy $${cost}`, () => {
         if (buy(c, up.id)) { Sfx.play('cash'); this.build(); }
@@ -186,7 +196,10 @@ export class ShopScene extends Phaser.Scene {
     const t = (tx, ty, str, size, color, bold = false) => this.add.text(tx, ty, str, {
       fontFamily: bold ? FONT : 'system-ui', fontSize: `${size}px`, color, fontStyle: bold ? 'bold' : 'normal' });
     const role = s.role || 'runner';
-    t(x + 12, y + 10, `${role === 'busser' ? '🧽' : '🏃'}  ${s.name}`, 16, '#ffe9a8', true);
+    // The drawn role icon (same as the position upgrade's), else an emoji.
+    const roleIcon = artImage(this, `ui/upgrade-${role === 'busser' ? 'bussers' : 'runners'}`);
+    if (roleIcon) this.add.image(x + 22, y + 19, roleIcon.key, roleIcon.frame).setDisplaySize(22, 22);
+    t(x + (roleIcon ? 38 : 12), y + 10, roleIcon ? s.name : `${role === 'busser' ? '🧽' : '🏃'}  ${s.name}`, 16, '#ffe9a8', true);
     t(x + 12, y + 32, `${ROLES[role]}  ·  $${wageFor(s)}/day  ·  ` + (hired ? `${s.days || 0} day${s.days === 1 ? '' : 's'} with you` : 'candidate'), 12, '#9a9aae');
     // Stats as pips.
     ['speed', 'care', 'stamina'].forEach((k, i) => {
@@ -235,14 +248,17 @@ export class ShopScene extends Phaser.Scene {
     const ready = restaurantReady(r, this.defaultMenu);
     panel(this, x, y, w, h, { accent: here ? C.teal : C.wood, accentHi: here ? C.tealHi : C.woodHi, fill: 0x2b2b39 });
     const sign = artImage(this, `ui/sign-${r.id}`);
+    let blurbY = y + 34;
     if (sign) {
-      // The drawn sign stands in for the name.
-      const im = this.add.image(x + 12, y + 8, sign.key).setOrigin(0);
-      im.setScale(Math.min(26 / im.height, (w - 140) / im.width));
+      // The drawn sign stands in for the name, at exactly 2 screen px per
+      // art px (the sheet stores art at 3×) so the lettering stays crisp.
+      const im = this.add.image(x + 12, y + 10, sign.key, sign.frame).setOrigin(0);
+      im.setScale((2 / 3) * (64 / (im.width / 3)));
+      blurbY = y + 12 + im.displayHeight + 6;
     } else {
       this.add.text(x + 12, y + 10, `${r.icon}  ${r.name}`, { fontFamily: FONT, fontSize: '16px', color: '#ffe9a8', fontStyle: 'bold' });
     }
-    this.add.text(x + 12, y + 34, r.blurb, { fontFamily: 'system-ui', fontSize: '12px', color: '#c9c9d6', wordWrap: { width: w - 130 } });
+    this.add.text(x + 12, blurbY, r.blurb, { fontFamily: 'system-ui', fontSize: '12px', color: '#c9c9d6', wordWrap: { width: w - 130 } });
     const status = here ? "You're here"
       : owned ? 'Yours: move here any day'
       : !ready ? 'Coming soon (its menu art is on the way)'

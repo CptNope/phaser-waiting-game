@@ -261,7 +261,7 @@ Real dates override the weekday (career and Daily Challenge): **Valentine's
 Day** on 14 February, **Halloween** on 31 October, and **Holiday Party
 Season** from 18 December to the end of the year.
 
-| Theme | Guests | Bonus | Decor (once drawn) |
+| Theme | Guests | Bonus | Decor |
 | --- | --- | --- | --- |
 | 🎉 Weekend rush | 25% more parties | Tips ×1.1 | |
 | 👪 Family Sunday | 80% families, big parties | Desserts +15% | |
@@ -330,8 +330,9 @@ Upgrades, money and staff move with you between restaurants.
 | 🍣 **Hana Sushi Bar** | Day 9, $700 | Two-tops, 40% special requests, more allergies, no big parties | Tips ×1.15 |
 | 🌆 **Skyline Rooftop** | Day 13, $1,100 | 85% dinner crowd, 60% dates, 20% fewer parties | Tips ×1.3, patience ×0.95 |
 
-Each has its own floors, walls, tables, chairs, decor, menu and (once drawn)
-staff looks. Move between the ones you own from the Shop. The Floor Plan and
+Each has its own floors, walls, tables, chairs, decor, menu and staff: a
+diner cook on the Diner's line, sushi chefs at Hana, a rooftop bartender at
+Skyline. Move between the ones you own from the Shop. The Floor Plan and
 Menu editors shape the Bistro and Free Shift only.
 
 ## Achievements
