@@ -1944,6 +1944,7 @@ export class GameScene extends Phaser.Scene {
     b.state = 'mopping';
     this.walkActorTo(b, Math.round((spill.x - TILE / 2) / TILE), Math.round((spill.y - TILE / 2) / TILE), () => {
       if (this.spills.get(table) === spill) {
+        this.showMopBucket(spill);
         spill.destroy();
         this.spills.delete(table);
         this.popText(b.sprite.x, b.sprite.y - 60, 'Mopped!', '#a8e6ff');
@@ -2850,13 +2851,7 @@ export class GameScene extends Phaser.Scene {
 
     if (this.spills.has(table)) {
       const spill = this.spills.get(table);
-      const bucket = artImage(this, 'service/mop-bucket');
-      if (bucket) {
-        // The mop bucket shows up for a moment while the waiter cleans.
-        const b = this.add.image(spill.x + 20, spill.y + 8, bucket.key).setOrigin(0.5, 1).setDepth(charDepth(spill.y) + 0.001);
-        this.worldOnly(b);
-        this.tweens.add({ targets: b, alpha: 0, delay: 700, duration: 300, onComplete: () => b.destroy() });
-      }
+      this.showMopBucket(spill);
       spill.destroy();
       this.spills.delete(table);
       mopped = 1;
@@ -3025,8 +3020,24 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** A kid knocks a drink over: a puddle by their seat until someone mops it. */
+  /** The mop bucket shows up for a moment while someone cleans a spill. */
+  showMopBucket(spill) {
+    const bucket = artImage(this, 'service/mop-bucket');
+    if (!bucket) return;
+    const b = this.add.image(spill.x + 20, spill.y + 8, bucket.key).setOrigin(0.5, 1).setDepth(charDepth(spill.y) + 0.001);
+    this.worldOnly(b);
+    this.tweens.add({ targets: b, alpha: 0, delay: 700, duration: 300, onComplete: () => b.destroy() });
+  }
+
   makeSpill(g) {
-    const off = { left: [-0.75, 0.3], right: [0.75, 0.3], top: [0.5, -0.55], bottom: [0.5, 0.75] }[g.seat.side] || [0, 0.6];
+    // Guests above or below the table sit on a chair that would hide a puddle
+    // under it, so theirs lands on the floor beside the chair, on the outside.
+    let off = { left: [-0.75, 0.3], right: [0.75, 0.3] }[g.seat.side];
+    if (!off) {
+      const t = g.table;
+      const outerLeft = t ? g.seat.x - t.x < (t.w || 1) / 2 : true;
+      off = [outerLeft ? -0.6 : 0.6, g.seat.side === 'top' ? 0.25 : 0.35];
+    }
     const x = (g.seat.x + 0.5 + off[0]) * TILE, y = (g.seat.y + 0.5 + off[1]) * TILE;
     const ref = art('service/spill');
     let spr;

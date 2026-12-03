@@ -9,11 +9,47 @@ pull requests it came from.
 
 ## [Unreleased]
 
+### Changed
+- Staff cards in the Shop show the drawn runner or busser icon.
+- The mop bucket now appears when a busser mops a spill, not only when you do.
+- Restaurant signs on the Shop cards are drawn at 2 screen pixels per art
+  pixel (they were shrunk to about a quarter and the lettering blurred).
+
+### Fixed
+- Shop upgrade cards: the Floor manager card's text overlapped once bought,
+  and the "Now: … → …" lines for Faster kitchen, Kitchen training and
+  Background music ran past the card. Effects are shorter ("Prep time 80%")
+  and maxed cards use the full width.
+- The Corner Bistro and Route 9 Diner signs read in the wrong order
+  ("BISTRO / THE CORNER"); their two lines are swapped.
+- On phones the STAFF header ran under the Staff meal button; the button
+  now has its own line.
+- A spill from a guest above or below the table was hidden under their
+  chair; it now lands on the floor beside it.
+
+## [0.9.0] - 2026-12-03
+
+Every sprite drawn, and proper docs. ([#32], [#33], [#34], [#35], [#36])
+
 ### Added
-- Documentation: a [gameplay guide](docs/GAMEPLAY.md) with every rule and
-  number, an [architecture guide](docs/ARCHITECTURE.md) with diagrams, a
-  [roadmap](docs/ROADMAP.md), [contributing notes](CONTRIBUTING.md) and this
-  changelog. The README now has screenshots, tables and diagrams.
+- **The whole sprite list is drawn: 458 of 458.**
+  - The title logo, 3-slice buttons, the 9-slice panel, menu icons, the
+    Daily badge and a sign for each restaurant ([#33]).
+  - Six staff characters: the busser, the floor manager, the health
+    inspector, the diner cook, the sushi chef and the rooftop bartender, with
+    carry poses for the four who carry things ([#34]). Each restaurant's kitchen and bar now
+    have their own staff.
+  - The spill, mop bucket, critic and dessert emotes, the Date Night and
+    Valentine's heart garland, the Halloween pumpkin, the holiday wreath and
+    all 17 achievement medals ([#35]).
+  - An icon for each of the 11 Shop upgrades ([#36]).
+- Documentation ([#32]):
+  - a [gameplay guide](docs/GAMEPLAY.md) with every rule and number
+  - an [architecture guide](docs/ARCHITECTURE.md) with diagrams
+  - a [roadmap](docs/ROADMAP.md)
+  - [contributing notes](CONTRIBUTING.md)
+  - this changelog
+  - screenshots, tables and diagrams in the README
 
 ### Fixed
 - Docs: the service worker is network-first with a cache fallback, not
@@ -186,7 +222,8 @@ First playable.
 - A host who seats parties from a waiting queue; multi-tile tables.
 - Responsive rendering, a separate UI camera and GitHub Pages deployment.
 
-[Unreleased]: https://github.com/CptNope/phaser-waiting-game/compare/b2f3b8b...HEAD
+[Unreleased]: https://github.com/CptNope/phaser-waiting-game/compare/5129858...HEAD
+[0.9.0]: https://github.com/CptNope/phaser-waiting-game/compare/b2f3b8b...5129858
 [0.8.0]: https://github.com/CptNope/phaser-waiting-game/compare/31875a6...b2f3b8b
 [0.7.0]: https://github.com/CptNope/phaser-waiting-game/compare/0ba4d3e...31875a6
 [0.6.0]: https://github.com/CptNope/phaser-waiting-game/compare/f3d4a77...0ba4d3e
@@ -226,3 +263,8 @@ First playable.
 [#29]: https://github.com/CptNope/phaser-waiting-game/pull/29
 [#30]: https://github.com/CptNope/phaser-waiting-game/pull/30
 [#31]: https://github.com/CptNope/phaser-waiting-game/pull/31
+[#32]: https://github.com/CptNope/phaser-waiting-game/pull/32
+[#33]: https://github.com/CptNope/phaser-waiting-game/pull/33
+[#34]: https://github.com/CptNope/phaser-waiting-game/pull/34
+[#35]: https://github.com/CptNope/phaser-waiting-game/pull/35
+[#36]: https://github.com/CptNope/phaser-waiting-game/pull/36

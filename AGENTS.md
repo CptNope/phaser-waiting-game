@@ -34,7 +34,7 @@ state machine changes, and add a line under **Unreleased** in
 ```
 index.html              PWA shell
 manifest.json           PWA manifest
-sw.js                   Service worker (cache-first for assets)
+sw.js                   Service worker (network-first, cache fallback; SHELL lists every src file)
 src/
   main.js               Phaser game config + scene registration + SW registration
   scenes/
@@ -95,7 +95,7 @@ art-src/                 Finished sprites, at the paths docs/SPRITES.md gives (n
 docs/
   GAMEPLAY.md             Player-facing rules and numbers (keep in sync with src/data/)
   ARCHITECTURE.md         Scene/module/data-flow diagrams (mermaid)
-  ROADMAP.md              Art still to draw, next jobs, ideas
+  ROADMAP.md              Milestones, sprite art status, next jobs, ideas
   ART_SPEC.md             Art direction, pose dimensions and atlas layout
   SPRITES.md              Every sprite the game needs, with file paths and sizes (generated)
   ASSETS.md               Editor palette guide
@@ -141,7 +141,8 @@ The game asks `art(name)` (`src/data/art.js`, which reads the painted-frame
 lists in the asset index) and uses a sprite only once it's drawn; for a
 multi-tile one, `artImage(scene, name)` (`src/ui/Widgets.js`) composites its
 tiles into one texture. New cast members (`NEW_CAST` in `tools/sprites.py`:
-Inspector, DinerCook, SushiChef, SkyBartender) join the character atlas only
+Inspector, DinerCook, SushiChef, SkyBartender, Busser, Manager; all
+delivered) join the character atlas only
 once their idle strip is delivered; the game checks the texture exists.
 The `ui` sheet is kept out of the editors' palettes (`PLACEABLE_SHEETS`).
 
@@ -450,6 +451,11 @@ family (kid cast, 80% patience) and `regular` (`{ returning }`). In Game:
   role come from the `runners` / `bussers` upgrades; `manager` is a
   one-level upgrade with a daily wage in `endOfDay()`. New cast `Busser`
   and `Manager` (fallback looks Sam and Ms_Laurent, with name badges).
+- Shop icons: upgrade cards use `ui/upgrade-<id>` (and staff cards the
+  `runners` / `bussers` one for their role), else the upgrade's emoji.
+  `showMopBucket(spill)` flashes `service/mop-bucket` whenever a spill is
+  mopped (waiter or busser). Spills from top / bottom seats land on the
+  floor beside the chair (outer side), not under it.
 - Upgrades `dessertcase`, `training`, `music` → `mods.upsellBonus`,
   `mistakeMult`, `eatMult` (also in `FREE_MODS`/`DAILY_MODS`).
 
