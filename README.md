@@ -83,6 +83,24 @@ and adds layers as the room fills up.
   dinner crowd, lots of dates, the best tips), each with its own room and
   menu. Move between the ones you own from the Shop; upgrades and money come
   with you. The sushi bar opens once its dishes are drawn (see docs/SPRITES.md).
+- **Weeks and themed days** — career days fall on weekdays. Fridays and
+  Saturdays are weekend rushes; Wednesdays rotate between Date Night, Rainy
+  Day, Banquet Night (a booked party for your biggest table), Inspection Day
+  and Critic's Table; Sundays between Family Sunday and Sunday Brunch.
+  Valentine's Day, Halloween and late December bring their own themes (the
+  Daily Challenge too). Each week comes with three goals and a note from the
+  owner; meet them for a bonus at the end of the week.
+- **Your staff** — runner positions are bought in the Shop and filled by
+  hiring from three candidates a day. Each runner has speed, care (do they
+  catch a wrong special request?) and stamina, a daily wage and morale:
+  good days lift it, rough or overworked days wear it down, and under 15
+  they quit. Experience improves them; so does training, for a fee, and a
+  staff meal lifts everyone's mood.
+- **Local co-op** — a second waiter can join any shift: press A on a second
+  controller, or pick "Add a second waiter" in the pause menu to play on
+  one keyboard (player 1: WASD + E / Space; player 2: arrows + Enter). You
+  share tips, the combo and the camera, which zooms out to keep you both in
+  view; each of you carries your own tray.
 - **Sound and effects** — synthesised sound effects and music (no audio
   files), pixel-art sparkles, coin bursts and confetti, steam off the stoves.
 - **First-shift tutorial**, pause menu with volume settings.
