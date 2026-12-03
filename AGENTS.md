@@ -17,7 +17,17 @@ Then open `http://127.0.0.1:8080`.
 - **Phaser 3.90.0** via ESM CDN import (`import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js'`)
   - The ESM build has NO default export — always use `import * as Phaser`.
 - **No build step** — plain HTML + ES modules served statically.
-- **PWA** — `manifest.json` + `sw.js` for offline caching.
+- **PWA** — `manifest.json` + `sw.js` for offline caching (network-first,
+  cache fallback). Adding a `src/` file means adding it to `SHELL` in `sw.js`
+  and bumping `CACHE`.
+
+## Docs to keep in sync
+
+When a change alters what players see or the numbers behind it, update
+`README.md` (features), `docs/GAMEPLAY.md` (rules, tables), this file (how
+the code works), `docs/ARCHITECTURE.md` if a scene, module, save key or
+state machine changes, and add a line under **Unreleased** in
+`CHANGELOG.md`.
 
 ## Project Structure
 
@@ -29,9 +39,12 @@ src/
   main.js               Phaser game config + scene registration + SW registration
   scenes/
     Boot.js             Asset loading with progress bar, creates __pixel texture, warms default-menu cache
-    Menu.js             Main menu: Continue/Start Career, New Career, Free Shift, Settings; the four editors below
-    Shop.js             Between career days: yesterday's report, upgrade shop, Start Day N
-    Overlay.js          Modal card over a paused scene: pause menu, settings (volumes), allergy check, day results
+    Menu.js             Title screen over a live Backdrop: Continue/Start Career, Daily Challenge, Free Shift,
+                        Journal, Settings; Workshop row for the four editors below, New Career
+    Shop.js             Between career days: report, week goals, upgrades, staff hiring, restaurants, Start Day N
+    Journal.js          Achievements, lifetime totals, guest reviews (back to Menu or Shop)
+    Overlay.js          Modal card over a paused scene: pause menu, settings, allergy check, "the usual?",
+                        marker legend, day / shift / daily results
     FloorPlanEditor.js  Tile-based floor plan editor: scrollable toolbar strips + Palette/Grid tabs on narrow
                         screens; the grid renders on its own zoomable/pannable camera (own Import/Export too);
                         Component tool paints a Components-catalog sprite + its collision default in one click
@@ -51,7 +64,13 @@ src/
     assetIndex.js       Loads the generated asset index; on-demand sheet/detail fetch
     characterGenerator.js  Layered character-generator manifest + frame geometry (see below)
     menu.js             Loads game-assets/default-menu.json; Storage.loadMenu() takes priority
-    career.js           Career rules: UPGRADES, dayConfig(), modsFor(), rating/stars, finishDay(), saves
+    career.js           Career rules: UPGRADES, dayConfig(), dailyConfig(), modsFor(), FREE_MODS/DAILY_MODS,
+                        rating/stars, finishDay(), restaurants unlocks, regulars, saves
+    calendar.js         Weekdays, THEMES (themed days, holidays), weekly goals and rewards
+    staff.js            Hired runners/bussers: candidates, wages, morale, training, runnerTuning(), endOfDay()
+    restaurants.js      RESTAURANTS (Bistro, Diner, Sushi Bar, Rooftop): rooms, menus, cfg/mods, planFor()
+    achievements.js     ACHIEVEMENTS (17) and lifetime counters, recordShift()
+    reviews.js          Guest review text, writeReview()
   core/
     Storage.js          localStorage + JSON export/import helpers (plan/guests/npcs/menu/components), pickImage()
     Palette.js          Frame picker; `only` option renders just non-empty frames
@@ -63,6 +82,10 @@ src/
     Sfx.js              WebAudio-synthesised sound effects + generated music loop (no audio files)
     Settings.js         Player settings (music/sfx volume, tutorialDone) in localStorage
     Tutorial.js         First-shift tips + arrow, driven by the Game scene's 'tut' events
+    Gamepad.js          Pad: per-controller polling, edge-triggered pressed(name, i), move(i), rumble()
+  ui/
+    Widgets.js          UIButton, panel(), pixelText(), FocusGroup, artImage()
+    Backdrop.js         The career's restaurant drawn behind the title screen
 tools/
   build_original_art.py  Draws all shipped art (or packs delivered art from art-src/) and writes
                          the editor index and offline cache list
@@ -70,6 +93,9 @@ tools/
                          src/data/artNames.js; `check` reports what art-src/ has delivered
 art-src/                 Finished sprites, at the paths docs/SPRITES.md gives (not shipped)
 docs/
+  GAMEPLAY.md             Player-facing rules and numbers (keep in sync with src/data/)
+  ARCHITECTURE.md         Scene/module/data-flow diagrams (mermaid)
+  ROADMAP.md              Art still to draw, next jobs, ideas
   ART_SPEC.md             Art direction, pose dimensions and atlas layout
   SPRITES.md              Every sprite the game needs, with file paths and sizes (generated)
   ASSETS.md               Editor palette guide
@@ -77,7 +103,9 @@ game-assets/
   art/                    Original tiles, props, cast, layers, effects and app icons
   asset-index.json        Editor sheet manifest
   asset-index/<key>.json  Frame labels and occupancy
-  default-menu.json       Default menu: 17 items now, 25 more appear as their icons are drawn
+  default-menu.json       Default menu: 55 items; an item appears once its icon is painted, and
+                          restaurant-exclusive dishes (sushi) stay off the Bistro menu
+README.md, CHANGELOG.md, CONTRIBUTING.md  Player overview, milestone history, contributor guide
 ```
 
 ## Art and frame IDs
@@ -389,8 +417,8 @@ family (kid cast, 80% patience) and `regular` (`{ returning }`). In Game:
   `newWeek(n)`; `recordDayForWeek()` (called in `showDayResults()` after
   `finishDay()`) adds the day and, every 7th day, pays out and starts the
   next week. Shop shows the week panel; pause and day cards show progress.
-- Staff (`data/staff.js`): `c.staff` (hired runners) and `c.candidates`
-  (three a day, `refreshCandidates()`); the `runners` upgrade is the number
+- Staff (`data/staff.js`): `c.staff` (hired runners and bussers) and
+  `c.candidates` (two runners and two bussers a day, `refreshCandidates()`); the `runners` upgrade is the number
   of positions. `ensureStaff()` (in `loadCareer()`) fills positions bought
   before hiring existed. In career, `spawnFoodRunners()` uses hired staff:
   `runnerTuning()` → `walkMs`, `sendBackChance`, `fatigueStep`; deliveries

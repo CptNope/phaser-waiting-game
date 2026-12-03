@@ -1,224 +1,242 @@
-# Phaser Waiting Game
+# Waiting Game
 
-A browser-based waiting-tables simulation built with [Phaser 3](https://phaser.io),
-with original pixel art. It's a PWA — installable, works offline, no backend.
+**A cozy waiting-tables sim with original pixel art.** Seat guests, take
+orders, run plates from the pass, drop the check before patience runs out,
+and grow one little bistro into four restaurants with a staff of your own.
+
+[**▶ Play in your browser**](https://cptnope.github.io/phaser-waiting-game/) ·
+[Gameplay guide](docs/GAMEPLAY.md) ·
+[Changelog](CHANGELOG.md) ·
+[Roadmap](docs/ROADMAP.md)
+
+![Phaser 3.90](https://img.shields.io/badge/Phaser-3.90-8a2be2)
+![No build step](https://img.shields.io/badge/build-none-2ea44f)
+![PWA, works offline](https://img.shields.io/badge/PWA-offline-0a7bbb)
+![Original pixel art](https://img.shields.io/badge/art-original-e07a5f)
+![MIT License](https://img.shields.io/badge/license-MIT-blue)
 
 ![A dinner rush: guests ordering, the health inspector visiting, a combo running](docs/media/dinner-rush.gif)
 
-Seat guests, take orders, pick up food from the kitchen, deliver before patience
-runs out. Design your own floor plans and guest rosters in the in-app editors.
+It's a PWA: install it from the browser and it plays offline. It runs on
+desktop, phone and tablet, with keyboard, touch or a controller, and a
+friend can join as a second waiter.
 
-## Run it
+## Contents
 
-The project ships as plain HTML + ES modules — no build step. Serve the folder
-over HTTP (ESM imports won't load from `file://`):
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [How to play](#how-to-play)
+- [Modes](#modes)
+- [Career at a glance](#career-at-a-glance)
+- [Controls](#controls)
+- [Workshop: the editors](#workshop-the-editors)
+- [Run it locally](#run-it-locally)
+- [Project layout](#project-layout)
+- [Documentation](#documentation)
+- [Tech](#tech)
+- [Credits and license](#credits-and-license)
+
+## Features
+
+| | |
+| --- | --- |
+| 🍽️ **Real table service** | Drinks, then food, then dessert or another round, then the check. One visit handles the whole table. Tips depend on how long they waited. |
+| 🧭 **Readable floor** | One marker per table shows the most urgent need, with a count and a patience ring. Orders sit on the table. Edge arrows point at jobs off screen. |
+| 👪 **Guests with personalities** | Families with kids (and spills), date-night couples, regulars who want "the usual", and a food critic in disguise. Special requests and allergies. |
+| 🎲 **Surprises** | The kitchen runs out of a dish, a cook drops a tray, a big party walks in, or the health inspector visits. |
+| 📅 **Weeks and themed days** | Weekend rushes, Date Night, Rainy Day, Banquet Night, Family Sunday, Brunch, and real holidays. Three goals a week with a bonus. |
+| 👥 **Your staff** | Hire food runners and bussers with their own stats, wages and morale; train them, feed them, keep them happy. Add a floor manager. |
+| 🏙️ **Four restaurants** | The Corner Bistro, Route 9 Diner, Hana Sushi Bar and Skyline Rooftop, each with its own room, menu, crowd and rules. |
+| 🛒 **Upgrades** | Eleven upgrades between days: bigger tray, faster kitchen, cosier room, running shoes, a bigger section, a dessert case and more. |
+| 🏆 **Reasons to come back** | A Daily Challenge (the same day for everyone), 17 achievements and a Journal of guest reviews. |
+| 🎮 **Play your way** | Keyboard, touch or controller; local co-op for two; vibration, a colour-blind palette, and music that speeds up as the room fills. |
+| 🛠️ **Make it yours** | Editors for the floor plan, components, guests and staff, and the menu. Share designs as JSON. |
+| 📴 **Offline, no account** | A static PWA: no server, no sign-up, nothing leaves your device. |
+
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Title screen with the restaurant behind the menu](docs/media/title.png) | ![A busy shift: table markers, a busser and the floor manager](docs/media/shift.png) |
+| **Title screen.** Your career's restaurant drifts behind the menu. | **A shift.** One marker per table; a busser and the manager on the floor. |
+| ![The Shop's staff section: hired staff and candidates](docs/media/shop-staff.png) | ![The pause menu's legend explaining the markers](docs/media/legend.png) |
+| **The Shop.** Hire, train and pay your staff; buy restaurants. | **What the markers mean**, from the pause menu. |
+
+## How to play
+
+Every guest goes through the same steps. Stand next to a table and press
+**E** (or tap, or **A**) to do everything it needs at once.
+
+```mermaid
+flowchart TD
+    A([Party arrives]) --> B[Host seats them]
+    B --> C[Take drink orders]
+    C --> D[Bring drinks from the bar]
+    D --> E[Take food orders]
+    E --> F[Kitchen cooks]
+    F --> G[You or a runner bring it]
+    G --> H[They eat]
+    H --> I{Dessert or<br/>another round?}
+    I -- yes --> F
+    I -- no --> J[Drop the check]
+    J --> K([Bill + tip])
+    K --> L[Bus the table]
+```
+
+- **Watch the markers.** A yellow **!** means they're ready to order, a
+  green **$** means they want the check, a dish means it's ready to bring, a
+  dessert means offer it before the ring runs out, grey dots mean the
+  kitchen's on it. The ring shows patience.
+- **Visiting a table refills its patience**, so checking in is service.
+- **Carry more per trip.** Your tray holds 4 items (more with upgrades): pick
+  up several orders at the bar or pass at once.
+- **Chain actions** within 5 seconds for a combo: +3% tips per step, up to +30%.
+- **Catch allergies.** If a guest orders something they can't have, offer
+  a safe dish.
+
+The [gameplay guide](docs/GAMEPLAY.md) has every rule and number.
+
+## Modes
+
+| Mode | What it is |
+| --- | --- |
+| **Career** | Days that get busier, a star rating, money, upgrades, staff, weeks with goals and four restaurants to unlock. Saves automatically. |
+| **Daily Challenge** | The same guests and surprises for everyone on a given date, with a fixed mid-career setup. Keep your best score and copy a result line to share. |
+| **Free Shift** | Your own guest roster from the editors, with a full staff and no stakes. |
+
+## Career at a glance
+
+```mermaid
+flowchart LR
+    D1[Day 1<br/>tutorial] --> D2[Day 2<br/>families, dates,<br/>regulars, requests]
+    D2 --> D3[Day 3<br/>critic, surprises,<br/>big parties]
+    D3 --> D5[Day 5<br/>two surprises a shift<br/>Diner opens]
+    D5 --> D9[Day 9<br/>Sushi Bar opens]
+    D9 --> D13[Day 13<br/>Rooftop opens]
+```
+
+| Restaurant | Opens | Crowd | Tips |
+| --- | --- | --- | --- |
+| 🍷 The Corner Bistro | Start | A bit of everything, lunch and dinner rushes | ×1 |
+| 🍔 Route 9 Diner | Day 5, $300 | Big lunch rush, counter seats, quick eaters | ×0.9 |
+| 🍣 Hana Sushi Bar | Day 9, $700 | Two-tops, more special requests and allergies | ×1.15 |
+| 🌆 Skyline Rooftop | Day 13, $1,100 | Dinner crowd, lots of date nights | ×1.3 |
+
+| Weekday | Theme |
+| --- | --- |
+| Monday, Tuesday, Thursday | Ordinary day |
+| Wednesday | Rotates: Date Night, Rainy Day, Banquet Night, Inspection Day, Critic's Table |
+| Friday, Saturday | Weekend rush |
+| Sunday | Alternates: Family Sunday, Sunday Brunch |
+| 14 Feb, 31 Oct, 18–31 Dec | Valentine's Day, Halloween, Holiday Party Season |
+
+Between days the **Shop** has upgrades, your staff and candidates to hire, the
+week's goals and your restaurants. Full tables are in the
+[gameplay guide](docs/GAMEPLAY.md#upgrades).
+
+## Controls
+
+| Action | Keyboard | Controller | Touch |
+| --- | --- | --- | --- |
+| Move | WASD or arrow keys | Left stick or d-pad | Drag on the left half |
+| Act on what's outlined | E or Space | A (or X) | Tap anywhere |
+| Pause | Esc or P | Start | ≡ button |
+| Zoom | Mouse wheel | | Pinch, or + / − |
+| Menus | Arrows, Enter, Esc | D-pad, A, B | Tap |
+
+**Co-op:** press **A** on a second controller to join, or pause and pick
+**Add a second waiter** to share one keyboard (player 1: WASD + E / Space,
+player 2: arrows + Enter). You share money, the combo and the camera; each
+waiter has their own tray.
+
+**Settings** (main menu or pause): music and effects volume, vibration /
+rumble, a colour-blind friendly palette, and replaying the tutorial.
+
+## Workshop: the editors
+
+The title screen's Workshop row opens four editors. They shape The Corner
+Bistro and Free Shift; each has its own Export and Import, so designs can be
+shared as JSON files.
+
+| Editor | What you can do |
+| --- | --- |
+| **Floor Plan** | Paint floors and objects, place tables (four wood finishes, four tablecloths, seating on the sides, ends or all round), the bar, kitchen stations, host stand, waiting seats and more. Zoom and pan with mouse, trackpad or touch. **Default** (tap twice) restores the built-in restaurant. |
+| **Components** | Save named sprite + collision presets, including images you upload, and paint them in one click. |
+| **Guests & Staff** | Build the Free Shift roster: 29 preset looks or a custom one (body, eyes, outfit, hair, accessory), orders, patience and allergies. Restyle the host, bartender, cooks and runners. |
+| **Menu Items** | Add dishes and drinks: name, sprite, tint, kitchen station, price and allergens. |
+
+## Run it locally
+
+No build step: serve the folder over HTTP (ES modules don't load from
+`file://`).
 
 ```bash
 python -m http.server 8080
 # then open http://127.0.0.1:8080
 ```
 
-Or any static server will do (`npx serve`, `php -S`, etc.).
-
-### Controls
-
-- **WASD / Arrow keys** — move the waiter (diagonals work)
-- **E / Space** — act on whatever's outlined: take orders, pick up, deliver,
-  clear a table. Anything within about a tile and a half counts.
-- **Esc / P** — pause (volume, restart, quit); **Enter** continues from result cards
-
-On touch: drag on the left half to steer (analog), tap anywhere to act.
-
-With a controller: left stick or d-pad to move, **A** (or X) to act, **Start**
-to pause; on menus and cards A picks the highlighted button and B backs out.
-
-Settings (pause menu or main menu) have music and effects volume, a
-**vibration / rumble** switch (phones and controllers) and a
-**colour-blind friendly** palette for the patience bars. The music speeds up
-and adds layers as the room fills up.
-
-## What's in the box
-
-- **Career mode** — days that get busier, random guests with lunch and
-  dinner rushes, a star rating, money from checks and tips, and an upgrade
-  shop between days (hire runners, bigger tray, faster kitchen, cosier
-  room, running shoes, a bigger section). Progress saves. **Free Shift**
-  plays your own guest roster instead.
-- **Real table service** — drinks, food, guests eat, then you bring the
-  check; tips depend on how long they waited. When a guest finishes their
-  main, a pink bubble with a ring appears: get there before the ring runs
-  out to offer dessert or another round. Happier guests say yes more often,
-  and every extra goes on the bill (and the tip).
-- **Guests with personalities** (career, from day 2) — **families** bring
-  kids, who get restless sooner and sometimes knock a drink over (mop it up
-  on your next visit, or the whole table gets impatient faster); couples on a
-  **date night** tip extra if you leave them alone while they eat; a guest
-  who leaves happy may become a **regular**, and when they come back you're
-  asked "The usual?" — remember their order for a much bigger tip. From day
-  3 a **food critic** sometimes comes in disguise (watch for someone taking
-  notes): their review counts heavily toward the day's stars.
-- **Busier, messier shifts** — guests sometimes have a **special request**
-  ("no onions"), shown on their order ticket. The kitchen gets about one in
-  five wrong: you spot it at the pass and send it back, but a fast runner
-  will happily deliver it (no tip). **Careful** runners check and send it
-  back themselves, but walk slower; runners tire after many deliveries in a
-  row. Chain useful actions within 5 seconds for a **combo** (+3% tips per
-  step, up to +30%); a wasted visit breaks it. From day 3, **surprises**:
-  the kitchen runs out of a dish, a cook drops a tray and the kitchen slows,
-  a big party walks in unannounced, or the **health inspector** visits
-  (spotless room: +$15; dirty tables and spills: a fine). Allergies matter: catch a
-  risky order before it reaches the kitchen.
-- **More to come back for** — a **Daily Challenge** (the same guests and
-  surprises for everyone on a given date, a fixed mid-career setup, your
-  best score for the day, and a "Copy my result" line to share);
-  **achievements** (15, kept even if you start a new career); a
-  **Journal** with your achievements, lifetime totals and **guest reviews**
-  written by the guests of your career as they leave; and three more shop
-  upgrades: a dessert case (more yeses to dessert), kitchen training
-  (fewer wrong special requests) and background music (faster meals).
-- **Four restaurants** — career mode starts at The Corner Bistro; from day
-  5, 9 and 13 you can buy **Route 9 Diner** (big lunch rush, counter seats,
-  quick eaters, smaller checks), **Hana Sushi Bar** (two-tops, more special
-  requests and allergies, generous tips) and **Skyline Rooftop** (mostly a
-  dinner crowd, lots of dates, the best tips), each with its own room and
-  menu. Move between the ones you own from the Shop; upgrades and money come
-  with you. The sushi bar opens once its dishes are drawn (see docs/SPRITES.md).
-- **Weeks and themed days** — career days fall on weekdays. Fridays and
-  Saturdays are weekend rushes; Wednesdays rotate between Date Night, Rainy
-  Day, Banquet Night (a booked party for your biggest table), Inspection Day
-  and Critic's Table; Sundays between Family Sunday and Sunday Brunch.
-  Valentine's Day, Halloween and late December bring their own themes (the
-  Daily Challenge too). Each week comes with three goals and a note from the
-  owner; meet them for a bonus at the end of the week.
-- **Your staff** — runner positions are bought in the Shop and filled by
-  hiring from three candidates a day. Each runner has speed, care (do they
-  catch a wrong special request?) and stamina, a daily wage and morale:
-  good days lift it, rough or overworked days wear it down, and under 15
-  they quit. Experience improves them; so does training, for a fee, and a
-  staff meal lifts everyone's mood.
-- **Clear table markers** — every occupied table has one marker in its
-  middle showing the most urgent thing it needs (yellow ! to order, green $
-  for the check, the dish when it's ready to bring, a dessert to offer,
-  grey dots while the kitchen works), with a count and a ring for the
-  table's patience. What each guest ordered sits on the table in front of
-  them. "What the markers mean" in the pause menu explains it all.
-- **Bussers and a manager** — bussers clear tables and mop spills, and
-  walk the floor between jobs; the floor manager apologises to the least
-  patient table (+30% patience), comps a wrong dish and greets the food
-  critic. Career: buy busser positions and hire them like runners, and hire
-  a manager in the Shop ($40 a day); Free Shift and the Daily Challenge
-  have one of each.
-- **Local co-op** — a second waiter can join any shift: press A on a second
-  controller, or pick "Add a second waiter" in the pause menu to play on
-  one keyboard (player 1: WASD + E / Space; player 2: arrows + Enter). You
-  share tips, the combo and the camera, which zooms out to keep you both in
-  view; each of you carries your own tray.
-- **Sound and effects** — synthesised sound effects and music (no audio
-  files), pixel-art sparkles, coin bursts and confetti, steam off the stoves.
-- **First-shift tutorial**, pause menu with volume settings.
-- **The Corner Bistro** — the default restaurant is laid out like a real one:
-  a two-row kitchen line (grill, deep fryer, sauté range, sinks, fridges, a
-  prep island) behind a pass window, a bar with beer taps, stools and
-  liquor shelves, a dining room of 8-tops and 4-tops in wood and tablecloths
-  with guests seated on every side, all facing their table, and a lobby
-  with a host podium and waiting chairs.
-- **A full drinks list** — coffee, tea, cola, lemonade, orange juice,
-  milkshake, draft beer, red and white wine, martini, whiskey and sparkling
-  water, each with its own icon.
-- **Game scene** — BFS-pathfinding guests, patience timers, order bubbles,
-  scoring. Free 8-way movement, an outlined target + prompt for every action,
-  "!" over tables waiting to order, edge arrows to off-screen jobs, floating
-  tips, and an end-of-shift card with a best score. Plays on the default floor plan with the default roster out of the box.
-- **Floor Plan Editor** — paint tiles, place tables and a spawn point, resize the
-  grid, toggle layers. New tables get a style (four wood finishes, four
-  tablecloths) and a seating mode (sides, ends or all round), and the editor
-  previews their chairs. **Default**
-  (tap twice) goes back to the built-in restaurant. Browse all 32 indexed sprite sheets; non-preloaded sheets
-  load on demand. On narrow/mobile screens the toolbar's tool and layer/size/
-  station rows become horizontally scrollable strips instead of shrinking
-  illegibly, and a Palette/Grid tab gives the tile grid the full screen width.
-  The grid itself renders on its own camera, so it's zoomable and pannable on
-  every screen size — mouse wheel or the +/−/Fit buttons to zoom, right-click-drag
-  or two-finger touch drag to pan, pinch to zoom on touch — independent of the
-  toolbar and palette around it. Its **Component** tool paints a saved
-  Components-catalog sprite and its collision default in one click, instead
-  of hand-picking a frame and re-toggling Solid every time.
-- **Components** — define named, reusable tile/prop presets (a sprite plus
-  attributes like collision) that the Floor Plan Editor's Component tool
-  paints with. Sprites come from any original restaurant sheet, or upload your
-  own image — custom art is stored as embedded image data, so it round-trips
-  through Export/Import and survives a reload with no separate asset files.
-- **Guests & Staff Editor** — a Guests tab and a Staff tab share one
-  appearance picker: 29 named guest and staff presets, or a custom look on the
-  **Custom** tab (body/eyes/outfit/hairstyle/accessory, layered from the
-  original layered character sheets, plus a Kid toggle and a Randomize
-  button). Guests also get patience, drink/food order, and allergies; Staff
-  covers the host, bartender, five cooks, and two food runners — their
-  appearance and name badge are editable, though the roster itself is fixed
-  (each role is tied to a spot on the floor plan). Both tabs scroll and the
-  whole editor reflows into a single stacked column on narrow/mobile screens.
-- **Menu Editor** — create/edit menu items: name, drink or food, a sprite
-  picked from any sprite sheet, an optional tint, a kitchen station (food),
-  and allergens. The Guests & Staff Editor's order dropdowns pull from this
-  list.
-- **Import / Export** — share floor plans, guest rosters, staff rosters,
-  menus, and component catalogs (including any uploaded custom sprites) as
-  JSON, from Export/Import buttons inside each editor. No backend, no
-  account, no localStorage dependency for sharing. The default menu itself
-  ships as `game-assets/default-menu.json`.
-
-## Assets
-
-The shipped sprites, effects and app icons are original pixel art for this game.
-To rebuild them and the editor index from source, use Python with Pillow and Node.js:
-
-    python tools/build_original_art.py
-
-See [the art spec](docs/ART_SPEC.md) for palette, poses, dimensions, and asset layout,
-and [the sprite list](docs/SPRITES.md) for every sprite the game needs: where each
-PNG goes, its size and what to draw. Finished art goes in `art-src/`; check it with
-`python3 tools/sprites.py check`, then rebuild. The game is ready for sprites it
-doesn't have yet (trays, carry poses, emotes, more dishes, each restaurant's
-furniture and staff, the logo, buttons and icons) and uses each one as soon as
-it exists; until then it draws a matching stand-in.
-
-The interface font is [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans),
-under the SIL Open Font License 1.1 (`game-assets/fonts/OFL-PixelifySans.txt`).
-
-Saved plans and menus retain the frame IDs used by the built-in restaurant.
-If a design used other frames from the older themed palettes, replace those
-selections in the editors or reset to the current defaults. Embedded custom
-uploads stay with the save.
+Any static server works (`npx serve`, `php -S`, …). Pushing to `main` deploys
+to GitHub Pages through `.github/workflows/deploy-pages.yml`. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for development tips, the art workflow and
+how to test.
 
 ## Project layout
 
 ```
-index.html              PWA shell
+index.html              PWA shell (loads the font, starts src/main.js)
 manifest.json           PWA manifest
-sw.js                   Offline cache
-src/                    Game, editor scenes, and data
+sw.js                   Service worker: app shell + every art file, network-first
+src/
+  main.js               Phaser config and scene list
+  scenes/               Boot, Menu, Game, Shop, Journal, Overlay and the four editors
+  data/                 Rules and content: career, calendar, staff, restaurants,
+                        achievements, reviews, catalog, defaults, menu, art names
+  core/                 Services: GuestGen, Storage, Settings, Sfx, Gamepad,
+                        MobileControls, Tutorial, appearance compositor
+  ui/                   Widgets (buttons, panels, focus) and the title Backdrop
 tools/
-  build_original_art.py Original art, texture atlas and editor index generator
-  sprites.py            The sprite list (writes docs/SPRITES.md) and art-src/ checker
-art-src/                Finished sprites waiting to be packed (see docs/SPRITES.md)
-docs/
-  ART_SPEC.md           Art direction and runtime asset layout
-  SPRITES.md            Every sprite: file path, size and description
-  ASSETS.md             Editor palette guide
+  sprites.py            The sprite list: writes docs/SPRITES.md, checks art-src/
+  build_original_art.py Packs art into sheets, the atlas and the editor index
+art-src/                Finished sprites waiting to be packed
 game-assets/
-  art/                  Original cast, layers, props, floors, walls, effects and icons
-  default-menu.json     Default menu items
-  asset-index.json      Editor sheet list
-  asset-index/          Editor frame names and occupancy
+  art/                  Sheets, character atlas, effects and app icons
+  fonts/                Pixelify Sans (OFL)
+  default-menu.json     The default menu (55 dishes and drinks across the restaurants)
+  asset-index.json      Editor sheet list (frame names in asset-index/)
+docs/                   Guides (below) and media
 ```
+
+## Documentation
+
+| Document | For |
+| --- | --- |
+| [Gameplay guide](docs/GAMEPLAY.md) | Every rule and number: tips, stars, guests, events, staff, upgrades, themes, goals, achievements |
+| [Architecture](docs/ARCHITECTURE.md) | How the code fits together, with diagrams: scenes, modules, the frame loop, staff AI, saves, art pipeline, offline |
+| [AGENTS.md](AGENTS.md) | Detailed notes on every system, for AI coding agents and humans |
+| [Contributing](CONTRIBUTING.md) | Running, conventions, art workflow, testing, pull requests |
+| [Changelog](CHANGELOG.md) | What changed, milestone by milestone |
+| [Roadmap](docs/ROADMAP.md) | Art still to draw, what's next, ideas |
+| [Art spec](docs/ART_SPEC.md) | Palette, proportions, poses and style for sprites |
+| [Sprite list](docs/SPRITES.md) | Every sprite: file path, size and what to draw (generated) |
+| [Editor sheets](docs/ASSETS.md) | What's on each sprite sheet in the editors |
 
 ## Tech
 
-- **Phaser 3.90.0** via ESM CDN import — no build step, no bundler.
-- **PWA** — `manifest.json` + `sw.js`, cache-first for assets, installable.
-- **No backend** — all state is in localStorage or exported JSON.
+| | |
+| --- | --- |
+| Engine | Phaser 3.90.0 as an ES module from a CDN; no bundler, no build |
+| Art | Original 16 px pixel art at 3×, packed by Python (Pillow) tools |
+| Sound | Synthesised at runtime with WebAudio; no audio files |
+| Storage | `localStorage` and JSON export / import; no backend |
+| Offline | Service worker; installable as an app |
+| Hosting | GitHub Pages via GitHub Actions |
 
-## License
+## Credits and license
 
-The code and shipped original art are provided under the [MIT License](LICENSE).
-Older commits retain their historical assets and terms.
+The code and the shipped original art are under the [MIT License](LICENSE).
+Older commits keep their historical assets and terms.
+
+The interface font is [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans)
+under the SIL Open Font License 1.1 (`game-assets/fonts/OFL-PixelifySans.txt`).
+
+Made by [Jeremy Anderson Tech](https://jeremyanderson.tech).
