@@ -4,6 +4,7 @@ import { RESTAURANTS, restaurantById, restaurantReady } from '../data/restaurant
 import { loadDefaultMenuItems } from '../data/menu.js';
 import { Sfx } from '../core/Sfx.js';
 import { Pad } from '../core/Gamepad.js';
+import { UIButton, panel, artImage, FONT, C } from '../ui/Widgets.js';
 
 /**
  * Between days in career mode: yesterday's report, the upgrade shop, and
@@ -48,7 +49,8 @@ export class ShopScene extends Phaser.Scene {
     const last = c.history[c.history.length - 1];
     const cfg = dayConfig(c);
     const txt = (x, y, s, size, color, opts = {}) => this.add.text(x, y, s, {
-      fontFamily: 'system-ui', fontSize: `${size}px`, color, fontStyle: opts.bold ? 'bold' : 'normal',
+      // Headings in the pixel font, body text in the system font.
+      fontFamily: opts.bold && size >= 12 ? FONT : 'system-ui', fontSize: `${size}px`, color, fontStyle: opts.bold ? 'bold' : 'normal',
       align: opts.align || 'left', wordWrap: opts.wrap ? { width: opts.wrap } : undefined
     }).setOrigin(opts.ox ?? 0, 0);
 
@@ -104,7 +106,7 @@ export class ShopScene extends Phaser.Scene {
     const maxed = lvl >= up.costs.length;
     const cost = maxed ? null : up.costs[lvl];
     const affordable = !maxed && canBuy(c, up.id);
-    this.add.rectangle(x, y, w, h, 0x2b2b39).setOrigin(0).setStrokeStyle(1, affordable ? 0x9aff9a : 0x4a4a5e);
+    panel(this, x, y, w, h, { accent: affordable ? C.teal : C.plumHi, accentHi: affordable ? C.tealHi : C.plumHi, fill: 0x2b2b39 });
     this.add.text(x + 12, y + 10, `${up.icon}  ${up.name}`, { fontFamily: 'system-ui', fontSize: '15px', color: '#ffe9a8', fontStyle: 'bold' });
     // Level pips.
     for (let i = 0; i < up.costs.length; i++) {
@@ -126,8 +128,15 @@ export class ShopScene extends Phaser.Scene {
     const here = c.restaurant === r.id;
     const owned = c.unlocked.includes(r.id);
     const ready = restaurantReady(r, this.defaultMenu);
-    this.add.rectangle(x, y, w, h, here ? 0x2f3a2c : 0x2b2b39).setOrigin(0).setStrokeStyle(1, here ? 0x9aff9a : 0x4a4a5e);
-    this.add.text(x + 12, y + 10, `${r.icon}  ${r.name}`, { fontFamily: 'system-ui', fontSize: '15px', color: '#ffe9a8', fontStyle: 'bold' });
+    panel(this, x, y, w, h, { accent: here ? C.teal : C.wood, accentHi: here ? C.tealHi : C.woodHi, fill: 0x2b2b39 });
+    const sign = artImage(this, `ui/sign-${r.id}`);
+    if (sign) {
+      // The drawn sign stands in for the name.
+      const im = this.add.image(x + 12, y + 8, sign.key).setOrigin(0);
+      im.setScale(Math.min(26 / im.height, (w - 140) / im.width));
+    } else {
+      this.add.text(x + 12, y + 10, `${r.icon}  ${r.name}`, { fontFamily: FONT, fontSize: '16px', color: '#ffe9a8', fontStyle: 'bold' });
+    }
     this.add.text(x + 12, y + 34, r.blurb, { fontFamily: 'system-ui', fontSize: '12px', color: '#c9c9d6', wordWrap: { width: w - 130 } });
     const status = here ? "You're here"
       : owned ? 'Yours: move here any day'
@@ -148,11 +157,10 @@ export class ShopScene extends Phaser.Scene {
   }
 
   button(cx, cy, w, h, label, fn, primary = false, dim = false) {
-    const bg = this.add.rectangle(cx, cy, w, h, primary ? 0x3f5a3a : 0x3a3a4d).setStrokeStyle(2, primary ? 0x9aff9a : 0x8fb6ff)
-      .setInteractive({ useHandCursor: true }).setAlpha(dim ? 0.5 : 1);
-    this.add.text(cx, cy, label, { fontFamily: 'system-ui', fontSize: '14px', color: '#e6e6f0', fontStyle: 'bold' }).setOrigin(0.5).setAlpha(dim ? 0.6 : 1);
-    bg.on('pointerup', () => { if (this._drag?.moved) return; fn(); });
-    return bg;
+    const b = new UIButton(this, { x: cx, y: cy, w, h, label, primary, size: Math.max(13, Math.min(17, Math.round(h * 0.38))),
+      onClick: () => { if (!this._drag?.moved) fn(); } });
+    if (dim) b.setAlpha(0.55);
+    return b;
   }
 
   /** Controller: A starts the day, B goes back to the menu. */

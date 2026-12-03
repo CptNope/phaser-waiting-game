@@ -1,5 +1,5 @@
 import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
-import { SHEETS } from '../data/catalog.js';
+import { PLACEABLE_SHEETS as SHEETS } from '../data/catalog.js';
 import { Storage } from '../core/Storage.js';
 import { Palette } from '../core/Palette.js';
 import { DEFAULT_COMPONENTS } from '../data/defaults.js';
@@ -140,7 +140,8 @@ export class ComponentEditorScene extends Phaser.Scene {
   async initIndex() {
     const index = await loadAssetIndex();
     if (!index?.sheets?.length) { this.setStatus('asset index unavailable — using preloaded sheets'); return; }
-    this.sheetList = index.sheets;
+    // Interface art (the 'ui' sheet) isn't placeable.
+    this.sheetList = index.sheets.filter(s => s.key !== 'ui');
     const cur = this.sheetList.findIndex(s => s.key === this.sheetKey);
     this.sheetIdx = cur >= 0 ? cur : 0;
     await this.selectSheet(this.sheetIdx);

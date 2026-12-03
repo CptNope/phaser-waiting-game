@@ -13,6 +13,14 @@
   "emotes": {
    "path": "game-assets/art/ui/emotes.png",
    "theme": "Speech-bubble emotes"
+  },
+  "venue": {
+   "path": "game-assets/art/venue/props.png",
+   "theme": "Restaurant furniture & decor (Diner, Sushi Bar, Rooftop)"
+  },
+  "ui": {
+   "path": "game-assets/art/ui/ui.png",
+   "theme": "Interface: logo, buttons, panels, icons, signs, badges"
   }
  },
  "sprites": [
@@ -3317,6 +3325,28 @@
   },
   {
    "kind": "tiles",
+   "id": "service/mop-bucket",
+   "title": "Mop and bucket",
+   "sheet": "service",
+   "w": 1,
+   "h": 2,
+   "describe": "Yellow mop bucket on wheels with a wringer, a grey string mop standing in it. Seen from the front-top.",
+   "priority": 2,
+   "hook": "Appears beside a spill for a moment while the waiter mops it up.",
+   "status": "new",
+   "grid": [
+    [
+     27
+    ],
+    [
+     43
+    ]
+   ],
+   "file": "art-src/service/mop-bucket.png",
+   "size": "48×96"
+  },
+  {
+   "kind": "tiles",
    "id": "emotes/order",
    "title": "Emote: Ready to order",
    "sheet": "emotes",
@@ -3503,6 +3533,1232 @@
     ]
    ],
    "file": "art-src/emotes/dessert.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/diner-chair-right",
+   "title": "Diner chair, side view facing right",
+   "sheet": "venue",
+   "w": 1,
+   "h": 2,
+   "describe": "Chrome-legged diner chair with a red vinyl seat and padded red back, seen from the side: back on the left, seat facing right. Back in the upper tile, seat and legs in the lower.",
+   "priority": 1,
+   "hook": "Chairs on the left side of Route 9 Diner tables.",
+   "notes": "Match the Bistro's chairs exactly in size and placement: same 16 px tile grid, same seat height, so seated guests line up.",
+   "status": "new",
+   "grid": [
+    [
+     0
+    ],
+    [
+     16
+    ]
+   ],
+   "file": "art-src/venue/diner-chair-right.png",
+   "size": "48×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/diner-chair-left",
+   "title": "Diner chair, side view facing left",
+   "sheet": "venue",
+   "w": 1,
+   "h": 2,
+   "describe": "The same diner chair mirrored: back on the right, seat facing left.",
+   "priority": 1,
+   "hook": "Chairs on the right side of Route 9 Diner tables.",
+   "notes": "Match the Bistro's chairs exactly in size and placement: same 16 px tile grid, same seat height, so seated guests line up.",
+   "status": "new",
+   "grid": [
+    [
+     1
+    ],
+    [
+     17
+    ]
+   ],
+   "file": "art-src/venue/diner-chair-left.png",
+   "size": "48×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/diner-chair-front",
+   "title": "Diner chair, front view",
+   "sheet": "venue",
+   "w": 1,
+   "h": 2,
+   "describe": "The same diner chair seen from the front: red padded back in the upper tile, seat and chrome legs in the lower.",
+   "priority": 1,
+   "hook": "Chairs on the far side of Route 9 Diner tables (guest faces you).",
+   "notes": "Match the Bistro's chairs exactly in size and placement: same 16 px tile grid, same seat height, so seated guests line up.",
+   "status": "new",
+   "grid": [
+    [
+     2
+    ],
+    [
+     18
+    ]
+   ],
+   "file": "art-src/venue/diner-chair-front.png",
+   "size": "48×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/diner-chair-back",
+   "title": "Diner chair, back view",
+   "sheet": "venue",
+   "w": 1,
+   "h": 1,
+   "describe": "The red padded back of the diner chair seen from behind, with the top of the chrome frame. Drawn in front of the seated guest, so keep it to the lower two thirds of the tile.",
+   "priority": 1,
+   "hook": "Chairs on the near side of Route 9 Diner tables (guest faces away).",
+   "notes": "Match the Bistro's chairs exactly in size and placement: same 16 px tile grid, same seat height, so seated guests line up.",
+   "status": "new",
+   "grid": [
+    [
+     3
+    ]
+   ],
+   "file": "art-src/venue/diner-chair-back.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/diner-stool",
+   "title": "Diner counter stool",
+   "sheet": "venue",
+   "w": 1,
+   "h": 1,
+   "describe": "Round chrome counter stool with a red vinyl top, seen from the front-top.",
+   "priority": 2,
+   "hook": "The Diner's bar seats.",
+   "status": "new",
+   "grid": [
+    [
+     4
+    ]
+   ],
+   "file": "art-src/venue/diner-stool.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/neon-open",
+   "title": "Neon OPEN sign",
+   "sheet": "venue",
+   "w": 2,
+   "h": 1,
+   "describe": "Wall-mounted neon sign reading OPEN in pink and blue tubes with a soft glow, on a dark backing board.",
+   "priority": 2,
+   "hook": "On the Diner's dining-room wall.",
+   "status": "new",
+   "grid": [
+    [
+     5,
+     6
+    ]
+   ],
+   "file": "art-src/venue/neon-open.png",
+   "size": "96×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/jukebox",
+   "title": "Jukebox",
+   "sheet": "venue",
+   "w": 1,
+   "h": 2,
+   "describe": "Classic rounded jukebox, wood and chrome, glowing orange and pink arch, speaker grille below.",
+   "priority": 2,
+   "hook": "In a corner of the Diner.",
+   "status": "new",
+   "grid": [
+    [
+     7
+    ],
+    [
+     23
+    ]
+   ],
+   "file": "art-src/venue/jukebox.png",
+   "size": "48×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/zabuton",
+   "title": "Zabuton cushion",
+   "sheet": "venue",
+   "w": 1,
+   "h": 1,
+   "describe": "Square floor cushion in deep indigo with a small white tie at each corner, seen from the front-top, sitting low in the tile.",
+   "priority": 1,
+   "hook": "The Sushi Bar's seats at its low tables (all four sides use the same cushion).",
+   "notes": "Match the Bistro's chairs exactly in size and placement: same 16 px tile grid, same seat height, so seated guests line up.",
+   "status": "new",
+   "grid": [
+    [
+     8
+    ]
+   ],
+   "file": "art-src/venue/zabuton.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/paper-lantern",
+   "title": "Paper lantern",
+   "sheet": "venue",
+   "w": 1,
+   "h": 1,
+   "describe": "Red-and-white round paper lantern with black top and bottom bands, warm light inside, hanging from a short cord.",
+   "priority": 2,
+   "hook": "On the Sushi Bar's walls.",
+   "status": "new",
+   "grid": [
+    [
+     9
+    ]
+   ],
+   "file": "art-src/venue/paper-lantern.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/wall-scroll",
+   "title": "Hanging scroll",
+   "sheet": "venue",
+   "w": 1,
+   "h": 1,
+   "describe": "Small hanging scroll on a wooden rod against the wall: ink painting of a mountain and a crane, no lettering.",
+   "priority": 2,
+   "hook": "On the Sushi Bar's walls.",
+   "status": "new",
+   "grid": [
+    [
+     10
+    ]
+   ],
+   "file": "art-src/venue/wall-scroll.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/bonsai",
+   "title": "Bonsai",
+   "sheet": "venue",
+   "w": 1,
+   "h": 2,
+   "describe": "Bonsai pine in a shallow rectangular glazed pot on a small dark stand.",
+   "priority": 2,
+   "hook": "In the Sushi Bar's corners, in place of the Bistro's plants.",
+   "status": "new",
+   "grid": [
+    [
+     11
+    ],
+    [
+     27
+    ]
+   ],
+   "file": "art-src/venue/bonsai.png",
+   "size": "48×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/string-lights",
+   "title": "String lights",
+   "sheet": "venue",
+   "w": 2,
+   "h": 1,
+   "describe": "A sagging string of warm round bulbs between two hooks, glowing against the wall.",
+   "priority": 2,
+   "hook": "Along the Skyline Rooftop's railing.",
+   "status": "new",
+   "grid": [
+    [
+     12,
+     13
+    ]
+   ],
+   "file": "art-src/venue/string-lights.png",
+   "size": "96×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/patio-heater",
+   "title": "Patio heater",
+   "sheet": "venue",
+   "w": 1,
+   "h": 2,
+   "describe": "Tall steel patio heater, mushroom-shaped top glowing orange-red, round base.",
+   "priority": 2,
+   "hook": "In the Rooftop's corners.",
+   "status": "new",
+   "grid": [
+    [
+     14
+    ],
+    [
+     30
+    ]
+   ],
+   "file": "art-src/venue/patio-heater.png",
+   "size": "48×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/planter",
+   "title": "Tall planter",
+   "sheet": "venue",
+   "w": 1,
+   "h": 2,
+   "describe": "Dark rectangular planter box with tall ornamental grasses and a few white flowers.",
+   "priority": 2,
+   "hook": "In the Rooftop's corners, in place of the Bistro's plants.",
+   "status": "new",
+   "grid": [
+    [
+     15
+    ],
+    [
+     31
+    ]
+   ],
+   "file": "art-src/venue/planter.png",
+   "size": "48×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/logo",
+   "title": "Game logo",
+   "sheet": "ui",
+   "w": 8,
+   "h": 3,
+   "describe": "WAITING GAME in chunky two-line pixel lettering (WAITING above GAME, GAME larger), cream letters with a berry drop shadow, and a silver serving cloche with a little steam curl replacing the dot area to the left of GAME. Transparent background, fill the 128×48 art px.",
+   "priority": 1,
+   "hook": "Title screen.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    [
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23
+    ],
+    [
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39
+    ]
+   ],
+   "file": "art-src/ui/logo.png",
+   "size": "384×144"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/button",
+   "title": "Button",
+   "sheet": "ui",
+   "w": 3,
+   "h": 1,
+   "describe": "A pixel-art button cut in three 16×16 pieces: rounded left cap, a middle piece that the game stretches sideways (so it must be the same in every column), rounded right cap. Look: dark plum (#2b2b39) face, lighter top edge, 1 px darker bottom lip. Leave the face empty: the game writes the label.",
+   "priority": 1,
+   "hook": "Every button on menus, cards and the shop.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     8,
+     9,
+     10
+    ]
+   ],
+   "file": "art-src/ui/button.png",
+   "size": "144×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/button-hover",
+   "title": "Button, hovered or focused",
+   "sheet": "ui",
+   "w": 3,
+   "h": 1,
+   "describe": "A pixel-art button cut in three 16×16 pieces: rounded left cap, a middle piece that the game stretches sideways (so it must be the same in every column), rounded right cap. Look: the same button one step lighter, with a cream 1 px inner highlight. Leave the face empty: the game writes the label.",
+   "priority": 1,
+   "hook": "Every button on menus, cards and the shop.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     11,
+     12,
+     13
+    ]
+   ],
+   "file": "art-src/ui/button-hover.png",
+   "size": "144×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/button-down",
+   "title": "Button, pressed",
+   "sheet": "ui",
+   "w": 3,
+   "h": 1,
+   "describe": "A pixel-art button cut in three 16×16 pieces: rounded left cap, a middle piece that the game stretches sideways (so it must be the same in every column), rounded right cap. Look: the same button pushed down 1 px: no bottom lip, darker face. Leave the face empty: the game writes the label.",
+   "priority": 1,
+   "hook": "Every button on menus, cards and the shop.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     24,
+     25,
+     26
+    ]
+   ],
+   "file": "art-src/ui/button-down.png",
+   "size": "144×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/button-primary",
+   "title": "Primary button",
+   "sheet": "ui",
+   "w": 3,
+   "h": 1,
+   "describe": "A pixel-art button cut in three 16×16 pieces: rounded left cap, a middle piece that the game stretches sideways (so it must be the same in every column), rounded right cap. Look: teal (#2f6f73) face, light teal top edge, dark teal bottom lip. Leave the face empty: the game writes the label.",
+   "priority": 1,
+   "hook": "Every button on menus, cards and the shop.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     27,
+     28,
+     29
+    ]
+   ],
+   "file": "art-src/ui/button-primary.png",
+   "size": "144×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/button-primary-hover",
+   "title": "Primary button, hovered or focused",
+   "sheet": "ui",
+   "w": 3,
+   "h": 1,
+   "describe": "A pixel-art button cut in three 16×16 pieces: rounded left cap, a middle piece that the game stretches sideways (so it must be the same in every column), rounded right cap. Look: the teal button one step lighter, cream inner highlight. Leave the face empty: the game writes the label.",
+   "priority": 1,
+   "hook": "Every button on menus, cards and the shop.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     40,
+     41,
+     42
+    ]
+   ],
+   "file": "art-src/ui/button-primary-hover.png",
+   "size": "144×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/button-disabled",
+   "title": "Button, unavailable",
+   "sheet": "ui",
+   "w": 3,
+   "h": 1,
+   "describe": "A pixel-art button cut in three 16×16 pieces: rounded left cap, a middle piece that the game stretches sideways (so it must be the same in every column), rounded right cap. Look: flat grey face, no lip, low contrast. Leave the face empty: the game writes the label.",
+   "priority": 1,
+   "hook": "Every button on menus, cards and the shop.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     43,
+     44,
+     45
+    ]
+   ],
+   "file": "art-src/ui/button-disabled.png",
+   "size": "144×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/panel",
+   "title": "Panel frame",
+   "sheet": "ui",
+   "w": 3,
+   "h": 3,
+   "describe": "A 9-slice card frame: 4 rounded corners, 4 edges and a plain centre (#24242f) that the game stretches; 1 px dark outline, a 2 px warm wood (#8a5a3b) border with a lighter top-left highlight. Edges and centre must tile seamlessly.",
+   "priority": 1,
+   "hook": "Behind result cards, settings, shop cards and the Journal.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     48,
+     49,
+     50
+    ],
+    [
+     64,
+     65,
+     66
+    ],
+    [
+     80,
+     81,
+     82
+    ]
+   ],
+   "file": "art-src/ui/panel.png",
+   "size": "144×144"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/badge-daily",
+   "title": "Daily Challenge badge",
+   "sheet": "ui",
+   "w": 2,
+   "h": 2,
+   "describe": "Round calendar-page badge with a gold ribbon: a tear-off calendar sheet with a star on it.",
+   "priority": 2,
+   "hook": "Next to the Daily Challenge button and on its result card.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     14,
+     15
+    ],
+    [
+     30,
+     31
+    ]
+   ],
+   "file": "art-src/ui/badge-daily.png",
+   "size": "96×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/icon-career",
+   "title": "Icon: Career",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A 12×12 art px icon centred in the tile: a small restaurant awning over a door. Cream and gold on transparent, dark outline.",
+   "priority": 2,
+   "hook": "On buttons and labels.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     46
+    ]
+   ],
+   "file": "art-src/ui/icon-career.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/icon-daily",
+   "title": "Icon: Daily Challenge",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A 12×12 art px icon centred in the tile: a calendar page with a star. Cream and gold on transparent, dark outline.",
+   "priority": 2,
+   "hook": "On buttons and labels.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     47
+    ]
+   ],
+   "file": "art-src/ui/icon-daily.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/icon-free",
+   "title": "Icon: Free Shift",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A 12×12 art px icon centred in the tile: a stopwatch. Cream and gold on transparent, dark outline.",
+   "priority": 2,
+   "hook": "On buttons and labels.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     51
+    ]
+   ],
+   "file": "art-src/ui/icon-free.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/icon-journal",
+   "title": "Icon: Journal",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A 12×12 art px icon centred in the tile: a closed notebook with a ribbon bookmark. Cream and gold on transparent, dark outline.",
+   "priority": 2,
+   "hook": "On buttons and labels.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     52
+    ]
+   ],
+   "file": "art-src/ui/icon-journal.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/icon-settings",
+   "title": "Icon: Settings",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A 12×12 art px icon centred in the tile: a cog. Cream and gold on transparent, dark outline.",
+   "priority": 2,
+   "hook": "On buttons and labels.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     53
+    ]
+   ],
+   "file": "art-src/ui/icon-settings.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/icon-floorplan",
+   "title": "Icon: Floor plan editor",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A 12×12 art px icon centred in the tile: a blueprint with a table drawn on it. Cream and gold on transparent, dark outline.",
+   "priority": 2,
+   "hook": "On buttons and labels.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     54
+    ]
+   ],
+   "file": "art-src/ui/icon-floorplan.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/icon-components",
+   "title": "Icon: Component editor",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A 12×12 art px icon centred in the tile: a stacked chair and table. Cream and gold on transparent, dark outline.",
+   "priority": 2,
+   "hook": "On buttons and labels.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     55
+    ]
+   ],
+   "file": "art-src/ui/icon-components.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/icon-guests",
+   "title": "Icon: Guests & Staff editor",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A 12×12 art px icon centred in the tile: two heads side by side. Cream and gold on transparent, dark outline.",
+   "priority": 2,
+   "hook": "On buttons and labels.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     56
+    ]
+   ],
+   "file": "art-src/ui/icon-guests.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/icon-menu",
+   "title": "Icon: Menu editor",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A 12×12 art px icon centred in the tile: a folded menu card. Cream and gold on transparent, dark outline.",
+   "priority": 2,
+   "hook": "On buttons and labels.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     57
+    ]
+   ],
+   "file": "art-src/ui/icon-menu.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/icon-back",
+   "title": "Icon: Back",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A 12×12 art px icon centred in the tile: a left-pointing arrow. Cream and gold on transparent, dark outline.",
+   "priority": 2,
+   "hook": "On buttons and labels.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     58
+    ]
+   ],
+   "file": "art-src/ui/icon-back.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/icon-coin",
+   "title": "Icon: Money",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A 12×12 art px icon centred in the tile: a gold coin. Cream and gold on transparent, dark outline.",
+   "priority": 2,
+   "hook": "On buttons and labels.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     59
+    ]
+   ],
+   "file": "art-src/ui/icon-coin.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/icon-star",
+   "title": "Icon: Rating",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A 12×12 art px icon centred in the tile: a gold star. Cream and gold on transparent, dark outline.",
+   "priority": 2,
+   "hook": "On buttons and labels.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     60
+    ]
+   ],
+   "file": "art-src/ui/icon-star.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/icon-lock",
+   "title": "Icon: Locked",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A 12×12 art px icon centred in the tile: a padlock. Cream and gold on transparent, dark outline.",
+   "priority": 2,
+   "hook": "On buttons and labels.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     61
+    ]
+   ],
+   "file": "art-src/ui/icon-lock.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/sign-bistro",
+   "title": "Restaurant sign: The Corner Bistro",
+   "sheet": "ui",
+   "w": 4,
+   "h": 2,
+   "describe": "Hanging shop sign reading THE CORNER BISTRO: a wine-red awning sign with a wine glass, cream serif-like pixel lettering. Lettering must be readable at 64×32 art px; shorten to the main word if needed (BISTRO, DINER, HANA, SKYLINE).",
+   "priority": 2,
+   "hook": "Restaurant cards in the Shop and the title screen.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     67,
+     68,
+     69,
+     70
+    ],
+    [
+     83,
+     84,
+     85,
+     86
+    ]
+   ],
+   "file": "art-src/ui/sign-bistro.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/sign-diner",
+   "title": "Restaurant sign: Route 9 Diner",
+   "sheet": "ui",
+   "w": 4,
+   "h": 2,
+   "describe": "Hanging shop sign reading ROUTE 9 DINER: a chrome-edged diner sign in red and mint with a highway shield showing 9. Lettering must be readable at 64×32 art px; shorten to the main word if needed (BISTRO, DINER, HANA, SKYLINE).",
+   "priority": 2,
+   "hook": "Restaurant cards in the Shop and the title screen.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     71,
+     72,
+     73,
+     74
+    ],
+    [
+     87,
+     88,
+     89,
+     90
+    ]
+   ],
+   "file": "art-src/ui/sign-diner.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/sign-sushi",
+   "title": "Restaurant sign: Hana Sushi Bar",
+   "sheet": "ui",
+   "w": 4,
+   "h": 2,
+   "describe": "Hanging shop sign reading HANA SUSHI BAR: a pale wood sign with an indigo cloth banner and a pink cherry blossom. Lettering must be readable at 64×32 art px; shorten to the main word if needed (BISTRO, DINER, HANA, SKYLINE).",
+   "priority": 2,
+   "hook": "Restaurant cards in the Shop and the title screen.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     75,
+     76,
+     77,
+     78
+    ],
+    [
+     91,
+     92,
+     93,
+     94
+    ]
+   ],
+   "file": "art-src/ui/sign-sushi.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/sign-rooftop",
+   "title": "Restaurant sign: Skyline Rooftop",
+   "sheet": "ui",
+   "w": 4,
+   "h": 2,
+   "describe": "Hanging shop sign reading SKYLINE ROOFTOP: a dark navy sign with gold lettering and a tiny city skyline at dusk. Lettering must be readable at 64×32 art px; shorten to the main word if needed (BISTRO, DINER, HANA, SKYLINE).",
+   "priority": 2,
+   "hook": "Restaurant cards in the Shop and the title screen.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     96,
+     97,
+     98,
+     99
+    ],
+    [
+     112,
+     113,
+     114,
+     115
+    ]
+   ],
+   "file": "art-src/ui/sign-rooftop.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-first-shift",
+   "title": "Achievement: Opening night",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a party popper on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     62
+    ]
+   ],
+   "file": "art-src/ui/ach-first-shift.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-perfect",
+   "title": "Achievement: Perfect shift",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a smiling plate on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     63
+    ]
+   ],
+   "file": "art-src/ui/ach-perfect.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-big-night",
+   "title": "Achievement: Big night",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a stack of coins on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     79
+    ]
+   ],
+   "file": "art-src/ui/ach-big-night.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-combo-10",
+   "title": "Achievement: In the zone",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a lightning bolt on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     95
+    ]
+   ],
+   "file": "art-src/ui/ach-combo-10.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-upsell-10",
+   "title": "Achievement: Would you like dessert?",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a slice of cake on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     100
+    ]
+   ],
+   "file": "art-src/ui/ach-upsell-10.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-good-catch",
+   "title": "Achievement: Good catch",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a shield with a peanut on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     101
+    ]
+   ],
+   "file": "art-src/ui/ach-good-catch.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-rave",
+   "title": "Achievement: Rave review",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a notepad with five stars on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     102
+    ]
+   ],
+   "file": "art-src/ui/ach-rave.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-spotless",
+   "title": "Achievement: Spotless",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a sparkling plate on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     103
+    ]
+   ],
+   "file": "art-src/ui/ach-spotless.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-familiar-face",
+   "title": "Achievement: Familiar face",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a waving hand on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     104
+    ]
+   ],
+   "file": "art-src/ui/ach-familiar-face.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-the-usual",
+   "title": "Achievement: I know what you like",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a coffee cup with a heart on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     105
+    ]
+   ],
+   "file": "art-src/ui/ach-the-usual.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-served-100",
+   "title": "Achievement: Busy bistro",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a cloche with 100 on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     106
+    ]
+   ],
+   "file": "art-src/ui/ach-served-100.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-served-500",
+   "title": "Achievement: Neighbourhood favourite",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a gold trophy on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     107
+    ]
+   ],
+   "file": "art-src/ui/ach-served-500.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-five-star",
+   "title": "Achievement: Five stars",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a big gold star on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     108
+    ]
+   ],
+   "file": "art-src/ui/ach-five-star.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-day-10",
+   "title": "Achievement: Ten days in",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a calendar showing 10 on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     109
+    ]
+   ],
+   "file": "art-src/ui/ach-day-10.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-expansion",
+   "title": "Achievement: Under new management",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a two shop fronts on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     110
+    ]
+   ],
+   "file": "art-src/ui/ach-expansion.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-daily",
+   "title": "Achievement: Challenger",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a calendar with a ribbon on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     111
+    ]
+   ],
+   "file": "art-src/ui/ach-daily.png",
    "size": "48×48"
   },
   {
@@ -5363,6 +6619,261 @@
    "status": "new",
    "hook": "Used while carrying a tray.",
    "file": "art-src/characters/waiter/carry-idle.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/inspector/idle",
+   "title": "Inspector: idle",
+   "character": "Inspector",
+   "key": "inspector",
+   "strip": "idle",
+   "frames": 4,
+   "describe": "health inspector: grey suit, short grey hair, glasses, holding a clipboard against the chest. Standing, one frame per direction: right, back (up), left, front (down).",
+   "priority": 1,
+   "status": "new",
+   "hook": "New cast member: appears once its idle and walk strips exist.",
+   "file": "art-src/characters/inspector/idle.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/inspector/walk",
+   "title": "Inspector: walk",
+   "character": "Inspector",
+   "key": "inspector",
+   "strip": "walk",
+   "frames": 24,
+   "describe": "health inspector: grey suit, short grey hair, glasses, holding a clipboard against the chest. Walk cycle, 6 frames per direction in the order right, back (up), left, front (down): contact, down, passing, contact (other leg), down, passing.",
+   "priority": 1,
+   "status": "new",
+   "hook": "New cast member: appears once its idle and walk strips exist.",
+   "file": "art-src/characters/inspector/walk.png",
+   "size": "1152×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/dinercook/idle",
+   "title": "DinerCook: idle",
+   "character": "DinerCook",
+   "key": "dinercook",
+   "strip": "idle",
+   "frames": 4,
+   "describe": "diner short-order cook: white T-shirt, paper cap, red-and-white checked apron. Standing, one frame per direction: right, back (up), left, front (down).",
+   "priority": 1,
+   "status": "new",
+   "hook": "New cast member: appears once its idle and walk strips exist.",
+   "file": "art-src/characters/dinercook/idle.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/dinercook/walk",
+   "title": "DinerCook: walk",
+   "character": "DinerCook",
+   "key": "dinercook",
+   "strip": "walk",
+   "frames": 24,
+   "describe": "diner short-order cook: white T-shirt, paper cap, red-and-white checked apron. Walk cycle, 6 frames per direction in the order right, back (up), left, front (down): contact, down, passing, contact (other leg), down, passing.",
+   "priority": 1,
+   "status": "new",
+   "hook": "New cast member: appears once its idle and walk strips exist.",
+   "file": "art-src/characters/dinercook/walk.png",
+   "size": "1152×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/dinercook/sit",
+   "title": "DinerCook: sit",
+   "character": "DinerCook",
+   "key": "dinercook",
+   "strip": "sit",
+   "frames": 4,
+   "describe": "diner short-order cook: white T-shirt, paper cap, red-and-white checked apron. Seated on an invisible chair, one frame per direction: side view facing right, back view, side view facing left, front view. Forearms rest forward as if on a table.",
+   "priority": 1,
+   "status": "new",
+   "hook": "New cast member: appears once its idle and walk strips exist.",
+   "file": "art-src/characters/dinercook/sit.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/dinercook/carry",
+   "title": "DinerCook: carry",
+   "character": "DinerCook",
+   "key": "dinercook",
+   "strip": "carry",
+   "frames": 24,
+   "describe": "diner short-order cook: white T-shirt, paper cap, red-and-white checked apron. Walk cycle holding a tray up at shoulder height with the right hand, 6 frames per direction (right, back (up), left, front (down)). The tray itself is drawn by the game; leave the hand empty.",
+   "priority": 2,
+   "status": "new",
+   "hook": "Used while carrying a tray.",
+   "file": "art-src/characters/dinercook/carry.png",
+   "size": "1152×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/dinercook/carry-idle",
+   "title": "DinerCook: carry-idle",
+   "character": "DinerCook",
+   "key": "dinercook",
+   "strip": "carry-idle",
+   "frames": 4,
+   "describe": "diner short-order cook: white T-shirt, paper cap, red-and-white checked apron. Standing with the hand raised for a tray, one frame per direction (right, back (up), left, front (down)).",
+   "priority": 2,
+   "status": "new",
+   "hook": "Used while carrying a tray.",
+   "file": "art-src/characters/dinercook/carry-idle.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/sushichef/idle",
+   "title": "SushiChef: idle",
+   "character": "SushiChef",
+   "key": "sushichef",
+   "strip": "idle",
+   "frames": 4,
+   "describe": "sushi chef: white chef coat with a high collar, indigo headband. Standing, one frame per direction: right, back (up), left, front (down).",
+   "priority": 1,
+   "status": "new",
+   "hook": "New cast member: appears once its idle and walk strips exist.",
+   "file": "art-src/characters/sushichef/idle.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/sushichef/walk",
+   "title": "SushiChef: walk",
+   "character": "SushiChef",
+   "key": "sushichef",
+   "strip": "walk",
+   "frames": 24,
+   "describe": "sushi chef: white chef coat with a high collar, indigo headband. Walk cycle, 6 frames per direction in the order right, back (up), left, front (down): contact, down, passing, contact (other leg), down, passing.",
+   "priority": 1,
+   "status": "new",
+   "hook": "New cast member: appears once its idle and walk strips exist.",
+   "file": "art-src/characters/sushichef/walk.png",
+   "size": "1152×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/sushichef/sit",
+   "title": "SushiChef: sit",
+   "character": "SushiChef",
+   "key": "sushichef",
+   "strip": "sit",
+   "frames": 4,
+   "describe": "sushi chef: white chef coat with a high collar, indigo headband. Seated on an invisible chair, one frame per direction: side view facing right, back view, side view facing left, front view. Forearms rest forward as if on a table.",
+   "priority": 1,
+   "status": "new",
+   "hook": "New cast member: appears once its idle and walk strips exist.",
+   "file": "art-src/characters/sushichef/sit.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/sushichef/carry",
+   "title": "SushiChef: carry",
+   "character": "SushiChef",
+   "key": "sushichef",
+   "strip": "carry",
+   "frames": 24,
+   "describe": "sushi chef: white chef coat with a high collar, indigo headband. Walk cycle holding a tray up at shoulder height with the right hand, 6 frames per direction (right, back (up), left, front (down)). The tray itself is drawn by the game; leave the hand empty.",
+   "priority": 2,
+   "status": "new",
+   "hook": "Used while carrying a tray.",
+   "file": "art-src/characters/sushichef/carry.png",
+   "size": "1152×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/sushichef/carry-idle",
+   "title": "SushiChef: carry-idle",
+   "character": "SushiChef",
+   "key": "sushichef",
+   "strip": "carry-idle",
+   "frames": 4,
+   "describe": "sushi chef: white chef coat with a high collar, indigo headband. Standing with the hand raised for a tray, one frame per direction (right, back (up), left, front (down)).",
+   "priority": 2,
+   "status": "new",
+   "hook": "Used while carrying a tray.",
+   "file": "art-src/characters/sushichef/carry-idle.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/skybartender/idle",
+   "title": "SkyBartender: idle",
+   "character": "SkyBartender",
+   "key": "skybartender",
+   "strip": "idle",
+   "frames": 4,
+   "describe": "rooftop bartender: black shirt, gold bow tie, slicked-back hair. Standing, one frame per direction: right, back (up), left, front (down).",
+   "priority": 1,
+   "status": "new",
+   "hook": "New cast member: appears once its idle and walk strips exist.",
+   "file": "art-src/characters/skybartender/idle.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/skybartender/walk",
+   "title": "SkyBartender: walk",
+   "character": "SkyBartender",
+   "key": "skybartender",
+   "strip": "walk",
+   "frames": 24,
+   "describe": "rooftop bartender: black shirt, gold bow tie, slicked-back hair. Walk cycle, 6 frames per direction in the order right, back (up), left, front (down): contact, down, passing, contact (other leg), down, passing.",
+   "priority": 1,
+   "status": "new",
+   "hook": "New cast member: appears once its idle and walk strips exist.",
+   "file": "art-src/characters/skybartender/walk.png",
+   "size": "1152×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/skybartender/sit",
+   "title": "SkyBartender: sit",
+   "character": "SkyBartender",
+   "key": "skybartender",
+   "strip": "sit",
+   "frames": 4,
+   "describe": "rooftop bartender: black shirt, gold bow tie, slicked-back hair. Seated on an invisible chair, one frame per direction: side view facing right, back view, side view facing left, front view. Forearms rest forward as if on a table.",
+   "priority": 1,
+   "status": "new",
+   "hook": "New cast member: appears once its idle and walk strips exist.",
+   "file": "art-src/characters/skybartender/sit.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/skybartender/carry",
+   "title": "SkyBartender: carry",
+   "character": "SkyBartender",
+   "key": "skybartender",
+   "strip": "carry",
+   "frames": 24,
+   "describe": "rooftop bartender: black shirt, gold bow tie, slicked-back hair. Walk cycle holding a tray up at shoulder height with the right hand, 6 frames per direction (right, back (up), left, front (down)). The tray itself is drawn by the game; leave the hand empty.",
+   "priority": 2,
+   "status": "new",
+   "hook": "Used while carrying a tray.",
+   "file": "art-src/characters/skybartender/carry.png",
+   "size": "1152×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/skybartender/carry-idle",
+   "title": "SkyBartender: carry-idle",
+   "character": "SkyBartender",
+   "key": "skybartender",
+   "strip": "carry-idle",
+   "frames": 4,
+   "describe": "rooftop bartender: black shirt, gold bow tie, slicked-back hair. Standing with the hand raised for a tray, one frame per direction (right, back (up), left, front (down)).",
+   "priority": 2,
+   "status": "new",
+   "hook": "Used while carrying a tray.",
+   "file": "art-src/characters/skybartender/carry-idle.png",
    "size": "192×96"
   },
   {
