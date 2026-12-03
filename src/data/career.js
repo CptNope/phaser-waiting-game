@@ -4,6 +4,7 @@
 // scene buys upgrades, Storage persists the whole object.
 import { Storage } from '../core/Storage.js';
 import { restaurantById } from './restaurants.js';
+import { THEMES, themeForDay, holidayFor, newWeek, weekOf } from './calendar.js';
 
 /**
  * Upgrades. `costs[i]` buys level i+1. `effect(level)` describes the level
@@ -79,6 +80,7 @@ export function newCareer() {
     reviews: [],       // newest first: [{ day, name, stars, text }]
     restaurant: 'bistro',
     unlocked: ['bistro'],
+    week: newWeek(1),   // this week's goals (data/calendar.js)
   };
 }
 
@@ -90,6 +92,7 @@ export function loadCareer() {
   c.reviews ??= [];
   c.restaurant ??= 'bistro';
   c.unlocked ??= ['bistro'];
+  c.week ??= newWeek(weekOf(c.day));
   return c;
 }
 
@@ -149,9 +152,15 @@ export function dailySeed(key) {
 }
 
 export function dailyConfig(key) {
+  // On a holiday the daily challenge takes its theme too.
+  const [y, m, d] = key.split('-').map(Number);
+  const themeId = holidayFor(new Date(y, m - 1, d));
+  const theme = (themeId && THEMES[themeId].cfg) || {};
   return {
+    theme: themeId,
+    familyChance: theme.familyChance, dateChance: theme.dateChance, lunchShare: theme.lunchShare,
     day: 'daily', daily: key, tutorial: false,
-    shiftLength: 200, parties: 15, patienceMult: 0.95,
+    shiftLength: 200, parties: Math.round(15 * (theme.partyMult ?? 1)), patienceMult: 0.95,
     barShare: 0.2, allergyChance: 0.3, bigParties: true,
     personalities: true, critic: true, regulars: [],
     requests: true, events: 2, staffTraits: true,
@@ -167,21 +176,26 @@ export function dayConfig(c) {
   const r = rating(c);
   const tutorial = day === 1;
   const rest = restaurantById(c.restaurant).cfg || {};
+  const themeId = themeForDay(day);
+  const theme = (themeId && THEMES[themeId].cfg) || {};
   return {
+    theme: themeId,
     restaurant: c.restaurant || 'bistro',
-    lunchShare: rest.lunchShare,
-    dateChance: rest.dateChance,
+    lunchShare: theme.lunchShare ?? rest.lunchShare,
+    dateChance: theme.dateChance ?? rest.dateChance,
+    familyChance: theme.familyChance,
+    criticForce: !!theme.criticForce,
     requestChance: rest.requestChance,
     day,
     tutorial,
     shiftLength: Math.min(240, 150 + 15 * (day - 1)),
-    parties: tutorial ? 5 : Math.round((5 + day * 1.4 + (r - 3) * 1.5) * (rest.partyMult ?? 1)),
+    parties: tutorial ? 5 : Math.round((5 + day * 1.4 + (r - 3) * 1.5) * (rest.partyMult ?? 1) * (theme.partyMult ?? 1)),
     patienceMult: Math.max(0.75, 1.15 - 0.05 * (day - 1)),
     barShare: tutorial ? 0.15 : (rest.barShare ?? 0.25),
     allergyChance: tutorial ? 0.25 : 0.3 + (rest.allergyBoost || 0),
-    bigParties: day >= 3 && rest.bigParties !== false,
+    bigParties: (day >= 3 && rest.bigParties !== false) || !!theme.bigParties,
     personalities: day >= 2,       // families, dates, regulars-to-be
-    critic: day >= 3,              // some days, a food critic comes in
+    critic: day >= 3 || !!theme.criticForce,   // some days, a food critic comes in
     regulars: day >= 2 ? (c.regulars || []) : [],
     requests: day >= 2,            // "no onions": the kitchen sometimes gets it wrong
     events: day < 3 ? 0 : day < 5 ? 1 : 2,   // surprises during the shift

@@ -65,6 +65,9 @@ export const ART_NAMES = {
   'service/wine-bucket': ['service', 25],
   'service/spill': ['service', 26],
   'service/mop-bucket': ['service', 27, 1, 2],
+  'service/heart-garland': ['service', 28, 2, 1],
+  'service/pumpkin': ['service', 30],
+  'service/holiday-wreath': ['service', 31],
   'emotes/order': ['emotes', 0],
   'emotes/check': ['emotes', 1],
   'emotes/happy': ['emotes', 2],
@@ -130,7 +133,8 @@ export const ART_NAMES = {
   'ui/ach-five-star': ['ui', 108],
   'ui/ach-day-10': ['ui', 109],
   'ui/ach-expansion': ['ui', 110],
-  'ui/ach-daily': ['ui', 111]
+  'ui/ach-daily': ['ui', 111],
+  'ui/ach-perfect-week': ['ui', 116]
 };
 
 export const NEW_SHEETS = {
