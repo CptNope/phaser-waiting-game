@@ -161,7 +161,9 @@ export class ShopScene extends Phaser.Scene {
     const cost = maxed ? null : up.costs[lvl];
     const affordable = !maxed && canBuy(c, up.id);
     panel(this, x, y, w, h, { accent: affordable ? C.teal : C.plumHi, accentHi: affordable ? C.tealHi : C.plumHi, fill: 0x2b2b39 });
-    this.add.text(x + 12, y + 10, `${up.icon}  ${up.name}`, { fontFamily: 'system-ui', fontSize: '15px', color: '#ffe9a8', fontStyle: 'bold' });
+    const icon = artImage(this, `ui/upgrade-${up.id}`);
+    if (icon) this.add.image(x + 22, y + 19, icon.key, icon.frame).setDisplaySize(22, 22);
+    this.add.text(x + (icon ? 38 : 12), y + 10, icon ? up.name : `${up.icon}  ${up.name}`, { fontFamily: 'system-ui', fontSize: '15px', color: '#ffe9a8', fontStyle: 'bold' });
     // Level pips.
     for (let i = 0; i < up.costs.length; i++) {
       this.add.rectangle(x + w - 14 - (up.costs.length - 1 - i) * 14, y + 18, 10, 10, i < lvl ? 0x9aff9a : 0x44445a).setOrigin(0.5);
