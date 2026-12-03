@@ -2,6 +2,7 @@ import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.
 import { loadCareer, newCareer, saveCareer, rating, starString, todayKey } from '../data/career.js';
 import { Settings } from '../core/Settings.js';
 import { Sfx } from '../core/Sfx.js';
+import { Pad } from '../core/Gamepad.js';
 import { Storage } from '../core/Storage.js';
 import { DEFAULT_FLOOR_PLAN } from '../data/defaults.js';
 import { restaurantById, planFor } from '../data/restaurants.js';
@@ -116,9 +117,12 @@ export class MenuScene extends Phaser.Scene {
     const narrow = width < 700;
     const hint = narrow ? 'Drag left side to move · tap to serve · ≡ pause'
       : 'WASD / arrows move · E or Space serves · Esc pauses · controller ready';
-    this.add.text(cx, height - footerH / 2 - 2, hint, { fontFamily: BODY_FONT, fontSize: narrow ? '12px' : '13px', color: '#8f8fa8', align: 'center', wordWrap: { width: cw + 40 } }).setOrigin(0.5);
+    this.hintText = this.add.text(cx, height - footerH / 2 - 2, hint, { fontFamily: BODY_FONT, fontSize: narrow ? '12px' : '13px', color: '#8f8fa8', align: 'center', wordWrap: { width: cw + 40 } }).setOrigin(0.5);
 
-    this.focusGroup = new FocusGroup(this, all, { columns: 1 });
+    // Spatial: the d-pad goes to the nearest button that way, so the
+    // Workshop grid works left / right as well as up / down.
+    this.focusGroup = new FocusGroup(this, all, { spatial: true });
+    this._padHint = false;
 
     // ---- Entrance: logo drops in, buttons slide up one after another.
     logo.setAlpha(0).y -= 24;
@@ -163,6 +167,11 @@ export class MenuScene extends Phaser.Scene {
   /** Arrow keys / stick / A on the controller. */
   update() {
     if (!this.scene.isPaused()) this.focusGroup?.update();
+    // Once a controller shows up, the footer names its buttons.
+    if (!this._padHint && Pad.count() && this.hintText?.active) {
+      this._padHint = true;
+      this.hintText.setText('Controller: stick moves · A serves · Start pauses · LB / RB zoom · B back');
+    }
   }
 
   go(key, data) {

@@ -29,14 +29,20 @@ export class JournalScene extends Phaser.Scene {
     });
     this.input.on('pointerup', () => { setTimeout(() => { this._drag = null; }, 0); });
     this.input.keyboard.on('keydown-ESC', () => this.leave());
+    this.input.keyboard.on('keydown-ENTER', () => this.leave());
+    for (const [k, d] of [['UP', -1], ['W', -1], ['DOWN', 1], ['S', 1], ['PAGE_UP', -6], ['PAGE_DOWN', 6]]) {
+      this.input.keyboard.on(`keydown-${k}`, () => this.scrollBy(d * 60));
+    }
   }
 
-  /** Controller: B (or A) goes back; the stick scrolls. */
+  /** Controller (any): B or A goes back; the stick or d-pad scrolls. */
   update() {
     Pad.poll();
-    if (Pad.pressed('b') || Pad.pressed('a')) { this.leave(); return; }
-    const m = Pad.move();
-    if (m.y) this.scrollBy(m.y * 14);
+    for (let i = 0; i < Math.max(1, Pad.count()); i++) {
+      if (Pad.pressed('b', i) || Pad.pressed('a', i)) { this.leave(); return; }
+      const m = Pad.move(i);
+      if (m.y) { this.scrollBy(m.y * 14); break; }
+    }
   }
 
   scrollBy(d) {

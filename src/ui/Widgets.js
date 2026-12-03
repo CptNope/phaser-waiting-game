@@ -121,11 +121,20 @@ export class UIButton extends Phaser.GameObjects.Container {
     if (this.sub && this.sub.width > room) this.sub.setScale(room / this.sub.width);
     this.setSize(w, h);
     this.setInteractive({ useHandCursor: !disabled });
-    this.on('pointerover', () => { if (!this.disabled) { this.setVisual('hover'); this.emit('focusme'); } });
-    this.on('pointerout', () => this.setVisual(this.focused ? 'hover' : 'normal'));
-    this.on('pointerdown', () => { if (!this.disabled) this.setVisual('down'); });
+    // A press is tracked apart from the look. On a touchscreen Phaser sends
+    // pointerdown *before* pointerover, so keying the press off the visual
+    // state let the hover undo it and taps never fired.
+    this.pressed = false;
+    this.on('pointerover', () => {
+      if (this.disabled) return;
+      if (!this.pressed) this.setVisual('hover');
+      this.emit('focusme');
+    });
+    this.on('pointerout', () => { this.pressed = false; this.setVisual(this.focused ? 'hover' : 'normal'); });
+    this.on('pointerdown', () => { if (!this.disabled) { this.pressed = true; this.setVisual('down'); } });
     this.on('pointerup', () => {
-      if (this.disabled || this.state_ !== 'down') return;
+      if (this.disabled || !this.pressed) return;
+      this.pressed = false;
       this.setVisual('hover');
       this.activate();
     });
@@ -202,8 +211,15 @@ export class UIButton extends Phaser.GameObjects.Container {
  * `update()` from the scene's update().
  */
 export class FocusGroup {
-  constructor(scene, buttons = [], { columns = 1, onBack = null, start = 0 } = {}) {
+  /**
+   * `spatial: true` moves focus to the nearest button in the pressed
+   * direction (for free layouts like the Shop) instead of list order.
+   * `onFocus(button)` runs whenever focus changes (e.g. scroll it into view).
+   * `startActivates: false` leaves the Start button to the scene.
+   */
+  constructor(scene, buttons = [], { columns = 1, onBack = null, start = 0, spatial = false, onFocus = null, startActivates = true } = {}) {
     this.scene = scene; this.columns = columns; this.onBack = onBack;
+    this.spatial = spatial; this.onFocus = onFocus; this.startActivates = startActivates;
     this.buttons = []; this.index = -1;
     this.repeatAt = 0;
     buttons.forEach(b => this.add(b));
@@ -215,21 +231,51 @@ export class FocusGroup {
 
   add(b) {
     this.buttons.push(b);
-    b.on('focusme', () => this.focus(this.buttons.indexOf(b), false));
+    b.on('focusme', () => this.focus(this.buttons.indexOf(b), false, true));
     return b;
   }
 
-  focus(i, sound = true) {
+  focus(i, sound = true, fromPointer = false) {
     if (!this.buttons.length) return;
     i = (i + this.buttons.length) % this.buttons.length;
     if (i === this.index) return;
     this.buttons[this.index]?.setFocus(false);
     this.index = i;
     this.buttons[i].setFocus(true);
+    this.onFocus?.(this.buttons[i], fromPointer);
     if (sound) Sfx.play('blip');
   }
 
+  /** Centre of a button in world space. */
+  static centre(b) { const r = b.getBounds(); return { x: r.centerX, y: r.centerY }; }
+
+  /** Focus the button nearest a world point (keeps focus across rebuilds). */
+  focusNearest(pt) {
+    if (!pt || !this.buttons.length) return;
+    let best = 0, bd = Infinity;
+    this.buttons.forEach((b, i) => { const c = FocusGroup.centre(b); const d = Math.hypot(c.x - pt.x, c.y - pt.y); if (d < bd) { bd = d; best = i; } });
+    this.index = -1;
+    this.focus(best, false);
+  }
+
   move(dx, dy) {
+    if (this.spatial) {
+      const cur = this.buttons[this.index];
+      if (!cur) { this.focus(0); return; }
+      const c = FocusGroup.centre(cur);
+      let best = -1, score = Infinity;
+      this.buttons.forEach((b, i) => {
+        if (i === this.index || b.disabled && !b.visible) return;
+        const p = FocusGroup.centre(b);
+        const along = dx ? (p.x - c.x) * dx : (p.y - c.y) * dy;   // distance in the pressed direction
+        const across = dx ? Math.abs(p.y - c.y) : Math.abs(p.x - c.x);
+        if (along <= 4) return;
+        const sc = along + across * 2.5;   // prefer staying in the same row / column
+        if (sc < score) { score = sc; best = i; }
+      });
+      if (best >= 0) this.focus(best);
+      return;
+    }
     if (this.columns > 1 && dx) this.focus(this.index + dx);
     else if (dy) this.focus(this.index + dy * (this.columns > 1 ? this.columns : 1));
     else if (dx) this.focus(this.index + dx);
@@ -251,7 +297,7 @@ export class FocusGroup {
     // Any connected controller can work the menus (co-op player two too).
     const n = Math.max(1, Pad.count());
     const any = (b) => { for (let i = 0; i < n; i++) if (Pad.pressed(b, i)) return true; return false; };
-    if (any('a') || any('start')) { this.buttons[this.index]?.activate(); return; }
+    if (any('a') || (this.startActivates && any('start'))) { this.buttons[this.index]?.activate(); return; }
     if (any('b') && this.onBack) { this.onBack(); return; }
     let m = { x: 0, y: 0 };
     for (let i = 0; i < n; i++) { const v = Pad.move(i); if (v.x || v.y) { m = v; break; } }

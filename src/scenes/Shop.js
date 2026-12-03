@@ -6,12 +6,14 @@ import { STAT_LABEL, wageFor, hireFee, trainCost, positions, staffIn, ROLES, can
 import { THEMES, weekdayOf, goalText, goalProgress, goalMet, goalReward, perfectBonus } from '../data/calendar.js';
 import { Sfx } from '../core/Sfx.js';
 import { Pad } from '../core/Gamepad.js';
-import { UIButton, panel, artImage, FONT, C } from '../ui/Widgets.js';
+import { UIButton, FocusGroup, panel, artImage, FONT, C } from '../ui/Widgets.js';
 
 /**
  * Between days in career mode: yesterday's report, the upgrade shop, and
  * the button into the next shift. Rebuilds on resize; scrolls (wheel or
  * drag) when the cards don't fit, which happens on a phone held sideways.
+ * Every button is in a spatial FocusGroup: arrows / d-pad move between
+ * them, A or Enter presses, B or Esc goes to the menu, Start starts the day.
  */
 export class ShopScene extends Phaser.Scene {
   constructor() { super('Shop'); }
@@ -35,8 +37,6 @@ export class ShopScene extends Phaser.Scene {
       this.cameras.main.scrollY = Phaser.Math.Clamp(this._drag.scroll - (p.y - this._drag.y), 0, this.maxScroll);
     });
     this.input.on('pointerup', () => { setTimeout(() => { this._drag = null; }, 0); });
-    this.input.keyboard.on('keydown-ENTER', () => this.startDay());
-    this.input.keyboard.on('keydown-ESC', () => this.scene.start('Menu'));
   }
 
   scrollBy(d) {
@@ -45,6 +45,13 @@ export class ShopScene extends Phaser.Scene {
   }
 
   build() {
+    // Remember where focus was, so a purchase (which rebuilds everything)
+    // leaves the controller on the same spot.
+    const was = this.focusGroup?.buttons[this.focusGroup.index];
+    this._focusPt = was ? FocusGroup.centre(was) : null;
+    this.focusGroup?.destroy();
+    this.focusGroup = null;
+    this._uiButtons = [];
     this.children.removeAll(true);
     const c = this.career;
     const w = this.scale.width, h = this.scale.height;
@@ -160,6 +167,7 @@ export class ShopScene extends Phaser.Scene {
     const contentH = y + 12;
     this.maxScroll = Math.max(0, contentH - h);
     this.cameras.main.scrollY = Phaser.Math.Clamp(this.cameras.main.scrollY, 0, this.maxScroll);
+    this.setupFocus();
   }
 
   card(x, y, w, h, up) {
@@ -281,14 +289,45 @@ export class ShopScene extends Phaser.Scene {
     const b = new UIButton(this, { x: cx, y: cy, w, h, label, primary, size: Math.max(13, Math.min(17, Math.round(h * 0.38))),
       onClick: () => { if (!this._drag?.moved) fn(); } });
     if (dim) b.setAlpha(0.55);
+    this._uiButtons?.push(b);
     return b;
   }
 
-  /** Controller: A starts the day, B goes back to the menu. */
+  /** After build(): one focus group over every button, in a spatial layout. */
+  setupFocus() {
+    this._quietFocus = true;   // opening the Shop shouldn't jump the scroll
+    this.focusGroup = new FocusGroup(this, this._uiButtons, {
+      spatial: true, startActivates: false,
+      onBack: () => this.scene.start('Menu'),
+      onFocus: (b, fromPointer) => { if (!fromPointer && !this._quietFocus) this.scrollToShow(b); },
+    });
+    if (this._focusPt) this.focusGroup.focusNearest(this._focusPt);
+    else {
+      // First visit: Start Day, so A / Enter still starts the day straight away.
+      const i = this._uiButtons.findIndex(b => /^Start Day/.test(b.label.text));
+      if (i >= 0) { this.focusGroup.index = -1; this.focusGroup.focus(i, false); }
+    }
+    this._quietFocus = false;
+  }
+
+  /** Scroll just enough to bring a focused button into view. */
+  scrollToShow(b) {
+    const cam = this.cameras.main, r = b.getBounds(), h = this.scale.height, m = 60;
+    let to = cam.scrollY;
+    if (r.top < cam.scrollY + m) to = r.top - m;
+    else if (r.bottom > cam.scrollY + h - m) to = r.bottom - h + m;
+    to = Phaser.Math.Clamp(to, 0, this.maxScroll || 0);
+    if (to === cam.scrollY) return;
+    this.tweens.killTweensOf(cam);
+    this.tweens.add({ targets: cam, scrollY: to, duration: 160, ease: 'Quad.out' });
+  }
+
+  /** Controller: Start starts the day; the focus group does the rest. */
   update() {
     Pad.poll();
-    if (Pad.pressed('a') || Pad.pressed('start')) this.startDay();
-    else if (Pad.pressed('b')) this.scene.start('Menu');
+    // Start (any controller) starts the day; everything else is the focus group.
+    for (let i = 0; i < Math.max(1, Pad.count()); i++) if (Pad.pressed('start', i)) { this.startDay(); return; }
+    this.focusGroup?.update();
   }
 
   startDay() {
