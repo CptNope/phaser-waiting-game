@@ -2,79 +2,167 @@ import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.
 import { loadCareer, newCareer, saveCareer, rating, starString, todayKey } from '../data/career.js';
 import { Settings } from '../core/Settings.js';
 import { Sfx } from '../core/Sfx.js';
-import { Pad } from '../core/Gamepad.js';
+import { Storage } from '../core/Storage.js';
+import { DEFAULT_FLOOR_PLAN } from '../data/defaults.js';
+import { restaurantById, planFor } from '../data/restaurants.js';
+import { ACHIEVEMENTS, loadAchievements } from '../data/achievements.js';
+import { UIButton, FocusGroup, pixelText, artImage, C, BODY_FONT } from '../ui/Widgets.js';
+import { drawRestaurant, walkLoop } from '../ui/Backdrop.js';
 
+/**
+ * Title screen: the player's restaurant going about its day behind the
+ * menu, the logo, and one column of big buttons (keyboard, mouse, touch
+ * and controller all work: arrows / stick to move, Enter / A to pick).
+ */
 export class MenuScene extends Phaser.Scene {
   constructor() { super('Menu'); }
 
   create() {
     const { width, height } = this.scale;
     this.cameras.main.setBackgroundColor('#1b1b22');
-
-    // Height-led, but never wider than the screen (12 characters of bold caps).
-    const titleSize = Phaser.Math.Clamp(Math.round(Math.min(height * 0.095, width / 8.2)), 28, 56);
-    const subtitleSize = Phaser.Math.Clamp(Math.round(height * 0.032), 14, 20);
-    // Stack title → subtitle → buttons from the top, each placed below the
-    // previous one's real size, so nothing collides on short screens.
-    const titleY = Math.max(12 + titleSize / 2, Math.round(height * 0.10));
-    const subY = titleY + titleSize * 0.55 + subtitleSize * 0.8;
-    this.add.text(width / 2, titleY, 'WAITING GAME', {
-      fontFamily: 'system-ui', fontSize: `${titleSize}px`, fontStyle: 'bold', color: '#ffe9a8'
-    }).setOrigin(0.5);
-    this.add.text(width / 2, subY, 'a cozy waiting-tables sim', {
-      fontFamily: 'system-ui', fontSize: `${subtitleSize}px`, color: '#8fb6ff'
-    }).setOrigin(0.5);
-
     const career = loadCareer();
-    const narrow = width < 900;
-    const buttons = [];
-    if (career) {
-      buttons.push({ label: `Continue — Day ${career.day}  ${starString(rating(career))}  $${career.money}`, action: () => this.go(career.day === 1 || !career.history.length ? 'Game' : 'Shop', { mode: 'career' }), primary: true });
-      buttons.push({ label: 'New Career', action: () => this.confirmNewCareer() });
+    const restaurant = restaurantById(career?.restaurant);
+    this.drawBackdrop(restaurant);
+
+    const wide = width >= 900;
+    const cx = wide ? Math.round(width * 0.3) : Math.round(width / 2);
+    const cw = Math.min(420, width - 36);
+    // A darker band behind the menu column keeps the text readable.
+    const band = this.add.graphics();
+    band.fillStyle(0x14141b, wide ? 0.72 : 0.6).fillRect(cx - cw / 2 - 28, 0, cw + 56, height);
+    band.fillStyle(0x14141b, 0.35).fillRect(cx - cw / 2 - 40, 0, 12, height).fillRect(cx + cw / 2 + 28, 0, 12, height);
+
+    // ---- Logo
+    const logoH = Phaser.Math.Clamp(Math.round(height * 0.2), 84, 150);
+    const logoY = Math.max(16, Math.round(height * 0.04));
+    const logo = this.add.container(cx, logoY + logoH / 2);
+    const ref = artImage(this, 'ui/logo');
+    if (ref) {
+      const im = this.add.image(0, 0, ref.key);
+      const k = Math.max(1, Math.floor(Math.min(cw / im.width, logoH / im.height)));
+      im.setScale(Math.min(k, cw / im.width, logoH / im.height));
+      logo.add(im);
     } else {
-      buttons.push({ label: 'Start Career', action: () => { saveCareer(newCareer()); this.go('Game', { mode: 'career' }); }, primary: true });
+      const big = Math.min(Math.round(logoH * 0.5), Math.round(cw / 4.3));
+      const top = pixelText(this, 0, -big * 0.42, 'WAITING', Math.round(big * 0.62), C.cream);
+      const bottom = pixelText(this, 0, big * 0.32, 'GAME', big, C.cream);
+      for (const t of [top, bottom]) t.setShadow(0, Math.round(big / 10), '#a83f5c', 0, false, true);
+      // A little cloche beside GAME, drawn in the same chunky pixels.
+      const g = this.add.graphics({ x: -bottom.width / 2 - big * 0.55, y: big * 0.42 });
+      const u = Math.max(2, Math.round(big / 14));
+      g.fillStyle(0x1b1b22, 1).fillRect(-5 * u, -1 * u, 10 * u, 2 * u).fillRect(-4 * u, -5 * u, 8 * u, 4 * u).fillRect(-1 * u, -7 * u, 2 * u, 2 * u);
+      g.fillStyle(0xd2d3dc, 1).fillRect(-4 * u, -1 * u + 1, 8 * u, u).fillRect(-3 * u, -4 * u, 6 * u, 3 * u).fillRect(-u / 2, -6 * u, u, u);
+      g.fillStyle(0xffffff, 0.8).fillRect(-2 * u, -4 * u, u, u);
+      logo.add([g, top, bottom]);
     }
+    const tagline = pixelText(this, cx, logoY + logoH + 6, 'a cozy waiting-tables sim', Phaser.Math.Clamp(Math.round(height * 0.026), 13, 17), C.blue, { bold: false });
+
+    // ---- Buttons
     let dailyBest = 0;
     try { dailyBest = Number(localStorage.getItem(`waiting-game.daily.${todayKey()}`)) || 0; } catch { /* ignore */ }
-    buttons.push({ label: `Daily Challenge${dailyBest ? ` — best today $${dailyBest}` : ' — same day for everyone'}`, action: () => this.go('Game', { mode: 'daily' }) });
-    buttons.push({ label: 'Free Shift (your guest roster)', action: () => this.go('Game', { mode: 'free' }) });
-    buttons.push({ label: 'Journal (achievements, reviews)', action: () => this.go('Journal') });
-    buttons.push({ label: 'Settings', action: () => this.openSettings() });
+    const got = Object.keys(loadAchievements().unlocked).length;
+    const items = [];
+    if (career) {
+      items.push({ label: 'Continue', sub: `${restaurant.name} · Day ${career.day} · ${starString(rating(career))} · $${career.money}`, icon: 'career', primary: true,
+        action: () => this.go(career.day === 1 || !career.history.length ? 'Game' : 'Shop', { mode: 'career' }) });
+    } else {
+      items.push({ label: 'Start Career', sub: 'Run The Corner Bistro, one day at a time', icon: 'career', primary: true,
+        action: () => { saveCareer(newCareer()); this.go('Game', { mode: 'career' }); } });
+    }
+    items.push({ label: 'Daily Challenge', sub: dailyBest ? `Your best today: $${dailyBest}` : 'The same day for everyone', icon: 'daily', action: () => this.go('Game', { mode: 'daily' }) });
+    items.push({ label: 'Free Shift', sub: 'Your guest roster, no stakes', icon: 'free', action: () => this.go('Game', { mode: 'free' }) });
+    items.push({ label: 'Journal', sub: `${got}/${ACHIEVEMENTS.length} achievements · reviews`, icon: 'journal', action: () => this.go('Journal') });
+    items.push({ label: 'Settings', icon: 'settings', action: () => this.openSettings() });
 
-    // Scale button height and vertical spacing so everything fits on short screens.
-    const btnH = Phaser.Math.Clamp(Math.round(height * 0.085), 36, 52);
-    const startY = Math.round(subY + subtitleSize + 10 + btnH / 2);
-    const editorsH = btnH * 0.8 * 2 + 30;
-    const room = height - 34 - editorsH - startY;
-    const gap = Phaser.Math.Clamp(Math.round(height * 0.1), btnH + 6, Math.max(btnH + 6, Math.min(btnH + 16, room / buttons.length)));
-    const btnW = narrow ? Math.min(340, width - 48) : Math.min(400, width * 0.45);
-    buttons.forEach((b, i) => this.makeButton(width / 2, startY + i * gap, btnW, btnH, b.label, b.action, b.primary));
+    const small = [
+      { label: 'Floor Plan', icon: 'floorplan', action: () => this.go('FloorPlanEditor') },
+      { label: 'Components', icon: 'components', action: () => this.go('ComponentEditor') },
+      { label: 'Guests & Staff', icon: 'guests', action: () => this.go('GuestEditor') },
+      { label: 'Menu Items', icon: 'menu', action: () => this.go('MenuEditor') },
+    ];
+    if (career) small.push({ label: 'New Career', action: () => this.confirmNewCareer() });
 
-    // Editors, smaller, two by two.
-    const ey = startY + buttons.length * gap + 4;
-    this.add.text(width / 2, ey - 6, 'EDITORS', { fontFamily: 'system-ui', fontSize: '11px', color: '#6b6b7a' }).setOrigin(0.5);
-    const eh = Math.round(btnH * 0.8), ew = (btnW - 8) / 2;
-    [['Floor Plan', 'FloorPlanEditor'], ['Components', 'ComponentEditor'], ['Guests & Staff', 'GuestEditor'], ['Menu Items', 'MenuEditor']]
-      .forEach(([label, key], i) => this.makeButton(width / 2 + (i % 2 ? 1 : -1) * (ew / 2 + 4), ey + 12 + eh / 2 + Math.floor(i / 2) * (eh + 6), ew, eh, label, () => this.go(key)));
+    const footerH = 30;
+    const smallCols = width < 520 ? 2 : 3;
+    const smallRows = Math.ceil(small.length / smallCols);
+    const top = tagline.y + 22;
+    const avail = height - top - footerH - 22;
+    let bh = Phaser.Math.Clamp(Math.round(height * 0.082), 40, 58);
+    let ph = Math.round(bh * 1.18);
+    let sh = Math.round(bh * 0.72);
+    const need = () => ph + (items.length - 1) * bh + items.length * 10 + 18 + smallRows * (sh + 8);
+    while (need() > avail && bh > 34) { bh -= 2; ph = Math.round(bh * 1.18); sh = Math.max(30, Math.round(bh * 0.72)); }
+    const all = [];
+    let y = top;
+    items.forEach((it, i) => {
+      const h = i === 0 ? ph : bh;
+      const b = new UIButton(this, { x: cx, y: y + h / 2, w: cw, h, label: it.label, sub: it.sub && h >= 44 ? it.sub : null,
+        icon: it.icon, primary: it.primary, onClick: it.action });
+      all.push(b);
+      y += h + 10;
+    });
+    y += 6;
+    pixelText(this, cx, y, 'WORKSHOP', 11, C.dim, { bold: true }).setAlpha(0.9);
+    y += 12;
+    const sw = (cw - 8 * (smallCols - 1)) / smallCols;
+    small.forEach((it, i) => {
+      const col = i % smallCols, row = Math.floor(i / smallCols);
+      const rowCount = Math.min(smallCols, small.length - row * smallCols);
+      const rowW = rowCount * sw + (rowCount - 1) * 8;
+      const x = cx - rowW / 2 + sw / 2 + col * (sw + 8);
+      all.push(new UIButton(this, { x, y: y + row * (sh + 8) + sh / 2, w: sw, h: sh, label: it.label, icon: it.icon, size: Math.max(12, Math.round(sh * 0.38)), onClick: it.action }));
+    });
 
-    // Keep the hint short and within the bottom safe margin.
-    const controlsHint = narrow
-      ? 'Drag left side to move • tap to serve • \u2261 pause'
-      : 'WASD/Arrows move • E or Space to serve • Esc pause • controllers work too (stick, A, Start)';
-    this.add.text(width / 2, height - 20, controlsHint, {
-      fontFamily: 'system-ui', fontSize: narrow ? '13px' : '14px', color: '#6b6b7a'
-    }).setOrigin(0.5);
+    const narrow = width < 700;
+    const hint = narrow ? 'Drag left side to move · tap to serve · ≡ pause'
+      : 'WASD / arrows move · E or Space serves · Esc pauses · controller ready';
+    this.add.text(cx, height - footerH / 2 - 2, hint, { fontFamily: BODY_FONT, fontSize: narrow ? '12px' : '13px', color: '#8f8fa8', align: 'center', wordWrap: { width: cw + 40 } }).setOrigin(0.5);
+
+    this.focusGroup = new FocusGroup(this, all, { columns: 1 });
+
+    // ---- Entrance: logo drops in, buttons slide up one after another.
+    logo.setAlpha(0).y -= 24;
+    this.tweens.add({ targets: logo, alpha: 1, y: logo.y + 24, duration: 520, ease: 'Back.out' });
+    this.tweens.add({ targets: logo, y: '+=4', duration: 2400, delay: 600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    tagline.setAlpha(0);
+    this.tweens.add({ targets: tagline, alpha: 1, duration: 400, delay: 250 });
+    all.forEach((b, i) => {
+      b.setAlpha(0); b.y += 14;
+      this.tweens.add({ targets: b, alpha: 1, y: b.y - 14, duration: 260, delay: 200 + i * 45, ease: 'Quad.out' });
+    });
 
     this.input.on('pointerdown', () => Sfx.unlock());
     this.input.keyboard.on('keydown', () => Sfx.unlock());
-    this.input.keyboard.on('keydown-ENTER', () => buttons[0].action());
-    this._padStart = () => buttons[0].action();
+    // Re-lay out on resize / rotation.
+    this._onResize = () => { clearTimeout(this._rt); this._rt = setTimeout(() => this.scene.isActive() && this.scene.restart(), 120); };
+    this.scale.on('resize', this._onResize);
+    this.events.once('shutdown', () => { this.scale.off('resize', this._onResize); clearTimeout(this._rt); });
   }
 
-  /** Controller: A starts (or continues) the career. */
+  /** The career's restaurant (or your Bistro), drifting slowly behind the menu. */
+  drawBackdrop(restaurant) {
+    const { width, height } = this.scale;
+    let plan = Storage.loadPlan() || DEFAULT_FLOOR_PLAN;
+    if (restaurant.theme) { try { plan = planFor(restaurant) || plan; } catch { /* keep the Bistro */ } }
+    const { world, actors, width: pw, height: ph } = drawRestaurant(this, plan);
+    walkLoop(this, actors, [{ x: 2, y: 15 }, { x: 21, y: 15 }, { x: 21, y: 10 }, { x: 6, y: 10 }, { x: 6, y: 15 }]);
+    // Show most of the room, always covering the screen, centred on the
+    // dining room, and drift sideways within whatever room is left.
+    const s = Math.max(width / pw, height / ph) * 1.06;
+    world.setScale(s);
+    const clampX = (x) => Phaser.Math.Clamp(x, width - pw * s, 0);
+    const clampY = (y) => Phaser.Math.Clamp(y, height - ph * s, 0);
+    world.x = clampX(width / 2 - 12.5 * 48 * s);
+    world.y = clampY(height / 2 - 13 * 48 * s);
+    const left = clampX(world.x - Math.max(30, width * 0.06));
+    if (left !== world.x) this.tweens.add({ targets: world, x: left, duration: 24000, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    // Dim it so the menu reads first.
+    this.add.rectangle(0, 0, width, height, 0x14141b, 0.42).setOrigin(0);
+  }
+
+  /** Arrow keys / stick / A on the controller. */
   update() {
-    Pad.poll();
-    if (!this.scene.isPaused() && (Pad.pressed('a') || Pad.pressed('start'))) this._padStart?.();
+    if (!this.scene.isPaused()) this.focusGroup?.update();
   }
 
   go(key, data) {
@@ -114,18 +202,5 @@ export class MenuScene extends Phaser.Scene {
         this.scene.restart();
       }
     });
-  }
-
-  makeButton(x, y, w, h, label, onClick, primary = false) {
-    const fontSize = Phaser.Math.Clamp(Math.round(h * 0.4), 13, 19);
-    const bg = this.add.rectangle(x, y, w, h, primary ? 0x33452f : 0x2b2b39, 1).setStrokeStyle(2, primary ? 0x9aff9a : 0x4a4a5e)
-      .setInteractive({ useHandCursor: true });
-    const txt = this.add.text(x, y, label, {
-      fontFamily: 'system-ui', fontSize: `${fontSize}px`, color: '#e6e6f0'
-    }).setOrigin(0.5);
-    bg.on('pointerover', () => { bg.setFillStyle(0x3a3a4d); txt.setColor('#ffe9a8'); });
-    bg.on('pointerout', () => { bg.setFillStyle(primary ? 0x33452f : 0x2b2b39); txt.setColor('#e6e6f0'); });
-    bg.on('pointerdown', onClick);
-    return { bg, txt };
   }
 }

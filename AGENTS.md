@@ -103,12 +103,35 @@ Edit the list, then run `python3 tools/sprites.py` to regenerate
 `game-assets/art/sprites.json`, `docs/SPRITES.md`, `src/data/artNames.js` and
 any new default-menu entries.
 
-**New sprites** live on three sheets that start empty: `service` (trays, bus
-tub, things on tables, decor), `menu` (more dishes and drinks) and `emotes`
-(speech bubbles). Their frames are assigned by the list in declaration order,
-so only append. The game asks `art(name)` (`src/data/art.js`, which reads the
-painted-frame lists in the asset index) and uses a sprite only once it's
-drawn:
+**New sprites** live on five sheets that start empty: `service` (trays, bus
+tub, things on tables, decor), `menu` (more dishes and drinks), `emotes`
+(speech bubbles), `venue` (each restaurant's own chairs and decor) and `ui`
+(logo, buttons, panel, icons, restaurant signs, achievement medals). Their
+frames are assigned by the list in declaration order, so only append.
+`ART_NAMES` gives `[sheet, frame, w, h]` (w, h in tiles, left out for 1×1).
+The game asks `art(name)` (`src/data/art.js`, which reads the painted-frame
+lists in the asset index) and uses a sprite only once it's drawn; for a
+multi-tile one, `artImage(scene, name)` (`src/ui/Widgets.js`) composites its
+tiles into one texture. New cast members (`NEW_CAST` in `tools/sprites.py`:
+Inspector, DinerCook, SushiChef, SkyBartender) join the character atlas only
+once their idle strip is delivered; the game checks the texture exists.
+The `ui` sheet is kept out of the editors' palettes (`PLACEABLE_SHEETS`).
+
+**Interface** (`src/ui/`). `Widgets.js`: `UIButton` (label, optional second
+line and icon, hover / focus / press / disabled; 3-slice `ui/button*` art,
+else a drawn stepped-pixel button), `panel()` (9-slice `ui/panel` at 2 screen
+px per art px, else a drawn wood-edged card), `pixelText()` and
+`FocusGroup` (arrows / WASD / d-pad / stick move, Enter / Space / A press,
+Esc / B back; call `update()` each frame). The interface font is Pixelify
+Sans (OFL, `game-assets/fonts/`), loaded in `index.html` and awaited in Boot;
+body text stays system-ui. `Backdrop.js` draws the career's restaurant behind
+the title screen (floor, objects, chairs, a few seated guests, the waiter
+walking a loop). Menu, Overlay, Shop and Journal all use these. Restaurants
+can name `chair`, `barChair` (venue chair styles registered by
+`registerVenueChairs()` once drawn), `decor` (venue sprites placed by
+`planFor()` once drawn) and `staffLooks` (Game's `staffKeys()` swaps a
+preset staff member for the restaurant's own once that cast member is
+drawn).
 
 - **Trays** (`makeCarry()`/`setCarry()`/`positionCarry()`): the waiter's tray
   shows what's on it, food runners carry the dish (or the bus tub when

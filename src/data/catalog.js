@@ -27,8 +27,12 @@ export const SHEETS = [
   // Sheets for new sprites (docs/SPRITES.md); empty until art is delivered.
   ['service', 'service/props.png'],
   ['menu', 'menu/icons.png'],
-  ['emotes', 'ui/emotes.png']
+  ['emotes', 'ui/emotes.png'],
+  ['venue', 'venue/props.png'],
+  ['ui', 'ui/ui.png']
 ].map(([key, file]) => ({ key, path: ART + '/' + file, frameW: TILE, frameH: TILE }));
+// Interface art isn't something you place in a room: kept out of the editors' palettes.
+export const PLACEABLE_SHEETS = SHEETS.filter(s => s.key !== 'ui');
 
 // Built-in bar, appliance and linen frames.
 export const EXTRAS = {

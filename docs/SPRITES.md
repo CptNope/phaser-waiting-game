@@ -4,7 +4,7 @@
 
 Every sprite the Waiting Game draws, and the new ones it is ready for. Each row says **where the PNG goes**, its **size**, and what to draw. Follow [ART_SPEC.md](ART_SPEC.md) for the style (16 px per tile, 3/4 view, chibi characters, 4-tone ramps, light from the top left).
 
-362 sprites: 175 replace art that is on screen now, 102 are new and used by the game as soon as they exist, 85 are extras.
+436 sprites: 199 replace art that is on screen now, 136 are new and used by the game as soon as they exist, 101 are extras.
 
 ## How to deliver
 
@@ -197,6 +197,7 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `service/pizza-oven.png` | 96×96 | 3 | **Pizza oven.** Brick pizza oven with a glowing arched mouth, 2×2 tiles. | `service` 23, 24, 39, 40 |
 | `service/wine-bucket.png` | 48×48 | 3 | **Wine bucket.** Steel ice bucket with a wine bottle. | `service` 25 |
 | `service/spill.png` | 48×48 | 2 | **Spilled drink.** A puddle of spilled drink on the floor: light blue-white, irregular oval about 12×7 art px, a highlight, a tipped-over cup at one edge. Seen from above. | Appears by a kid's seat when they knock a drink over; the waiter mops it up on the next table visit. |
+| `service/mop-bucket.png` | 48×96 | 2 | **Mop and bucket.** Yellow mop bucket on wheels with a wringer, a grey string mop standing in it. Seen from the front-top. | Appears beside a spill for a moment while the waiter mops it up. |
 
 ## Emotes
 
@@ -249,11 +250,15 @@ Each character has its own folder. Frames are 48×96 (two tiles tall). Strips pe
 | `runnera` (staff) | food runner: black polo shirt, teal cap |
 | `runnerb` (staff) | food runner: black polo shirt, red cap |
 | `waiter` (player) | the player, a waiter: tidy brown hair, white shirt, black waistcoat, black apron to the knees |
+| `inspector` (npc) | health inspector: grey suit, short grey hair, glasses, holding a clipboard against the chest |
+| `dinercook` (staff) | diner short-order cook: white T-shirt, paper cap, red-and-white checked apron |
+| `sushichef` (staff) | sushi chef: white chef coat with a high collar, indigo headband |
+| `skybartender` (staff) | rooftop bartender: black shirt, gold bow tie, slicked-back hair |
 
 | Strip | Frames | Size | Priority | What |
 |---|---|---|---|---|
-| `idle.png` | 4 | 192×96 | 1 | Standing, one frame per direction: right, back (up), left, front (down). For: guest, kid, staff, player. |
-| `walk.png` | 24 | 1152×96 | 1 | Walk cycle, 6 frames per direction in the order right, back (up), left, front (down): contact, down, passing, contact (other leg), down, passing. For: guest, kid, staff, player. |
+| `idle.png` | 4 | 192×96 | 1 | Standing, one frame per direction: right, back (up), left, front (down). For: guest, kid, staff, player, npc. |
+| `walk.png` | 24 | 1152×96 | 1 | Walk cycle, 6 frames per direction in the order right, back (up), left, front (down): contact, down, passing, contact (other leg), down, passing. For: guest, kid, staff, player, npc. |
 | `sit.png` | 4 | 192×96 | 1 | Seated on an invisible chair, one frame per direction: side view facing right, back view, side view facing left, front view. Forearms rest forward as if on a table. For: guest, kid, staff, player. |
 | `carry.png` | 24 | 1152×96 | 2 | Walk cycle holding a tray up at shoulder height with the right hand, 6 frames per direction (right, back (up), left, front (down)). The tray itself is drawn by the game; leave the hand empty. For: staff, player. |
 | `carry-idle.png` | 4 | 192×96 | 2 | Standing with the hand raised for a tray, one frame per direction (right, back (up), left, front (down)). For: staff, player. |
@@ -343,5 +348,47 @@ Each character has its own folder. Frames are 48×96 (two tiles tall). Strips pe
 
 | File | Size | Priority | What to draw | In game |
 |---|---|---|---|---|
+| `ui/logo.png` | 384×144 | 1 | **Game logo.** WAITING GAME in chunky two-line pixel lettering (WAITING above GAME, GAME larger), cream letters with a berry drop shadow, and a silver serving cloche with a little steam curl replacing the dot area to the left of GAME. Transparent background, fill the 128×48 art px. | Title screen. |
+| `ui/button.png` | 144×48 | 1 | **Button.** A pixel-art button cut in three 16×16 pieces: rounded left cap, a middle piece that the game stretches sideways (so it must be the same in every column), rounded right cap. Look: dark plum (#2b2b39) face, lighter top edge, 1 px darker bottom lip. Leave the face empty: the game writes the label. | Every button on menus, cards and the shop. |
+| `ui/button-hover.png` | 144×48 | 1 | **Button, hovered or focused.** A pixel-art button cut in three 16×16 pieces: rounded left cap, a middle piece that the game stretches sideways (so it must be the same in every column), rounded right cap. Look: the same button one step lighter, with a cream 1 px inner highlight. Leave the face empty: the game writes the label. | Every button on menus, cards and the shop. |
+| `ui/button-down.png` | 144×48 | 1 | **Button, pressed.** A pixel-art button cut in three 16×16 pieces: rounded left cap, a middle piece that the game stretches sideways (so it must be the same in every column), rounded right cap. Look: the same button pushed down 1 px: no bottom lip, darker face. Leave the face empty: the game writes the label. | Every button on menus, cards and the shop. |
+| `ui/button-primary.png` | 144×48 | 1 | **Primary button.** A pixel-art button cut in three 16×16 pieces: rounded left cap, a middle piece that the game stretches sideways (so it must be the same in every column), rounded right cap. Look: teal (#2f6f73) face, light teal top edge, dark teal bottom lip. Leave the face empty: the game writes the label. | Every button on menus, cards and the shop. |
+| `ui/button-primary-hover.png` | 144×48 | 1 | **Primary button, hovered or focused.** A pixel-art button cut in three 16×16 pieces: rounded left cap, a middle piece that the game stretches sideways (so it must be the same in every column), rounded right cap. Look: the teal button one step lighter, cream inner highlight. Leave the face empty: the game writes the label. | Every button on menus, cards and the shop. |
+| `ui/button-disabled.png` | 144×48 | 1 | **Button, unavailable.** A pixel-art button cut in three 16×16 pieces: rounded left cap, a middle piece that the game stretches sideways (so it must be the same in every column), rounded right cap. Look: flat grey face, no lip, low contrast. Leave the face empty: the game writes the label. | Every button on menus, cards and the shop. |
+| `ui/panel.png` | 144×144 | 1 | **Panel frame.** A 9-slice card frame: 4 rounded corners, 4 edges and a plain centre (#24242f) that the game stretches; 1 px dark outline, a 2 px warm wood (#8a5a3b) border with a lighter top-left highlight. Edges and centre must tile seamlessly. | Behind result cards, settings, shop cards and the Journal. |
+| `ui/badge-daily.png` | 96×96 | 2 | **Daily Challenge badge.** Round calendar-page badge with a gold ribbon: a tear-off calendar sheet with a star on it. | Next to the Daily Challenge button and on its result card. |
+| `ui/icon-career.png` | 48×48 | 2 | **Icon: Career.** A 12×12 art px icon centred in the tile: a small restaurant awning over a door. Cream and gold on transparent, dark outline. | On buttons and labels. |
+| `ui/icon-daily.png` | 48×48 | 2 | **Icon: Daily Challenge.** A 12×12 art px icon centred in the tile: a calendar page with a star. Cream and gold on transparent, dark outline. | On buttons and labels. |
+| `ui/icon-free.png` | 48×48 | 2 | **Icon: Free Shift.** A 12×12 art px icon centred in the tile: a stopwatch. Cream and gold on transparent, dark outline. | On buttons and labels. |
+| `ui/icon-journal.png` | 48×48 | 2 | **Icon: Journal.** A 12×12 art px icon centred in the tile: a closed notebook with a ribbon bookmark. Cream and gold on transparent, dark outline. | On buttons and labels. |
+| `ui/icon-settings.png` | 48×48 | 2 | **Icon: Settings.** A 12×12 art px icon centred in the tile: a cog. Cream and gold on transparent, dark outline. | On buttons and labels. |
+| `ui/icon-floorplan.png` | 48×48 | 2 | **Icon: Floor plan editor.** A 12×12 art px icon centred in the tile: a blueprint with a table drawn on it. Cream and gold on transparent, dark outline. | On buttons and labels. |
+| `ui/icon-components.png` | 48×48 | 2 | **Icon: Component editor.** A 12×12 art px icon centred in the tile: a stacked chair and table. Cream and gold on transparent, dark outline. | On buttons and labels. |
+| `ui/icon-guests.png` | 48×48 | 2 | **Icon: Guests & Staff editor.** A 12×12 art px icon centred in the tile: two heads side by side. Cream and gold on transparent, dark outline. | On buttons and labels. |
+| `ui/icon-menu.png` | 48×48 | 2 | **Icon: Menu editor.** A 12×12 art px icon centred in the tile: a folded menu card. Cream and gold on transparent, dark outline. | On buttons and labels. |
+| `ui/icon-back.png` | 48×48 | 2 | **Icon: Back.** A 12×12 art px icon centred in the tile: a left-pointing arrow. Cream and gold on transparent, dark outline. | On buttons and labels. |
+| `ui/icon-coin.png` | 48×48 | 2 | **Icon: Money.** A 12×12 art px icon centred in the tile: a gold coin. Cream and gold on transparent, dark outline. | On buttons and labels. |
+| `ui/icon-star.png` | 48×48 | 2 | **Icon: Rating.** A 12×12 art px icon centred in the tile: a gold star. Cream and gold on transparent, dark outline. | On buttons and labels. |
+| `ui/icon-lock.png` | 48×48 | 2 | **Icon: Locked.** A 12×12 art px icon centred in the tile: a padlock. Cream and gold on transparent, dark outline. | On buttons and labels. |
+| `ui/sign-bistro.png` | 192×96 | 2 | **Restaurant sign: The Corner Bistro.** Hanging shop sign reading THE CORNER BISTRO: a wine-red awning sign with a wine glass, cream serif-like pixel lettering. Lettering must be readable at 64×32 art px; shorten to the main word if needed (BISTRO, DINER, HANA, SKYLINE). | Restaurant cards in the Shop and the title screen. |
+| `ui/sign-diner.png` | 192×96 | 2 | **Restaurant sign: Route 9 Diner.** Hanging shop sign reading ROUTE 9 DINER: a chrome-edged diner sign in red and mint with a highway shield showing 9. Lettering must be readable at 64×32 art px; shorten to the main word if needed (BISTRO, DINER, HANA, SKYLINE). | Restaurant cards in the Shop and the title screen. |
+| `ui/sign-sushi.png` | 192×96 | 2 | **Restaurant sign: Hana Sushi Bar.** Hanging shop sign reading HANA SUSHI BAR: a pale wood sign with an indigo cloth banner and a pink cherry blossom. Lettering must be readable at 64×32 art px; shorten to the main word if needed (BISTRO, DINER, HANA, SKYLINE). | Restaurant cards in the Shop and the title screen. |
+| `ui/sign-rooftop.png` | 192×96 | 2 | **Restaurant sign: Skyline Rooftop.** Hanging shop sign reading SKYLINE ROOFTOP: a dark navy sign with gold lettering and a tiny city skyline at dusk. Lettering must be readable at 64×32 art px; shorten to the main word if needed (BISTRO, DINER, HANA, SKYLINE). | Restaurant cards in the Shop and the title screen. |
+| `ui/ach-first-shift.png` | 48×48 | 3 | **Achievement: Opening night.** Achievement medal: a round gold-rimmed badge with a party popper on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
+| `ui/ach-perfect.png` | 48×48 | 3 | **Achievement: Perfect shift.** Achievement medal: a round gold-rimmed badge with a smiling plate on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
+| `ui/ach-big-night.png` | 48×48 | 3 | **Achievement: Big night.** Achievement medal: a round gold-rimmed badge with a stack of coins on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
+| `ui/ach-combo-10.png` | 48×48 | 3 | **Achievement: In the zone.** Achievement medal: a round gold-rimmed badge with a lightning bolt on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
+| `ui/ach-upsell-10.png` | 48×48 | 3 | **Achievement: Would you like dessert?.** Achievement medal: a round gold-rimmed badge with a slice of cake on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
+| `ui/ach-good-catch.png` | 48×48 | 3 | **Achievement: Good catch.** Achievement medal: a round gold-rimmed badge with a shield with a peanut on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
+| `ui/ach-rave.png` | 48×48 | 3 | **Achievement: Rave review.** Achievement medal: a round gold-rimmed badge with a notepad with five stars on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
+| `ui/ach-spotless.png` | 48×48 | 3 | **Achievement: Spotless.** Achievement medal: a round gold-rimmed badge with a sparkling plate on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
+| `ui/ach-familiar-face.png` | 48×48 | 3 | **Achievement: Familiar face.** Achievement medal: a round gold-rimmed badge with a waving hand on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
+| `ui/ach-the-usual.png` | 48×48 | 3 | **Achievement: I know what you like.** Achievement medal: a round gold-rimmed badge with a coffee cup with a heart on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
+| `ui/ach-served-100.png` | 48×48 | 3 | **Achievement: Busy bistro.** Achievement medal: a round gold-rimmed badge with a cloche with 100 on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
+| `ui/ach-served-500.png` | 48×48 | 3 | **Achievement: Neighbourhood favourite.** Achievement medal: a round gold-rimmed badge with a gold trophy on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
+| `ui/ach-five-star.png` | 48×48 | 3 | **Achievement: Five stars.** Achievement medal: a round gold-rimmed badge with a big gold star on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
+| `ui/ach-day-10.png` | 48×48 | 3 | **Achievement: Ten days in.** Achievement medal: a round gold-rimmed badge with a calendar showing 10 on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
+| `ui/ach-expansion.png` | 48×48 | 3 | **Achievement: Under new management.** Achievement medal: a round gold-rimmed badge with a two shop fronts on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
+| `ui/ach-daily.png` | 48×48 | 3 | **Achievement: Challenger.** Achievement medal: a round gold-rimmed badge with a calendar with a ribbon on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
 | `ui/app-icon-192.png` | 192×192 | 2 | **App icon 192.** App icon, 192×192 px, delivered at final size: the waiter with a tray on a warm background, readable at small sizes. |  |
 | `ui/app-icon-512.png` | 512×512 | 2 | **App icon 512.** App icon, 512×512 px, delivered at final size: the waiter with a tray on a warm background, readable at small sizes. |  |

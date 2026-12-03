@@ -95,6 +95,14 @@ export class BootScene extends Phaser.Scene {
     // Warm the default-menu cache now so every later loadMenuItems() call
     // (Guest Editor, Menu Editor, Game) resolves instantly from cache.
     await loadDefaultMenuItems();
+    // The interface font: wait for it so titles and buttons don't measure
+    // themselves in the fallback font first.
+    try {
+      await Promise.race([
+        Promise.all([document.fonts.load('700 20px "Pixelify Sans"'), document.fonts.load('400 20px "Pixelify Sans"')]),
+        new Promise(r => setTimeout(r, 2500)),
+      ]);
+    } catch { /* fall back to system-ui */ }
 
     document.getElementById('boot-fallback')?.classList.add('hidden');
     this.scene.start('Menu');

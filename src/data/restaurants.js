@@ -4,7 +4,36 @@
 // drawn yet fall back to the Bistro's; a restaurant whose menu isn't drawn
 // yet stays "coming soon" (see docs/SPRITES.md).
 import { buildFloorPlan } from './defaults.js';
-import { isPainted } from './art.js';
+import { isPainted, art } from './art.js';
+import { ART_NAMES } from './artNames.js';
+import { CHAIRS } from './catalog.js';
+
+/** All the frames of a named venue sprite as rows of { s, f } (sheet rows are 16 wide). */
+function cells(name) {
+  const [s, f0, w = 1, h = 1] = ART_NAMES[name];
+  return Array.from({ length: h }, (_, dy) => Array.from({ length: w }, (_, dx) => ({ s, f: f0 + dy * 16 + dx })));
+}
+
+/**
+ * Chair styles made from venue art, registered once it's drawn:
+ * 'diner' (red vinyl chairs), 'dinerstool' and 'zabuton' (floor cushion).
+ */
+function registerVenueChairs() {
+  const f = (n) => ART_NAMES[n][1];
+  if (['right', 'left', 'front', 'back'].every(d => art(`venue/diner-chair-${d}`))) {
+    CHAIRS.diner = {
+      right: { sheet: 'venue', back: f('venue/diner-chair-right'), seat: f('venue/diner-chair-right') + 16 },
+      left: { sheet: 'venue', back: f('venue/diner-chair-left'), seat: f('venue/diner-chair-left') + 16 },
+      down: { sheet: 'venue', back: f('venue/diner-chair-front'), seat: f('venue/diner-chair-front') + 16 },
+      up: { sheet: 'venue', back: f('venue/diner-chair-back'), seat: f('venue/diner-chair-front') + 16 },
+    };
+  }
+  for (const [style, name] of [['dinerstool', 'venue/diner-stool'], ['zabuton', 'venue/zabuton']]) {
+    if (!art(name)) continue;
+    const seat = { sheet: 'venue', back: null, seat: f(name) };
+    CHAIRS[style] = { right: seat, left: seat, down: seat, up: seat };
+  }
+}
 
 const SUSHI_MENU = ['nigiri', 'maki', 'sashimi', 'ramen', 'miso', 'tempura', 'gyoza', 'edamame', 'mochi', 'matcha', 'greentea', 'sake', 'ramune'];
 
@@ -31,6 +60,12 @@ export const RESTAURANTS = [
         [18, 17, 2, 2, 'red', 'all'], [23, 17, 1, 2, 'checker', 'sides'],
       ],
     },
+    chair: 'diner', barChair: 'dinerstool',
+    decor: [
+      { name: 'venue/neon-open', x: 5, y: 9, solid: false },
+      { name: 'venue/jukebox', x: 1, y: 19 },
+    ],
+    staffLooks: { GrillCook: 'DinerCook', FryCook: 'DinerCook', SauteCook: 'DinerCook' },
     menu: ['coffee', 'soda', 'lemonade', 'milkshake', 'icedtea', 'oj', 'water', 'beer', 'hotchocolate', 'icedcoffee',
       'burger', 'fries', 'clubsandwich', 'wings', 'nachos', 'onionrings', 'soup', 'pizza', 'tacos',
       'applepie', 'sundae', 'brownie', 'cake'],
@@ -52,6 +87,15 @@ export const RESTAURANTS = [
         [15, 17, 1, 2, 'dark', 'sides'], [19, 17, 1, 2, 'linen', 'sides'], [23, 17, 1, 2, 'dark', 'sides'],
       ],
     },
+    chair: 'zabuton',
+    decor: [
+      { name: 'venue/paper-lantern', x: 6, y: 9, solid: false },
+      { name: 'venue/paper-lantern', x: 14, y: 9, solid: false },
+      { name: 'venue/wall-scroll', x: 12, y: 9, solid: false },
+      { name: 'venue/bonsai', x: 1, y: 19 },
+      { name: 'venue/bonsai', x: 24, y: 19 },
+    ],
+    staffLooks: { SaladCook: 'SushiChef', SauteCook: 'SushiChef', FryCook: 'SushiChef' },
     menu: [...SUSHI_MENU, 'water', 'icedtea', 'beer', 'whitewine'],
     cfg: { lunchShare: 0.45, barShare: 0.3, allergyBoost: 0.1, requestChance: 0.4, bigParties: false },
     mods: { tipMult: 1.15 },
@@ -70,6 +114,14 @@ export const RESTAURANTS = [
         [18, 17, 2, 2, 'dark', 'all'], [23, 17, 1, 2, 'wine', 'sides'],
       ],
     },
+    decor: [
+      { name: 'venue/string-lights', x: 4, y: 9, solid: false },
+      { name: 'venue/string-lights', x: 11, y: 9, solid: false },
+      { name: 'venue/string-lights', x: 14, y: 9, solid: false },
+      { name: 'venue/patio-heater', x: 1, y: 19 },
+      { name: 'venue/planter', x: 24, y: 19 },
+    ],
+    staffLooks: { Bartender: 'SkyBartender' },
     menu: ['cocktail', 'mojito', 'sangria', 'wine', 'whitewine', 'whiskey', 'beer', 'water', 'espresso', 'smoothie',
       'steak', 'salmon', 'calamari', 'spaghetti', 'stirfry', 'salad', 'breadbasket', 'pizza',
       'tiramisu', 'cheesecake', 'cremebrulee', 'cake'],
@@ -94,5 +146,9 @@ export function planFor(r) {
   const pickWall = ([want, fallback]) => isPainted('room_walls', want[0]) ? want : fallback;
   const floors = Object.fromEntries(Object.entries(r.theme.floors || {}).map(([k, v]) => [k, pickFloor(v)]));
   const walls = Object.fromEntries(Object.entries(r.theme.walls || {}).map(([k, v]) => [k, pickWall(v)]));
-  return buildFloorPlan({ name: r.name, floors, walls, tables: r.theme.tables });
+  registerVenueChairs();
+  const chairOk = (style) => style && CHAIRS[style] ? style : undefined;
+  const decor = (r.decor || []).filter(d => art(d.name)).map(d => ({ x: d.x, y: d.y, solid: d.solid, frames: cells(d.name) }));
+  return buildFloorPlan({ name: r.name, floors, walls, tables: r.theme.tables,
+    chair: chairOk(r.chair), barChair: chairOk(r.barChair), decor });
 }

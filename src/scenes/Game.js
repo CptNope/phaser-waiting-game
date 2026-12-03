@@ -10,6 +10,7 @@ import { DEFAULT_FLOOR_PLAN, DEFAULT_GUESTS, DEFAULT_NPCS } from '../data/defaul
 import { loadMenuItems, loadDefaultMenuItems } from '../data/menu.js';
 import { restaurantById, planFor, EXCLUSIVE_ITEMS, restaurantReady } from '../data/restaurants.js';
 import { art } from '../data/art.js';
+import { artImage } from '../ui/Widgets.js';
 import { MobileControls, isTouchDevice } from '../core/MobileControls.js';
 import { bakeAppearanceTextures } from '../core/AppearanceCompositor.js';
 import { isCustomTexKey, customIdFromTexKey, registerCustomSprite } from '../core/ComponentSprites.js';
@@ -527,7 +528,7 @@ export class GameScene extends Phaser.Scene {
     const postTile = near.find(t => !queue.some(q => q.x === t.x && q.y === t.y))
       || near[0] || stand;
     const hostDef = this.findNpc(n => n.kind === 'host');
-    const keys = resolveCharacterKeys(this, hostDef);
+    const keys = this.staffKeys(hostDef);
     this.host = {
       post: postTile,
       state: 'idle',        // idle | fetching | escorting | returning
@@ -560,7 +561,7 @@ export class GameScene extends Phaser.Scene {
     const post = this.plan.bar;
     if (!post) { this.bartender = null; return; }
     const bartenderDef = this.findNpc(n => n.kind === 'bartender');
-    const keys = resolveCharacterKeys(this, bartenderDef);
+    const keys = this.staffKeys(bartenderDef);
     const sprite = this.add.image(
       post.x * TILE + TILE / 2, post.y * TILE + TILE / 2,
       keys.idle, IDLE_FRAME_DOWN
@@ -611,7 +612,7 @@ export class GameScene extends Phaser.Scene {
       const post = this.plan.stations?.[stationKey] || this.plan.kitchen;
       if (!post) continue;
       const cookDef = this.findNpc(n => n.kind === 'cook' && n.stationKey === stationKey);
-      const keys = resolveCharacterKeys(this, cookDef);
+      const keys = this.staffKeys(cookDef);
       const sprite = this.add.image(
         post.x * TILE + TILE / 2, post.y * TILE + TILE / 2,
         keys.idle, IDLE_FRAMES[this.facingToward(post)]
@@ -638,7 +639,7 @@ export class GameScene extends Phaser.Scene {
     this.foodRunners = [0, 1].slice(0, this.mods.runners).map((i) => {
       const post = this.plan.runnerPosts?.[i] || this.plan.kitchen || { x: 0, y: 0 };
       const runnerDef = this.findNpc(n => n.kind === 'runner' && n.slot === i);
-      const keys = resolveCharacterKeys(this, runnerDef);
+      const keys = this.staffKeys(runnerDef);
       const sprite = this.add.image(
         post.x * TILE + TILE / 2, post.y * TILE + TILE / 2,
         keys.idle, IDLE_FRAME_DOWN
@@ -2481,7 +2482,15 @@ export class GameScene extends Phaser.Scene {
     const interrupting = tableGuests.length && tableGuests.every(g => g.kind === 'date' && g.state === 'eating');
 
     if (this.spills.has(table)) {
-      this.spills.get(table).destroy();
+      const spill = this.spills.get(table);
+      const bucket = artImage(this, 'service/mop-bucket');
+      if (bucket) {
+        // The mop bucket shows up for a moment while the waiter cleans.
+        const b = this.add.image(spill.x + 20, spill.y + 8, bucket.key).setOrigin(0.5, 1).setDepth(charDepth(spill.y) + 0.001);
+        this.worldOnly(b);
+        this.tweens.add({ targets: b, alpha: 0, delay: 700, duration: 300, onComplete: () => b.destroy() });
+      }
+      spill.destroy();
       this.spills.delete(table);
       mopped = 1;
       this.playFx('burst', this.waiter.x, this.waiter.y, 0.6);
@@ -3057,7 +3066,8 @@ export class GameScene extends Phaser.Scene {
     const cy = tables.reduce((n, t) => n + this.tableCenter(t).y, 0) / tables.length;
     const spot = this.nearestWalkable(Math.round(cx), Math.round(cy));
     const door = this.plan.door || { x: 1, y: 0 };
-    const keys = resolveCharacterKeys(this, { charName: 'Mr_Okafor' });
+    // The inspector's own look once drawn; a guest in a suit until then.
+    const keys = this.textures.exists(charKeys('Inspector').idle) ? charKeys('Inspector') : resolveCharacterKeys(this, { charName: 'Mr_Okafor' });
     const sprite = this.add.image(door.x * TILE + TILE / 2, door.y * TILE + TILE / 2, keys.idle, IDLE_FRAME_DOWN)
       .setOrigin(0.5, CHAR_ORIGIN_Y).setDepth(10);
     const badge = this.add.text(sprite.x, sprite.y - 78, 'INSPECTOR', {
@@ -3086,6 +3096,16 @@ export class GameScene extends Phaser.Scene {
         });
       });
     });
+  }
+
+  /**
+   * Staff look for this restaurant: a preset staff member may be swapped for
+   * the restaurant's own (restaurants.js `staffLooks`) once that one is drawn.
+   */
+  staffKeys(def) {
+    const alt = this.restaurant?.staffLooks?.[def?.appearance?.charName || def?.charName];
+    if (alt && def.appearance?.mode !== 'custom' && this.textures.exists(charKeys(alt).idle)) return charKeys(alt);
+    return resolveCharacterKeys(this, def);
   }
 
   /** Walkable tile nearest (x, y). */
