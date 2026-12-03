@@ -1,0 +1,167 @@
+// The career's calendar: days of the week, themed days, and weekly goals.
+//
+// Day 1 is a Monday. Fridays and Saturdays are busier, Sundays and
+// Wednesdays have a theme that rotates by week, and a few real-world dates
+// (Valentine's Day, Halloween, late December) override the theme, in the
+// Daily Challenge too. Each week has three goals; meeting them pays a bonus
+// at the end of the week.
+
+export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+/**
+ * Themes. `cfg` merges into the day config (GuestGen and Game read it);
+ * `mods` multiply / add onto the shift's modifiers; `force` lists shift
+ * events that will happen; `decor` names a sprite shown around the room.
+ */
+export const THEMES = {
+  weekend: {
+    name: 'Weekend rush', icon: '🎉', blurb: 'A busy night: more parties, and they tip a little better.',
+    cfg: { partyMult: 1.25 }, mods: { tipMult: 1.1 },
+  },
+  family: {
+    name: 'Family Sunday', icon: '👪', blurb: 'Big tables of families with kids. Watch for spills; desserts sell well.',
+    cfg: { familyChance: 0.8, bigParties: true }, mods: { upsellBonus: 0.15 },
+  },
+  brunch: {
+    name: 'Sunday Brunch', icon: '🥞', blurb: 'An early crowd that eats quickly and orders lots of coffee.',
+    cfg: { lunchShare: 0.95 }, mods: { eatMult: 0.8 },
+  },
+  date: {
+    name: 'Date Night', icon: '💕', blurb: 'Couples everywhere. Give them space while they eat and they tip extra.',
+    cfg: { dateChance: 0.75, lunchShare: 0.1 }, mods: { tipMult: 1.1 }, decor: 'service/heart-garland',
+  },
+  rainy: {
+    name: 'Rainy Day', icon: '🌧️', blurb: 'Fewer guests, but they are in no hurry, and comfort food sells.',
+    cfg: { partyMult: 0.75 }, mods: { patienceMult: 1.25, upsellBonus: 0.15 },
+  },
+  banquet: {
+    name: 'Banquet Night', icon: '🥂', blurb: 'A private party has booked your biggest table for tonight.',
+    cfg: { bigParties: true }, force: ['walkIn'], mods: { tipMult: 1.05 },
+  },
+  inspection: {
+    name: 'Inspection Day', icon: '📋', blurb: 'The health inspector is due today. Keep tables bussed and floors clean.',
+    force: ['inspector'],
+  },
+  critic: {
+    name: "Critic's Table", icon: '📝', blurb: 'A food critic has a booking today, though you won\'t know which guest.',
+    cfg: { criticForce: true },
+  },
+  valentine: {
+    name: "Valentine's Day", icon: '💘', blurb: 'The busiest date night of the year.',
+    cfg: { dateChance: 0.9, lunchShare: 0.1, partyMult: 1.15 }, mods: { tipMult: 1.2 }, decor: 'service/heart-garland',
+  },
+  halloween: {
+    name: 'Halloween', icon: '🎃', blurb: 'Families out trick-or-treating stop in for dinner. Expect sugar-fuelled kids.',
+    cfg: { familyChance: 0.85, partyMult: 1.1 }, mods: { upsellBonus: 0.2 }, decor: 'service/pumpkin',
+  },
+  holidays: {
+    name: 'Holiday Party Season', icon: '🎄', blurb: 'Office parties and big family dinners. Generous tips all round.',
+    cfg: { bigParties: true, partyMult: 1.15, familyChance: 0.6 }, force: ['walkIn'], mods: { tipMult: 1.15 }, decor: 'service/holiday-wreath',
+  },
+};
+
+const MIDWEEK = ['date', 'rainy', 'banquet', 'inspection', 'critic'];
+const SUNDAY = ['family', 'brunch'];
+
+export const weekOf = (day) => Math.floor((day - 1) / 7) + 1;
+export const weekdayOf = (day) => WEEKDAYS[(day - 1) % 7];
+
+/** A holiday for a real date, if any (month is 1-12). */
+export function holidayFor(date = new Date()) {
+  const m = date.getMonth() + 1, d = date.getDate();
+  if (m === 2 && d === 14) return 'valentine';
+  if (m === 10 && d === 31) return 'halloween';
+  if (m === 12 && d >= 18) return 'holidays';
+  return null;
+}
+
+/** The theme id for career day `day` (null for an ordinary day). */
+export function themeForDay(day, date = new Date()) {
+  if (day <= 1) return null;                 // the tutorial day stays plain
+  const holiday = holidayFor(date);
+  if (holiday) return holiday;
+  const wd = (day - 1) % 7, week = weekOf(day);
+  if (wd === 2) return MIDWEEK[(week - 1) % MIDWEEK.length];
+  if (wd === 4 || wd === 5) return 'weekend';
+  if (wd === 6) return SUNDAY[(week - 1) % SUNDAY.length];
+  return null;
+}
+
+// ------------------------------------------------------------ weekly goals
+
+/** Each goal: what it counts from a day's stats, and its target for week n. */
+const GOALS = {
+  served: { text: (t) => `Serve ${t} guests`, count: (s) => s.served, target: (n) => 60 + 45 * n },
+  earned: { text: (t) => `Earn $${t}`, count: (s) => s.earned, target: (n) => 500 + 450 * n },
+  upsells: { text: (t) => `Sell ${t} desserts or extra rounds`, count: (s) => s.upsells, target: (n) => 10 + 6 * n },
+  goodDays: { text: (t) => `Get ${t} days of 4½ stars or more`, count: (s) => (s.stars >= 4.5 ? 1 : 0), target: (n) => Math.min(5, 2 + Math.floor(n / 2)) },
+  regulars: { text: (t) => `Gain ${t} new regular${t > 1 ? 's' : ''}`, count: (s) => s.newRegulars, target: (n) => Math.min(4, 1 + Math.floor(n / 2)) },
+  combo: { text: (t) => `Reach a combo of ${t}`, count: (s) => s.bestCombo, target: (n) => 10 + 5 * n, best: true },
+  calm: { text: (t) => `No more than ${t} guests leave unhappy`, count: (s) => s.angry, target: (n) => Math.max(3, 10 - n), atMost: true },
+};
+const ROTATION = [
+  ['served', 'upsells', 'calm'],
+  ['earned', 'regulars', 'goodDays'],
+  ['served', 'combo', 'calm'],
+  ['earned', 'upsells', 'goodDays'],
+  ['served', 'regulars', 'combo'],
+];
+
+/** A short note from the owner at the start of each week: the career's story. */
+const NOTES = [
+  'Welcome to The Corner Bistro! Learn the floor this week: drinks first, then food, then the check.',
+  'Word is getting around the neighbourhood. Make people feel at home and some of them will keep coming back.',
+  'The local paper has noticed us. A critic or two may drop by: every table counts now.',
+  'We are doing well enough to think bigger. Save up: there is a diner down Route 9 looking for a new owner.',
+  'This is a real restaurant now. Keep the standards high and the staff happy, and the city will follow.',
+];
+
+export function newWeek(n) {
+  const ids = ROTATION[(n - 1) % ROTATION.length];
+  return {
+    n,
+    note: NOTES[Math.min(n, NOTES.length) - 1],
+    goals: ids.map(id => ({ id, target: GOALS[id].target(n), progress: 0 })),
+  };
+}
+
+export function goalText(g) { return GOALS[g.id].text(g.target); }
+
+export function goalMet(g) {
+  const def = GOALS[g.id];
+  return def.atMost ? g.progress <= g.target : g.progress >= g.target;
+}
+
+/** "42 / 105", or for an at-most goal "2 so far (max 9)". */
+export function goalProgress(g) {
+  const def = GOALS[g.id];
+  return def.atMost ? `${g.progress} so far (max ${g.target})` : `${Math.min(g.progress, g.target)} / ${g.target}`;
+}
+
+/** Reward for each goal met, and for all three. */
+export const goalReward = (n) => 40 + 30 * n;
+export const perfectBonus = (n) => 75 + 50 * n;
+
+/**
+ * Add a finished day to this week's goals. On the week's last day (every
+ * 7th) it pays the rewards, starts the next week and returns a report
+ * { n, met, total, reward, perfect }; otherwise null.
+ */
+export function recordDayForWeek(c, day, stats) {
+  c.week ??= newWeek(weekOf(day));
+  for (const g of c.week.goals) {
+    const def = GOALS[g.id];
+    const v = def.count(stats) || 0;
+    g.progress = def.best ? Math.max(g.progress, v) : g.progress + v;
+  }
+  if (day % 7 !== 0) return null;
+  const n = c.week.n;
+  const met = c.week.goals.filter(goalMet);
+  const perfect = met.length === c.week.goals.length;
+  const reward = met.length * goalReward(n) + (perfect ? perfectBonus(n) : 0);
+  c.money += reward;
+  const report = { n, goals: c.week.goals.map(g => ({ text: goalText(g), met: goalMet(g) })), met: met.length, total: c.week.goals.length, reward, perfect };
+  c.week = newWeek(n + 1);
+  c.perfectWeeks = (c.perfectWeeks || 0) + (perfect ? 1 : 0);
+  return report;
+}

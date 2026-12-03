@@ -20,6 +20,7 @@ export const ACHIEVEMENTS = [
   { id: 'five-star', icon: '⭐', name: 'Five stars', desc: 'Get a five-star day in career mode.', test: (s) => s.stars >= 5 },
   { id: 'day-10', icon: '📅', name: 'Ten days in', desc: 'Finish day 10 of a career.', test: (s) => s.day >= 10 },
   { id: 'expansion', icon: '🏙️', name: 'Under new management', desc: 'Open a second restaurant.', test: (s) => s.restaurants >= 2 },
+  { id: 'perfect-week', icon: '🏅', name: 'Perfect week', desc: 'Meet all three of a week\'s goals.', test: (s) => !!s.perfectWeek },
   { id: 'daily', icon: '🗓️', name: 'Challenger', desc: 'Finish a Daily Challenge.', test: (s) => s.mode === 'daily' },
 ];
 

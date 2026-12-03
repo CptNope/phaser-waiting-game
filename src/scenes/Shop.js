@@ -1,7 +1,9 @@
 import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
-import { UPGRADES, loadCareer, newCareer, canBuy, buy, rating, starString, dayConfig, canUnlock, unlockRestaurant, moveTo } from '../data/career.js';
+import { UPGRADES, loadCareer, newCareer, saveCareer, canBuy, buy, rating, starString, dayConfig, canUnlock, unlockRestaurant, moveTo } from '../data/career.js';
 import { RESTAURANTS, restaurantById, restaurantReady } from '../data/restaurants.js';
 import { loadDefaultMenuItems } from '../data/menu.js';
+import { STAT_LABEL, wageFor, hireFee, trainCost, positions, canHire, hire, letGo, train, staffMeal, STAFF_MEAL_COST } from '../data/staff.js';
+import { THEMES, weekdayOf, goalText, goalProgress, goalMet, goalReward, perfectBonus } from '../data/calendar.js';
 import { Sfx } from '../core/Sfx.js';
 import { Pad } from '../core/Gamepad.js';
 import { UIButton, panel, artImage, FONT, C } from '../ui/Widgets.js';
@@ -55,14 +57,41 @@ export class ShopScene extends Phaser.Scene {
     }).setOrigin(opts.ox ?? 0, 0);
 
     let y = 16;
-    txt(w / 2, y, `Day ${c.day} — ${restaurantById(c.restaurant).name}`, w < 500 ? 20 : 26, '#ffe9a8', { bold: true, ox: 0.5, align: 'center', wrap: w - 24 }); y += 38;
+    txt(w / 2, y, `${weekdayOf(c.day)}, day ${c.day} — ${restaurantById(c.restaurant).name}`, w < 500 ? 20 : 26, '#ffe9a8', { bold: true, ox: 0.5, align: 'center', wrap: w - 24 }); y += 38;
     txt(w / 2, y, `Rating ${rating(c).toFixed(1)}  ${starString(rating(c))}     Bank $${c.money}`, 16, '#e6e6f0', { ox: 0.5 }); y += 26;
     if (last) {
       txt(w / 2, y, `Yesterday: ${starString(last.stars)}  ·  $${last.earned}  ·  served ${last.served}  ·  unhappy ${last.angry}`, 13, '#8fb6ff', { ox: 0.5, align: 'center', wrap: w - 24 });
       y += 24;
     }
     txt(w / 2, y, `Today: about ${cfg.parties} parties over ${Math.floor(cfg.shiftLength / 60)}:${String(cfg.shiftLength % 60).padStart(2, '0')}`, 13, '#9a9aae', { ox: 0.5 });
-    y += 30;
+    y += 22;
+    if (cfg.theme) {
+      const th = THEMES[cfg.theme];
+      txt(w / 2, y, `${th.icon}  ${th.name}: ${th.blurb}`, 13, '#ff9ad5', { ox: 0.5, align: 'center', wrap: w - 32 });
+      y += 22;
+    }
+    y += 8;
+
+    // This week's goals and the owner's note.
+    const week = c.week;
+    if (week) {
+      const ww = Math.min(740, w - 24), wx = (w - ww) / 2;
+      const dayOfWeek = ((c.day - 1) % 7) + 1;
+      const noteH = week.note ? 34 : 0;
+      const wh = 44 + noteH + week.goals.length * 22 + 8;
+      panel(this, wx, y, ww, wh, { accent: C.wood, accentHi: C.woodHi, fill: 0x2b2b39 });
+      txt(wx + 16, y + 12, `WEEK ${week.n}  ·  DAY ${dayOfWeek} OF 7`, 13, '#ffe9a8', { bold: true });
+      txt(wx + ww - 16, y + 13, `$${goalReward(week.n)} a goal · +$${perfectBonus(week.n)} for all three`, 11, '#9a9aae').setOrigin(1, 0);
+      let gy = y + 36;
+      if (week.note) { txt(wx + 16, gy, `“${week.note}”`, 12, '#c9c9d6', { wrap: ww - 32 }); gy += noteH; }
+      for (const g of week.goals) {
+        const met = goalMet(g);
+        txt(wx + 16, gy, `${met ? '✓' : '·'}  ${goalText(g)}`, 13, met ? '#9aff9a' : '#e6e6f0');
+        txt(wx + ww - 16, gy, goalProgress(g), 13, '#8fb6ff').setOrigin(1, 0);
+        gy += 22;
+      }
+      y += wh + 14;
+    }
 
     // Upgrade cards: two columns when there's room.
     const cols = w >= 720 ? 2 : 1;
@@ -76,6 +105,29 @@ export class ShopScene extends Phaser.Scene {
       this.card(cx, cy, cardW, cardH, up);
     });
     y += Math.ceil(UPGRADES.length / cols) * (cardH + gap) + 8;
+
+    // Staff: the runners you employ, and today's job candidates.
+    const open = positions(c);
+    txt(x0, y, `STAFF  ·  ${c.staff.length} of ${open} runner position${open === 1 ? '' : 's'} filled`, 12, '#9a9aae', { bold: true });
+    if (c.staff.length) {
+      this.button(x0 + cardW * cols + gap * (cols - 1) - 95, y + 6, 190, 28, `Staff meal $${STAFF_MEAL_COST} (+morale)`, () => {
+        if (staffMeal(c)) { saveCareer(c); Sfx.play('cash'); this.build(); } else Sfx.play('error');
+      }, false, c.money < STAFF_MEAL_COST);
+    }
+    y += 30;
+    if (!open) {
+      txt(x0, y, 'Buy a food runner position above to start hiring.', 13, '#77778a'); y += 24;
+    }
+    const staffH = 98;
+    // Candidates show even when every position is filled, so you can see
+    // who's available before letting someone go.
+    const people = [...c.staff.map(s => ({ s, hired: true })), ...(open ? (c.candidates || []).map(s => ({ s, hired: false })) : [])];
+    people.forEach(({ s, hired }, i) => {
+      const cx = x0 + (i % cols) * (cardW + gap);
+      const cy = y + Math.floor(i / cols) * (staffH + gap);
+      this.staffCard(cx, cy, cardW, staffH, s, hired);
+    });
+    y += Math.ceil(people.length / cols) * (staffH + gap) + 8;
 
     // Restaurants: unlock new ones, or move between the ones you have.
     txt(x0, y, 'RESTAURANTS', 12, '#9a9aae', { bold: true }); y += 20;
@@ -121,6 +173,54 @@ export class ShopScene extends Phaser.Scene {
         else Sfx.play('error');
       }, affordable, !affordable);
     }
+  }
+
+  /** A hired runner (train / let go) or a candidate (hire). */
+  staffCard(x, y, w, h, s, hired) {
+    const c = this.career;
+    panel(this, x, y, w, h, { accent: hired ? C.teal : C.plumHi, accentHi: hired ? C.tealHi : C.plumHi, fill: 0x2b2b39 });
+    const t = (tx, ty, str, size, color, bold = false) => this.add.text(tx, ty, str, {
+      fontFamily: bold ? FONT : 'system-ui', fontSize: `${size}px`, color, fontStyle: bold ? 'bold' : 'normal' });
+    t(x + 12, y + 10, `${hired ? '🏃' : '📄'}  ${s.name}`, 16, '#ffe9a8', true);
+    t(x + 12, y + 32, hired ? `Wage $${wageFor(s)}/day  ·  ${s.days || 0} day${s.days === 1 ? '' : 's'} with you` : `Wage $${wageFor(s)}/day  ·  candidate`, 12, '#9a9aae');
+    // Stats as pips.
+    ['speed', 'care', 'stamina'].forEach((k, i) => {
+      const sx = x + 12 + i * Math.min(110, (w - 140) / 3);
+      t(sx, y + 52, STAT_LABEL[k], 11, '#c9c9d6');
+      for (let p = 0; p < 3; p++) {
+        this.add.rectangle(sx + p * 12, y + 72, 9, 9, p < s[k] ? 0x8fb6ff : 0x44445a).setOrigin(0, 0.5);
+      }
+    });
+    if (hired) {
+      // Morale bar.
+      const mx = x + w - 120, mw = 100;
+      t(mx, y + 52, `Morale ${s.morale}`, 11, s.morale < 35 ? '#ff9a9a' : '#c9c9d6');
+      this.add.rectangle(mx, y + 72, mw, 8, 0x44445a).setOrigin(0, 0.5);
+      this.add.rectangle(mx, y + 72, mw * s.morale / 100, 8, s.morale < 35 ? 0xff6c6c : s.morale < 60 ? 0xffe9a8 : 0x9aff9a).setOrigin(0, 0.5);
+      const maxed = s.speed + s.care + s.stamina >= 9;
+      this.button(x + w - 128, y + 22, 96, 28, maxed ? 'Fully trained' : `Train $${trainCost(s)}`, () => {
+        const k = train(c, s.id);
+        if (k) { saveCareer(c); Sfx.play('fanfare'); this.build(); } else Sfx.play('error');
+      }, false, maxed || c.money < trainCost(s));
+      this.button(x + w - 40, y + 22, 64, 28, 'Let go', () => this.confirmLetGo(s), false);
+    } else {
+      const ok = canHire(c, s);
+      const full = c.staff.length >= positions(c);
+      this.button(x + w - 70, y + 30, 112, 34, full ? 'No open position' : `Hire $${hireFee(s)}`, () => {
+        if (hire(c, s)) { saveCareer(c); Sfx.play('cash'); this.build(); } else Sfx.play('error');
+      }, ok, !ok);
+    }
+  }
+
+  confirmLetGo(s) {
+    this.scene.pause();
+    this.scene.launch('Overlay', {
+      resume: 'Shop', title: `Let ${s.name} go?`,
+      body: 'They leave today. You can hire someone else for the position.',
+      buttons: [{ label: `Keep ${s.name}`, value: 'no', primary: true }, { label: 'Let them go', value: 'yes' }],
+      escValue: 'no',
+      onChoose: (v) => { if (v === 'yes') { letGo(this.career, s.id); saveCareer(this.career); } this.build(); },
+    });
   }
 
   restaurantCard(x, y, w, h, r) {

@@ -380,6 +380,32 @@ family (kid cast, 80% patience) and `regular` (`{ returning }`). In Game:
   the patience bar palette (`patiencePalette()`, Okabe-Ito). `tickShift()`
   sets `Sfx.setIntensity(waiting guests / 16)`: tempo 96 → 120 BPM, plus an
   arpeggio and kick above 0.45.
+- Calendar (`data/calendar.js`): day 1 is a Monday; `themeForDay()` picks
+  a theme (`THEMES`: `cfg` merged by `dayConfig()`/`dailyConfig()` —
+  `partyMult`, `dateChance`, `familyChance`, `lunchShare`, `bigParties`,
+  `criticForce`; `mods` applied in Game's create; `force` events added by
+  `planShiftEvents()`; `decor` placed by `placeThemeDecor()` once drawn).
+  Real dates (`holidayFor()`) override. Weekly goals: `c.week` from
+  `newWeek(n)`; `recordDayForWeek()` (called in `showDayResults()` after
+  `finishDay()`) adds the day and, every 7th day, pays out and starts the
+  next week. Shop shows the week panel; pause and day cards show progress.
+- Staff (`data/staff.js`): `c.staff` (hired runners) and `c.candidates`
+  (three a day, `refreshCandidates()`); the `runners` upgrade is the number
+  of positions. `ensureStaff()` (in `loadCareer()`) fills positions bought
+  before hiring existed. In career, `spawnFoodRunners()` uses hired staff:
+  `runnerTuning()` → `walkMs`, `sendBackChance`, `fatigueStep`; deliveries
+  count in `this.staffWork`. `endOfDay()` pays wages, moves morale (quits
+  under 15) and experience. Free Shift / Daily keep generic runners.
+- Co-op: per-waiter state lives in `GameScene.PLAYER_FIELDS` (`waiter`,
+  `waiterCarry`, `carrying`, `moving`, target outline and label, `look`).
+  `usePlayer(p)` swaps a player's fields onto `this`, so existing code acts
+  for whoever is active; `update()` runs movement / interaction / target
+  per player, then leaves player 1 active for everything shared.
+  `withPlayer(p, fn)` for key handlers; `mapTrays(fn)` for code that must
+  touch every tray. Player 2 joins with A on controller 2
+  (`maybeJoinByPad()`) or from the pause menu (keyboard: arrows + Enter);
+  `updateCoopCamera()` follows the midpoint and zooms to fit. `Pad` tracks
+  controllers by index; menus accept any controller.
 - Upgrades `dessertcase`, `training`, `music` → `mods.upsellBonus`,
   `mistakeMult`, `eatMult` (also in `FREE_MODS`/`DAILY_MODS`).
 
