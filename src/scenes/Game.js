@@ -17,7 +17,7 @@ import { isCustomTexKey, customIdFromTexKey, registerCustomSprite } from '../cor
 import { loadCareer, newCareer, saveCareer, modsFor, dayConfig, FREE_MODS, rating, starString, finishDay, addRegular,
   DAILY_MODS, dailyConfig, dailySeed, todayKey } from '../data/career.js';
 import { recordShift } from '../data/achievements.js';
-import { runnerTuning, endOfDay } from '../data/staff.js';
+import { runnerTuning, endOfDay, staffIn, positions } from '../data/staff.js';
 import { THEMES, weekdayOf, weekOf, recordDayForWeek, goalText, goalProgress, goalMet } from '../data/calendar.js';
 import { writeReview } from '../data/reviews.js';
 import { generateDay, rng } from '../core/GuestGen.js';
@@ -241,6 +241,7 @@ export class GameScene extends Phaser.Scene {
     this.shiftEvents = [];     // [{ at, type }] scheduled surprises
     this.allergyCatches = 0;   // allergies caught (dish swapped)
     this.players = null;       // co-op: set up by initPlayers()
+    this.tableMarkers = new Map();   // table → its need marker (updateTableMarkers)
     this.camMid = null;
     this.usuals = 0;           // regulars' usual orders remembered
     this.inspection = null;    // the health inspector's grade today
@@ -279,6 +280,8 @@ export class GameScene extends Phaser.Scene {
     this.spawnBartender();
     this.spawnCooks();
     this.spawnFoodRunners();
+    this.spawnBussers();
+    this.spawnManager();
     this.spawnPickupLabels();
     // Static staff are y-sorted once; walkers re-sort as they move.
     for (const a of [...this.staffActors(), ...Object.values(this.cooks)]) a.sprite.setDepth(charDepth(a.sprite.y));
@@ -657,7 +660,7 @@ export class GameScene extends Phaser.Scene {
     // Career: the runners you've hired (data/staff.js), one per paid
     // position. Free Shift and the Daily Challenge get generic ones.
     this.staffWork = {};
-    const hired = this.career ? (this.career.staff || []).slice(0, this.mods.runners) : null;
+    const hired = this.career ? staffIn(this.career, 'runner').slice(0, this.mods.runners) : null;
     const count = hired ? hired.length : this.mods.runners;
     this.foodRunners = [0, 1].slice(0, count).map((i) => {
       const post = this.plan.runnerPosts?.[i] || this.plan.kitchen || { x: 0, y: 0 };
@@ -864,7 +867,7 @@ export class GameScene extends Phaser.Scene {
 
   /** Every NPC that can walk: guests plus the walking staff. */
   staffActors() {
-    return [this.host, this.bartender, ...(this.foodRunners || []), this.inspector].filter(Boolean);
+    return [this.host, this.bartender, ...(this.foodRunners || []), ...(this.bussers || []), this.manager, this.inspector].filter(Boolean);
   }
 
   /**
@@ -921,7 +924,7 @@ export class GameScene extends Phaser.Scene {
     a.badge?.setPosition(x, y - 78);
     a.patienceBar?.setPosition(x, y - 80);
     a.patienceFill?.setPosition(x - 18, y - 80);
-    a.orderBubble?.setPosition(x, y - 88);
+    if (!(a.seat && a.table && !a.table.isBar)) a.orderBubble?.setPosition(x, y - 84);
     a.attn?.setPosition(x, y - 92);
     if (a.carryC) this.positionCarry(a.carryC, a.sprite, a.walk?.direction || a.facingDir || 'down');
   }
@@ -1337,6 +1340,8 @@ export class GameScene extends Phaser.Scene {
     this.updateBarWaiting();
     this.updateBartender();
     this.updateFoodRunners();
+    this.updateBussers();
+    this.updateManager();
     this.updateAttention();
     this.tutorial?.update();
     this.updateOffscreenArrows();
@@ -1803,7 +1808,7 @@ export class GameScene extends Phaser.Scene {
       }
       runner.badge.setBackgroundColor(runner.fatigue >= 5 ? '#ffcf9e' : '#c9f2a0');
       if (this.readyFood.length > 0) this.dispatchRunnerToFood(runner);
-      else if (this.dirtyTables.size > 0) this.dispatchRunnerToBus(runner);
+      else if (this.dirtyTables.size > 0 && !this.bussers?.length) this.dispatchRunnerToBus(runner);   // bussers handle it when on shift
     }
   }
 
@@ -1837,6 +1842,196 @@ export class GameScene extends Phaser.Scene {
         this.returnRunner(runner);
       });
     });
+  }
+
+  // ------------------------------------------------------ bussers & manager
+
+  /** An NPC staff member with a name badge, walking like the runners do. */
+  makeStaffActor(look, fallback, badgeText, badgeColor, at) {
+    const name = this.textures.exists(charKeys(look).idle) ? look : fallback;
+    const keys = charKeys(name);
+    const sprite = this.add.image(at.x * TILE + TILE / 2, at.y * TILE + TILE / 2, keys.idle, IDLE_FRAME_DOWN)
+      .setOrigin(0.5, CHAR_ORIGIN_Y).setDepth(charDepth(at.y * TILE + TILE / 2));
+    const badge = this.add.text(sprite.x, sprite.y - 78, badgeText, {
+      fontFamily: 'system-ui', fontSize: '9px', fontStyle: 'bold', color: '#1b1b22', backgroundColor: badgeColor, padding: { x: 3, y: 1 }
+    }).setOrigin(0.5).setDepth(52);
+    this.worldOnly(sprite, badge);
+    const a = { sprite, badge, idleKey: keys.idle, runKey: keys.run, state: 'idle', fatigue: 0, home: at };
+    this.addCarrying(a, keys);
+    return a;
+  }
+
+  /** Walkable floor tiles in the dining room, for staff to wander between. */
+  diningTiles() {
+    if (this._diningTiles) return this._diningTiles;
+    const tables = this.plan.tables.filter(t => !t.isBar);
+    const xs = tables.flatMap(t => [t.x, t.x + (t.w || 1)]), ys = tables.flatMap(t => [t.y, t.y + (t.h || 1)]);
+    const x0 = Math.min(...xs) - 1, x1 = Math.max(...xs) + 1, y0 = Math.min(...ys) - 1, y1 = Math.max(...ys) + 1;
+    const out = [];
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      if (x < 0 || y < 0 || x >= this.cols || y >= this.rows) continue;
+      if (!this.solids[this.idx(x, y)] && !this.tableAt(x, y) && !this.plan.tables.some(t => this.seatsForTable(t).some(s => s.x === x && s.y === y))) out.push({ x, y });
+    }
+    return (this._diningTiles = out.length ? out : [this.plan.spawn || { x: 1, y: 1 }]);
+  }
+
+  /**
+   * Bussers: clear dirty tables to the dish return, mop spills (if careful
+   * enough), and otherwise walk the dining room. Career: the bussers you've
+   * hired (data/staff.js); Free Shift and the Daily Challenge get one.
+   */
+  spawnBussers() {
+    this._diningTiles = null;
+    const hired = this.career ? staffIn(this.career, 'busser').slice(0, this.mods.bussers || 0) : null;
+    const count = hired ? hired.length : (this.mods.bussers || 0);
+    const home = this.plan.dish || this.plan.kitchen || this.plan.spawn || { x: 1, y: 1 };
+    this.bussers = Array.from({ length: count }, (_, i) => {
+      const member = hired?.[i];
+      const at = this.nearestWalkable(home.x + i, home.y + 1);
+      const b = this.makeStaffActor(member?.look || 'Busser', 'Sam', member ? member.name.toUpperCase() : 'BUSSER', '#a8e6ff', at);
+      if (member) {
+        const t = runnerTuning(member);
+        Object.assign(b, { staffId: member.id, walkMs: t.walkMs, fatigueStep: t.fatiguePerDelivery, mops: t.mops });
+        b.badge.setText(`${member.name.toUpperCase()} · BUSSER`);
+      } else {
+        Object.assign(b, { walkMs: 105, mops: true });
+      }
+      b.nextWander = 0;
+      return b;
+    });
+  }
+
+  updateBussers() {
+    for (const b of this.bussers || []) {
+      if (b.state !== 'idle' && b.state !== 'wandering') continue;
+      if (b.fatigue > 0 && this.elapsed - (b.restAt ?? 0) > 6) { b.fatigue--; b.restAt = this.elapsed; }
+      const table = [...this.dirtyTables][0];
+      if (table) { this.busserClear(b, table); continue; }
+      const spill = b.mops && [...this.spills.keys()][0];
+      if (spill) { this.busserMop(b, spill); continue; }
+      if (b.state === 'idle' && this.elapsed >= b.nextWander) {
+        // Walk the floor between jobs.
+        const tiles = this.diningTiles();
+        const to = tiles[Math.floor(Math.random() * tiles.length)];
+        b.state = 'wandering';
+        this.walkActorTo(b, to.x, to.y, () => {
+          if (b.state === 'wandering') { b.state = 'idle'; b.nextWander = this.elapsed + 1.5 + Math.random() * 2.5; }
+        });
+      }
+    }
+  }
+
+  busserClear(b, table) {
+    const approach = this.seatsForTable(table)[0];
+    if (!approach) return;
+    this.clearTableDirty(table);   // claim it
+    b.state = 'bussing';
+    this.walkActorTo(b, approach.x, approach.y, () => {
+      const dish = this.plan.dish;
+      this.setCarry(b.carryC, ['dirty'], b);
+      if (!dish) { this.busserDone(b); return; }
+      this.walkActorTo(b, dish.x, dish.y, () => {
+        this.addMoney(2);
+        this.popText(b.sprite.x, b.sprite.y - 60, '+$2', '#a8e6ff');
+        this.busserDone(b);
+      }, null, { approach: true });
+    });
+  }
+
+  busserMop(b, table) {
+    const spill = this.spills.get(table);
+    if (!spill) return;
+    b.state = 'mopping';
+    this.walkActorTo(b, Math.round((spill.x - TILE / 2) / TILE), Math.round((spill.y - TILE / 2) / TILE), () => {
+      if (this.spills.get(table) === spill) {
+        spill.destroy();
+        this.spills.delete(table);
+        this.popText(b.sprite.x, b.sprite.y - 60, 'Mopped!', '#a8e6ff');
+      }
+      this.busserDone(b);
+    }, null, { approach: true });
+  }
+
+  busserDone(b) {
+    this.setCarry(b.carryC, [], b);
+    b.fatigue = (b.fatigue || 0) + (b.fatigueStep ?? 1);
+    if (b.staffId) this.staffWork[b.staffId] = (this.staffWork[b.staffId] || 0) + 1;
+    b.state = 'idle';
+    b.restAt = this.elapsed;
+    b.nextWander = this.elapsed + 0.5;
+  }
+
+  /**
+   * The floor manager (career: the Shop upgrade; Free Shift and the Daily
+   * Challenge: always). Goes to the least patient table to apologise
+   * (+30% patience, once per table every 30 s), comps a guest who got the
+   * wrong dish (half their tip back) and greets the food critic (+½ star on
+   * the review). Otherwise stands by the host stand, keeping an eye out.
+   */
+  spawnManager() {
+    this.manager = null;
+    if (!this.mods.manager) return;
+    const stand = this.plan.host || this.plan.spawn || { x: 1, y: 1 };
+    const at = this.nearestWalkable(stand.x - 1, stand.y);
+    this.manager = this.makeStaffActor('Manager', 'Ms_Laurent', 'MANAGER', '#ffd9a0', at);
+    this.manager.walkMs = 115;
+    this.manager.nextLook = 0;
+    this.manager.visited = new Map();   // table → elapsed of last apology
+  }
+
+  updateManager() {
+    const m = this.manager;
+    if (!m || m.state !== 'idle' || !this.shiftActive || this.elapsed < m.nextLook) return;
+    m.nextLook = this.elapsed + 1.5;
+    const seated = this.guests.filter(g => g.seat && g.table && !g.table.isBar && INTERACTABLE_STATES.has(g.state));
+    // 1. A wrong dish that hasn't been comped.
+    const wronged = seated.find(g => g.wrongDish && !g.comped);
+    if (wronged) { this.managerVisit(wronged, () => this.managerComp(wronged)); return; }
+    // 2. The critic, once.
+    const critic = seated.find(g => g.kind === 'critic' && !g.greeted);
+    if (critic) { this.managerVisit(critic, () => { critic.greeted = true; this.popText(critic.sprite.x, critic.sprite.y - 96, 'Welcome! Anything you need…', '#ffd9a0'); }); return; }
+    // 3. The least patient table not visited lately.
+    let worst = null, worstF = 0.4;
+    for (const g of seated) {
+      if (!PATIENCE_STATES.has(g.state)) continue;
+      const f = g.patience / g.maxPatience;
+      if (f < worstF && this.elapsed - (m.visited.get(g.table) ?? -99) > 30) { worst = g; worstF = f; }
+    }
+    if (worst) {
+      this.managerVisit(worst, () => {
+        m.visited.set(worst.table, this.elapsed);
+        for (const g of this.guests) {
+          if (g.table === worst.table && PATIENCE_STATES.has(g.state)) g.patience = Math.min(g.maxPatience, g.patience + g.maxPatience * 0.3);
+        }
+        this.popText(worst.sprite.x, worst.sprite.y - 96, 'So sorry for the wait!', '#ffd9a0');
+        this.popEmote(worst.sprite, 'happy');
+      });
+      return;
+    }
+    // Nothing to fix: drift back to the host stand.
+    const home = m.home;
+    const t = this.tileOf(m.sprite);
+    if (Math.abs(t.x - home.x) + Math.abs(t.y - home.y) > 1) {
+      m.state = 'walking';
+      this.walkActorTo(m, home.x, home.y, () => { m.state = 'idle'; });
+    }
+  }
+
+  managerVisit(g, onArrive) {
+    const m = this.manager;
+    m.state = 'visiting';
+    this.walkStaffToGuest(m, g, () => {
+      if (this.guests.includes(g)) onArrive();
+      this.time.delayedCall(700, () => { m.state = 'idle'; });
+    });
+  }
+
+  managerComp(g) {
+    g.comped = true;
+    this.addMoney(-4);
+    this.popText(g.sprite.x, g.sprite.y - 96, "So sorry — dessert's on us!", '#ffd9a0');
+    this.popEmote(g.sprite, 'thanks');
+    this.hint(`The manager comped ${g.def.name}'s wrong dish: they'll still leave half a tip.`);
   }
 
   /** Runners bus tables too when there's no food to deliver — same job the player can do. */
@@ -2085,9 +2280,13 @@ export class GameScene extends Phaser.Scene {
     // Reset patience to full when seated (waiting patience was separate)
     g.patience = g.def.patience;
     g.maxPatience = g.def.patience;
-    g.patienceBar = this.add.rectangle(g.sprite.x, g.sprite.y - 80, 36, 5, 0x000000, 0.5).setDepth(50);
-    g.patienceFill = this.add.rectangle(g.sprite.x - 18, g.sprite.y - 80, 36, 5, 0x6cff6c).setOrigin(0, 0.5).setDepth(51);
-    this.worldOnly(g.patienceBar, g.patienceFill);
+    // At a dine-in table the table's marker shows patience (its ring), so
+    // only bar guests get a bar of their own over their heads.
+    if (g.table?.isBar) {
+      g.patienceBar = this.add.rectangle(g.sprite.x, g.sprite.y - 80, 36, 5, 0x000000, 0.5).setDepth(50);
+      g.patienceFill = this.add.rectangle(g.sprite.x - 18, g.sprite.y - 80, 36, 5, 0x6cff6c).setOrigin(0, 0.5).setDepth(51);
+      this.worldOnly(g.patienceBar, g.patienceFill);
+    }
     // Bar guests are served entirely by the bartender — updateBartender()
     // picks them up from here on its next idle tick. The player never takes
     // their order or delivers to them (interactionCandidates skips bar tables).
@@ -3039,7 +3238,7 @@ export class GameScene extends Phaser.Scene {
     if (g.knewUsual) tipMult *= 1.6;
     tipMult *= this.mods.tipMult ?? 1;
     if (!g.table?.isBar) tipMult *= 1 + COMBO_STEP * Math.min(this.combo, COMBO_MAX);
-    if (g.wrongDish) tipMult = 0;
+    if (g.wrongDish) tipMult = g.comped ? 0.5 : 0;   // the manager's comp wins some of it back
     const requestBonus = g.request && !g.wrongDish ? 2 : 0;
     const tip = Math.round(bill * (0.08 + 0.22 * ratio) * tipMult) + (g.thanked ? 3 : 0) + requestBonus;
     this.personalityOnPay(g, ratio);
@@ -3081,6 +3280,7 @@ export class GameScene extends Phaser.Scene {
       let review = Math.round((1 + 4 * ratio) * 2) / 2;
       if (this.incidents) review -= 1;
       if (g.allergyRisk) review = 1;
+      if (g.greeted) review += 0.5;   // the manager stopped by their table
       this.criticReview = Math.max(1, Math.min(5, review));
       this.time.delayedCall(700, () => {
         this.popText(g.sprite.x, g.sprite.y - 100, `Critic's review ${starString(this.criticReview)}`, '#ffe9a8');
@@ -3413,10 +3613,14 @@ export class GameScene extends Phaser.Scene {
   showOrderBubble(g, itemId) {
     if (g.orderBubble) g.orderBubble.destroy();
     const item = this.menuById.get(itemId);
-    const bx = g.sprite.x, by = g.sprite.y - 88;
-    g.orderBubble = this.add.container(bx, by).setDepth(60);
-    const bg = this.add.rectangle(0, 0, 40, 28, 0xffffff, 0.9).setStrokeStyle(1, 0x333333);
-    const icon = this.add.image(0, 0, item?.sheet || 'kitchen', item?.frame ?? 0).setDisplaySize(24, 24);
+    // What this guest is waiting for: a small ticket on the table in front
+    // of them (where the plate will land), or over a bar guest's head.
+    const onTable = g.seat && g.table && !g.table.isBar;
+    const spot = onTable ? this.tableSpot(g) : null;
+    const bx = spot ? spot.x : g.sprite.x, by = spot ? spot.y - 14 : g.sprite.y - 84;   // just behind any drink already there
+    g.orderBubble = this.add.container(bx, by).setDepth(onTable ? 9.5 : 60).setScale(onTable ? 0.85 : 1);
+    const bg = this.add.rectangle(0, 0, 30, 24, 0xffffff, 0.92).setStrokeStyle(1, 0x333333);
+    const icon = this.add.image(0, 0, item?.sheet || 'kitchen', item?.frame ?? 0).setDisplaySize(20, 20);
     if (item?.tint != null) icon.setTint(item.tint);
     g.orderBubble.add([bg, icon]);
     this.worldOnly(g.orderBubble, bg, icon);
@@ -3571,6 +3775,7 @@ export class GameScene extends Phaser.Scene {
     this.scene.pause();
     const buttons = [{ label: 'Resume', value: 'resume', primary: true }];
     if (this.mode === 'career') buttons.push({ label: 'Show the tutorial tips again', value: 'tutorial' });
+    buttons.push({ label: 'What the markers mean', value: 'legend' });
     if (this.players?.length === 1) buttons.push({ label: 'Add a second waiter (arrow keys + Enter)', value: 'coop' });
     buttons.push({ label: this.mode === 'career' ? 'Restart this day' : 'Restart shift', value: 'restart' });
     buttons.push({ label: 'Quit to menu', value: 'menu' });
@@ -3590,6 +3795,7 @@ export class GameScene extends Phaser.Scene {
         else if (v === 'restart') this.scene.restart();
         else if (v === 'tutorial') this.events.emit('tutorial-restart');
         else if (v === 'coop') this.time.delayedCall(50, () => this.joinPlayerTwo({ keyboard: true }));
+        else if (v === 'legend') this.time.delayedCall(30, () => this.showLegend());
       }
     });
   }
@@ -3599,6 +3805,8 @@ export class GameScene extends Phaser.Scene {
     this.shiftActive = false;
     Sfx.setIntensity(0);
     for (const g of this.guests) this.clearGuestUI(g);
+    for (const m of this.tableMarkers.values()) m.c.destroy();
+    this.tableMarkers.clear();
     this.waitingGroups = [];
     this.barWaitingGroups = [];
     for (const p of this.players || []) {
@@ -3675,6 +3883,31 @@ export class GameScene extends Phaser.Scene {
       ],
       escValue: 'menu',
       onChoose: (v) => this.scene.start(v === 'shop' ? 'Shop' : 'Menu')
+    });
+  }
+
+  /** A plain-words key to everything drawn over the floor. */
+  showLegend() {
+    if (!this.shiftActive || this.scene.isPaused()) return;
+    this.scene.pause();
+    this.scene.launch('Overlay', {
+      resume: 'Game',
+      title: 'What the markers mean',
+      bodyAlign: 'left',
+      body: [
+        'Each table with guests has ONE marker in the middle, showing the most urgent thing it needs (a number = how many guests):',
+        '   !   yellow — ready to order: walk up and serve',
+        '   $   green — wants the check',
+        '   a dish, blue edge — their order is ready at the pass or on your tray: bring it',
+        '   a dessert, pink edge — just finished: offer dessert before the ring runs out',
+        '   · · ·   grey — the kitchen or bar is on it; nothing to do yet',
+        'The ring around a marker is the table\'s patience (its least patient guest). Visiting resets it. When it\'s nearly empty the marker shakes.',
+        'Small tickets on the table show what each guest ordered, with any special request.',
+        'Bar guests are the bartender\'s; guests in the lobby show their wait as a blue bar.',
+        'Staff wear name badges: RUNNER carries food, BUSSER clears tables and spills, MANAGER calms impatient tables.',
+      ].join('\n'),
+      buttons: [{ label: 'Got it', value: 'ok', primary: true }],
+      escValue: 'ok',
     });
   }
 
@@ -3821,8 +4054,11 @@ export class GameScene extends Phaser.Scene {
    * served or not — you had to remember which tables you'd visited.
    */
   updateAttention() {
+    this.updateTableMarkers();
     for (const g of this.guests) {
-      const need = this.needsAttention(g);
+      // Guests at a dine-in table share one marker (updateTableMarkers).
+      const atTable = g.seat && g.table && !g.table.isBar;
+      const need = atTable ? null : this.needsAttention(g);
       if (g.attn && g.attnKind !== need) { g.attn.destroy(); g.attn = null; }
       if (need && !g.attn) {
         const c = this.add.container(g.sprite.x, g.sprite.y - 92).setDepth(61);
@@ -3862,6 +4098,135 @@ export class GameScene extends Phaser.Scene {
       }
       this.updateTableProp(g);
     }
+  }
+
+  /**
+   * What a dine-in guest needs from the waiter, most urgent first:
+   * check > dessert offer > order > deliver (their order is ready at the
+   * pass or on a tray) > waiting on the kitchen / bar > nothing.
+   */
+  guestNeed(g) {
+    if (g.state === 'wants_check') return 'check';
+    if (g.state === 'finished') return 'dessert';
+    if (this.needsOrder(g)) return 'order';
+    if (g.state === 'ordered_drink' || g.state === 'ordered_food') {
+      const type = g.state === 'ordered_drink' ? 'drink' : 'food';
+      const queue = type === 'drink' ? this.readyDrinks : this.readyFood;
+      const onTray = (this.players || [{ carrying: this.carrying }]).some(p => (p === this.activePlayer ? this.carrying : p.carrying).some(c => c.guest === g && c.type === type));
+      return onTray || queue.some(o => o.guest === g && !o.wrong) ? 'deliver' : 'waiting';
+    }
+    return null;
+  }
+
+  /**
+   * One marker per occupied table, in the middle of it, showing the most
+   * urgent thing the table needs (with a count when several guests need it)
+   * and a ring for the table's patience: the least patient guest there. It
+   * replaces per-guest bubbles, which stacked up and drifted over the walls.
+   */
+  updateTableMarkers() {
+    this.tableMarkers ??= new Map();
+    const RANK = { check: 5, dessert: 4, order: 3, deliver: 2, waiting: 1 };
+    const byTable = new Map();
+    for (const g of this.guests) {
+      if (!g.seat || !g.table || g.table.isBar || !INTERACTABLE_STATES.has(g.state)) continue;
+      if (!byTable.has(g.table)) byTable.set(g.table, []);
+      byTable.get(g.table).push(g);
+    }
+    for (const [t, m] of this.tableMarkers) {
+      if (!byTable.has(t)) { m.c.destroy(); this.tableMarkers.delete(t); }
+    }
+    for (const [t, gs] of byTable) {
+      let need = null, count = 0;
+      for (const g of gs) {
+        const n = this.guestNeed(g);
+        if (!n) continue;
+        if (!need || RANK[n] > RANK[need]) { need = n; count = 1; } else if (n === need) count++;
+      }
+      let m = this.tableMarkers.get(t);
+      const key = need ? `${need}${count}` : '';
+      if (m && m.key !== key) { m.c.destroy(); this.tableMarkers.delete(t); m = null; }
+      if (!need) continue;
+      if (!m) {
+        m = this.makeTableMarker(t, need, count, gs);
+        m.key = key;
+        this.tableMarkers.set(t, m);
+      }
+      // Ring: the dessert window while offering, otherwise patience.
+      const ring = m.ring;
+      ring.clear();
+      let f, color;
+      if (need === 'dessert') {
+        f = Math.min(...gs.filter(g => g.state === 'finished').map(g => (g.upsellLeft ?? 0) / UPSELL_S));
+        color = f > 0.35 ? 0xff9ad5 : 0xff6c6c;
+      } else {
+        const waiting = gs.filter(g => PATIENCE_STATES.has(g.state));
+        if (!waiting.length) continue;
+        f = Math.min(...waiting.map(g => Math.max(0, g.patience / g.maxPatience)));
+        const pal = this.patiencePalette(false);
+        color = f > 0.5 ? pal[0] : f > 0.25 ? pal[1] : pal[2];
+      }
+      const r = m.radius + 5;
+      ring.lineStyle(4, 0x1b1b22, 0.55).strokeCircle(0, 0, r);
+      ring.lineStyle(3, color, 1).beginPath().arc(0, 0, r, -Math.PI / 2, -Math.PI / 2 + Math.max(0, f) * Math.PI * 2, false).strokePath();
+      // Nearly out of patience: the marker shakes.
+      m.c.x = m.x + (f < 0.25 && need !== 'dessert' ? Math.sin(this.time.now / 45) * 2 : 0);
+    }
+  }
+
+  makeTableMarker(t, need, count, gs) {
+    const c0 = this.tableCenter(t);
+    const x = c0.x * TILE + TILE / 2, y = c0.y * TILE + TILE / 2;
+    const c = this.add.container(x, y).setDepth(62);
+    const look = {
+      check:   { fill: 0xffffff, stroke: 0x2f9e5a, text: '$', color: '#1f7a42' },
+      dessert: { fill: 0xffffff, stroke: 0xff9ad5 },
+      order:   { fill: 0xffd24a, stroke: 0x1b1b22, text: '!', color: '#1b1b22' },
+      deliver: { fill: 0xffffff, stroke: 0x4f8fe0 },
+      waiting: { fill: 0xd9d9e3, stroke: 0x6b6b7a, text: '···', color: '#4a4a5a' },
+    }[need];
+    const radius = need === 'waiting' ? 11 : 15;
+    const emote = art(`emotes/${need === 'deliver' ? 'waiting' : need}`);
+    // With the drawn bubble inside, a white disc keeps it readable.
+    const fill = emote && need === 'order' ? 0xffffff : look.fill;
+    const stroke = emote && need === 'order' ? 0xf0b400 : look.stroke;
+    const parts = [this.add.circle(0, 0, radius, fill, need === 'waiting' ? 0.85 : 1).setStrokeStyle(3, stroke)];
+    if (emote && need !== 'deliver') {
+      parts.push(this.add.image(0, 2, emote.sheet, emote.frame).setScale(EMOTE_SCALE * 0.85));
+    } else if (need === 'dessert' || need === 'deliver') {
+      // The dish itself: what they'd like for dessert, or what to bring.
+      const g = gs.find(g => this.guestNeed(g) === need);
+      const id = need === 'dessert' ? (g?.dessert || g?.drink) : (g?.state === 'ordered_drink' ? g.drink : g?.food);
+      const item = this.menuById.get(id);
+      const icon = this.add.image(0, 0, item?.sheet || 'kitchen', item?.frame ?? 0).setDisplaySize(radius * 1.45, radius * 1.45);
+      if (item?.tint != null) icon.setTint(item.tint);
+      parts.push(icon);
+    } else {
+      parts.push(this.add.text(0, need === 'waiting' ? -1 : 0, look.text, {
+        fontFamily: 'system-ui', fontSize: need === 'waiting' ? '12px' : '18px', fontStyle: 'bold', color: look.color,
+      }).setOrigin(0.5));
+    }
+    if (count > 1) {
+      parts.push(this.add.circle(radius * 0.8, -radius * 0.8, 8, 0x1b1b22).setStrokeStyle(1, 0xffffff));
+      parts.push(this.add.text(radius * 0.8, -radius * 0.8, String(count), { fontFamily: 'system-ui', fontSize: '11px', fontStyle: 'bold', color: '#ffffff' }).setOrigin(0.5));
+    }
+    const ring = this.add.graphics();
+    c.add([ring, ...parts]);
+    this.worldOnly(c, ring, ...parts);
+    // Things the waiter should act on pulse; waiting doesn't.
+    if (need !== 'waiting') this.tweens.add({ targets: c, scale: 1.12, duration: 460, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    if (!this._markerHinted?.has(need)) {
+      (this._markerHinted ??= new Set()).add(need);
+      const say = {
+        order: 'A yellow ! on a table: they\'re ready to order. Walk up and serve.',
+        check: 'A green $ on a table: bring the check.',
+        dessert: 'A dessert on a table: offer dessert before its ring runs out.',
+        deliver: 'A dish on a table: their order is ready — pick it up and bring it over.',
+        waiting: 'Grey dots: the kitchen or bar is working on it. The ring is the table\'s patience.',
+      }[need];
+      if (say && this.mode !== 'career' || say && this.career?.day > 1) this.hint(say);
+    }
+    return { c, ring, radius, x, y };
   }
 
   /**

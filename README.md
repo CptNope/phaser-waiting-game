@@ -96,6 +96,18 @@ and adds layers as the room fills up.
   good days lift it, rough or overworked days wear it down, and under 15
   they quit. Experience improves them; so does training, for a fee, and a
   staff meal lifts everyone's mood.
+- **Clear table markers** — every occupied table has one marker in its
+  middle showing the most urgent thing it needs (yellow ! to order, green $
+  for the check, the dish when it's ready to bring, a dessert to offer,
+  grey dots while the kitchen works), with a count and a ring for the
+  table's patience. What each guest ordered sits on the table in front of
+  them. "What the markers mean" in the pause menu explains it all.
+- **Bussers and a manager** — bussers clear tables and mop spills, and
+  walk the floor between jobs; the floor manager apologises to the least
+  patient table (+30% patience), comps a wrong dish and greets the food
+  critic. Career: buy busser positions and hire them like runners, and hire
+  a manager in the Shop ($40 a day); Free Shift and the Daily Challenge
+  have one of each.
 - **Local co-op** — a second waiter can join any shift: press A on a second
   controller, or pick "Add a second waiter" in the pause menu to play on
   one keyboard (player 1: WASD + E / Space; player 2: arrows + Enter). You

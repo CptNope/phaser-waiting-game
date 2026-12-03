@@ -4,7 +4,7 @@
 
 Every sprite the Waiting Game draws, and the new ones it is ready for. Each row says **where the PNG goes**, its **size**, and what to draw. Follow [ART_SPEC.md](ART_SPEC.md) for the style (16 px per tile, 3/4 view, chibi characters, 4-tone ramps, light from the top left).
 
-440 sprites: 199 replace art that is on screen now, 136 are new and used by the game as soon as they exist, 105 are extras.
+447 sprites: 204 replace art that is on screen now, 138 are new and used by the game as soon as they exist, 105 are extras.
 
 ## How to deliver
 
@@ -257,6 +257,8 @@ Each character has its own folder. Frames are 48×96 (two tiles tall). Strips pe
 | `dinercook` (staff) | diner short-order cook: white T-shirt, paper cap, red-and-white checked apron |
 | `sushichef` (staff) | sushi chef: white chef coat with a high collar, indigo headband |
 | `skybartender` (staff) | rooftop bartender: black shirt, gold bow tie, slicked-back hair |
+| `busser` (staff) | busser: grey T-shirt, long dark-green apron, rolled sleeves, a cloth over one shoulder |
+| `manager` (npc) | floor manager: charcoal suit jacket over a white shirt, gold name tag, neat short hair, holding a tablet |
 
 | Strip | Frames | Size | Priority | What |
 |---|---|---|---|---|
