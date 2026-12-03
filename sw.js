@@ -27,6 +27,7 @@ const SHELL = [
   './src/data/reviews.js',
   './src/data/restaurants.js',
   './src/data/calendar.js',
+  './src/data/staff.js',
   './src/data/characterGenerator.js',
   './src/core/Storage.js',
   './src/core/Palette.js',
