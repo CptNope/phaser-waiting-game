@@ -310,8 +310,12 @@ flowchart LR
 - New cast members (`NEW_CAST`) join the character atlas once their idle
   strip is delivered; until then the game borrows a preset look and a name
   badge.
-- As of December 2026: **373 of 447** listed sprites are delivered (see
-  [ROADMAP.md](ROADMAP.md#art-still-to-draw)).
+- As of December 2026 **all 458** listed sprites are delivered
+  (`python3 tools/sprites.py check`). The stand-in path stays, so new specs
+  can be added before their art (see [ROADMAP.md](ROADMAP.md#sprite-art-status)).
+- Interface art: `ui/logo`, 3-slice `ui/button*`, 9-slice `ui/panel`,
+  `ui/icon-*` (menu buttons), `ui/upgrade-*` (Shop cards and staff roles),
+  `ui/sign-*` (restaurant cards), `ui/ach-*` (Journal medals).
 
 ## Offline and deployment
 
@@ -327,7 +331,7 @@ flowchart LR
 ```
 
 - `sw.js` lists every `src/` file in `SHELL`. **Adding a module means adding
-  it there and bumping `CACHE`** (`waiting-game-v30` at the time of writing),
+  it there and bumping `CACHE`** (`waiting-game-v35` at the time of writing),
   or installed copies won't pick it up offline.
 - Requests go network-first, so an online player always gets the newest
   code; the cache is the offline fallback.

@@ -26,6 +26,7 @@ timeline
         0.6 Big expansion : courses : personalities : events : Daily Challenge : achievements : four restaurants : controllers
         0.7 New face : title screen : pixel UI kit : 97 sprite specs
         0.8 Weeks and staff : themed days : weekly goals : hiring : bussers and manager : co-op : table markers
+        0.9 Every sprite drawn : interface art : six staff characters : upgrade icons : medals : docs
 ```
 
 | Area | Status |
@@ -41,13 +42,22 @@ timeline
 | Local co-op (two waiters) | ✅ Done |
 | Editors (floor plan, components, guests and staff, menu) | ✅ Done |
 | Original art | ✅ 458 of 458 sprites delivered |
-| Interface art (logo, buttons, panel, icons, medals) | ✅ Original title, controls, medals and Shop upgrade icons |
+| Interface art (logo, buttons, panel, icons, signs, medals) | ✅ Original title, controls, signs, medals and Shop upgrade icons |
 
 ## Sprite art status
 
 The current sprite manifest is complete. See [SPRITES.md](SPRITES.md) for
 asset paths and [ART_SPEC.md](ART_SPEC.md) for the drawing guide.
 Check delivery with `python3 tools/sprites.py check`.
+
+The game still draws a stand-in for any sprite that isn't delivered, so new
+features can be specced and shipped before their art. Art ideas for later:
+
+- A **mop** in the busser's hands while mopping (a carry-style pose).
+- **Carry poses** for the manager and the health inspector, if they ever
+  carry anything.
+- **Restaurant-specific kitchen and lobby floors**, not just the dining room.
+- Animated **string lights** for the Rooftop at night.
 
 ## Next
 
@@ -97,8 +107,6 @@ Unscheduled. Grouped by what they'd add.
 ### Technical
 - **Leaner first load:** load each restaurant's sheets when it's first
   visited rather than at boot.
-- **An in-game art checklist** in the Journal showing which sprites are
-  still stand-ins.
 
 ## Not planned
 
