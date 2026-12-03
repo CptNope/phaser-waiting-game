@@ -381,12 +381,14 @@ zooms out to keep you both in view. Each waiter carries their own tray.
 | Move | WASD or arrows (diagonals work) | Left stick or d-pad | Drag on the left half of the screen |
 | Act on what's outlined | E or Space | A (or X) | Tap anywhere, or the E button |
 | Pause | Esc or P | Start | ≡ button |
-| Zoom | Mouse wheel | | Pinch, or the + / − buttons |
-| Menus | Arrows, Enter, Esc | D-pad or stick, A, B | Tap |
+| Zoom | Mouse wheel | LB / RB | Pinch, or the + / − buttons |
+| Menus and the Shop | Arrows, Enter, Esc | D-pad or stick, A, B; Start starts the day in the Shop | Tap; drag to scroll |
 | Player 2 (co-op) | Arrows + Enter | A on a second controller to join | |
 
 Anything within about a tile and a half counts as in reach, and the prompt
-above the waiter always says what E will do.
+above the waiter always says what the button will do. It names the button
+you last used: (A) on a controller, E on a keyboard, nothing on a
+touchscreen. The editors are for mouse and touch.
 
 ## Settings and accessibility
 

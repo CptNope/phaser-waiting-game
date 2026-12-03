@@ -45,7 +45,7 @@ Useful in the browser console: `window.__game` is the Phaser game, so
 - **Rules in `data/`, rendering in scenes.** Data modules don't import
   Phaser, so they stay easy to reason about.
 - **Adding a source file?** Add it to `SHELL` in `sw.js` and bump `CACHE`
-  (`waiting-game-v35` → `v36`). Bump `CACHE` for any change players should
+  (`waiting-game-v36` → `v37`). Bump `CACHE` for any change players should
   get offline.
 - **Art-aware features.** Ask `art('sheet/name')` (or `isPainted`) and draw a
   stand-in until the sprite exists. Never block a feature on art.
@@ -94,8 +94,8 @@ browser console for errors. A good minimum:
 | Free Shift | Menu → Free Shift; play to the results card |
 | Career | New Career → day 1 to the Shop, buy something, start day 2 |
 | Daily Challenge | Menu → Daily Challenge to its results card |
-| Phone layout | DevTools device toolbar at about 390 × 800: title, HUD, Shop |
-| Controller | Any gamepad: menus, moving, A to act, Start to pause |
+| Phone layout and touch | DevTools device toolbar at about 390 × 800 with touch on: tap title buttons, the pause menu and Shop buttons; drag the joystick |
+| Controller | Any gamepad: title and Shop navigation (buy something), moving, A to act, LB / RB zoom, Start to pause |
 | Editors | Open each, save, reload, export and import |
 | Offline | Build the art if you changed it, reload once online, then go offline in DevTools and reload |
 
