@@ -1,5 +1,5 @@
 import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
-import { TILE, SHEETS, STATION_KEYS, tableSeats, SEAT_FACING, SEAT_MODES, SEAT_MODE_LABELS, chairPieces, TABLE_STYLES, tableTiles } from '../data/catalog.js';
+import { TILE, PLACEABLE_SHEETS as SHEETS, STATION_KEYS, tableSeats, SEAT_FACING, SEAT_MODES, SEAT_MODE_LABELS, chairPieces, TABLE_STYLES, tableTiles } from '../data/catalog.js';
 import { Storage } from '../core/Storage.js';
 import { Palette } from '../core/Palette.js';
 import { DEFAULT_FLOOR_PLAN, DEFAULT_COMPONENTS } from '../data/defaults.js';
@@ -237,7 +237,8 @@ export class FloorPlanEditorScene extends Phaser.Scene {
       this.setStatus('asset index unavailable — using preloaded sheets');
       return;
     }
-    this.sheetList = index.sheets;
+    // Interface art (the 'ui' sheet) isn't placeable.
+    this.sheetList = index.sheets.filter(s => s.key !== 'ui');
     const cur = this.sheetList.findIndex(s => s.key === this.sheetKey);
     this.sheetIdx = cur >= 0 ? cur : 0;
     await this.selectSheet(this.sheetIdx);

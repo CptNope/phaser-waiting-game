@@ -148,8 +148,12 @@ See [the art spec](docs/ART_SPEC.md) for palette, poses, dimensions, and asset l
 and [the sprite list](docs/SPRITES.md) for every sprite the game needs: where each
 PNG goes, its size and what to draw. Finished art goes in `art-src/`; check it with
 `python3 tools/sprites.py check`, then rebuild. The game is ready for sprites it
-doesn't have yet (trays, carry poses, emotes, more dishes) and uses each one as
-soon as it exists.
+doesn't have yet (trays, carry poses, emotes, more dishes, each restaurant's
+furniture and staff, the logo, buttons and icons) and uses each one as soon as
+it exists; until then it draws a matching stand-in.
+
+The interface font is [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans),
+under the SIL Open Font License 1.1 (`game-assets/fonts/OFL-PixelifySans.txt`).
 
 Saved plans and menus retain the frame IDs used by the built-in restaurant.
 If a design used other frames from the older themed palettes, replace those

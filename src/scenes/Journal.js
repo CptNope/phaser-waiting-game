@@ -3,6 +3,7 @@ import { ACHIEVEMENTS, loadAchievements } from '../data/achievements.js';
 import { loadCareer, starString, todayKey } from '../data/career.js';
 import { Sfx } from '../core/Sfx.js';
 import { Pad } from '../core/Gamepad.js';
+import { UIButton, panel, artImage, FONT, C } from '../ui/Widgets.js';
 
 /**
  * The Journal: achievements (locked ones greyed out), lifetime totals, the
@@ -52,7 +53,8 @@ export class JournalScene extends Phaser.Scene {
     this.children.removeAll(true);
     const w = this.scale.width, h = this.scale.height;
     const txt = (x, y, s, size, color, opts = {}) => this.add.text(x, y, s, {
-      fontFamily: 'system-ui', fontSize: `${size}px`, color, fontStyle: opts.bold ? 'bold' : 'normal',
+      // Headings in the pixel font, body text in the system font.
+      fontFamily: opts.bold && size >= 12 ? FONT : 'system-ui', fontSize: `${size}px`, color, fontStyle: opts.bold ? 'bold' : 'normal',
       align: opts.align || 'left', wordWrap: opts.wrap ? { width: opts.wrap } : undefined
     }).setOrigin(opts.ox ?? 0, 0);
     const { unlocked, life } = loadAchievements();
@@ -75,8 +77,11 @@ export class JournalScene extends Phaser.Scene {
     ACHIEVEMENTS.forEach((a, i) => {
       const cx = x0 + (i % cols) * (cardW + gap), cy = y + Math.floor(i / cols) * (cardH + gap);
       const on = !!unlocked[a.id];
-      this.add.rectangle(cx, cy, cardW, cardH, on ? 0x2f3a2c : 0x24242f).setOrigin(0).setStrokeStyle(1, on ? 0x9aff9a : 0x3a3a4d);
-      txt(cx + 10, cy + 8, `${on ? a.icon : '🔒'}  ${a.name}`, 14, on ? '#ffe9a8' : '#77778a', { bold: true });
+      panel(this, cx, cy, cardW, cardH, { accent: on ? C.wood : C.grey, accentHi: on ? C.woodHi : C.grey, fill: on ? 0x2b2b39 : 0x22222b });
+      // A drawn medal (ui/ach-*) once it exists, the emoji until then.
+      const medal = on ? artImage(this, `ui/ach-${a.id}`) : artImage(this, 'ui/icon-lock');
+      if (medal) this.add.image(cx + 20, cy + 17, medal.key, medal.frame).setDisplaySize(26, 26);
+      txt(cx + (medal ? 38 : 10), cy + 8, medal ? a.name : `${on ? a.icon : '🔒'}  ${a.name}`, 14, on ? '#ffe9a8' : '#77778a', { bold: true });
       txt(cx + 10, cy + 30, a.desc + (on ? `  (${unlocked[a.id]})` : ''), 11, on ? '#c9c9d6' : '#66667a', { wrap: cardW - 20 });
     });
     y += Math.ceil(ACHIEVEMENTS.length / cols) * (cardH + gap) + 16;
@@ -94,16 +99,15 @@ export class JournalScene extends Phaser.Scene {
     for (const r of reviews) {
       const body = txt(rx + 12, y + 28, `"${r.text}"`, 13, '#e6e6f0', { wrap: rw - 24 });
       const rh = 40 + body.height;
-      this.add.rectangle(rx, y, rw, rh, 0x2b2b39).setOrigin(0).setStrokeStyle(1, 0x3a3a4d).setDepth(-1);
+      panel(this, rx, y, rw, rh, { accent: C.plumHi, accentHi: C.plumHi, fill: 0x2b2b39 }).setDepth(-1);
       txt(rx + 12, y + 8, `${starString(r.stars)}  ${r.name}`, 13, r.stars >= 4 ? '#ffe9a8' : r.stars >= 3 ? '#c9c9d6' : '#ff9a9a', { bold: true });
       txt(rx + rw - 12, y + 8, `Day ${r.day}`, 11, '#77778a', { ox: 1 });
       y += rh + 8;
     }
 
     const bw = Math.min(240, w - 48);
-    const bg = this.add.rectangle(w / 2, y + 30, bw, 44, 0x3a3a4d).setStrokeStyle(2, 0x8fb6ff).setInteractive({ useHandCursor: true });
-    this.add.text(w / 2, y + 30, 'Back', { fontFamily: 'system-ui', fontSize: '15px', color: '#e6e6f0', fontStyle: 'bold' }).setOrigin(0.5);
-    bg.on('pointerup', () => { if (!this._drag?.moved) this.leave(); });
+    new UIButton(this, { x: w / 2, y: y + 30, w: bw, h: 44, label: 'Back', icon: 'back', size: 16,
+      onClick: () => { if (!this._drag?.moved) this.leave(); } });
     y += 64;
     this.maxScroll = Math.max(0, y + 12 - h);
     this.cameras.main.scrollY = Phaser.Math.Clamp(this.cameras.main.scrollY, 0, this.maxScroll);
