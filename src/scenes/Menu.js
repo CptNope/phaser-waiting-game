@@ -7,7 +7,7 @@ import { Storage } from '../core/Storage.js';
 import { DEFAULT_FLOOR_PLAN } from '../data/defaults.js';
 import { restaurantById, planFor } from '../data/restaurants.js';
 import { ACHIEVEMENTS, loadAchievements } from '../data/achievements.js';
-import { UIButton, FocusGroup, pixelText, artImage, C, BODY_FONT } from '../ui/Widgets.js';
+import { UIButton, FocusGroup, pixelText, artImage, onRelayout, C, BODY_FONT } from '../ui/Widgets.js';
 import { drawRestaurant, walkLoop } from '../ui/Backdrop.js';
 
 /**
@@ -18,8 +18,11 @@ import { drawRestaurant, walkLoop } from '../ui/Backdrop.js';
 export class MenuScene extends Phaser.Scene {
   constructor() { super('Menu'); }
 
-  create() {
+  create(data) {
     const { width, height } = this.scale;
+    // A re-layout after a resize skips the entrance animation, so the
+    // buttons are there and tappable straight away.
+    const again = !!data?.relayout;
     this.cameras.main.setBackgroundColor('#1b1b22');
     const career = loadCareer();
     const restaurant = restaurantById(career?.restaurant);
@@ -125,22 +128,22 @@ export class MenuScene extends Phaser.Scene {
     this._padHint = false;
 
     // ---- Entrance: logo drops in, buttons slide up one after another.
-    logo.setAlpha(0).y -= 24;
-    this.tweens.add({ targets: logo, alpha: 1, y: logo.y + 24, duration: 520, ease: 'Back.out' });
+    if (!again) {
+      logo.setAlpha(0).y -= 24;
+      this.tweens.add({ targets: logo, alpha: 1, y: logo.y + 24, duration: 520, ease: 'Back.out' });
+      tagline.setAlpha(0);
+      this.tweens.add({ targets: tagline, alpha: 1, duration: 400, delay: 250 });
+      all.forEach((b, i) => {
+        b.setAlpha(0); b.y += 14;
+        this.tweens.add({ targets: b, alpha: 1, y: b.y - 14, duration: 260, delay: 200 + i * 45, ease: 'Quad.out' });
+      });
+    }
     this.tweens.add({ targets: logo, y: '+=4', duration: 2400, delay: 600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-    tagline.setAlpha(0);
-    this.tweens.add({ targets: tagline, alpha: 1, duration: 400, delay: 250 });
-    all.forEach((b, i) => {
-      b.setAlpha(0); b.y += 14;
-      this.tweens.add({ targets: b, alpha: 1, y: b.y - 14, duration: 260, delay: 200 + i * 45, ease: 'Quad.out' });
-    });
 
     this.input.on('pointerdown', () => Sfx.unlock());
     this.input.keyboard.on('keydown', () => Sfx.unlock());
     // Re-lay out on resize / rotation.
-    this._onResize = () => { clearTimeout(this._rt); this._rt = setTimeout(() => this.scene.isActive() && this.scene.restart(), 120); };
-    this.scale.on('resize', this._onResize);
-    this.events.once('shutdown', () => { this.scale.off('resize', this._onResize); clearTimeout(this._rt); });
+    onRelayout(this, () => this.scene.restart({ relayout: true }));
   }
 
   /** The career's restaurant (or your Bistro), drifting slowly behind the menu. */
