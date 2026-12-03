@@ -5,7 +5,7 @@ listed in the [changelog](../CHANGELOG.md). Everything under "Ideas" is a
 proposal, not a promise: open an issue to argue for (or against) any of it.
 
 - [So far](#so-far)
-- [Now: art still to draw](#art-still-to-draw)
+- [Sprite art status](#sprite-art-status)
 - [Next](#next)
 - [Ideas](#ideas)
 - [Not planned](#not-planned)
@@ -34,37 +34,20 @@ timeline
 | Career mode with upgrades, rating and saves | ✅ Done |
 | Guest variety (families, dates, regulars, critic, requests, allergies) | ✅ Done |
 | Shift events and themed days | ✅ Done |
-| Four restaurants | ✅ Playable; staff looks wait on art |
-| Staff management (runners, bussers, manager) | ✅ Done; Busser and Manager art pending |
+| Four restaurants | ✅ Playable with venue-specific staff art |
+| Staff management (runners, bussers, manager) | ✅ Done, with original Busser and Manager sprites |
 | Daily Challenge, achievements, Journal, reviews | ✅ Done |
 | Controllers, vibration, colour-blind palette | ✅ Done |
 | Local co-op (two waiters) | ✅ Done |
 | Editors (floor plan, components, guests and staff, menu) | ✅ Done |
-| Original art | 🟡 373 of 447 sprites delivered |
-| Interface art (logo, buttons, panel, icons, medals) | 🟡 Drawn stand-ins in use |
+| Original art | ✅ 458 of 458 sprites delivered |
+| Interface art (logo, buttons, panel, icons, medals) | ✅ Original title, controls, medals and Shop upgrade icons |
 
-## Art still to draw
+## Sprite art status
 
-The game already uses each of these the moment it's delivered (see
-[SPRITES.md](SPRITES.md) for file paths, sizes and descriptions, and
-[ART_SPEC.md](ART_SPEC.md) for the style). Until then it draws a stand-in or
-borrows a preset look.
-
-| Priority | Sprites | What it changes in the game |
-| --- | --- | --- |
-| 1 | `ui/logo`, six `ui/button*` states, `ui/panel` | The title logo, every button and card in pixel art instead of drawn shapes |
-| 1 | Busser and Manager (idle, walk, sit) | Their own characters instead of Sam and Ms Laurent with name badges |
-| 1 | Health inspector (idle, walk) | The inspector's own character |
-| 1 | Diner cook, sushi chef, rooftop bartender (idle, walk, sit) | Each restaurant's own kitchen and bar staff |
-| 2 | Carry poses for the five new cast members | They hold trays and dishes properly |
-| 2 | `service/spill`, `service/mop-bucket` | A drawn puddle, and the busser's bucket |
-| 2 | `emotes/critic`, `emotes/dessert` | The critic's notepad and the dessert marker |
-| 2 | `ui/badge-daily`, four restaurant signs | The Daily badge on the menu; signs on Shop cards |
-| 2 | 13 `ui/icon-*` icons | Icons on the title screen and other buttons |
-| 3 | `service/heart-garland`, `service/pumpkin`, `service/holiday-wreath` | Date Night, Valentine's, Halloween and holiday decorations |
-| 3 | 17 `ui/ach-*` medals | Achievement medals in the Journal |
-
-Check progress with `python3 tools/sprites.py check`.
+The current sprite manifest is complete. See [SPRITES.md](SPRITES.md) for
+asset paths and [ART_SPEC.md](ART_SPEC.md) for the drawing guide.
+Check delivery with `python3 tools/sprites.py check`.
 
 ## Next
 

@@ -696,6 +696,26 @@ for size in (192, 512):
 
 
 # --------------------------------------------------------------------------
+# Upgrade cards. Append new entries so previously assigned frames stay stable.
+for slug, title, motif in [
+    ('runners', 'Food runner', 'a covered dish with motion lines'),
+    ('tray', 'Bigger tray', 'a wide serving tray with handles'),
+    ('kitchen', 'Faster kitchen', 'an orange flame'),
+    ('comfort', 'Cosier dining room', 'a leafy potted plant'),
+    ('shoes', 'Running shoes', 'a blue running shoe'),
+    ('section', 'Bigger section', 'a dining table with two chairs'),
+    ('bussers', 'Busser', 'a sponge with bubbles'),
+    ('manager', 'Floor manager', 'a navy tie and white collar'),
+    ('dessertcase', 'Dessert case', 'a pink slice of layer cake'),
+    ('training', 'Kitchen training', 'a clipboard with two checks'),
+    ('music', 'Background music', 'a pair of gold musical notes'),
+]:
+    new(f'ui/upgrade-{slug}', f'Upgrade icon: {title}', 'ui', 1, 1,
+        f'A small pixel icon of {motif}, centered in the tile.',
+        priority=3, notes=UI_NOTE, hook='On the matching Shop upgrade card.')
+
+
+# --------------------------------------------------------------------------
 # Packing new sprites and building outputs
 
 def pack():
@@ -766,7 +786,7 @@ def manifest():
     entries = []
     for s in SPRITES:
         e = {k: v for k, v in s.items() if v is not None and k not in ('look',)}
-        e['file'] = str(src_path(s).relative_to(ROOT))
+        e['file'] = src_path(s).relative_to(ROOT).as_posix()
         e['size'] = size_text(s)
         entries.append(e)
     return entries
@@ -865,7 +885,7 @@ def write_doc(entries):
             lines.append(f'| `{e["file"].removeprefix("art-src/")}` | {e["size"]} | {e["priority"]} | '
                          f'**{e["title"]}.** {e["describe"]} | {where} |')
         lines.append('')
-    OUT_DOC.write_text('\n'.join(lines), encoding='utf-8')
+    OUT_DOC.write_text('\n'.join(lines), encoding='utf-8', newline='\n')
 
 
 def write_js(names):
@@ -877,7 +897,7 @@ def write_js(names):
         '// (see art.js).\n'
         f'export const ART_NAMES = {{\n{body}\n}};\n\n'
         'export const NEW_SHEETS = ' + json.dumps({k: v[0] for k, v in NEW_SHEETS.items()}, indent=2)
-        + ';\n', encoding='utf-8')
+        + ';\n', encoding='utf-8', newline='\n')
 
 
 MENU_FILE = ROOT / 'game-assets/default-menu.json'
@@ -898,7 +918,7 @@ def sync_menu():
             added += 1
     if added:
         MENU_FILE.write_text('[\n' + ',\n'.join('  ' + json.dumps(i, ensure_ascii=False) for i in items)
-                             + '\n]\n', encoding='utf-8')
+                             + '\n]\n', encoding='utf-8', newline='\n')
     return added
 
 
@@ -912,7 +932,7 @@ def build():
                  'see docs/SPRITES.md.',
         'newSheets': {k: {'path': v[0], 'theme': v[1]} for k, v in NEW_SHEETS.items()},
         'sprites': entries,
-    }, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
+    }, indent=1, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
     write_doc(entries)
     write_js(runtime_names())
     print(f'wrote {len(entries)} sprites to {OUT_JSON.relative_to(ROOT)}, '

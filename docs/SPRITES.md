@@ -4,7 +4,7 @@
 
 Every sprite the Waiting Game draws, and the new ones it is ready for. Each row says **where the PNG goes**, its **size**, and what to draw. Follow [ART_SPEC.md](ART_SPEC.md) for the style (16 px per tile, 3/4 view, chibi characters, 4-tone ramps, light from the top left).
 
-447 sprites: 204 replace art that is on screen now, 138 are new and used by the game as soon as they exist, 105 are extras.
+458 sprites: 204 replace art that is on screen now, 138 are new and used by the game as soon as they exist, 116 are extras.
 
 ## How to deliver
 
@@ -398,3 +398,14 @@ Each character has its own folder. Frames are 48×96 (two tiles tall). Strips pe
 | `ui/ach-perfect-week.png` | 48×48 | 3 | **Achievement: Perfect week.** Achievement medal: a round gold-rimmed badge with a seven-pointed gold medal with a ribbon on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
 | `ui/app-icon-192.png` | 192×192 | 2 | **App icon 192.** App icon, 192×192 px, delivered at final size: the waiter with a tray on a warm background, readable at small sizes. |  |
 | `ui/app-icon-512.png` | 512×512 | 2 | **App icon 512.** App icon, 512×512 px, delivered at final size: the waiter with a tray on a warm background, readable at small sizes. |  |
+| `ui/upgrade-runners.png` | 48×48 | 3 | **Upgrade icon: Food runner.** A small pixel icon of a covered dish with motion lines, centered in the tile. | On the matching Shop upgrade card. |
+| `ui/upgrade-tray.png` | 48×48 | 3 | **Upgrade icon: Bigger tray.** A small pixel icon of a wide serving tray with handles, centered in the tile. | On the matching Shop upgrade card. |
+| `ui/upgrade-kitchen.png` | 48×48 | 3 | **Upgrade icon: Faster kitchen.** A small pixel icon of an orange flame, centered in the tile. | On the matching Shop upgrade card. |
+| `ui/upgrade-comfort.png` | 48×48 | 3 | **Upgrade icon: Cosier dining room.** A small pixel icon of a leafy potted plant, centered in the tile. | On the matching Shop upgrade card. |
+| `ui/upgrade-shoes.png` | 48×48 | 3 | **Upgrade icon: Running shoes.** A small pixel icon of a blue running shoe, centered in the tile. | On the matching Shop upgrade card. |
+| `ui/upgrade-section.png` | 48×48 | 3 | **Upgrade icon: Bigger section.** A small pixel icon of a dining table with two chairs, centered in the tile. | On the matching Shop upgrade card. |
+| `ui/upgrade-bussers.png` | 48×48 | 3 | **Upgrade icon: Busser.** A small pixel icon of a sponge with bubbles, centered in the tile. | On the matching Shop upgrade card. |
+| `ui/upgrade-manager.png` | 48×48 | 3 | **Upgrade icon: Floor manager.** A small pixel icon of a navy tie and white collar, centered in the tile. | On the matching Shop upgrade card. |
+| `ui/upgrade-dessertcase.png` | 48×48 | 3 | **Upgrade icon: Dessert case.** A small pixel icon of a pink slice of layer cake, centered in the tile. | On the matching Shop upgrade card. |
+| `ui/upgrade-training.png` | 48×48 | 3 | **Upgrade icon: Kitchen training.** A small pixel icon of a clipboard with two checks, centered in the tile. | On the matching Shop upgrade card. |
+| `ui/upgrade-music.png` | 48×48 | 3 | **Upgrade icon: Background music.** A small pixel icon of a pair of gold musical notes, centered in the tile. | On the matching Shop upgrade card. |
