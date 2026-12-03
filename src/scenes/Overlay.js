@@ -49,16 +49,16 @@ export class OverlayScene extends Phaser.Scene {
     // Lay out top-down, then size the panel to fit.
     const items = [];
     let y = pad;
-    const text = (str, size, color, bold) => {
+    const text = (str, size, color, bold, left = false) => {
       const t = this.add.text(0, 0, str, {
         fontFamily: bold ? FONT : 'system-ui', fontSize: `${size}px`, color, fontStyle: bold ? 'bold' : 'normal',
-        align: 'center', wordWrap: { width: pw - pad * 2 }, lineSpacing: 3
-      }).setOrigin(0.5, 0).setDepth(2);   // created before the panel — keep them above it
-      items.push({ obj: t, y }); y += t.height + 10;
+        align: left ? 'left' : 'center', wordWrap: { width: pw - pad * 2 }, lineSpacing: 3
+      }).setOrigin(left ? 0 : 0.5, 0).setDepth(2);   // created before the panel — keep them above it
+      items.push({ obj: t, y, left }); y += t.height + 10;
       return t;
     };
     if (d.title) text(d.title, 24, '#ffe9a8', true).setShadow(0, 2, '#1b1b22', 0, false, true);
-    if (d.body) text(d.body, 14, '#e6e6f0');
+    if (d.body) text(d.body, 14, '#e6e6f0', false, d.bodyAlign === 'left');
 
     if (d.settings) {
       y += 4;
@@ -82,7 +82,7 @@ export class OverlayScene extends Phaser.Scene {
     const px = (w - pw) / 2, py = Math.max(10, (h - ph) / 2);
     panel(this, px, py, pw, ph).setDepth(0);
     for (const it of items) {
-      if (it.obj) it.obj.setPosition(w / 2, py + it.y);
+      if (it.obj) it.obj.setPosition(it.left ? px + pad : w / 2, py + it.y);
       else if (it.toggleRow) this.toggleRow(px + pad, py + it.y, pw - pad * 2, it.toggleRow);
       else this.settingsRow(px + pad, py + it.y, pw - pad * 2, it.settingsRow);
     }

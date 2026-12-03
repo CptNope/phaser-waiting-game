@@ -406,6 +406,22 @@ family (kid cast, 80% patience) and `regular` (`{ returning }`). In Game:
   (`maybeJoinByPad()`) or from the pause menu (keyboard: arrows + Enter);
   `updateCoopCamera()` follows the midpoint and zooms to fit. `Pad` tracks
   controllers by index; menus accept any controller.
+- Table markers: `updateTableMarkers()` (from `updateAttention()`) keeps
+  one marker per occupied dine-in table: `guestNeed(g)` ranks check >
+  dessert > order > deliver (ready at the pass or on any tray) > waiting;
+  the marker shows the top need, a count, and a ring for the lowest
+  patience (or the dessert window). Per-guest `attn` bubbles and patience
+  bars are only for bar guests now; order tickets sit at `tableSpot(g)`.
+  `showLegend()` is the pause menu's key.
+- Bussers and manager: `spawnBussers()` / `updateBussers()` (clear dirty
+  tables, mop spills if `mops`, wander `diningTiles()`); runners only bus
+  when no busser is on shift. `spawnManager()` / `updateManager()`: comps a
+  `wrongDish` (tip × 0.5 instead of 0), greets the critic (`greeted`: +½ on
+  the review), apologises at the least patient table (< 40%, once per 30 s,
+  +30% patience). Staff have a `role` (`runner` | `busser`); positions per
+  role come from the `runners` / `bussers` upgrades; `manager` is a
+  one-level upgrade with a daily wage in `endOfDay()`. New cast `Busser`
+  and `Manager` (fallback looks Sam and Ms_Laurent, with name badges).
 - Upgrades `dessertcase`, `training`, `music` → `mods.upsellBonus`,
   `mistakeMult`, `eatMult` (also in `FREE_MODS`/`DAILY_MODS`).
 
