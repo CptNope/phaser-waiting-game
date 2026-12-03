@@ -33,6 +33,16 @@ pull requests it came from.
   pixel (they were shrunk to about a quarter and the lettering blurred).
 
 ### Fixed
+- **Title screen taps lost on phones.** Mobile browsers resize the page as
+  the address bar slides in or out, often during a tap. The title screen
+  rebuilt itself on every resize (and replayed its fade-in), destroying the
+  button under the finger. Menus now re-lay out only when the size really
+  changes, wait until no finger or mouse button is down, and skip the
+  entrance animation on a re-layout. The Shop, Journal and cards too.
+- **Fixes could take minutes to reach players.** The service worker now
+  revalidates our HTML, JavaScript and JSON with the server on every load
+  (a cheap 304 when unchanged) instead of trusting the browser's HTTP
+  cache.
 - **Touchscreens: buttons didn't respond to taps.** On touch, Phaser sends
   pointerdown *before* pointerover, and the button's hover handler reset its
   pressed state, so every button in the new interface (title, pause menu,

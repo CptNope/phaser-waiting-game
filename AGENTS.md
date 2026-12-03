@@ -34,7 +34,8 @@ state machine changes, and add a line under **Unreleased** in
 ```
 index.html              PWA shell
 manifest.json           PWA manifest
-sw.js                   Service worker (network-first, cache fallback; SHELL lists every src file)
+sw.js                   Service worker (network-first, cache fallback; own HTML/JS/JSON revalidated
+                        with 'no-cache'; SHELL lists every src file)
 src/
   main.js               Phaser game config + scene registration + SW registration
   scenes/
@@ -158,7 +159,11 @@ rebuild, `startActivates: false` leaves Start to the scene). `UIButton`
 tracks a press in `pressed`, apart from its look: on touch Phaser sends
 pointerdown *before* pointerover, so keying the press off the hover state
 made every tap a no-op. The Shop puts every button in one spatial group
-(`setupFocus()`, `scrollToShow()`); Menu's group is spatial too. The interface font is Pixelify
+(`setupFocus()`, `scrollToShow()`); Menu's group is spatial too.
+`onRelayout(scene, fn)` is how menu scenes (Menu, Shop, Journal, Overlay)
+react to resizes: debounced, only on a real size change, and never while a
+pointer is down or the scene is paused — a rebuild between pointerdown and
+pointerup loses the tap (mobile address bars resize the page mid-tap). The interface font is Pixelify
 Sans (OFL, `game-assets/fonts/`), loaded in `index.html` and awaited in Boot;
 body text stays system-ui. `Backdrop.js` draws the career's restaurant behind
 the title screen (floor, objects, chairs, a few seated guests, the waiter

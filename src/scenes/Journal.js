@@ -3,7 +3,7 @@ import { ACHIEVEMENTS, loadAchievements } from '../data/achievements.js';
 import { loadCareer, starString, todayKey } from '../data/career.js';
 import { Sfx } from '../core/Sfx.js';
 import { Pad } from '../core/Gamepad.js';
-import { UIButton, panel, artImage, FONT, C } from '../ui/Widgets.js';
+import { UIButton, panel, artImage, onRelayout, FONT, C } from '../ui/Widgets.js';
 
 /**
  * The Journal: achievements (locked ones greyed out), lifetime totals, the
@@ -17,9 +17,7 @@ export class JournalScene extends Phaser.Scene {
     this.back = data?.back || 'Menu';
     this.cameras.main.setBackgroundColor('#1b1b22');
     this.build();
-    this._resize = () => this.build();
-    this.scale.on('resize', this._resize);
-    this.events.once('shutdown', () => this.scale.off('resize', this._resize));
+    onRelayout(this, () => this.build());
     this.input.on('wheel', (_p, _o, _dx, dy) => this.scrollBy(dy * 0.6));
     this.input.on('pointerdown', (p) => { this._drag = { y: p.y, scroll: this.cameras.main.scrollY, moved: false }; });
     this.input.on('pointermove', (p) => {

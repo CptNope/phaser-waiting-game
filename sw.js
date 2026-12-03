@@ -1,6 +1,6 @@
 // Service worker for Waiting Game PWA.
 // Caches the app shell and game assets for offline play.
-const CACHE = 'waiting-game-v36';
+const CACHE = 'waiting-game-v37';
 const SHELL = [
   './',
   './index.html',
@@ -51,7 +51,9 @@ const SHELL = [
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE).then(async (cache) => {
-      await cache.addAll(SHELL);
+      // 'reload' skips the browser's HTTP cache, which can hold old copies of
+      // our files for a few minutes after a deploy.
+      await cache.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })));
       const manifest = await cache.match('./game-assets/art/cache.json');
       await cache.addAll(await manifest.json());
       await cache.add('https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js').catch(() => {});
@@ -71,9 +73,14 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
-  // Network-first for modules, cache fallback.
+  // Network-first for modules, cache fallback. Our own code and data
+  // (HTML, JS, JSON) are revalidated with the server every time ('no-cache'
+  // sends If-None-Match, so unchanged files cost a 304), so a fix reaches
+  // players on the next load instead of after the HTTP cache expires.
+  const url = new URL(req.url);
+  const code = url.origin === self.location.origin && (/\.(js|json|html)$/.test(url.pathname) || url.pathname.endsWith('/'));
   e.respondWith(
-    fetch(req)
+    fetch(code ? new Request(req, { cache: 'no-cache' }) : req)
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
