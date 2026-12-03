@@ -569,6 +569,8 @@ CAST = [
     ('DinerCook', 'staff', 'diner short-order cook: white T-shirt, paper cap, red-and-white checked apron'),
     ('SushiChef', 'staff', 'sushi chef: white chef coat with a high collar, indigo headband'),
     ('SkyBartender', 'staff', 'rooftop bartender: black shirt, gold bow tie, slicked-back hair'),
+    ('Busser', 'staff', 'busser: grey T-shirt, long dark-green apron, rolled sleeves, a cloth over one shoulder'),
+    ('Manager', 'npc', 'floor manager: charcoal suit jacket over a white shirt, gold name tag, neat short hair, holding a tablet'),
 ]
 DIRS = 'right, back (up), left, front (down)'
 STRIPS = {
@@ -599,7 +601,7 @@ def char_key(name):
 
 
 # Cast members the game doesn't draw yet: used once their strips exist.
-NEW_CAST = {'Inspector', 'DinerCook', 'SushiChef', 'SkyBartender'}
+NEW_CAST = {'Inspector', 'DinerCook', 'SushiChef', 'SkyBartender', 'Busser', 'Manager'}
 
 for name, kind, look in CAST:
     for strip, (frames, kinds, how) in STRIPS.items():

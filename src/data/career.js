@@ -49,6 +49,18 @@ export const UPGRADES = [
     effect: (l) => `${3 + l} tables at once`,
   },
   {
+    id: 'bussers', name: 'Busser position', icon: '🧽',
+    blurb: 'A busser clears tables and mops spills. Hire them under Staff.',
+    costs: [60, 140],
+    effect: (l) => l === 0 ? 'Runners and you clear tables' : `${l} position${l > 1 ? 's' : ''}`,
+  },
+  {
+    id: 'manager', name: 'Floor manager', icon: '👔',
+    blurb: 'Walks the floor: calms impatient tables, comps wrong dishes, greets critics. $40 a day.',
+    costs: [220],
+    effect: (l) => l === 0 ? 'No manager' : 'Manager on the floor',
+  },
+  {
     id: 'dessertcase', name: 'Dessert case', icon: '🍰',
     blurb: 'Desserts on display by the door: guests say yes to dessert more often.',
     costs: [60, 140],
@@ -126,6 +138,8 @@ export function modsFor(c) {
     patienceMult: (1 + 0.1 * (u.comfort || 0)) * (r.patienceMult ?? 1),
     speedMult: 1 + 0.1 * (u.shoes || 0),
     maxActiveTables: 3 + (u.section || 0),
+    bussers: u.bussers || 0,
+    manager: u.manager ? 1 : 0,
     upsellBonus: 0.1 * (u.dessertcase || 0),
     mistakeMult: Math.pow(0.5, u.training || 0),
     eatMult: Math.pow(0.88, u.music || 0) * (r.eatMult ?? 1),
@@ -133,14 +147,14 @@ export function modsFor(c) {
 }
 
 /** Free Shift: the original fixed roster with the full staff. */
-export const FREE_MODS = { tipMult: 1, runners: 2, carryCap: 4, prepMult: 1, patienceMult: 1, speedMult: 1, maxActiveTables: 3,
+export const FREE_MODS = { tipMult: 1, bussers: 1, manager: 1, runners: 2, carryCap: 4, prepMult: 1, patienceMult: 1, speedMult: 1, maxActiveTables: 3,
   upsellBonus: 0, mistakeMult: 1, eatMult: 1 };
 
 /**
  * Daily Challenge: the same restaurant, guests and surprises for everyone
  * on a given date, with a fixed mid-career setup. Not saved to the career.
  */
-export const DAILY_MODS = { tipMult: 1, runners: 1, carryCap: 5, prepMult: 0.8, patienceMult: 1.1, speedMult: 1.1, maxActiveTables: 4,
+export const DAILY_MODS = { tipMult: 1, bussers: 1, manager: 1, runners: 1, carryCap: 5, prepMult: 0.8, patienceMult: 1.1, speedMult: 1.1, maxActiveTables: 4,
   upsellBonus: 0.1, mistakeMult: 1, eatMult: 1 };
 
 /** Today's date as YYYY-MM-DD (local time), the daily challenge's id. */
