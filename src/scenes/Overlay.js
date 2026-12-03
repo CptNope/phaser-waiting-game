@@ -2,7 +2,7 @@ import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.
 import { Pad } from '../core/Gamepad.js';
 import { Settings } from '../core/Settings.js';
 import { Sfx } from '../core/Sfx.js';
-import { UIButton, FocusGroup, panel, FONT } from '../ui/Widgets.js';
+import { UIButton, FocusGroup, panel, onRelayout, FONT } from '../ui/Widgets.js';
 
 /**
  * A modal card drawn over a paused scene: the pause menu, the allergy
@@ -26,9 +26,7 @@ export class OverlayScene extends Phaser.Scene {
     this.data_ = data;
     this.done = false;
     this.build();
-    this._resize = () => this.build();
-    this.scale.on('resize', this._resize);
-    this.events.once('shutdown', () => this.scale.off('resize', this._resize));
+    onRelayout(this, () => this.build());
 
     const kb = this.input.keyboard;
     kb.on('keydown', (e) => {

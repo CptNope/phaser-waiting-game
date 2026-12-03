@@ -210,6 +210,31 @@ export class UIButton extends Phaser.GameObjects.Container {
  * stick move, Enter / Space / A press, Esc / B runs `onBack`. Call
  * `update()` from the scene's update().
  */
+/**
+ * Re-lay out a menu-style scene when the window really changes size, without
+ * pulling buttons out from under a finger. Mobile browsers resize the page
+ * as their address bar slides in and out, often *during* a tap; rebuilding
+ * then destroyed the button between pointerdown and pointerup, so the tap
+ * was lost. So: debounce, ignore resizes that don't change the size, and
+ * wait while any pointer is down (or the scene is paused under a card).
+ */
+export function onRelayout(scene, fn, delay = 150) {
+  let w = scene.scale.width, h = scene.scale.height, timer = null;
+  const attempt = () => {
+    timer = null;
+    if (!scene.sys || !scene.sys.settings.active && !scene.sys.isPaused()) return;
+    const busy = scene.input?.manager?.pointers?.some(p => p.isDown) || scene.sys.isPaused();
+    if (busy) { timer = setTimeout(attempt, 250); return; }
+    const nw = scene.scale.width, nh = scene.scale.height;
+    if (nw === w && nh === h) return;
+    w = nw; h = nh;
+    fn();
+  };
+  const onResize = () => { clearTimeout(timer); timer = setTimeout(attempt, delay); };
+  scene.scale.on('resize', onResize);
+  scene.events.once('shutdown', () => { scene.scale.off('resize', onResize); clearTimeout(timer); });
+}
+
 export class FocusGroup {
   /**
    * `spatial: true` moves focus to the nearest button in the pressed
