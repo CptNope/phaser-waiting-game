@@ -2,6 +2,7 @@ import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.
 import { UPGRADES, loadCareer, newCareer, canBuy, buy, rating, starString, dayConfig, canUnlock, unlockRestaurant, moveTo } from '../data/career.js';
 import { RESTAURANTS, restaurantById, restaurantReady } from '../data/restaurants.js';
 import { loadDefaultMenuItems } from '../data/menu.js';
+import { THEMES, weekdayOf, goalText, goalProgress, goalMet, goalReward, perfectBonus } from '../data/calendar.js';
 import { Sfx } from '../core/Sfx.js';
 import { Pad } from '../core/Gamepad.js';
 import { UIButton, panel, artImage, FONT, C } from '../ui/Widgets.js';
@@ -55,14 +56,41 @@ export class ShopScene extends Phaser.Scene {
     }).setOrigin(opts.ox ?? 0, 0);
 
     let y = 16;
-    txt(w / 2, y, `Day ${c.day} — ${restaurantById(c.restaurant).name}`, w < 500 ? 20 : 26, '#ffe9a8', { bold: true, ox: 0.5, align: 'center', wrap: w - 24 }); y += 38;
+    txt(w / 2, y, `${weekdayOf(c.day)}, day ${c.day} — ${restaurantById(c.restaurant).name}`, w < 500 ? 20 : 26, '#ffe9a8', { bold: true, ox: 0.5, align: 'center', wrap: w - 24 }); y += 38;
     txt(w / 2, y, `Rating ${rating(c).toFixed(1)}  ${starString(rating(c))}     Bank $${c.money}`, 16, '#e6e6f0', { ox: 0.5 }); y += 26;
     if (last) {
       txt(w / 2, y, `Yesterday: ${starString(last.stars)}  ·  $${last.earned}  ·  served ${last.served}  ·  unhappy ${last.angry}`, 13, '#8fb6ff', { ox: 0.5, align: 'center', wrap: w - 24 });
       y += 24;
     }
     txt(w / 2, y, `Today: about ${cfg.parties} parties over ${Math.floor(cfg.shiftLength / 60)}:${String(cfg.shiftLength % 60).padStart(2, '0')}`, 13, '#9a9aae', { ox: 0.5 });
-    y += 30;
+    y += 22;
+    if (cfg.theme) {
+      const th = THEMES[cfg.theme];
+      txt(w / 2, y, `${th.icon}  ${th.name}: ${th.blurb}`, 13, '#ff9ad5', { ox: 0.5, align: 'center', wrap: w - 32 });
+      y += 22;
+    }
+    y += 8;
+
+    // This week's goals and the owner's note.
+    const week = c.week;
+    if (week) {
+      const ww = Math.min(740, w - 24), wx = (w - ww) / 2;
+      const dayOfWeek = ((c.day - 1) % 7) + 1;
+      const noteH = week.note ? 34 : 0;
+      const wh = 44 + noteH + week.goals.length * 22 + 8;
+      panel(this, wx, y, ww, wh, { accent: C.wood, accentHi: C.woodHi, fill: 0x2b2b39 });
+      txt(wx + 16, y + 12, `WEEK ${week.n}  ·  DAY ${dayOfWeek} OF 7`, 13, '#ffe9a8', { bold: true });
+      txt(wx + ww - 16, y + 13, `$${goalReward(week.n)} a goal · +$${perfectBonus(week.n)} for all three`, 11, '#9a9aae').setOrigin(1, 0);
+      let gy = y + 36;
+      if (week.note) { txt(wx + 16, gy, `“${week.note}”`, 12, '#c9c9d6', { wrap: ww - 32 }); gy += noteH; }
+      for (const g of week.goals) {
+        const met = goalMet(g);
+        txt(wx + 16, gy, `${met ? '✓' : '·'}  ${goalText(g)}`, 13, met ? '#9aff9a' : '#e6e6f0');
+        txt(wx + ww - 16, gy, goalProgress(g), 13, '#8fb6ff').setOrigin(1, 0);
+        gy += 22;
+      }
+      y += wh + 14;
+    }
 
     // Upgrade cards: two columns when there's room.
     const cols = w >= 720 ? 2 : 1;

@@ -77,7 +77,7 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
 
   const times = arrivalTimes(r, cfg.parties, cfg.shiftLength, cfg.lunchShare ?? 0.4);
   // A food critic, some days: one solo diner somewhere in the middle.
-  const criticAt = cfg.critic && times.length > 3 && r() < 0.6
+  const criticAt = cfg.critic && times.length > 3 && (cfg.criticForce || r() < 0.6)
     ? 1 + Math.floor(r() * (times.length - 2)) : -1;
   // Regulars who come back today, each into its own party.
   const regularAt = new Map();
@@ -101,7 +101,7 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
     let kind = critic ? 'critic' : null;
     if (!kind && !bar && cfg.personalities) {
       if (size === 2 && r() < (cfg.dateChance ?? 0.3)) kind = 'date';
-      else if (size >= 3 && r() < 0.45) kind = 'family';
+      else if (size >= 3 && r() < (cfg.familyChance ?? 0.45)) kind = 'family';
     }
     const party = [];
     for (let k = 0; k < size; k++) {

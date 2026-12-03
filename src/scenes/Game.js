@@ -17,6 +17,7 @@ import { isCustomTexKey, customIdFromTexKey, registerCustomSprite } from '../cor
 import { loadCareer, newCareer, saveCareer, modsFor, dayConfig, FREE_MODS, rating, starString, finishDay, addRegular,
   DAILY_MODS, dailyConfig, dailySeed, todayKey } from '../data/career.js';
 import { recordShift } from '../data/achievements.js';
+import { THEMES, weekdayOf, weekOf, recordDayForWeek, goalText, goalProgress, goalMet } from '../data/calendar.js';
 import { writeReview } from '../data/reviews.js';
 import { generateDay, rng } from '../core/GuestGen.js';
 import { Sfx } from '../core/Sfx.js';
@@ -173,6 +174,16 @@ export class GameScene extends Phaser.Scene {
       this.mods = FREE_MODS;
       this.dayCfg = null;
     }
+    // A themed day (data/calendar.js) nudges tips, patience, meals and upsells.
+    this.theme = this.dayCfg?.theme ? THEMES[this.dayCfg.theme] : null;
+    if (this.theme?.mods) {
+      const m = this.theme.mods;
+      this.mods = { ...this.mods,
+        tipMult: (this.mods.tipMult ?? 1) * (m.tipMult ?? 1),
+        eatMult: (this.mods.eatMult ?? 1) * (m.eatMult ?? 1),
+        patienceMult: (this.mods.patienceMult ?? 1) * (m.patienceMult ?? 1),
+        upsellBonus: (this.mods.upsellBonus ?? 0) + (m.upsellBonus ?? 0) };
+    }
     this.cols = this.plan.cols;
     this.rows = this.plan.rows;
     this.idx = (x, y) => y * this.cols + x;
@@ -289,11 +300,15 @@ export class GameScene extends Phaser.Scene {
     this.input.on('pointerdown', () => Sfx.unlock());
     this.input.keyboard.on('keydown', () => Sfx.unlock());
     Sfx.music(true);
+    if (this.theme) {
+      this.time.delayedCall(900, () => this.announce(`${this.theme.icon}  ${this.theme.name}: ${this.theme.blurb}`));
+      this.placeThemeDecor();
+    }
     if (this.mode === 'daily') {
       this.hint(`Daily Challenge ${this.dailyKey}: ${this.dayCfg.parties} parties, the same for everyone today. Doors close in ${this.formatTime(this.shiftTime)}.`);
     } else if (this.mode === 'career') {
       const criticDue = this.schedule?.some(p => p.party.some(d => d.kind === 'critic'));
-      this.hint(`${this.restaurant.name}, day ${this.career.day} — ${this.dayCfg.parties} parties expected. Doors close in ${this.formatTime(this.shiftTime)}.` +
+      this.hint(`${this.restaurant.name}, ${weekdayOf(this.career.day)} (day ${this.career.day}) — ${this.dayCfg.parties} parties expected. Doors close in ${this.formatTime(this.shiftTime)}.` +
         (criticDue ? ' Word is a food critic is coming in: watch for someone taking notes.' : ''));
     }
     // `once`, not `on`: scene event listeners outlive a restart, so `on`
@@ -2998,16 +3013,19 @@ export class GameScene extends Phaser.Scene {
 
   /** Career, from day 3: a surprise or two in the middle of the shift. */
   planShiftEvents() {
-    const n = this.dayCfg?.events || 0;
-    if (!n) return;
     const bigTable = Math.max(0, ...this.plan.tables.filter(t => !t.isBar).map(t => this.seatsForTable(t).length));
-    const types = ['eightySix', 'inspector', 'backup'];
-    if (bigTable >= 6) types.push('walkIn');
+    // A themed day's own events (a booked banquet, the inspector) always happen.
+    const forced = (this.theme?.force || []).filter(t => t !== 'walkIn' || bigTable >= 6);
+    const n = Math.max(this.dayCfg?.events || 0, forced.length);
+    if (!n) return;
+    const pool = ['eightySix', 'inspector', 'backup'];
+    if (bigTable >= 6) pool.push('walkIn');
     const rand = this.rand || Math.random;
-    for (let i = types.length - 1; i > 0; i--) {
+    for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(rand() * (i + 1));
-      [types[i], types[j]] = [types[j], types[i]];
+      [pool[i], pool[j]] = [pool[j], pool[i]];
     }
+    const types = [...forced, ...pool.filter(t => !forced.includes(t))];
     const len = this.dayCfg.shiftLength;
     this.shiftEvents = types.slice(0, n)
       .map((type, i) => ({ type, at: len * (0.25 + 0.45 * ((i + rand()) / n)) }))
@@ -3037,7 +3055,9 @@ export class GameScene extends Phaser.Scene {
       p.party.forEach((d, i) => { d.id = `walkin_${i}`; });
       this.schedule.unshift({ at: this.elapsed, party: p.party });
       this.eventsSeen.push(`walk-in party of ${size}`);
-      this.announce(`A party of ${size} just walked in without a reservation!`);
+      this.announce(this.theme?.force?.includes('walkIn')
+        ? `${this.theme.icon}  Your booked party of ${size} has arrived!`
+        : `A party of ${size} just walked in without a reservation!`);
     } else if (type === 'inspector') {
       this.startInspection();
     }
@@ -3106,6 +3126,26 @@ export class GameScene extends Phaser.Scene {
     const alt = this.restaurant?.staffLooks?.[def?.appearance?.charName || def?.charName];
     if (alt && def.appearance?.mode !== 'custom' && this.textures.exists(charKeys(alt).idle)) return charKeys(alt);
     return resolveCharacterKeys(this, def);
+  }
+
+  /**
+   * A themed day's decorations (heart garland, pumpkins, a wreath), once
+   * drawn: placed on the dining room's wall and corners, purely for show.
+   */
+  placeThemeDecor() {
+    const name = this.theme?.decor;
+    const ref = name && artImage(this, name);
+    if (!ref) return;
+    const spots = {
+      'service/heart-garland': [[8, 9], [1, 9]],
+      'service/holiday-wreath': [[8, 9], [2, 9], [13, 9]],
+      'service/pumpkin': [[1, 10], [24, 10], [12, 20]],
+    }[name] || [];
+    for (const [x, y] of spots) {
+      if (x >= this.cols || y >= this.rows) continue;
+      const im = this.add.image(x * TILE, y * TILE, ref.key, ref.frame).setOrigin(0).setDepth(y === 9 ? 1.2 : charDepth((y + 1) * TILE) - 0.01);
+      this.worldOnly(im);
+    }
   }
 
   /** Walkable tile nearest (x, y). */
@@ -3380,7 +3420,8 @@ export class GameScene extends Phaser.Scene {
       resume: 'Game',
       title: 'Paused',
       body: this.mode === 'career'
-        ? `Day ${this.career.day}  ·  $${this.score} so far  ·  ${starString(rating(this.career))}`
+        ? `${weekdayOf(this.career.day)}, day ${this.career.day}${this.theme ? `  ·  ${this.theme.name}` : ''}  ·  $${this.score} so far  ·  ${starString(rating(this.career))}` +
+          (this.career.week ? `\nWeek ${this.career.week.n}: ` + this.career.week.goals.map(g => `${goalMet(g) ? '✓' : '·'} ${goalText(g)}`).join('   ') : '')
         : this.mode === 'daily' ? `Daily Challenge ${this.dailyKey}  ·  $${this.score} so far`
         : `Free shift  ·  $${this.score} so far`,
       settings: true,
@@ -3428,7 +3469,13 @@ export class GameScene extends Phaser.Scene {
       ? this.satisfaction.reduce((a, b) => a + b, 0) / this.satisfaction.length : null;
     c.reviews = [...this.reviews.map(r => ({ ...r, day })), ...(c.reviews || [])].slice(0, 30);
     const stars = finishDay(c, { served: this.served, angry: this.angry, earned: this.score, satisfaction, review: this.criticReview });
-    const unlocked = this.shiftAchievements({ stars, day, restaurants: c.unlocked?.length || 1 });
+    // This week's goals (data/calendar.js); the week's last day pays out.
+    const weekReport = recordDayForWeek(c, day, {
+      served: this.served, earned: this.score, upsells: this.upsells, stars,
+      newRegulars: this.newRegulars.length, bestCombo: this.bestCombo, angry: this.angry,
+    });
+    saveCareer(c);
+    const unlocked = this.shiftAchievements({ stars, day, restaurants: c.unlocked?.length || 1, perfectWeek: weekReport?.perfect });
     Sfx.play('fanfare');
     const lines = [
       `${starString(stars)}  today`,
@@ -3442,11 +3489,18 @@ export class GameScene extends Phaser.Scene {
     if (this.incidents) lines.push(`Allergic reactions: ${this.incidents}`);
     lines.push(`Restaurant rating ${rating(c).toFixed(1)} ★  ·  Bank $${c.money}`);
     if (this.reviews.length) lines.push(`${this.reviews.length} new review${this.reviews.length > 1 ? 's' : ''} in the Journal`);
+    if (weekReport) {
+      lines.push(`— Week ${weekReport.n} done: ${weekReport.met} of ${weekReport.total} goals —`);
+      for (const g of weekReport.goals) lines.push(`${g.met ? '✓' : '✗'}  ${g.text}`);
+      lines.push(weekReport.reward ? `Bonus: $${weekReport.reward}${weekReport.perfect ? ' (perfect week!)' : ''}` : 'No bonus this week.');
+    } else if (c.week) {
+      lines.push(`Week ${c.week.n}: ` + c.week.goals.map(g => `${goalMet(g) ? '✓' : '·'} ${goalText(g)} (${goalProgress(g)})`).join('  '));
+    }
     lines.push(...unlocked);
     this.mobileControls?.setVisible(false);
     this.scene.pause();
     this.scene.launch('Overlay', {
-      title: `Day ${day} done!`,
+      title: `${weekdayOf(day)}, day ${day} done!`,
       body: lines.join('\n'),
       buttons: [
         { label: `Upgrades & Day ${c.day}`, value: 'shop', primary: true },
