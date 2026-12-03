@@ -7158,6 +7158,226 @@
    "file": "art-src/ui/app-icon-512.png"
   },
   {
+   "kind": "tiles",
+   "id": "ui/upgrade-runners",
+   "title": "Upgrade icon: Food runner",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A small pixel icon of a covered dish with motion lines, centered in the tile.",
+   "priority": 3,
+   "hook": "On the matching Shop upgrade card.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     117
+    ]
+   ],
+   "file": "art-src/ui/upgrade-runners.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/upgrade-tray",
+   "title": "Upgrade icon: Bigger tray",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A small pixel icon of a wide serving tray with handles, centered in the tile.",
+   "priority": 3,
+   "hook": "On the matching Shop upgrade card.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     118
+    ]
+   ],
+   "file": "art-src/ui/upgrade-tray.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/upgrade-kitchen",
+   "title": "Upgrade icon: Faster kitchen",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A small pixel icon of an orange flame, centered in the tile.",
+   "priority": 3,
+   "hook": "On the matching Shop upgrade card.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     119
+    ]
+   ],
+   "file": "art-src/ui/upgrade-kitchen.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/upgrade-comfort",
+   "title": "Upgrade icon: Cosier dining room",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A small pixel icon of a leafy potted plant, centered in the tile.",
+   "priority": 3,
+   "hook": "On the matching Shop upgrade card.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     120
+    ]
+   ],
+   "file": "art-src/ui/upgrade-comfort.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/upgrade-shoes",
+   "title": "Upgrade icon: Running shoes",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A small pixel icon of a blue running shoe, centered in the tile.",
+   "priority": 3,
+   "hook": "On the matching Shop upgrade card.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     121
+    ]
+   ],
+   "file": "art-src/ui/upgrade-shoes.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/upgrade-section",
+   "title": "Upgrade icon: Bigger section",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A small pixel icon of a dining table with two chairs, centered in the tile.",
+   "priority": 3,
+   "hook": "On the matching Shop upgrade card.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     122
+    ]
+   ],
+   "file": "art-src/ui/upgrade-section.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/upgrade-bussers",
+   "title": "Upgrade icon: Busser",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A small pixel icon of a sponge with bubbles, centered in the tile.",
+   "priority": 3,
+   "hook": "On the matching Shop upgrade card.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     123
+    ]
+   ],
+   "file": "art-src/ui/upgrade-bussers.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/upgrade-manager",
+   "title": "Upgrade icon: Floor manager",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A small pixel icon of a navy tie and white collar, centered in the tile.",
+   "priority": 3,
+   "hook": "On the matching Shop upgrade card.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     124
+    ]
+   ],
+   "file": "art-src/ui/upgrade-manager.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/upgrade-dessertcase",
+   "title": "Upgrade icon: Dessert case",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A small pixel icon of a pink slice of layer cake, centered in the tile.",
+   "priority": 3,
+   "hook": "On the matching Shop upgrade card.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     125
+    ]
+   ],
+   "file": "art-src/ui/upgrade-dessertcase.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/upgrade-training",
+   "title": "Upgrade icon: Kitchen training",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A small pixel icon of a clipboard with two checks, centered in the tile.",
+   "priority": 3,
+   "hook": "On the matching Shop upgrade card.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     126
+    ]
+   ],
+   "file": "art-src/ui/upgrade-training.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/upgrade-music",
+   "title": "Upgrade icon: Background music",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A small pixel icon of a pair of gold musical notes, centered in the tile.",
+   "priority": 3,
+   "hook": "On the matching Shop upgrade card.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     127
+    ]
+   ],
+   "file": "art-src/ui/upgrade-music.png",
+   "size": "48×48"
+  },
+  {
    "kind": "layer",
    "id": "layers/adult-body/01",
    "title": "Adult. Bare body (skin, outline, no hair or clothes)",

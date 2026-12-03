@@ -134,7 +134,18 @@ export const ART_NAMES = {
   'ui/ach-day-10': ['ui', 109],
   'ui/ach-expansion': ['ui', 110],
   'ui/ach-daily': ['ui', 111],
-  'ui/ach-perfect-week': ['ui', 116]
+  'ui/ach-perfect-week': ['ui', 116],
+  'ui/upgrade-runners': ['ui', 117],
+  'ui/upgrade-tray': ['ui', 118],
+  'ui/upgrade-kitchen': ['ui', 119],
+  'ui/upgrade-comfort': ['ui', 120],
+  'ui/upgrade-shoes': ['ui', 121],
+  'ui/upgrade-section': ['ui', 122],
+  'ui/upgrade-bussers': ['ui', 123],
+  'ui/upgrade-manager': ['ui', 124],
+  'ui/upgrade-dessertcase': ['ui', 125],
+  'ui/upgrade-training': ['ui', 126],
+  'ui/upgrade-music': ['ui', 127]
 };
 
 export const NEW_SHEETS = {
