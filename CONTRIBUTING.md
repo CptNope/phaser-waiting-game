@@ -45,7 +45,7 @@ Useful in the browser console: `window.__game` is the Phaser game, so
 - **Rules in `data/`, rendering in scenes.** Data modules don't import
   Phaser, so they stay easy to reason about.
 - **Adding a source file?** Add it to `SHELL` in `sw.js` and bump `CACHE`
-  (`waiting-game-v30` → `v31`). Bump `CACHE` for any change players should
+  (`waiting-game-v35` → `v36`). Bump `CACHE` for any change players should
   get offline.
 - **Art-aware features.** Ask `art('sheet/name')` (or `isPainted`) and draw a
   stand-in until the sprite exists. Never block a feature on art.
