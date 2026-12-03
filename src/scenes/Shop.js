@@ -6,7 +6,7 @@ import { STAT_LABEL, wageFor, hireFee, trainCost, positions, staffIn, ROLES, can
 import { THEMES, weekdayOf, goalText, goalProgress, goalMet, goalReward, perfectBonus } from '../data/calendar.js';
 import { Sfx } from '../core/Sfx.js';
 import { Pad } from '../core/Gamepad.js';
-import { UIButton, FocusGroup, panel, artImage, FONT, C } from '../ui/Widgets.js';
+import { UIButton, FocusGroup, panel, artImage, onRelayout, FONT, C } from '../ui/Widgets.js';
 
 /**
  * Between days in career mode: yesterday's report, the upgrade shop, and
@@ -25,9 +25,7 @@ export class ShopScene extends Phaser.Scene {
     this.build();
     // Whether a restaurant's own dishes are drawn yet decides if it can open.
     loadDefaultMenuItems().then(m => { this.defaultMenu = m; if (this.sys.isActive()) this.build(); });
-    this._resize = () => this.build();
-    this.scale.on('resize', this._resize);
-    this.events.once('shutdown', () => this.scale.off('resize', this._resize));
+    onRelayout(this, () => this.build());
 
     this.input.on('wheel', (_p, _o, _dx, dy) => this.scrollBy(dy * 0.6));
     this.input.on('pointerdown', (p) => { this._drag = { y: p.y, scroll: this.cameras.main.scrollY, moved: false }; Sfx.unlock(); });
