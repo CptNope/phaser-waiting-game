@@ -1018,6 +1018,13 @@ export class GameScene extends Phaser.Scene {
   setupInput() {
     this.cursors = this.input.keyboard.createCursorKeys();
     this.wasd = this.input.keyboard.addKeys('W,A,S,D,E');
+    // Whichever input a waiter used last decides the button named in their prompt.
+    this.input.keyboard.on('keydown', (e) => {
+      const p2 = this.players?.[1];
+      const p = p2?.keyboard && /^(Arrow|Enter)/.test(e.key) ? p2 : this.players?.[0];
+      if (p) p.input = 'keys';
+    });
+    this.input.on('pointerdown', (ptr) => { if (ptr.wasTouch && this.players?.[0]) this.players[0].input = 'touch'; });
     this.input.keyboard.on('keydown-E', () => this.withPlayer(this.players?.[0], () => this.interact()));
     this.input.keyboard.on('keydown-SPACE', () => this.shiftActive ? this.withPlayer(this.players?.[0], () => this.interact()) : this.scene.restart());
     // Enter: player two's serve key in keyboard co-op (arrows + Enter).
@@ -1085,6 +1092,14 @@ export class GameScene extends Phaser.Scene {
     cam.setRoundPixels(true);
     cam.startFollow(this.camMid && this.players?.length > 1 ? this.camMid : (this.players?.[0]?.waiter || this.waiter), true, 0.2, 0.2);
     cam.setDeadzone(TILE * 0.75, TILE * 0.5);
+  }
+
+  /** The button name in front of the action prompt, for the active waiter. */
+  promptButton() {
+    const p = this.activePlayer;
+    if (p?.input === 'pad') return '(A)  ';
+    if (p?.input === 'touch') return '';
+    return p?.keyboard ? 'Enter  ' : 'E  ';
   }
 
   /** Change zoom by a delta, clamped to allowed range. */
@@ -1323,7 +1338,11 @@ export class GameScene extends Phaser.Scene {
     // Each waiter in turn (co-op: two), in their own context.
     for (const p of this.players) {
       this.usePlayer(p);
+      if (p.padIndex != null && Pad.active(p.padIndex)) p.input = 'pad';
       if (p.padIndex != null && (Pad.pressed('a', p.padIndex) || Pad.pressed('x', p.padIndex))) this.interact();
+      // LB / RB zoom (shared camera, so either player can).
+      if (p.padIndex != null && Pad.pressed('rb', p.padIndex)) this.applyZoomDelta(0.25);
+      if (p.padIndex != null && Pad.pressed('lb', p.padIndex)) this.applyZoomDelta(-0.25);
       if (p.padIndex != null && Pad.pressed('start', p.padIndex)) { this.usePlayer(this.players[0]); this.openPause(); return; }
       this.handleMovement(dt);
       this.positionCarry(this.waiterCarry, this.waiter, this.waiter.facing);
@@ -1381,7 +1400,9 @@ export class GameScene extends Phaser.Scene {
 
   initPlayers() {
     this.look = { idle: 'waiter_idle', carryIdle: 'waiter_carryidle', walk: 'waiter_', carry: 'waiter_carry_' };
-    const p1 = { id: 1, padIndex: 0 };
+    // `input` is what this waiter last used ('keys', 'pad' or 'touch'); the
+    // prompt over their head names that button.
+    const p1 = { id: 1, padIndex: 0, input: isTouchDevice() ? 'touch' : 'keys' };
     for (const f of GameScene.PLAYER_FIELDS) p1[f] = this[f];
     this.players = [p1];
     this.activePlayer = p1;
@@ -2803,7 +2824,7 @@ export class GameScene extends Phaser.Scene {
   updateTarget() {
     const t = this.computeTarget();
     this.currentTarget = t;
-    const key = t ? `${t.key}|${t.at.x},${t.at.y}|${t.label}|${t.actionable}` : '';
+    const key = t ? `${t.key}|${t.at.x},${t.at.y}|${t.label}|${t.actionable}|${this.activePlayer?.input}` : '';
     const g = this.targetGfx;
     if (key !== this._targetKey) {
       this._targetKey = key;
@@ -2817,7 +2838,7 @@ export class GameScene extends Phaser.Scene {
       const col = t.actionable ? 0xffe9a8 : 0x8fb6ff;
       g.lineStyle(2, col, 0.95).strokeRoundedRect(x0 + 1, y0 + 1, w - 2, h - 2, 6);
       g.fillStyle(col, 0.12).fillRoundedRect(x0 + 1, y0 + 1, w - 2, h - 2, 6);
-      this.targetLabel.setText(this._touchUI ? t.label : `E  ${t.label}`)
+      this.targetLabel.setText(this.promptButton() + t.label)
         .setBackgroundColor(t.actionable ? '#ffe9a8' : '#c9d6f0')
         .setVisible(true);
     }

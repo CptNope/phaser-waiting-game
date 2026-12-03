@@ -9,6 +9,23 @@ pull requests it came from.
 
 ## [Unreleased]
 
+### Added
+- **Controller support everywhere you play.**
+  - The Shop is fully navigable: the d-pad or stick moves to the nearest
+    button in that direction, A buys, hires, trains or moves restaurant, B
+    goes to the menu and Start starts the day. The Shop scrolls to follow
+    focus and keeps it in place after a purchase. Arrow keys and Enter work
+    the same way.
+  - LB / RB zoom in a shift.
+  - The action prompt names the button you're using: "(A)" with a
+    controller, "E" on a keyboard ("Enter" for a keyboard player two), and
+    nothing on a touchscreen.
+  - The title screen's d-pad navigation follows the layout (left / right
+    across the Workshop row), and its footer lists the controller buttons
+    once one is connected.
+  - The Journal scrolls with any controller's stick or d-pad, or the arrow
+    keys.
+
 ### Changed
 - Staff cards in the Shop show the drawn runner or busser icon.
 - The mop bucket now appears when a busser mops a spill, not only when you do.
@@ -16,6 +33,11 @@ pull requests it came from.
   pixel (they were shrunk to about a quarter and the lettering blurred).
 
 ### Fixed
+- **Touchscreens: buttons didn't respond to taps.** On touch, Phaser sends
+  pointerdown *before* pointerover, and the button's hover handler reset its
+  pressed state, so every button in the new interface (title, pause menu,
+  Shop, Journal, cards) ignored taps. Presses are now tracked apart from the
+  hover look.
 - Shop upgrade cards: the Floor manager card's text overlapped once bought,
   and the "Now: … → …" lines for Faster kitchen, Kitchen training and
   Background music ran past the card. Effects are shorter ("Prep time 80%")

@@ -151,7 +151,14 @@ line and icon, hover / focus / press / disabled; 3-slice `ui/button*` art,
 else a drawn stepped-pixel button), `panel()` (9-slice `ui/panel` at 2 screen
 px per art px, else a drawn wood-edged card), `pixelText()` and
 `FocusGroup` (arrows / WASD / d-pad / stick move, Enter / Space / A press,
-Esc / B back; call `update()` each frame). The interface font is Pixelify
+Esc / B back; call `update()` each frame; `spatial: true` moves to the
+nearest button in the pressed direction, `onFocus(b, fromPointer)` lets a
+scrolling scene follow focus, `focusNearest(pt)` restores focus after a
+rebuild, `startActivates: false` leaves Start to the scene). `UIButton`
+tracks a press in `pressed`, apart from its look: on touch Phaser sends
+pointerdown *before* pointerover, so keying the press off the hover state
+made every tap a no-op. The Shop puts every button in one spatial group
+(`setupFocus()`, `scrollToShow()`); Menu's group is spatial too. The interface font is Pixelify
 Sans (OFL, `game-assets/fonts/`), loaded in `index.html` and awaited in Boot;
 body text stays system-ui. `Backdrop.js` draws the career's restaurant behind
 the title screen (floor, objects, chairs, a few seated guests, the waiter
@@ -404,7 +411,10 @@ family (kid cast, 80% patience) and `regular` (`{ returning }`). In Game:
   shape the Bistro and Free Shift.
 - Input and accessibility: `core/Gamepad.js` (`Pad.poll()` each frame in
   Game, Overlay, Menu, Shop, Journal; `pressed()` is edge-triggered;
-  `move()` feeds `moveInput()`; `rumble()`). `Sfx.play()` also vibrates
+  `active(i)` is any button or stick; `move()` feeds `moveInput()`;
+  `rumble()`). LB / RB zoom in Game. Each player has `input` ('keys' |
+  'pad' | 'touch', last used); `promptButton()` names that button in the
+  action prompt. `Sfx.play()` also vibrates
   (`HAPTICS` patterns) when `Settings.vibrate`. `Settings.colorblind` swaps
   the patience bar palette (`patiencePalette()`, Okabe-Ito). `tickShift()`
   sets `Sfx.setIntensity(waiting guests / 16)`: tempo 96 → 120 BPM, plus an
