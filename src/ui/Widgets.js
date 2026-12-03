@@ -248,9 +248,14 @@ export class FocusGroup {
 
   update() {
     Pad.poll();
-    if (Pad.pressed('a') || Pad.pressed('start')) { this.buttons[this.index]?.activate(); return; }
-    if (Pad.pressed('b') && this.onBack) { this.onBack(); return; }
-    const m = Pad.move(), now = this.scene.time.now;
+    // Any connected controller can work the menus (co-op player two too).
+    const n = Math.max(1, Pad.count());
+    const any = (b) => { for (let i = 0; i < n; i++) if (Pad.pressed(b, i)) return true; return false; };
+    if (any('a') || any('start')) { this.buttons[this.index]?.activate(); return; }
+    if (any('b') && this.onBack) { this.onBack(); return; }
+    let m = { x: 0, y: 0 };
+    for (let i = 0; i < n; i++) { const v = Pad.move(i); if (v.x || v.y) { m = v; break; } }
+    const now = this.scene.time.now;
     const dir = Math.abs(m.y) > 0.5 ? Math.sign(m.y) : 0, dirx = Math.abs(m.x) > 0.5 ? Math.sign(m.x) : 0;
     if (!dir && !dirx) { this.repeatAt = 0; return; }
     if (now < this.repeatAt) return;
