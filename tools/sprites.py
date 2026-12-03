@@ -369,6 +369,15 @@ new('service/spill', 'Spilled drink', 'service', 1, 1,
 new('service/mop-bucket', 'Mop and bucket', 'service', 1, 2,
     'Yellow mop bucket on wheels with a wringer, a grey string mop standing in it. Seen from the front-top.',
     priority=2, hook='Appears beside a spill for a moment while the waiter mops it up.')
+new('service/heart-garland', 'Heart garland', 'service', 2, 1,
+    'A garland of small red and pink paper hearts strung across the wall, sagging slightly between two pins.',
+    priority=3, hook='On the dining-room wall on Date Night and Valentine\'s Day.')
+new('service/pumpkin', 'Jack-o\'-lantern', 'service', 1, 1,
+    'A small carved orange pumpkin with a friendly face and a warm candle glow inside.',
+    priority=3, hook='In the dining room\'s corners on Halloween.')
+new('service/holiday-wreath', 'Holiday wreath', 'service', 1, 1,
+    'Round green wreath with red berries and a red bow, hung on the wall.',
+    priority=3, hook='On the dining-room wall in late December.')
 
 # Emotes: speech bubbles over guests. 48×48 frames, bubble about 30 px.
 for slug, title, look, hook in [
@@ -514,6 +523,7 @@ for slug, name, look in [
     ('served-100', 'Busy bistro', 'cloche with 100'), ('served-500', 'Neighbourhood favourite', 'gold trophy'),
     ('five-star', 'Five stars', 'big gold star'), ('day-10', 'Ten days in', 'calendar showing 10'),
     ('expansion', 'Under new management', 'two shop fronts'), ('daily', 'Challenger', 'calendar with a ribbon'),
+    ('perfect-week', 'Perfect week', 'seven-pointed gold medal with a ribbon'),
 ]:
     new(f'ui/ach-{slug}', f'Achievement: {name}', 'ui', 1, 1,
         f'Achievement medal: a round gold-rimmed badge with a {look} on a teal centre, 14×14 art px.',

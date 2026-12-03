@@ -4,7 +4,7 @@
 
 Every sprite the Waiting Game draws, and the new ones it is ready for. Each row says **where the PNG goes**, its **size**, and what to draw. Follow [ART_SPEC.md](ART_SPEC.md) for the style (16 px per tile, 3/4 view, chibi characters, 4-tone ramps, light from the top left).
 
-436 sprites: 199 replace art that is on screen now, 136 are new and used by the game as soon as they exist, 101 are extras.
+440 sprites: 199 replace art that is on screen now, 136 are new and used by the game as soon as they exist, 105 are extras.
 
 ## How to deliver
 
@@ -198,6 +198,9 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `service/wine-bucket.png` | 48×48 | 3 | **Wine bucket.** Steel ice bucket with a wine bottle. | `service` 25 |
 | `service/spill.png` | 48×48 | 2 | **Spilled drink.** A puddle of spilled drink on the floor: light blue-white, irregular oval about 12×7 art px, a highlight, a tipped-over cup at one edge. Seen from above. | Appears by a kid's seat when they knock a drink over; the waiter mops it up on the next table visit. |
 | `service/mop-bucket.png` | 48×96 | 2 | **Mop and bucket.** Yellow mop bucket on wheels with a wringer, a grey string mop standing in it. Seen from the front-top. | Appears beside a spill for a moment while the waiter mops it up. |
+| `service/heart-garland.png` | 96×48 | 3 | **Heart garland.** A garland of small red and pink paper hearts strung across the wall, sagging slightly between two pins. | On the dining-room wall on Date Night and Valentine's Day. |
+| `service/pumpkin.png` | 48×48 | 3 | **Jack-o'-lantern.** A small carved orange pumpkin with a friendly face and a warm candle glow inside. | In the dining room's corners on Halloween. |
+| `service/holiday-wreath.png` | 48×48 | 3 | **Holiday wreath.** Round green wreath with red berries and a red bow, hung on the wall. | On the dining-room wall in late December. |
 
 ## Emotes
 
@@ -390,5 +393,6 @@ Each character has its own folder. Frames are 48×96 (two tiles tall). Strips pe
 | `ui/ach-day-10.png` | 48×48 | 3 | **Achievement: Ten days in.** Achievement medal: a round gold-rimmed badge with a calendar showing 10 on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
 | `ui/ach-expansion.png` | 48×48 | 3 | **Achievement: Under new management.** Achievement medal: a round gold-rimmed badge with a two shop fronts on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
 | `ui/ach-daily.png` | 48×48 | 3 | **Achievement: Challenger.** Achievement medal: a round gold-rimmed badge with a calendar with a ribbon on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
+| `ui/ach-perfect-week.png` | 48×48 | 3 | **Achievement: Perfect week.** Achievement medal: a round gold-rimmed badge with a seven-pointed gold medal with a ribbon on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
 | `ui/app-icon-192.png` | 192×192 | 2 | **App icon 192.** App icon, 192×192 px, delivered at final size: the waiter with a tray on a warm background, readable at small sizes. |  |
 | `ui/app-icon-512.png` | 512×512 | 2 | **App icon 512.** App icon, 512×512 px, delivered at final size: the waiter with a tray on a warm background, readable at small sizes. |  |

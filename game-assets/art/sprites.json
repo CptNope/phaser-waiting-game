@@ -3347,6 +3347,64 @@
   },
   {
    "kind": "tiles",
+   "id": "service/heart-garland",
+   "title": "Heart garland",
+   "sheet": "service",
+   "w": 2,
+   "h": 1,
+   "describe": "A garland of small red and pink paper hearts strung across the wall, sagging slightly between two pins.",
+   "priority": 3,
+   "hook": "On the dining-room wall on Date Night and Valentine's Day.",
+   "status": "new",
+   "grid": [
+    [
+     28,
+     29
+    ]
+   ],
+   "file": "art-src/service/heart-garland.png",
+   "size": "96×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "service/pumpkin",
+   "title": "Jack-o'-lantern",
+   "sheet": "service",
+   "w": 1,
+   "h": 1,
+   "describe": "A small carved orange pumpkin with a friendly face and a warm candle glow inside.",
+   "priority": 3,
+   "hook": "In the dining room's corners on Halloween.",
+   "status": "new",
+   "grid": [
+    [
+     30
+    ]
+   ],
+   "file": "art-src/service/pumpkin.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "service/holiday-wreath",
+   "title": "Holiday wreath",
+   "sheet": "service",
+   "w": 1,
+   "h": 1,
+   "describe": "Round green wreath with red berries and a red bow, hung on the wall.",
+   "priority": 3,
+   "hook": "On the dining-room wall in late December.",
+   "status": "new",
+   "grid": [
+    [
+     31
+    ]
+   ],
+   "file": "art-src/service/holiday-wreath.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
    "id": "emotes/order",
    "title": "Emote: Ready to order",
    "sheet": "emotes",
@@ -4759,6 +4817,26 @@
     ]
    ],
    "file": "art-src/ui/ach-daily.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-perfect-week",
+   "title": "Achievement: Perfect week",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a seven-pointed gold medal with a ribbon on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     116
+    ]
+   ],
+   "file": "art-src/ui/ach-perfect-week.png",
    "size": "48×48"
   },
   {

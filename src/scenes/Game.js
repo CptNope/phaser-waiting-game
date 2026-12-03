@@ -17,6 +17,8 @@ import { isCustomTexKey, customIdFromTexKey, registerCustomSprite } from '../cor
 import { loadCareer, newCareer, saveCareer, modsFor, dayConfig, FREE_MODS, rating, starString, finishDay, addRegular,
   DAILY_MODS, dailyConfig, dailySeed, todayKey } from '../data/career.js';
 import { recordShift } from '../data/achievements.js';
+import { runnerTuning, endOfDay } from '../data/staff.js';
+import { THEMES, weekdayOf, weekOf, recordDayForWeek, goalText, goalProgress, goalMet } from '../data/calendar.js';
 import { writeReview } from '../data/reviews.js';
 import { generateDay, rng } from '../core/GuestGen.js';
 import { Sfx } from '../core/Sfx.js';
@@ -173,6 +175,16 @@ export class GameScene extends Phaser.Scene {
       this.mods = FREE_MODS;
       this.dayCfg = null;
     }
+    // A themed day (data/calendar.js) nudges tips, patience, meals and upsells.
+    this.theme = this.dayCfg?.theme ? THEMES[this.dayCfg.theme] : null;
+    if (this.theme?.mods) {
+      const m = this.theme.mods;
+      this.mods = { ...this.mods,
+        tipMult: (this.mods.tipMult ?? 1) * (m.tipMult ?? 1),
+        eatMult: (this.mods.eatMult ?? 1) * (m.eatMult ?? 1),
+        patienceMult: (this.mods.patienceMult ?? 1) * (m.patienceMult ?? 1),
+        upsellBonus: (this.mods.upsellBonus ?? 0) + (m.upsellBonus ?? 0) };
+    }
     this.cols = this.plan.cols;
     this.rows = this.plan.rows;
     this.idx = (x, y) => y * this.cols + x;
@@ -228,6 +240,8 @@ export class GameScene extends Phaser.Scene {
     this.eventsSeen = [];      // what happened today, for the day card
     this.shiftEvents = [];     // [{ at, type }] scheduled surprises
     this.allergyCatches = 0;   // allergies caught (dish swapped)
+    this.players = null;       // co-op: set up by initPlayers()
+    this.camMid = null;
     this.usuals = 0;           // regulars' usual orders remembered
     this.inspection = null;    // the health inspector's grade today
     this.reviews = [];         // guest reviews written this shift (career)
@@ -274,6 +288,7 @@ export class GameScene extends Phaser.Scene {
     this.setupMobileControls();
     this.setupZoomControls();
     this.setupTargetUI();
+    this.initPlayers();
     this.setupOffscreenArrows();
     this.loadFx();
     this.cooking = {};         // stationKey -> dishes on the stove right now (drives the steam)
@@ -289,11 +304,15 @@ export class GameScene extends Phaser.Scene {
     this.input.on('pointerdown', () => Sfx.unlock());
     this.input.keyboard.on('keydown', () => Sfx.unlock());
     Sfx.music(true);
+    if (this.theme) {
+      this.time.delayedCall(900, () => this.announce(`${this.theme.icon}  ${this.theme.name}: ${this.theme.blurb}`));
+      this.placeThemeDecor();
+    }
     if (this.mode === 'daily') {
       this.hint(`Daily Challenge ${this.dailyKey}: ${this.dayCfg.parties} parties, the same for everyone today. Doors close in ${this.formatTime(this.shiftTime)}.`);
     } else if (this.mode === 'career') {
       const criticDue = this.schedule?.some(p => p.party.some(d => d.kind === 'critic'));
-      this.hint(`${this.restaurant.name}, day ${this.career.day} — ${this.dayCfg.parties} parties expected. Doors close in ${this.formatTime(this.shiftTime)}.` +
+      this.hint(`${this.restaurant.name}, ${weekdayOf(this.career.day)} (day ${this.career.day}) — ${this.dayCfg.parties} parties expected. Doors close in ${this.formatTime(this.shiftTime)}.` +
         (criticDue ? ' Word is a food critic is coming in: watch for someone taking notes.' : ''));
     }
     // `once`, not `on`: scene event listeners outlive a restart, so `on`
@@ -635,10 +654,18 @@ export class GameScene extends Phaser.Scene {
    * updateFoodRunners() dispatches them to fetch a ready dish.
    */
   spawnFoodRunners() {
-    // Career starts with none (you run the food); each hire adds one.
-    this.foodRunners = [0, 1].slice(0, this.mods.runners).map((i) => {
+    // Career: the runners you've hired (data/staff.js), one per paid
+    // position. Free Shift and the Daily Challenge get generic ones.
+    this.staffWork = {};
+    const hired = this.career ? (this.career.staff || []).slice(0, this.mods.runners) : null;
+    const count = hired ? hired.length : this.mods.runners;
+    this.foodRunners = [0, 1].slice(0, count).map((i) => {
       const post = this.plan.runnerPosts?.[i] || this.plan.kitchen || { x: 0, y: 0 };
-      const runnerDef = this.findNpc(n => n.kind === 'runner' && n.slot === i);
+      const member = hired?.[i];
+      const npc = this.findNpc(n => n.kind === 'runner' && n.slot === i);
+      const runnerDef = member
+        ? { ...npc, charName: member.look, appearance: { mode: 'preset', charName: member.look }, badge: member.name.toUpperCase() }
+        : npc;
       const keys = this.staffKeys(runnerDef);
       const sprite = this.add.image(
         post.x * TILE + TILE / 2, post.y * TILE + TILE / 2,
@@ -653,11 +680,16 @@ export class GameScene extends Phaser.Scene {
       this.worldOnly(badge);
 
       const runner = { sprite, badge, idleKey: keys.idle, runKey: keys.run, post, state: 'idle', fatigue: 0 };
-      if (this.dayCfg?.staffTraits) {
+      if (member) {
+        const t = runnerTuning(member);
+        Object.assign(runner, { staffId: member.id, walkMs: t.walkMs, sendBackChance: t.sendBackChance, fatigueStep: t.fatiguePerDelivery });
+        badge.setText(`${member.name.toUpperCase()}${member.morale < 35 ? ' · low' : ''}`);
+      } else if (this.dayCfg?.staffTraits) {
         // Each shift a runner is either fast (but delivers whatever the
         // kitchen hands them) or careful (slower, and sends wrong dishes back).
         runner.trait = Math.random() < 0.5 ? 'fast' : 'careful';
         runner.walkMs = runner.trait === 'fast' ? 85 : 125;
+        runner.sendBackChance = runner.trait === 'careful' ? 1 : 0;
         badge.setText(`${runnerDef.badge} · ${runner.trait}`);
       }
       this.addCarrying(runner, keys);
@@ -983,9 +1015,14 @@ export class GameScene extends Phaser.Scene {
   setupInput() {
     this.cursors = this.input.keyboard.createCursorKeys();
     this.wasd = this.input.keyboard.addKeys('W,A,S,D,E');
-    this.input.keyboard.on('keydown-E', () => this.interact());
-    this.input.keyboard.on('keydown-SPACE', () => this.shiftActive ? this.interact() : this.scene.restart());
-    this.input.keyboard.on('keydown-ENTER', () => { if (!this.shiftActive && this.ready) this.scene.restart(); });
+    this.input.keyboard.on('keydown-E', () => this.withPlayer(this.players?.[0], () => this.interact()));
+    this.input.keyboard.on('keydown-SPACE', () => this.shiftActive ? this.withPlayer(this.players?.[0], () => this.interact()) : this.scene.restart());
+    // Enter: player two's serve key in keyboard co-op (arrows + Enter).
+    this.input.keyboard.on('keydown-ENTER', () => {
+      const kb = this.players?.find(p => p.keyboard);
+      if (this.shiftActive && kb) this.withPlayer(kb, () => this.interact());
+      else if (!this.shiftActive && this.ready) this.scene.restart();
+    });
     this.input.keyboard.on('keydown-ESC', () => this.shiftActive ? this.openPause() : this.scene.start('Menu'));
     this.input.keyboard.on('keydown-P', () => this.shiftActive && this.openPause());
   }
@@ -1043,7 +1080,7 @@ export class GameScene extends Phaser.Scene {
     // Apply the user's zoom level (preserved across resizes).
     cam.setZoom(this._userZoom);
     cam.setRoundPixels(true);
-    cam.startFollow(this.waiter, true, 0.2, 0.2);
+    cam.startFollow(this.camMid && this.players?.length > 1 ? this.camMid : (this.players?.[0]?.waiter || this.waiter), true, 0.2, 0.2);
     cam.setDeadzone(TILE * 0.75, TILE * 0.5);
   }
 
@@ -1235,10 +1272,12 @@ export class GameScene extends Phaser.Scene {
   /** Row 2 of the HUD: "Tray 2/4" and an icon per item, rebuilt only on change. */
   updateTray() {
     this.setCarry(this.waiterCarry, this.carrying);
-    const sig = this.carrying.map(c => c.item).join(',') + '|' + this.carryCap + '|' + this.scale.width;
+    const sig = this.carrying.map(c => c.item).join(',') + '|' + this.carryCap + '|' + this.scale.width + '|' + (this.players?.[1]?.carrying.length ?? '');
     if (sig === this._traySig) return;
     this._traySig = sig;
-    this.carryText.setText(this.carrying.length ? `Tray ${this.carrying.length}/${this.carryCap}` : `Tray empty (holds ${this.carryCap})`);
+    const p2 = this.players?.[1];
+    const p2tray = p2 ? `   P2 ${p2.carrying.length}/${this.carryCap}` : '';
+    this.carryText.setText((p2 ? 'P1 ' : '') + (this.carrying.length ? `Tray ${this.carrying.length}/${this.carryCap}` : `Tray empty (holds ${this.carryCap})`) + p2tray);
     const barH = this.hudBarHeight();
     const size = Math.min(26, barH - 6);
     const y = barH + barH / 2;
@@ -1277,10 +1316,20 @@ export class GameScene extends Phaser.Scene {
       else if (this.mode === 'free' && Pad.pressed('b')) this.scene.start('Menu');
       return;
     }
-    if (Pad.pressed('a') || Pad.pressed('x')) this.interact();
-    if (Pad.pressed('start')) { this.openPause(); return; }
-    this.handleMovement(dt);
-    this.positionCarry(this.waiterCarry, this.waiter, this.waiter.facing);
+    this.maybeJoinByPad();
+    // Each waiter in turn (co-op: two), in their own context.
+    for (const p of this.players) {
+      this.usePlayer(p);
+      if (p.padIndex != null && (Pad.pressed('a', p.padIndex) || Pad.pressed('x', p.padIndex))) this.interact();
+      if (p.padIndex != null && Pad.pressed('start', p.padIndex)) { this.usePlayer(this.players[0]); this.openPause(); return; }
+      this.handleMovement(dt);
+      this.positionCarry(this.waiterCarry, this.waiter, this.waiter.facing);
+      if (p !== this.players[0]) this.setCarry(this.waiterCarry, this.carrying);
+      p.tag?.setPosition(this.waiter.x, this.waiter.y - 70).setDepth(69);   // above guests, under the prompt
+      this.updateTarget();
+    }
+    this.usePlayer(this.players[0]);
+    this.updateCoopCamera();
     this.updateGuests(dt);
     this.updateCombo(dt);
     this.handleSpawning(dt);
@@ -1289,7 +1338,6 @@ export class GameScene extends Phaser.Scene {
     this.updateBartender();
     this.updateFoodRunners();
     this.updateAttention();
-    this.updateTarget();
     this.tutorial?.update();
     this.updateOffscreenArrows();
     this.updateHUD();
@@ -1297,15 +1345,134 @@ export class GameScene extends Phaser.Scene {
 
   /** Raw move intent in [-1,1]² from the stick, else keys (diagonals allowed). */
   moveInput() {
+    const p = this.activePlayer;
+    const k = (...keys) => (keys.some(key => key?.isDown) ? 1 : 0);
+    if (p && p !== this.players[0]) {
+      // Player two: their controller, or the arrow keys.
+      const pad = p.padIndex != null ? Pad.move(p.padIndex) : { x: 0, y: 0 };
+      if (pad.x || pad.y) return pad;
+      if (!p.keyboard) return { x: 0, y: 0 };
+      return { x: k(this.cursors.right) - k(this.cursors.left), y: k(this.cursors.down) - k(this.cursors.up) };
+    }
     const stick = this.mobileControls?.moveVector;
     if (stick && (stick.x || stick.y)) return stick;
-    const pad = Pad.move();
+    const pad = Pad.move(p?.padIndex ?? 0);
     if (pad.x || pad.y) return pad;
-    const k = (a, b) => (a.isDown || b.isDown ? 1 : 0);
+    // Arrows belong to player two once they join on the keyboard.
+    const arrows = !this.players?.some(q => q.keyboard);
     return {
-      x: k(this.cursors.right, this.wasd.D) - k(this.cursors.left, this.wasd.A),
-      y: k(this.cursors.down, this.wasd.S) - k(this.cursors.up, this.wasd.W)
+      x: k(this.wasd.D, arrows && this.cursors.right) - k(this.wasd.A, arrows && this.cursors.left),
+      y: k(this.wasd.S, arrows && this.cursors.down) - k(this.wasd.W, arrows && this.cursors.up)
     };
+  }
+
+  // ------------------------------------------------------------- co-op
+
+  /**
+   * Each waiter's own state. The game's code reads these off `this` (as it
+   * did with one waiter); usePlayer() swaps them in for whoever is acting.
+   */
+  static PLAYER_FIELDS = ['waiter', 'waiterCarry', 'carrying', 'moving', 'targetGfx', 'targetLabel', '_targetKey', 'currentTarget', 'look'];
+
+  initPlayers() {
+    this.look = { idle: 'waiter_idle', carryIdle: 'waiter_carryidle', walk: 'waiter_', carry: 'waiter_carry_' };
+    const p1 = { id: 1, padIndex: 0 };
+    for (const f of GameScene.PLAYER_FIELDS) p1[f] = this[f];
+    this.players = [p1];
+    this.activePlayer = p1;
+    this._padJoinHinted = false;
+  }
+
+  usePlayer(p) {
+    if (!p || this.activePlayer === p) return;
+    const cur = this.activePlayer;
+    if (cur) for (const f of GameScene.PLAYER_FIELDS) cur[f] = this[f];
+    for (const f of GameScene.PLAYER_FIELDS) this[f] = p[f];
+    this.activePlayer = p;
+  }
+
+  withPlayer(p, fn) {
+    if (!p) { fn(); return; }
+    const prev = this.activePlayer;
+    this.usePlayer(p);
+    try { fn(); } finally { this.usePlayer(prev); }
+  }
+
+  /** Every waiter's tray: `fn(list)` returns the new list. */
+  mapTrays(fn) {
+    const cur = this.activePlayer;
+    if (cur) for (const f of GameScene.PLAYER_FIELDS) cur[f] = this[f];
+    for (const p of this.players || []) p.carrying = fn(p.carrying);
+    if (cur) this.carrying = cur.carrying;
+  }
+
+  /** A second controller pressing A or Start joins as player two. */
+  maybeJoinByPad() {
+    if (this.players.length > 1 || this.mode === 'career' && this.tutorial?.active) return;
+    if (Pad.count() < 2) return;
+    if (!this._padJoinHinted) {
+      this._padJoinHinted = true;
+      this.hint('Second controller found: press A on it to join as a second waiter.');
+    }
+    if (Pad.pressed('a', 1) || Pad.pressed('start', 1)) this.joinPlayerTwo({ padIndex: 1 });
+  }
+
+  /**
+   * Player two: another waiter sharing the floor, the score and the combo,
+   * with their own tray. Controller 2, or the arrow keys + Enter.
+   */
+  joinPlayerTwo({ padIndex = null, keyboard = false } = {}) {
+    if (this.players.length > 1 || !this.shiftActive) return;
+    const p1 = this.players[0];
+    this.usePlayer(p1);
+    const keys = charKeys('RunnerB');
+    const look = { idle: keys.idle, carryIdle: keys.carryIdle, walk: 'p2_', carry: 'p2_carry_' };
+    for (const [dir, frames] of Object.entries(RUN_FRAMES)) {
+      if (!this.anims.exists(`p2_${dir}`)) this.anims.create({ key: `p2_${dir}`, frames: frames.map(f => ({ key: keys.run, frame: f })), frameRate: 10, repeat: -1 });
+      if (this.textures.exists(keys.carry) && !this.anims.exists(`p2_carry_${dir}`)) {
+        this.anims.create({ key: `p2_carry_${dir}`, frames: frames.map(f => ({ key: keys.carry, frame: f })), frameRate: 10, repeat: -1 });
+      }
+    }
+    const at = this.nearestWalkable(p1.waiter.tileX + 1, p1.waiter.tileY);
+    const sprite = this.add.sprite(at.x * TILE + TILE / 2, at.y * TILE + TILE / 2, look.idle, IDLE_FRAME_DOWN).setOrigin(0.5, CHAR_ORIGIN_Y);
+    sprite.facing = 'down'; sprite.tileX = at.x; sprite.tileY = at.y;
+    sprite.setDepth(charDepth(sprite.y));
+    this.worldOnly(sprite);
+    const tag = (text, color) => {
+      const t = this.add.text(0, 0, text, { fontFamily: 'system-ui', fontSize: '10px', fontStyle: 'bold', color: '#1b1b22', backgroundColor: color, padding: { x: 3, y: 1 } }).setOrigin(0.5, 1);
+      this.worldOnly(t);
+      return t;
+    };
+    p1.tag = tag('P1', '#ffe9a8');
+    const gfx = this.add.graphics().setDepth(48);
+    const label = this.add.text(0, 0, '', {
+      fontFamily: 'system-ui', fontSize: '11px', fontStyle: 'bold', color: '#1b1b22', backgroundColor: '#c9f2ff', padding: { x: 5, y: 2 }
+    }).setOrigin(0.5, 1).setDepth(70).setVisible(false);
+    this.worldOnly(gfx, label);
+    const p2 = {
+      id: 2, padIndex, keyboard, tag: tag('P2', '#9adfff'),
+      waiter: sprite, waiterCarry: this.makeCarry(), carrying: [], moving: false,
+      targetGfx: gfx, targetLabel: label, _targetKey: null, currentTarget: null, look,
+    };
+    this.players.push(p2);
+    // One camera for both: it follows the midpoint and zooms out to fit.
+    this.camMid = this.add.zone(p1.waiter.x, p1.waiter.y, 1, 1);
+    this.cameras.main.startFollow(this.camMid, true, 0.12, 0.12);
+    Sfx.play('fanfare');
+    this.announce(keyboard
+      ? 'Player 2 joined! Arrow keys move, Enter serves. Player 1 keeps WASD and E / Space.'
+      : 'Player 2 joined on the second controller! Same tips, same combo, your own tray.');
+  }
+
+  updateCoopCamera() {
+    if (this.players.length < 2 || !this.camMid) return;
+    const [a, b] = this.players.map(p => p.waiter);
+    this.camMid.setPosition((a.x + b.x) / 2, (a.y + b.y) / 2);
+    const cam = this.cameras.main;
+    const fit = Math.min(cam.width * 0.8 / Math.max(1, Math.abs(a.x - b.x) + TILE * 4),
+      cam.height * 0.75 / Math.max(1, Math.abs(a.y - b.y) + TILE * 4));
+    const want = Phaser.Math.Clamp(Math.min(this._userZoom, fit), this._zoomMin, this._userZoom);
+    cam.setZoom(Phaser.Math.Linear(cam.zoom, want, 0.08));
   }
 
   /**
@@ -1341,8 +1508,8 @@ export class GameScene extends Phaser.Scene {
     this.moving = moved;
     if (moved) {
       // Walking with something on the tray uses the carry cycle when it's drawn.
-      const carryAnim = this.carrying.length && this.anims.exists(`waiter_carry_${w.facing}`);
-      w.anims.play(carryAnim ? `waiter_carry_${w.facing}` : `waiter_${w.facing}`, true);
+      const carryAnim = this.carrying.length && this.anims.exists(this.look.carry + w.facing);
+      w.anims.play(carryAnim ? this.look.carry + w.facing : this.look.walk + w.facing, true);
       w.anims.timeScale = Phaser.Math.Clamp(Math.min(1, len) * 1.25, 0.6, 1.25);
     } else if (w.anims.isPlaying) {
       // Pushing into a wall: turn to face it, but don't run on the spot.
@@ -1358,7 +1525,7 @@ export class GameScene extends Phaser.Scene {
 
   /** Standing pose: tray raised when carrying and that pose is drawn. */
   waiterIdleKey() {
-    return this.carrying.length && this.textures.exists('waiter_carryidle') ? 'waiter_carryidle' : 'waiter_idle';
+    return this.carrying.length && this.textures.exists(this.look.carryIdle) ? this.look.carryIdle : this.look.idle;
   }
 
   /** True if the waiter's feet box at (x, y) overlaps a solid or off-map tile. */
@@ -1651,14 +1818,15 @@ export class GameScene extends Phaser.Scene {
         this.returnRunner(runner);
         return;
       }
-      if (order.wrong && runner.trait === 'careful') {
+      if (order.wrong && Math.random() < (runner.sendBackChance ?? 0)) {
         this.popText(runner.sprite.x, runner.sprite.y - 60, 'Sent back', '#ffcf9e');
         this.remakeDish(order);
         this.returnRunner(runner);
         return;
       }
       runner.state = 'delivering';
-      runner.fatigue = (runner.fatigue || 0) + 1;
+      runner.fatigue = (runner.fatigue || 0) + (runner.fatigueStep ?? 1);
+      if (runner.staffId) this.staffWork[runner.staffId] = (this.staffWork[runner.staffId] || 0) + 1;
       this.setCarry(runner.carryC, [order.item], runner);
       this.walkStaffToGuest(runner, g, () => {
         if (g.state === 'ordered_food' && this.guests.includes(g)) {
@@ -2998,16 +3166,19 @@ export class GameScene extends Phaser.Scene {
 
   /** Career, from day 3: a surprise or two in the middle of the shift. */
   planShiftEvents() {
-    const n = this.dayCfg?.events || 0;
-    if (!n) return;
     const bigTable = Math.max(0, ...this.plan.tables.filter(t => !t.isBar).map(t => this.seatsForTable(t).length));
-    const types = ['eightySix', 'inspector', 'backup'];
-    if (bigTable >= 6) types.push('walkIn');
+    // A themed day's own events (a booked banquet, the inspector) always happen.
+    const forced = (this.theme?.force || []).filter(t => t !== 'walkIn' || bigTable >= 6);
+    const n = Math.max(this.dayCfg?.events || 0, forced.length);
+    if (!n) return;
+    const pool = ['eightySix', 'inspector', 'backup'];
+    if (bigTable >= 6) pool.push('walkIn');
     const rand = this.rand || Math.random;
-    for (let i = types.length - 1; i > 0; i--) {
+    for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(rand() * (i + 1));
-      [types[i], types[j]] = [types[j], types[i]];
+      [pool[i], pool[j]] = [pool[j], pool[i]];
     }
+    const types = [...forced, ...pool.filter(t => !forced.includes(t))];
     const len = this.dayCfg.shiftLength;
     this.shiftEvents = types.slice(0, n)
       .map((type, i) => ({ type, at: len * (0.25 + 0.45 * ((i + rand()) / n)) }))
@@ -3037,7 +3208,9 @@ export class GameScene extends Phaser.Scene {
       p.party.forEach((d, i) => { d.id = `walkin_${i}`; });
       this.schedule.unshift({ at: this.elapsed, party: p.party });
       this.eventsSeen.push(`walk-in party of ${size}`);
-      this.announce(`A party of ${size} just walked in without a reservation!`);
+      this.announce(this.theme?.force?.includes('walkIn')
+        ? `${this.theme.icon}  Your booked party of ${size} has arrived!`
+        : `A party of ${size} just walked in without a reservation!`);
     } else if (type === 'inspector') {
       this.startInspection();
     }
@@ -3106,6 +3279,26 @@ export class GameScene extends Phaser.Scene {
     const alt = this.restaurant?.staffLooks?.[def?.appearance?.charName || def?.charName];
     if (alt && def.appearance?.mode !== 'custom' && this.textures.exists(charKeys(alt).idle)) return charKeys(alt);
     return resolveCharacterKeys(this, def);
+  }
+
+  /**
+   * A themed day's decorations (heart garland, pumpkins, a wreath), once
+   * drawn: placed on the dining room's wall and corners, purely for show.
+   */
+  placeThemeDecor() {
+    const name = this.theme?.decor;
+    const ref = name && artImage(this, name);
+    if (!ref) return;
+    const spots = {
+      'service/heart-garland': [[8, 9], [1, 9]],
+      'service/holiday-wreath': [[8, 9], [2, 9], [13, 9]],
+      'service/pumpkin': [[1, 10], [24, 10], [12, 20]],
+    }[name] || [];
+    for (const [x, y] of spots) {
+      if (x >= this.cols || y >= this.rows) continue;
+      const im = this.add.image(x * TILE, y * TILE, ref.key, ref.frame).setOrigin(0).setDepth(y === 9 ? 1.2 : charDepth((y + 1) * TILE) - 0.01);
+      this.worldOnly(im);
+    }
   }
 
   /** Walkable tile nearest (x, y). */
@@ -3208,9 +3401,13 @@ export class GameScene extends Phaser.Scene {
   dropOrdersFor(g) {
     this.readyDrinks = this.readyDrinks.filter(o => o.guest !== g);
     this.readyFood = this.readyFood.filter(o => o.guest !== g);
-    const before = this.carrying.length;
-    this.carrying = this.carrying.filter(c => c.guest !== g);
-    if (this.carrying.length < before) this.hint(`${g.def.name} left — scrapped their order from your tray.`);
+    let scrapped = false;
+    this.mapTrays(list => {
+      const kept = list.filter(c => c.guest !== g);
+      if (kept.length < list.length) scrapped = true;
+      return kept;
+    });
+    if (scrapped) this.hint(`${g.def.name} left — scrapped their order from your tray.`);
   }
 
   showOrderBubble(g, itemId) {
@@ -3374,13 +3571,15 @@ export class GameScene extends Phaser.Scene {
     this.scene.pause();
     const buttons = [{ label: 'Resume', value: 'resume', primary: true }];
     if (this.mode === 'career') buttons.push({ label: 'Show the tutorial tips again', value: 'tutorial' });
+    if (this.players?.length === 1) buttons.push({ label: 'Add a second waiter (arrow keys + Enter)', value: 'coop' });
     buttons.push({ label: this.mode === 'career' ? 'Restart this day' : 'Restart shift', value: 'restart' });
     buttons.push({ label: 'Quit to menu', value: 'menu' });
     this.scene.launch('Overlay', {
       resume: 'Game',
       title: 'Paused',
       body: this.mode === 'career'
-        ? `Day ${this.career.day}  ·  $${this.score} so far  ·  ${starString(rating(this.career))}`
+        ? `${weekdayOf(this.career.day)}, day ${this.career.day}${this.theme ? `  ·  ${this.theme.name}` : ''}  ·  $${this.score} so far  ·  ${starString(rating(this.career))}` +
+          (this.career.week ? `\nWeek ${this.career.week.n}: ` + this.career.week.goals.map(g => `${goalMet(g) ? '✓' : '·'} ${goalText(g)}`).join('   ') : '')
         : this.mode === 'daily' ? `Daily Challenge ${this.dailyKey}  ·  $${this.score} so far`
         : `Free shift  ·  $${this.score} so far`,
       settings: true,
@@ -3390,6 +3589,7 @@ export class GameScene extends Phaser.Scene {
         if (v === 'menu') this.scene.start('Menu');
         else if (v === 'restart') this.scene.restart();
         else if (v === 'tutorial') this.events.emit('tutorial-restart');
+        else if (v === 'coop') this.time.delayedCall(50, () => this.joinPlayerTwo({ keyboard: true }));
       }
     });
   }
@@ -3401,10 +3601,14 @@ export class GameScene extends Phaser.Scene {
     for (const g of this.guests) this.clearGuestUI(g);
     this.waitingGroups = [];
     this.barWaitingGroups = [];
-    this.waiter.anims.stop();
-    this.waiter.setTexture('waiter_idle', IDLE_FRAMES[this.waiter.facing] ?? IDLE_FRAME_DOWN);
-    this.targetGfx?.clear();
-    this.targetLabel?.setVisible(false);
+    for (const p of this.players || []) {
+      this.usePlayer(p);
+      this.waiter.anims.stop();
+      this.waiter.setTexture(this.look.idle, IDLE_FRAMES[this.waiter.facing] ?? IDLE_FRAME_DOWN);
+      this.targetGfx?.clear();
+      this.targetLabel?.setVisible(false);
+    }
+    this.usePlayer(this.players?.[0]);
     this.arrowGfx?.clear();
     this.arrowTexts?.forEach(t => t.setVisible(false));
     this.hintText.setText('').setVisible(false);
@@ -3428,7 +3632,15 @@ export class GameScene extends Phaser.Scene {
       ? this.satisfaction.reduce((a, b) => a + b, 0) / this.satisfaction.length : null;
     c.reviews = [...this.reviews.map(r => ({ ...r, day })), ...(c.reviews || [])].slice(0, 30);
     const stars = finishDay(c, { served: this.served, angry: this.angry, earned: this.score, satisfaction, review: this.criticReview });
-    const unlocked = this.shiftAchievements({ stars, day, restaurants: c.unlocked?.length || 1 });
+    // This week's goals (data/calendar.js); the week's last day pays out.
+    const weekReport = recordDayForWeek(c, day, {
+      served: this.served, earned: this.score, upsells: this.upsells, stars,
+      newRegulars: this.newRegulars.length, bestCombo: this.bestCombo, angry: this.angry,
+    });
+    // Wages, morale and experience for the staff you employ.
+    const payroll = endOfDay(c, stars, this.staffWork || {});
+    saveCareer(c);
+    const unlocked = this.shiftAchievements({ stars, day, restaurants: c.unlocked?.length || 1, perfectWeek: weekReport?.perfect });
     Sfx.play('fanfare');
     const lines = [
       `${starString(stars)}  today`,
@@ -3440,13 +3652,22 @@ export class GameScene extends Phaser.Scene {
     if (this.criticReview != null) lines.push(`Food critic's review: ${starString(this.criticReview)}`);
     if (this.newRegulars.length) lines.push(`New regular${this.newRegulars.length > 1 ? 's' : ''}: ${this.newRegulars.join(', ')}`);
     if (this.incidents) lines.push(`Allergic reactions: ${this.incidents}`);
+    if (payroll.wages) lines.push(`Staff wages: −$${payroll.wages}`);
+    lines.push(...payroll.news);
     lines.push(`Restaurant rating ${rating(c).toFixed(1)} ★  ·  Bank $${c.money}`);
     if (this.reviews.length) lines.push(`${this.reviews.length} new review${this.reviews.length > 1 ? 's' : ''} in the Journal`);
+    if (weekReport) {
+      lines.push(`— Week ${weekReport.n} done: ${weekReport.met} of ${weekReport.total} goals —`);
+      for (const g of weekReport.goals) lines.push(`${g.met ? '✓' : '✗'}  ${g.text}`);
+      lines.push(weekReport.reward ? `Bonus: $${weekReport.reward}${weekReport.perfect ? ' (perfect week!)' : ''}` : 'No bonus this week.');
+    } else if (c.week) {
+      lines.push(`Week ${c.week.n}: ` + c.week.goals.map(g => `${goalMet(g) ? '✓' : '·'} ${goalText(g)} (${goalProgress(g)})`).join('  '));
+    }
     lines.push(...unlocked);
     this.mobileControls?.setVisible(false);
     this.scene.pause();
     this.scene.launch('Overlay', {
-      title: `Day ${day} done!`,
+      title: `${weekdayOf(day)}, day ${day} done!`,
       body: lines.join('\n'),
       buttons: [
         { label: `Upgrades & Day ${c.day}`, value: 'shop', primary: true },
