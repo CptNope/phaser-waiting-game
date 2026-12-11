@@ -24,6 +24,7 @@ import { generateDay, rng } from '../core/GuestGen.js';
 import { Sfx } from '../core/Sfx.js';
 import { Settings } from '../core/Settings.js';
 import { Tutorial } from '../core/Tutorial.js';
+import { ReservationMixin, RES_WAIT_DRAIN, RES_ON_TIME_TIP, RES_LATE_TIP } from '../game/reservations.js';
 
 // Custom (generator-built) guests/staff resolve to the same {idle, sit} shape
 // as charKeys() so every setTexture() call site below stays untouched. Boot.js
@@ -264,6 +265,7 @@ export class GameScene extends Phaser.Scene {
       this.queue = [...this.guestDefs];
       this.shiftTime = 180;   // visits are longer now (eat, then pay)
     }
+    this.initReservations();
     this.shiftActive = true;
     this.carrying = [];        // tray: { type: 'drink'|'food'|'dirty_dish', item, guest }
     this.readyDrinks = [];     // { guest, item } dine-in drinks ready to fetch from the bar
@@ -289,6 +291,7 @@ export class GameScene extends Phaser.Scene {
     this.setupHUD();
     this.setupCamera();
     this.setupMobileControls();
+    this.setupBook();   // after the controls: it sits below the ≡ button
     this.setupZoomControls();
     this.setupTargetUI();
     this.initPlayers();
@@ -709,11 +712,17 @@ export class GameScene extends Phaser.Scene {
     if (!h || h.state !== 'idle') return;
     if (this.waitingGroups.length === 0) return;
 
-    const party = this.waitingGroups[0];
-    const table = this.findFreeTableForGroup(party.length);
-    if (!table) return;   // full house — try again next tick
+    // The player's pick first, then bookings, then first come first served;
+    // a big party that doesn't fit yet no longer holds up a smaller one.
+    let party = null, table = null;
+    for (const p of this.hostOrder()) {
+      table = this.tableForParty(p);
+      if (table) { party = p; break; }
+    }
+    if (!party) return;   // full house — try again next tick
+    if (party === this.hostPriority) this.hostPriority = null;
 
-    this.waitingGroups.shift();
+    this.waitingGroups.splice(this.waitingGroups.indexOf(party), 1);
     h.state = 'fetching';
     h.party = party;
     h.table = table;
@@ -1204,6 +1213,7 @@ export class GameScene extends Phaser.Scene {
     this.hintText?.setFontSize(hintFont);
     this.hintText?.setWordWrapWidth(Math.min(560, w - 32));
     if (this.tutorial?.active) this.tutorial.layout();
+    this.layoutBook?.();
     this._traySig = null;
   }
 
@@ -1693,6 +1703,8 @@ export class GameScene extends Phaser.Scene {
       return;
     }
 
+    // A booked party: they go to the front of the line.
+    if (leaderDef.reservation) this.reservationArrives(group);
     // Walk to waiting area near the host stand.
     this.assignWaitingSpots(group);
   }
@@ -2116,7 +2128,12 @@ export class GameScene extends Phaser.Scene {
    * queue so parties stack up in arrival order behind the host stand.
    */
   assignWaitingSpots(group) {
-    this.waitingGroups.push(group);
+    group.queuedAt = this.elapsed;
+    if (group[0]?.reservation) {
+      // Booked parties line up ahead of walk-ins (behind other bookings).
+      const at = this.waitingGroups.findIndex(p => !p[0]?.reservation);
+      this.waitingGroups.splice(at < 0 ? this.waitingGroups.length : at, 0, group);
+    } else this.waitingGroups.push(group);
     for (const g of group) { g.state = 'walking_to_wait'; g.queueKind = 'host'; }
     this.reflowWaitingQueue();
   }
@@ -2298,6 +2315,7 @@ export class GameScene extends Phaser.Scene {
   onGuestSeated(g) {
     if (!this.shiftActive) return;
     g.state = 'seated';
+    this.reservationSeated(g);
     this.poseSeated(g);
     // Reset patience to full when seated (waiting patience was separate)
     g.patience = g.def.patience;
@@ -2479,8 +2497,10 @@ export class GameScene extends Phaser.Scene {
    * back to any table with enough free seats, then to the table with the
    * most free seats.
    */
-  findFreeTableFrom(pool, count) {
-    const candidates = pool.filter(t => !this.dirtyTables.has(t));
+  findFreeTableFrom(pool, count, party = null) {
+    // Tables held for a booking are off limits to everyone else.
+    const mine = party?.[0]?.reservation;
+    const candidates = pool.filter(t => !this.dirtyTables.has(t) && (!this.heldTables?.has(t) || this.heldTables.get(t) === mine));
     let best = null, bestWaste = Infinity;
     for (const t of candidates) {
       const free = this.freeSeatsForTable(t).length;
@@ -2515,9 +2535,9 @@ export class GameScene extends Phaser.Scene {
    * are already occupied — the server is only ever juggling that many tables
    * at once.
    */
-  findFreeTableForGroup(count) {
+  findFreeTableForGroup(count, party = null) {
     const pool = this.plan.tables.filter(t => !t.isBar);
-    const table = this.findFreeTableFrom(pool, count);
+    const table = this.findFreeTableFrom(pool, count, party);
     if (!table) return null;
     if (this.tableIsEmpty(table) && this.activeTableCount(pool) >= this.maxActiveTables) return null;
     return table;
@@ -2581,7 +2601,7 @@ export class GameScene extends Phaser.Scene {
       this.updateQuirks(g, dt);
       if (PATIENCE_STATES.has(g.state)) {
         // A spill nobody's mopped up makes the whole table restless.
-        g.patience -= dt * (this.spills.has(g.table) ? 1.6 : 1);
+        g.patience -= dt * (this.spills.has(g.table) ? 1.6 : 1) * (g.reservation && g.state === 'waiting' ? RES_WAIT_DRAIN : 1);
         if (g.patience <= 0) {
           this.guestLeavesAngry(g);
         } else if (g.patienceBar) {
@@ -2656,7 +2676,7 @@ export class GameScene extends Phaser.Scene {
       });
     }
     const hs = this.plan.host;
-    if (hs) out.push({ key: 'host', tiles: [hs], actionable: false, label: 'Host stand', run: () => this.seatNextGroup() });
+    if (hs) out.push(this.hostStandCandidate(hs));
 
     for (const t of this.dirtyTables) {
       out.push({
@@ -3268,6 +3288,7 @@ export class GameScene extends Phaser.Scene {
     let tipMult = 1;
     if (g.kind === 'date') tipMult = g.interruptions ? Math.max(0.3, 1 - 0.35 * g.interruptions) : 1.25;
     if (g.knewUsual) tipMult *= 1.6;
+    if (g.reservation?.status === 'seated') tipMult *= g.reservation.onTime ? RES_ON_TIME_TIP : RES_LATE_TIP;
     tipMult *= this.mods.tipMult ?? 1;
     if (!g.table?.isBar) tipMult *= 1 + COMBO_STEP * Math.min(this.combo, COMBO_MAX);
     if (g.wrongDish) tipMult = g.comped ? 0.5 : 0;   // the manager's comp wins some of it back
@@ -3341,10 +3362,11 @@ export class GameScene extends Phaser.Scene {
   /** Career only: some guests leave a short review (always the memorable ones). */
   maybeReview(g, ratio, angry) {
     if (this.mode !== 'career' || g.table?.isBar) return;
-    const memorable = g.kind === 'critic' || g.kind === 'date' || g.knewUsual || g.wrongDish || g.sawSpill;
+    const memorable = g.kind === 'critic' || g.kind === 'date' || g.knewUsual || g.wrongDish || g.sawSpill || (g.reservation && g === g.group?.[0]);
     if (!memorable && Math.random() > (angry ? 0.5 : 0.3)) return;
     let stars = angry ? 1 : Math.round((1 + 4 * ratio) * 2) / 2;
     if (g.wrongDish) stars = Math.min(stars, 2);
+    if (g.reservation?.status === 'seated' && !g.reservation.onTime) stars = Math.max(1, stars - 1);
     if (g.kind === 'date' && g.interruptions) stars = Math.max(1, stars - 1);
     if (g.knewUsual) stars = Math.max(stars, 4.5);
     if (g.kind === 'critic' && this.criticReview != null) stars = this.criticReview;
@@ -3354,6 +3376,7 @@ export class GameScene extends Phaser.Scene {
       dessert: g.course === 'dessert' ? this.itemName(g.food) : null, request: g.request, wrongDish: g.wrongDish,
       date: g.kind === 'date', interrupted: g.interruptions > 0, knewUsual: g.knewUsual,
       regular: !!g.regular, spill: g.sawSpill,
+      reservation: g.reservation?.status === 'seated' ? (g.reservation.onTime ? 'onTime' : 'late') : null,
     });
     this.reviews.push({ name: g.kind === 'critic' ? 'Food critic' : g.def.name, stars, text });
   }
@@ -3363,7 +3386,8 @@ export class GameScene extends Phaser.Scene {
     const fresh = recordShift({
       mode: this.mode, served: this.served, angry: this.angry, score: this.score, upsells: this.upsells,
       bestCombo: this.bestCombo, criticReview: this.criticReview, inspection: this.inspection,
-      newRegulars: this.newRegulars.length, usuals: this.usuals, allergyCatches: this.allergyCatches, ...extra,
+      newRegulars: this.newRegulars.length, usuals: this.usuals, allergyCatches: this.allergyCatches,
+      reservations: this.resStats?.onTime || 0, ...extra,
     });
     if (fresh.length) Sfx.play('fanfare');
     return fresh.length ? [`🏆 New achievement${fresh.length > 1 ? 's' : ''}: ${fresh.map(a => `${a.icon} ${a.name}`).join('  ·  ')}`] : [];
@@ -3729,6 +3753,7 @@ export class GameScene extends Phaser.Scene {
     // Note the old state before overwriting it — a guest who gives up while
     // still queueing has to be pulled out of the waiting line.
     const wasWaiting = g.state === 'waiting' || g.state === 'walking_to_wait';
+    if (wasWaiting && g.reservation && g.reservation.status === 'arrived') { this.releaseHold(g.reservation); g.reservation.status = 'left'; }
     g.state = 'angry';
     this.clearGuestUI(g);
     this.dropOrdersFor(g);
@@ -3763,6 +3788,7 @@ export class GameScene extends Phaser.Scene {
     // The music picks up with the room: guests waiting on something.
     const busy = this.guests.filter(g => PATIENCE_STATES.has(g.state)).length;
     Sfx.setIntensity(busy / 16);
+    this.tickReservations();
     this.shiftTime -= 1;
     if (this.shiftTime > 0) return;
     if (this.mode === 'free') { this.endShift(); return; }
@@ -3777,6 +3803,7 @@ export class GameScene extends Phaser.Scene {
   closeDoors() {
     this.doorsClosed = true;
     this.schedule = [];
+    this.cancelReservations();
     Sfx.play('bell');
     this.hint('Last call! The doors are closed — finish your tables.');
     const leaving = [...this.waitingGroups.flat(), ...this.barWaitingGroups.flat()];
@@ -3876,6 +3903,7 @@ export class GameScene extends Phaser.Scene {
     const weekReport = recordDayForWeek(c, day, {
       served: this.served, earned: this.score, upsells: this.upsells, stars,
       newRegulars: this.newRegulars.length, bestCombo: this.bestCombo, angry: this.angry,
+      reservations: this.resStats?.onTime || 0,
     });
     // Wages, morale and experience for the staff you employ.
     const payroll = endOfDay(c, stars, this.staffWork || {});
@@ -3890,6 +3918,8 @@ export class GameScene extends Phaser.Scene {
     if (this.bestCombo >= 3) lines.push(`Best combo: ${this.bestCombo}`);
     if (this.eventsSeen.length) lines.push(`Today: ${this.eventsSeen.join(' · ')}`);
     if (this.criticReview != null) lines.push(`Food critic's review: ${starString(this.criticReview)}`);
+    const rs = this.resStats;
+    if (rs && rs.onTime + rs.late + rs.noShow) lines.push(`Reservations: ${rs.onTime} seated on time` + (rs.late ? ` · ${rs.late} kept waiting` : '') + (rs.noShow ? ` · ${rs.noShow} no-show` : ''));
     if (this.newRegulars.length) lines.push(`New regular${this.newRegulars.length > 1 ? 's' : ''}: ${this.newRegulars.join(', ')}`);
     if (this.incidents) lines.push(`Allergic reactions: ${this.incidents}`);
     if (payroll.wages) lines.push(`Staff wages: −$${payroll.wages}`);
@@ -3938,6 +3968,8 @@ export class GameScene extends Phaser.Scene {
         'Small tickets on the table show what each guest ordered, with any special request.',
         'Bar guests are the bartender\'s; guests in the lobby show their wait as a blue bar.',
         'Staff wear name badges: RUNNER carries food, BUSSER clears tables and spills, MANAGER calms impatient tables.',
+        'A RESERVED card holds a table for a booking (top right: BOOKINGS). Keep it clean; booked parties are seated first.',
+        'With a line at the host stand, walk up to it to choose who the host seats next.',
       ].join('\n'),
       buttons: [{ label: 'Got it', value: 'ok', primary: true }],
       escValue: 'ok',
@@ -4362,3 +4394,6 @@ export class GameScene extends Phaser.Scene {
     for (let i = used; i < this.arrowTexts.length; i++) this.arrowTexts[i].setVisible(false);
   }
 }
+
+// Systems kept in their own files, mixed into the scene.
+Object.assign(GameScene.prototype, ReservationMixin);
