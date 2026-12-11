@@ -25,6 +25,7 @@ import { Sfx } from '../core/Sfx.js';
 import { Settings } from '../core/Settings.js';
 import { Tutorial } from '../core/Tutorial.js';
 import { ReservationMixin, RES_WAIT_DRAIN, RES_ON_TIME_TIP, RES_LATE_TIP } from '../game/reservations.js';
+import { TakeoutMixin } from '../game/takeout.js';
 
 // Custom (generator-built) guests/staff resolve to the same {idle, sit} shape
 // as charKeys() so every setTexture() call site below stays untouched. Boot.js
@@ -107,7 +108,7 @@ const SIT_DROP_BOTTOM = 4;
 
 // Guest states that keep a patience bar ticking: everything from being
 // seated through the final food delivery, across both order stages.
-const PATIENCE_STATES = new Set(['waiting', 'seated', 'ordered_drink', 'drink_served', 'ordered_food', 'wants_check']);
+const PATIENCE_STATES = new Set(['waiting', 'takeout_line', 'seated', 'ordered_drink', 'drink_served', 'ordered_food', 'wants_check']);
 // Guest states the waiter can face-interact with at their seat.
 // 'eating' counts so you can still check in on a table mid-meal.
 const INTERACTABLE_STATES = new Set(['seated', 'ordered_drink', 'drink_served', 'ordered_food', 'eating', 'finished', 'wants_check']);
@@ -296,6 +297,7 @@ export class GameScene extends Phaser.Scene {
     this.spawnBussers();
     this.spawnManager();
     this.spawnPickupLabels();
+    this.initTakeout();
     // Static staff are y-sorted once; walkers re-sort as they move.
     for (const a of [...this.staffActors(), ...Object.values(this.cooks)]) a.sprite.setDepth(charDepth(a.sprite.y));
     this.setupInput();
@@ -1305,6 +1307,7 @@ export class GameScene extends Phaser.Scene {
     const wrongAtPass = this.readyFood.filter(o => o.wrong).length;
     this.setPickupLabel(this.foodPickupLabel, wrongAtPass ? `FOOD PICKUP · ${wrongAtPass} WRONG` : 'FOOD PICKUP', this.readyFood.length, '#ffe9a8');
     this.setPickupLabel(this.drinkPickupLabel, 'DRINK PICKUP', this.readyDrinks.length, '#a8e6ff');
+    this.updateTakeoutLabel?.();
 
     this.updateTray();
   }
@@ -1703,6 +1706,8 @@ export class GameScene extends Phaser.Scene {
     }
     for (const g of group) g.group = group;
 
+    // Takeout (the food truck): they line up at the window instead.
+    if (this.joinTakeout(group)) return;
     // prefersBar parties skip the host queue entirely and self-seat at the bar.
     if (leaderDef.prefersBar) {
       this.seatBarGroupDirectly(group);
@@ -1864,7 +1869,7 @@ export class GameScene extends Phaser.Scene {
 
     runner.state = 'fetching';
     this.walkActorTo(runner, order.stationPost.x, order.stationPost.y, () => {
-      if (g.state !== 'ordered_food' || !this.guests.includes(g) || !g.seat) {
+      if (g.state !== 'ordered_food' || !this.guests.includes(g) || (!g.seat && !g.takeout)) {
         this.returnRunner(runner);
         return;
       }
@@ -1886,6 +1891,19 @@ export class GameScene extends Phaser.Scene {
       runner.fatigue = (runner.fatigue || 0) + (runner.fatigueStep ?? 1);
       if (runner.staffId) this.staffWork[runner.staffId] = (this.staffWork[runner.staffId] || 0) + 1;
       this.setCarry(runner.carryC, [order.item], runner);
+      if (g.takeout) {
+        // Takeout: hand it over at the window, where they pay.
+        const spot = g.pickupSpot || this.plan.kitchen;
+        this.walkActorTo(runner, spot.x, spot.y, () => {
+          if (g.state === 'ordered_food' && this.guests.includes(g)) {
+            if (order.wrong) g.wrongDish = true;
+            this.handTakeout(g);
+          }
+          this.setCarry(runner.carryC, [], runner);
+          this.returnRunner(runner);
+        }, null, { approach: true });
+        return;
+      }
       this.walkStaffToGuest(runner, g, () => {
         if (g.state === 'ordered_food' && this.guests.includes(g)) {
           if (order.wrong) g.wrongDish = true;
@@ -2701,6 +2719,8 @@ export class GameScene extends Phaser.Scene {
     }
     const hs = this.plan.host;
     if (hs) out.push(this.hostStandCandidate(hs));
+    const win = this.takeoutCandidate();
+    if (win) out.push(win);
 
     for (const t of this.dirtyTables) {
       out.push({
@@ -3307,7 +3327,7 @@ export class GameScene extends Phaser.Scene {
    */
   payCheck(g) {
     const ratio = Phaser.Math.Clamp(g.patience / g.maxPatience, 0, 1);
-    const bill = this.itemPrice(g.drink) + (g.table?.isBar ? 0 : this.itemPrice(g.food)) +
+    const bill = (g.drink ? this.itemPrice(g.drink) : 0) + (g.table?.isBar ? 0 : this.itemPrice(g.food)) +
       (g.extras || []).reduce((n, id) => n + this.itemPrice(id), 0);
     let tipMult = 1;
     if (g.kind === 'date') tipMult = g.interruptions ? Math.max(0.3, 1 - 0.35 * g.interruptions) : 1.25;
@@ -3404,6 +3424,7 @@ export class GameScene extends Phaser.Scene {
       date: g.kind === 'date', interrupted: g.interruptions > 0, knewUsual: g.knewUsual,
       regular: !!g.regular, spill: g.sawSpill,
       reservation: g.reservation?.status === 'seated' ? (g.reservation.onTime ? 'onTime' : 'late') : null,
+      takeout: !!g.takeout,
     });
     this.reviews.push({ name: g.kind === 'critic' ? 'Food critic' : g.def.name, stars, text });
   }
@@ -3437,7 +3458,7 @@ export class GameScene extends Phaser.Scene {
       mode: this.mode, served: this.served, angry: this.angry, score: this.score, upsells: this.upsells,
       bestCombo: this.bestCombo, criticReview: this.criticReview, inspection: this.inspection,
       newRegulars: this.newRegulars.length, usuals: this.usuals, allergyCatches: this.allergyCatches,
-      reservations: this.resStats?.onTime || 0, specials: this.specialsSold, ...extra,
+      reservations: this.resStats?.onTime || 0, specials: this.specialsSold, takeout: this.takeoutServed || 0, ...extra,
     });
     if (fresh.length) Sfx.play('fanfare');
     return fresh.length ? [`🏆 New achievement${fresh.length > 1 ? 's' : ''}: ${fresh.map(a => `${a.icon} ${a.name}`).join('  ·  ')}`] : [];
@@ -3807,6 +3828,7 @@ export class GameScene extends Phaser.Scene {
     g.state = 'angry';
     this.clearGuestUI(g);
     this.dropOrdersFor(g);
+    this.leaveTakeout(g);
     this.popText(g.sprite.x, g.sprite.y - 70, `-$${penalty}  left angry`, '#ff8a8a');
     this.popEmote(g.sprite, 'angry');
     this.playFx('poof', g.sprite.x, g.sprite.y + 10, 0.8);
@@ -3966,6 +3988,7 @@ export class GameScene extends Phaser.Scene {
     ];
     if (this.upsells) lines.push(`Desserts and extra rounds sold: ${this.upsells}`);
     if (this.special) lines.push(`Today's special, ${this.itemName(this.special)}: ${this.specialsSold} sold`);
+    if (this.takeoutServed) lines.push(`Takeout orders handed over: ${this.takeoutServed}`);
     if (this.bestCombo >= 3) lines.push(`Best combo: ${this.bestCombo}`);
     if (this.eventsSeen.length) lines.push(`Today: ${this.eventsSeen.join(' · ')}`);
     if (this.criticReview != null) lines.push(`Food critic's review: ${starString(this.criticReview)}`);
@@ -4447,4 +4470,4 @@ export class GameScene extends Phaser.Scene {
 }
 
 // Systems kept in their own files, mixed into the scene.
-Object.assign(GameScene.prototype, ReservationMixin);
+Object.assign(GameScene.prototype, ReservationMixin, TakeoutMixin);
