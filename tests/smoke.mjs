@@ -168,6 +168,51 @@ await check('every restaurant opens a shift', async (keep) => {
   return ids.join(', ');
 });
 
+await check('reservations: a table is held and the party seated', async (keep) => {
+  const g = await openGame({ storage: { 'waiting-game.career': CAREER({ day: 15 }) } }); keep(g);
+  await start(g.page, 'Game', { mode: 'career' }); await waitReady(g.page);
+  // Bring the first booking that will show up forward to 30 s from now.
+  const name = await g.page.evaluate(() => {
+    const s = window.__game.scene.getScene('Game');
+    const r = s.reservations.find(r => !r.noShow); if (!r) return null;
+    r.booked = s.elapsed + 30;
+    const e = s.schedule.find(e => e.party[0]?.reservation?.name === r.name); e.at = s.elapsed + 30;
+    s.schedule.sort((a, b) => a.at - b.at);
+    return r.name;
+  });
+  assert(name, 'no reservations booked on day 15');
+  await bot(g.page);
+  await g.page.waitForFunction((n) => !!window.__game.scene.getScene('Game').resByName(n)?.table, name, { timeout: 30000 });
+  await g.page.waitForFunction((n) => /seated|done/.test(window.__game.scene.getScene('Game').resByName(n)?.status || '')
+    || window.__game.scene.getScene('Game').resStats.onTime + window.__game.scene.getScene('Game').resStats.late > 0, name, { timeout: 90000 });
+  const st = await g.page.evaluate(() => window.__game.scene.getScene('Game').resStats);
+  noErrors(g.errors);
+  return `${name}: on time ${st.onTime}, late ${st.late}`;
+});
+
+await check('food truck: takeout orders handed over', async (keep) => {
+  const g = await openGame({ storage: { 'waiting-game.career': CAREER({ restaurant: 'truck', unlocked: ['bistro', 'truck'] }) } }); keep(g);
+  await start(g.page, 'Game', { mode: 'career' }); await waitReady(g.page);
+  assert(await g.page.evaluate(() => window.__game.scene.getScene('Game').restaurant.id) === 'truck', 'the truck did not open');
+  await bot(g.page);
+  await g.page.waitForFunction(() => window.__game.scene.getScene('Game').takeoutServed > 0, null, { timeout: 120000 });
+  const n = await g.page.evaluate(() => window.__game.scene.getScene('Game').takeoutServed);
+  noErrors(g.errors);
+  return `${n} takeout`;
+});
+
+await check('settings: rebind a key and export progress', async (keep) => {
+  const g = await openGame({ storage: { 'waiting-game.career': CAREER() } }); keep(g);
+  await start(g.page, 'Controls'); await g.page.waitForTimeout(500);
+  const b = await g.page.evaluate(() => { const r = window.__game.scene.getScene('Controls').focusGroup.buttons[4].getBounds(); return { x: r.centerX, y: r.centerY }; });
+  await g.page.mouse.click(b.x, b.y); await g.page.waitForTimeout(150); await g.page.keyboard.press('KeyF'); await g.page.waitForTimeout(200);
+  const keys = await g.page.evaluate(() => JSON.parse(localStorage.getItem('waiting-game.settings') || '{}').keys);
+  assert(keys?.interact === 'F', `interact bound to ${keys?.interact}`);
+  const exp = await g.page.evaluate(async () => (await import('./src/core/Storage.js')).Storage.exportProgress());
+  assert(exp.data['waiting-game.career'], 'export is missing the career');
+  noErrors(g.errors);
+});
+
 await check('touch: tap a title button', async (keep) => {
   const g = await openGame({ viewport: { width: 390, height: 780 }, touch: true }); keep(g);
   const pos = await g.page.evaluate(() => { const s = window.__game.scene.getScene('Menu'); const b = s.focusGroup.buttons.find(b => b.label.text === 'Free Shift'); const r = b.getBounds(); return { x: r.centerX, y: r.centerY }; });

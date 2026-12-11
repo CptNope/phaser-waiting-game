@@ -21,6 +21,14 @@ Then open `http://127.0.0.1:8080`.
   cache fallback). Adding a `src/` file means adding it to `SHELL` in `sw.js`
   and bumping `CACHE`.
 
+## Testing
+
+`cd tests && npm ci && cd .. && node tests/smoke.mjs` (set `CHROME_PATH`
+to use an installed Chromium, `ONLY=regex` for some checks, `SHOTS=dir` for
+screenshots). It serves the repo itself and routes the Phaser CDN to
+`tests/node_modules`. CI runs it on every PR. Add a check for any new mode,
+restaurant or system.
+
 ## Docs to keep in sync
 
 When a change alters what players see or the numbers behind it, update
@@ -44,6 +52,7 @@ src/
                         Journal, Settings; Workshop row for the four editors below, New Career
     Shop.js             Between career days: report, week goals, upgrades, staff hiring, restaurants, Start Day N
     Journal.js          Achievements, lifetime totals, guest reviews (back to Menu or Shop)
+    Controls.js         Settings → Controls: rebind player one's keys (core/Keys.js)
     Overlay.js          Modal card over a paused scene: pause menu, settings, allergy check, "the usual?",
                         marker legend, day / shift / daily results
     FloorPlanEditor.js  Tile-based floor plan editor: scrollable toolbar strips + Palette/Grid tabs on narrow
@@ -57,6 +66,9 @@ src/
     MenuEditor.js       Menu item editor: sprite picker (any sheet), category/station/tint/allergens,
                         scrollable list, responsive narrow-screen layout
     Game.js             Core gameplay: seat guests, take orders, deliver, checks, money (career or free mode)
+  game/                 Game-scene systems mixed into GameScene (bottom of Game.js)
+    reservations.js     ReservationMixin: bookings, held tables, BOOKINGS panel, host-stand chooser
+    takeout.js          TakeoutMixin: the food truck's order window and takeout line
   data/
     catalog.js          Spritesheet definitions, tile size, ALLERGENS, STATION_KEYS, cast names
     art.js              Which frames are painted; art(name) for sprites on the new sheets
@@ -69,11 +81,12 @@ src/
                         rating/stars, finishDay(), restaurants unlocks, regulars, saves
     calendar.js         Weekdays, THEMES (themed days, holidays), weekly goals and rewards
     staff.js            Hired runners/bussers: candidates, wages, morale, training, runnerTuning(), endOfDay()
-    restaurants.js      RESTAURANTS (Bistro, Diner, Sushi Bar, Rooftop): rooms, menus, cfg/mods, planFor()
-    achievements.js     ACHIEVEMENTS (17) and lifetime counters, recordShift()
+    restaurants.js      RESTAURANTS (Bistro, Diner, Sushi Bar, Rooftop, food truck): rooms, menus, cfg/mods, planFor()
+    achievements.js     ACHIEVEMENTS (20) and lifetime counters, recordShift()
     reviews.js          Guest review text, writeReview()
   core/
-    Storage.js          localStorage + JSON export/import helpers (plan/guests/npcs/menu/components), pickImage()
+    Storage.js          localStorage + JSON export/import helpers (plan/guests/npcs/menu/components), pickImage(),
+                        exportProgress() / checkProgress() / importProgress() (every waiting-game.* key)
     Palette.js          Frame picker; `only` option renders just non-empty frames
     MobileControls.js   Touch D-pad + action + menu buttons; auto-shows on touch/narrow screens
     AppearanceCompositor.js  Bakes layered guest appearances into charKeys()-shaped textures
@@ -81,7 +94,8 @@ src/
                         shared by ComponentEditor.js, FloorPlanEditor.js, and Game.js
     GuestGen.js         Generates a career day's parties (arrival times, sizes, orders, allergies)
     Sfx.js              WebAudio-synthesised sound effects + generated music loop (no audio files)
-    Settings.js         Player settings (music/sfx volume, tutorialDone) in localStorage
+    Settings.js         Player settings (music/sfx volume, tutorialDone, keys) in localStorage
+    Keys.js             Rebindable keys: ACTIONS, DEFAULT_KEYS, keyBindings(), bindKey() (swaps), keyLabel()
     Tutorial.js         First-shift tips + arrow, driven by the Game scene's 'tut' events
     Gamepad.js          Pad: per-controller polling, edge-triggered pressed(name, i), move(i), rumble()
   ui/
@@ -92,6 +106,15 @@ tools/
                          the editor index and offline cache list
   sprites.py             The sprite list: writes game-assets/art/sprites.json, docs/SPRITES.md and
                          src/data/artNames.js; `check` reports what art-src/ has delivered
+  release_notes.py       Prints a version's CHANGELOG section (release notes, itch.io devlogs)
+  releases.json          Milestone version -> last commit, for the Release workflow's backfill
+tests/
+  smoke.mjs              Playwright smoke test (own static server; CHROME_PATH, SHOTS, ONLY env vars)
+  package.json           phaser + playwright for the test (npm ci in tests/)
+.github/workflows/
+  deploy-pages.yml       Push to main -> GitHub Pages
+  test.yml               Smoke test on every PR and push to main (screenshots as an artifact)
+  release.yml            Tag vX.Y.Z or run by hand -> GitHub release from CHANGELOG
 art-src/                 Finished sprites, at the paths docs/SPRITES.md gives (not shipped)
 docs/
   GAMEPLAY.md             Player-facing rules and numbers (keep in sync with src/data/)
@@ -104,7 +127,7 @@ game-assets/
   art/                    Original tiles, props, cast, layers, effects and app icons
   asset-index.json        Editor sheet manifest
   asset-index/<key>.json  Frame labels and occupancy
-  default-menu.json       Default menu: 55 items; an item appears once its icon is painted, and
+  default-menu.json       Default menu: 67 items; an item appears once its icon is painted, and
                           restaurant-exclusive dishes (sushi) stay off the Bistro menu
 README.md, CHANGELOG.md, CONTRIBUTING.md  Player overview, milestone history, contributor guide
 ```
@@ -457,6 +480,46 @@ family (kid cast, 80% patience) and `regular` (`{ returning }`). In Game:
   patience (or the dessert window). Per-guest `attn` bubbles and patience
   bars are only for bar guests now; order tickets sit at `tableSpot(g)`.
   `showLegend()` is the pause menu's key.
+- Reservations (`src/game/reservations.js`): `GuestGen.bookReservations()`
+  marks some scheduled parties with `reservation` ({ name, booked, size,
+  noShow, late }); `dayConfig().reservations` (0 before day 4, 1/2/3 by
+  day, + restaurant and theme `reservationBonus`, 0 with `noReservations`).
+  `initReservations()` copies them to `this.reservations` and drops no-show
+  parties from the schedule. `tickReservations()` holds the snuggest empty
+  table `RES_HOLD_LEAD_S` (25) before the booking (`heldTables`, a RESERVED
+  card), and frees it `RES_NO_SHOW_S` (40) after for a no-show.
+  `findFreeTableFrom()` skips held tables unless the party owns the hold;
+  `tableForParty()` gives a booked party its table even past the cap.
+  `assignWaitingSpots()` puts arrived bookings ahead of walk-ins; they
+  drain patience `RES_WAIT_DRAIN` (1.5×). Seated within `RES_ON_TIME_S`
+  (15) of arriving: tip × 1.15, else × 0.85. `hostOrder()` = the party the
+  player picked at the host stand (`chooseNextParty()`, an Overlay; +20%
+  patience to the line, 20 s cooldown) > bookings > first come. BOOKINGS
+  panel: `setupBook()` / `layoutBook()` / `updateBook()` under the ≡ button.
+- Specials and seasons: themes carry `special` lists; `SEASONAL_ITEMS`
+  (calendar.js) join the menu on their theme day if painted.
+  `pickSpecial()` takes the theme's first available item, else from day 6
+  a seeded chef's pick among the mains; `GuestGen` steers `specialShare`
+  (35%) of orders to it. Counters `specialsSold`, `tipsEarned`,
+  `wrongServed` feed the week goals `specials`, `tips`, `noWrong` (atMost)
+  and `reservations`. `NOTES` holds the owner's story by week, then
+  `LATER_NOTES` rotate.
+- Staff quirks (`QUIRKS`, staff.js; 60% of candidates): `runnerTuning()`
+  applies weekend / tidy speed, steady fatigue, tidy mops; Game applies
+  night owl in `walkActorTo()`, clumsy drops (6%, `remakeDish()`), chatty
+  (+10% table patience on delivery). Clumsy is $4 a day cheaper.
+- Takeout (`src/game/takeout.js`, restaurants with `takeout: true`, the
+  truck): `GuestGen` makes `takeoutShare` of parties takeout (1-2 guests,
+  one dish, no drink / dessert / allergies / requests / personalities).
+  `joinTakeout()` puts them in `takeoutLine` (state `takeout_line`, spots
+  south of `plan.kitchen`, `LINE_MAX` 7; the rest wait in `takeoutWaiting`).
+  The `window` candidate takes the front order (`ordered_food`,
+  `startCookPrep()`, a pickup spot beside the window) and hands over tray
+  items (`handTakeout()` → `payCheck()`); runners walk to `g.pickupSpot`.
+- Keys: `setupInput()` reads `keyBindings()` into `this.keys` and binds
+  interact / pause / legend / zoom from it; `this.wasd` maps W/A/S/D/E
+  to the bound keys, so `moveInput()` is unchanged. `promptButton()` names
+  the bound key.
 - Bussers and manager: `spawnBussers()` / `updateBussers()` (clear dirty
   tables, mop spills if `mops`, wander `diningTiles()`); runners only bus
   when no busser is on shift. `spawnManager()` / `updateManager()`: comps a
@@ -1129,6 +1192,10 @@ would drop focus from the DOM `<input>` being typed into.
 - **Pinch** — zoom in/out (mobile)
 - **ESC** or **P** — pause (Resume, Restart, tutorial tips, Quit to menu,
   music/sound volume); on the results card Esc goes to the menu
+- **L** — marker legend; **=** / **−** — zoom
+- Player one's WASD, E, P, L, = and − are defaults: Settings → Controls
+  rebinds them (`core/Keys.js`, saved in `Settings.keys`). Arrows, Space,
+  Esc and Enter are fixed.
 
 ### On-Screen Controls (always visible in Game)
 
