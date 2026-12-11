@@ -98,6 +98,7 @@ const GOALS = {
   regulars: { text: (t) => `Gain ${t} new regular${t > 1 ? 's' : ''}`, count: (s) => s.newRegulars, target: (n) => Math.min(4, 1 + Math.floor(n / 2)) },
   combo: { text: (t) => `Reach a combo of ${t}`, count: (s) => s.bestCombo, target: (n) => 10 + 5 * n, best: true },
   calm: { text: (t) => `No more than ${t} guests leave unhappy`, count: (s) => s.angry, target: (n) => Math.max(3, 10 - n), atMost: true },
+  reservations: { text: (t) => `Seat ${t} reservation${t > 1 ? 's' : ''} on time`, count: (s) => s.reservations, target: (n) => Math.min(12, 2 + 2 * n) },
 };
 const ROTATION = [
   ['served', 'upsells', 'calm'],

@@ -22,6 +22,8 @@ export function writeReview(v) {
     return 'Slow, distracted service. I cannot recommend it.';
   }
   if (v.wrongDish) return `Asked for ${v.request}, got the opposite. Food was otherwise fine.`;
+  if (v.reservation === 'late') return pick(['We had a reservation and still stood at the door for ages.', 'Booked a table, waited anyway. What is the point?']);
+  if (v.reservation === 'onTime' && v.stars >= 3.5) return pick(['Booked ahead and our table was ready the moment we walked in.', 'Smooth from the door to dessert. The reservation was handled perfectly.']);
   if (v.knewUsual) return pick(['They remembered my usual! That\'s why I keep coming back.', 'Didn\'t even have to order. Love this place.']);
   if (v.date) {
     return v.interrupted

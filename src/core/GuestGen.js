@@ -89,7 +89,7 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
     }
   }
   let n = 0;
-  return times.map((at, i) => {
+  const days = times.map((at, i) => {
     // Day 1's first table is a simple two-top for the tutorial.
     const critic = i === criticAt;
     const regular = regularAt.get(i);
@@ -150,4 +150,40 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
     }
     return { at, party };
   });
+  bookReservations(r, days, cfg);
+  return days.sort((a, b) => a.at - b.at);
+}
+
+/** Family names for the reservation book. */
+const SURNAMES = ['Patel', 'Kim', 'Okafor', 'Rossi', 'Nguyen', 'Silva', 'Novak', 'Haddad', 'Larsen', 'Mendes',
+  'Ito', 'Brennan', 'Costa', 'Dubois', 'Fischer', 'Garcia', 'Huang', 'Ivanova', 'Jensen', 'Kowalski', 'Moreau', 'Osei'];
+
+/**
+ * Turns some dine-in parties of two or more into reservations: a name, a
+ * booked time (rounded to 10 s of shift clock) and a real arrival time near
+ * it. Most arrive within a few seconds of their booking; some are late and
+ * about one in ten never shows. Mutates `days` in place.
+ */
+function bookReservations(r, days, cfg) {
+  const want = cfg.reservations || 0;
+  if (!want) return;
+  const ok = days.map((d, i) => i).filter(i => {
+    const lead = days[i].party[0];
+    return i > 0 && !lead.prefersBar && lead.kind !== 'critic' && !lead.regular?.returning && days[i].party.length >= 2;
+  });
+  // Spread them over the shift: pick evenly from the eligible parties.
+  const picks = [];
+  for (let k = 0; k < Math.min(want, ok.length); k++) picks.push(ok[Math.floor((k + 0.5) * ok.length / Math.min(want, ok.length))]);
+  const used = new Set();
+  for (const i of picks) {
+    const d = days[i];
+    let name = pick(r, SURNAMES);
+    for (let t = 0; t < 5 && used.has(name); t++) name = pick(r, SURNAMES);
+    used.add(name);
+    const booked = Math.max(30, Math.round(d.at / 10) * 10);
+    const roll = r();
+    const late = roll < 0.7 ? -8 + r() * 16 : roll < 0.9 ? 15 + r() * 20 : 0;
+    d.at = Math.max(5, booked + late);
+    d.party[0].reservation = { name, booked, size: d.party.length, noShow: roll >= 0.9 };
+  }
 }
