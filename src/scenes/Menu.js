@@ -4,6 +4,7 @@ import { Settings } from '../core/Settings.js';
 import { Sfx } from '../core/Sfx.js';
 import { Pad } from '../core/Gamepad.js';
 import { Storage } from '../core/Storage.js';
+import { keyBindings, keyLabel } from '../core/Keys.js';
 import { DEFAULT_FLOOR_PLAN } from '../data/defaults.js';
 import { restaurantById, planFor } from '../data/restaurants.js';
 import { ACHIEVEMENTS, loadAchievements } from '../data/achievements.js';
@@ -119,7 +120,7 @@ export class MenuScene extends Phaser.Scene {
 
     const narrow = width < 700;
     const hint = narrow ? 'Drag left side to move · tap to serve · ≡ pause'
-      : 'WASD / arrows move · E or Space serves · Esc pauses · controller ready';
+      : (() => { const k = keyBindings(); return `${[k.up, k.left, k.down, k.right].map(keyLabel).join('')} / arrows move · ${keyLabel(k.interact)} or Space serves · Esc pauses · controller ready`; })();
     this.hintText = this.add.text(cx, height - footerH / 2 - 2, hint, { fontFamily: BODY_FONT, fontSize: narrow ? '12px' : '13px', color: '#8f8fa8', align: 'center', wordWrap: { width: cw + 40 } }).setOrigin(0.5);
 
     // Spatial: the d-pad goes to the nearest button that way, so the
@@ -206,13 +207,57 @@ export class MenuScene extends Phaser.Scene {
       settings: true,
       buttons: [
         { label: 'Done', value: 'done', primary: true },
+        { label: 'Controls: change keys', value: 'controls' },
+        { label: 'Export progress (backup file)', value: 'export' },
+        { label: 'Import progress', value: 'import' },
         { label: Settings.get().tutorialDone ? 'Show the tutorial again on the next shift' : 'Tutorial is on for your next shift', value: 'tutorial' },
       ],
       escValue: 'done',
       onChoose: (v) => {
         if (v === 'tutorial') Settings.set({ tutorialDone: false });
+        if (v === 'controls') { this.scene.stop('Overlay'); this.scene.start('Controls', { back: 'Menu' }); return; }
+        if (v === 'export') {
+          Storage.downloadJSON(Storage.exportProgress(), `waiting-game-progress-${new Date().toISOString().slice(0, 10)}.json`);
+          this.scene.restart();
+          return;
+        }
+        if (v === 'import') { this.importProgress(); return; }
         this.scene.restart();
       }
     });
   }
+
+  /** Pick a progress file, confirm, then replace this browser's saves with it. */
+  importProgress() {
+    this.scene.restart();
+    Storage.pickJSON().then((file) => {
+      let n;
+      try { n = Storage.checkProgress(file); } catch (e) { this.flashNote(e.message); return; }
+      const menu = this.scene.get('Menu');
+      menu.scene.pause();
+      menu.scene.launch('Overlay', {
+        resume: 'Menu', title: 'Import progress?',
+        body: `This replaces the career, achievements, settings and editor work in this browser with the file's ${n} saved entries` +
+          (file.saved ? ` (saved ${String(file.saved).slice(0, 10)})` : '') + '. Export first if you want to keep what is here.',
+        buttons: [{ label: 'Replace my progress', value: 'yes', primary: true }, { label: 'Cancel', value: 'no' }],
+        escValue: 'no',
+        onChoose: (v) => {
+          if (v === 'yes') {
+            try { Storage.importProgress(file); } catch (e) { menu.scene.restart(); menu.time.delayedCall(50, () => menu.flashNote(e.message)); return; }
+            window.location.reload();
+            return;
+          }
+          menu.scene.restart();
+        }
+      });
+    }).catch(() => { /* picker closed */ });
+  }
+
+  /** A short message across the bottom of the title screen. */
+  flashNote(msg) {
+    const w = this.scale.width, h = this.scale.height;
+    const t = pixelText(this, w / 2, h - 46, msg, 14, C.cream, { bold: false, wrap: w - 40 }).setDepth(50);
+    this.tweens.add({ targets: t, alpha: 0, delay: 3500, duration: 600, onComplete: () => t.destroy() });
+  }
+
 }

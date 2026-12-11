@@ -24,6 +24,7 @@ import { generateDay, rng } from '../core/GuestGen.js';
 import { Sfx } from '../core/Sfx.js';
 import { Settings } from '../core/Settings.js';
 import { Tutorial } from '../core/Tutorial.js';
+import { keyBindings, keyLabel } from '../core/Keys.js';
 import { ReservationMixin, RES_WAIT_DRAIN, RES_ON_TIME_TIP, RES_LATE_TIP } from '../game/reservations.js';
 import { TakeoutMixin } from '../game/takeout.js';
 
@@ -1040,7 +1041,9 @@ export class GameScene extends Phaser.Scene {
 
   setupInput() {
     this.cursors = this.input.keyboard.createCursorKeys();
-    this.wasd = this.input.keyboard.addKeys('W,A,S,D,E');
+    // Player one's keys can be rebound in Settings (core/Keys.js).
+    const keys = this.keys = keyBindings();
+    this.wasd = this.input.keyboard.addKeys({ W: keys.up, A: keys.left, S: keys.down, D: keys.right, E: keys.interact });
     // Whichever input a waiter used last decides the button named in their prompt.
     this.input.keyboard.on('keydown', (e) => {
       const p2 = this.players?.[1];
@@ -1048,7 +1051,10 @@ export class GameScene extends Phaser.Scene {
       if (p) p.input = 'keys';
     });
     this.input.on('pointerdown', (ptr) => { if (ptr.wasTouch && this.players?.[0]) this.players[0].input = 'touch'; });
-    this.input.keyboard.on('keydown-E', () => this.withPlayer(this.players?.[0], () => this.interact()));
+    this.input.keyboard.on(`keydown-${keys.interact}`, () => this.withPlayer(this.players?.[0], () => this.interact()));
+    this.input.keyboard.on(`keydown-${keys.legend}`, () => this.shiftActive && this.showLegend());
+    this.input.keyboard.on(`keydown-${keys.zoomIn}`, () => this.shiftActive && this.applyZoomDelta(0.25));
+    this.input.keyboard.on(`keydown-${keys.zoomOut}`, () => this.shiftActive && this.applyZoomDelta(-0.25));
     this.input.keyboard.on('keydown-SPACE', () => this.shiftActive ? this.withPlayer(this.players?.[0], () => this.interact()) : this.scene.restart());
     // Enter: player two's serve key in keyboard co-op (arrows + Enter).
     this.input.keyboard.on('keydown-ENTER', () => {
@@ -1057,7 +1063,7 @@ export class GameScene extends Phaser.Scene {
       else if (!this.shiftActive && this.ready) this.scene.restart();
     });
     this.input.keyboard.on('keydown-ESC', () => this.shiftActive ? this.openPause() : this.scene.start('Menu'));
-    this.input.keyboard.on('keydown-P', () => this.shiftActive && this.openPause());
+    this.input.keyboard.on(`keydown-${keys.pause}`, () => this.shiftActive && this.openPause());
   }
 
   /**
@@ -1122,7 +1128,7 @@ export class GameScene extends Phaser.Scene {
     const p = this.activePlayer;
     if (p?.input === 'pad') return '(A)  ';
     if (p?.input === 'touch') return '';
-    return p?.keyboard ? 'Enter  ' : 'E  ';
+    return p?.keyboard ? 'Enter  ' : `${keyLabel(this.keys?.interact || 'E')}  `;
   }
 
   /** Change zoom by a delta, clamped to allowed range. */
