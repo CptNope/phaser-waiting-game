@@ -23,6 +23,7 @@ export const ACHIEVEMENTS = [
   { id: 'perfect-week', icon: '🏅', name: 'Perfect week', desc: 'Meet all three of a week\'s goals.', test: (s) => !!s.perfectWeek },
   { id: 'daily', icon: '🗓️', name: 'Challenger', desc: 'Finish a Daily Challenge.', test: (s) => s.mode === 'daily' },
   { id: 'right-this-way', icon: '📖', name: 'Right this way', desc: 'Seat 10 reservations on time.', test: (_s, l) => l.reservations >= 10 },
+  { id: 'chefs-pick', icon: '🧑‍🍳', name: "Chef's recommendation", desc: 'Sell 10 of the day\'s special in one shift.', test: (s) => s.specials >= 10 },
 ];
 
 function load() {

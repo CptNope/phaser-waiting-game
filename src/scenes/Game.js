@@ -18,7 +18,7 @@ import { loadCareer, newCareer, saveCareer, modsFor, dayConfig, FREE_MODS, ratin
   DAILY_MODS, dailyConfig, dailySeed, todayKey } from '../data/career.js';
 import { recordShift } from '../data/achievements.js';
 import { runnerTuning, endOfDay, staffIn, positions } from '../data/staff.js';
-import { THEMES, weekdayOf, weekOf, recordDayForWeek, goalText, goalProgress, goalMet } from '../data/calendar.js';
+import { THEMES, SEASONAL_ITEMS, weekdayOf, weekOf, recordDayForWeek, goalText, goalProgress, goalMet } from '../data/calendar.js';
 import { writeReview } from '../data/reviews.js';
 import { generateDay, rng } from '../core/GuestGen.js';
 import { Sfx } from '../core/Sfx.js';
@@ -186,6 +186,14 @@ export class GameScene extends Phaser.Scene {
         patienceMult: (this.mods.patienceMult ?? 1) * (m.patienceMult ?? 1),
         upsellBonus: (this.mods.upsellBonus ?? 0) + (m.upsellBonus ?? 0) };
     }
+    // Seasonal dishes join the menu on their day (once drawn), and the day
+    // gets a special: the theme's, or from day 6 a chef's special.
+    if (this.dayCfg && !Storage.loadMenu()) {
+      const seasonal = (await loadDefaultMenuItems()).filter(m => SEASONAL_ITEMS[m.id] === this.dayCfg.theme && !this.menuById.has(m.id));
+      if (seasonal.length) { this.menuItems = [...this.menuItems, ...seasonal]; this.menuById = new Map(this.menuItems.map(m => [m.id, m])); }
+    }
+    this.special = this.dayCfg ? this.pickSpecial() : null;
+    if (this.dayCfg) this.dayCfg.special = this.special;
     this.cols = this.plan.cols;
     this.rows = this.plan.rows;
     this.idx = (x, y) => y * this.cols + x;
@@ -230,6 +238,9 @@ export class GameScene extends Phaser.Scene {
     this.angry = 0;
     this.incidents = 0;        // allergic reactions
     this.upsells = 0;          // desserts and extra rounds sold
+    this.specialsSold = 0;     // the day's special, on paid checks
+    this.tipsEarned = 0;
+    this.wrongServed = 0;      // wrong dishes that reached a guest
     this.criticReview = null;  // 1-5 stars, once the critic has been
     this.newRegulars = [];     // names of guests who'll be back
     this.combo = 0;            // productive actions in a row (see COMBO_WINDOW_S)
@@ -315,11 +326,11 @@ export class GameScene extends Phaser.Scene {
       this.placeThemeDecor();
     }
     if (this.mode === 'daily') {
-      this.hint(`Daily Challenge ${this.dailyKey}: ${this.dayCfg.parties} parties, the same for everyone today. Doors close in ${this.formatTime(this.shiftTime)}.`);
+      this.hint(`Daily Challenge ${this.dailyKey}: ${this.dayCfg.parties} parties, the same for everyone today. Doors close in ${this.formatTime(this.shiftTime)}.` + this.specialHint());
     } else if (this.mode === 'career') {
       const criticDue = this.schedule?.some(p => p.party.some(d => d.kind === 'critic'));
       this.hint(`${this.restaurant.name}, ${weekdayOf(this.career.day)} (day ${this.career.day}) — ${this.dayCfg.parties} parties expected. Doors close in ${this.formatTime(this.shiftTime)}.` +
-        (criticDue ? ' Word is a food critic is coming in: watch for someone taking notes.' : ''));
+        (criticDue ? ' Word is a food critic is coming in: watch for someone taking notes.' : '') + this.specialHint());
     }
     // `once`, not `on`: scene event listeners outlive a restart, so `on`
     // would stack one more handler per shift played. And the keyboard plugin
@@ -687,8 +698,8 @@ export class GameScene extends Phaser.Scene {
 
       const runner = { sprite, badge, idleKey: keys.idle, runKey: keys.run, post, state: 'idle', fatigue: 0 };
       if (member) {
-        const t = runnerTuning(member);
-        Object.assign(runner, { staffId: member.id, walkMs: t.walkMs, sendBackChance: t.sendBackChance, fatigueStep: t.fatiguePerDelivery });
+        const t = runnerTuning(member, { weekday: this.career ? weekdayOf(this.career.day) : '' });
+        Object.assign(runner, { staffId: member.id, walkMs: t.walkMs, sendBackChance: t.sendBackChance, fatigueStep: t.fatiguePerDelivery, quirk: t.quirk });
         badge.setText(`${member.name.toUpperCase()}${member.morale < 35 ? ' · low' : ''}`);
       } else if (this.dayCfg?.staffTraits) {
         // Each shift a runner is either fast (but delivers whatever the
@@ -807,7 +818,8 @@ export class GameScene extends Phaser.Scene {
    */
   walkActorTo(actor, tx, ty, onArrive, duration = null, opts = {}) {
     // Staff walk at their own pace (runner traits, fatigue); 110 ms a tile otherwise.
-    duration = duration ?? (actor.walkMs ? actor.walkMs * (1 + 0.06 * Math.min(actor.fatigue || 0, 8)) : 110);
+    duration = duration ?? (actor.walkMs ? actor.walkMs * (1 + 0.06 * Math.min(actor.fatigue || 0, 8))
+      * (actor.quirk === 'nightowl' && this.shiftTime < (this.dayCfg?.shiftLength ?? 180) / 2 ? 0.85 : 1) : 110);
     // A newer walk simply replaces `actor.walk`; the old chain's onArrive is
     // dropped with it. That is the whole "walk ticket" mechanism now.
     actor._walkTicket = (actor._walkTicket || 0) + 1;
@@ -1862,6 +1874,14 @@ export class GameScene extends Phaser.Scene {
         this.returnRunner(runner);
         return;
       }
+      if (runner.quirk === 'clumsy' && Math.random() < 0.06) {
+        // Clumsy: the plate hits the floor and the kitchen makes it again.
+        this.popText(runner.sprite.x, runner.sprite.y - 60, 'Oops! Dropped it', '#ffcf9e');
+        Sfx.play('error');
+        this.remakeDish({ ...order, wrong: false });
+        this.returnRunner(runner);
+        return;
+      }
       runner.state = 'delivering';
       runner.fatigue = (runner.fatigue || 0) + (runner.fatigueStep ?? 1);
       if (runner.staffId) this.staffWork[runner.staffId] = (this.staffWork[runner.staffId] || 0) + 1;
@@ -1870,6 +1890,10 @@ export class GameScene extends Phaser.Scene {
         if (g.state === 'ordered_food' && this.guests.includes(g)) {
           if (order.wrong) g.wrongDish = true;
           this.serveFood(g);
+          if (runner.quirk === 'chatty') {
+            // Chatty: a little conversation buys the whole table some patience.
+            for (const o of this.guests) if (o.table === g.table && o.maxPatience) o.patience = Math.min(o.maxPatience, o.patience + o.maxPatience * 0.1);
+          }
         }
         this.setCarry(runner.carryC, [], runner);
         this.returnRunner(runner);
@@ -1923,8 +1947,8 @@ export class GameScene extends Phaser.Scene {
       const at = this.nearestWalkable(home.x + i, home.y + 1);
       const b = this.makeStaffActor(member?.look || 'Busser', 'Sam', member ? member.name.toUpperCase() : 'BUSSER', '#a8e6ff', at);
       if (member) {
-        const t = runnerTuning(member);
-        Object.assign(b, { staffId: member.id, walkMs: t.walkMs, fatigueStep: t.fatiguePerDelivery, mops: t.mops });
+        const t = runnerTuning(member, { weekday: this.career ? weekdayOf(this.career.day) : '' });
+        Object.assign(b, { staffId: member.id, walkMs: t.walkMs, fatigueStep: t.fatiguePerDelivery, mops: t.mops, quirk: t.quirk });
         b.badge.setText(`${member.name.toUpperCase()} · BUSSER`);
       } else {
         Object.assign(b, { walkMs: 105, mops: true });
@@ -3294,6 +3318,9 @@ export class GameScene extends Phaser.Scene {
     if (g.wrongDish) tipMult = g.comped ? 0.5 : 0;   // the manager's comp wins some of it back
     const requestBonus = g.request && !g.wrongDish ? 2 : 0;
     const tip = Math.round(bill * (0.08 + 0.22 * ratio) * tipMult) + (g.thanked ? 3 : 0) + requestBonus;
+    this.tipsEarned += tip;
+    if (g.wrongDish) this.wrongServed++;
+    if (this.special) this.specialsSold += [g.drink, g.food, ...(g.extras || [])].filter(id => id === this.special).length;
     this.personalityOnPay(g, ratio);
     this.maybeReview(g, ratio, false);
     this.satisfaction.push(g.wrongDish ? ratio * 0.5 : ratio);
@@ -3381,13 +3408,36 @@ export class GameScene extends Phaser.Scene {
     this.reviews.push({ name: g.kind === 'critic' ? 'Food critic' : g.def.name, stars, text });
   }
 
+  specialHint() {
+    if (!this.special) return '';
+    const seasonal = SEASONAL_ITEMS[this.special];
+    return ` Today's special: ${this.itemName(this.special)}${seasonal ? ' (seasonal)' : ''}. About a third of guests will order it.`;
+  }
+
+  /**
+   * Today's special: the first of the theme's picks that's on the menu
+   * (seasonal dishes first, everyday stand-ins after), or from day 6 of a
+   * career a "chef's special" main that changes each day.
+   */
+  pickSpecial() {
+    const want = this.theme?.special || [];
+    const hit = want.find(id => this.menuById.has(id));
+    if (hit) return hit;
+    const day = this.mode === 'career' ? this.career?.day : this.mode === 'daily' ? 6 : 0;
+    if (!day || day < 6) return null;
+    const mains = this.menuItems.filter(m => m.category === 'food' && m.station !== 'dessert');
+    if (!mains.length) return null;
+    const seed = this.mode === 'daily' ? [...this.dailyKey].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) : day * 2654435761;
+    return mains[Math.abs(seed) % mains.length].id;
+  }
+
   /** Unlock achievements for this shift; returns lines for the result card. */
   shiftAchievements(extra = {}) {
     const fresh = recordShift({
       mode: this.mode, served: this.served, angry: this.angry, score: this.score, upsells: this.upsells,
       bestCombo: this.bestCombo, criticReview: this.criticReview, inspection: this.inspection,
       newRegulars: this.newRegulars.length, usuals: this.usuals, allergyCatches: this.allergyCatches,
-      reservations: this.resStats?.onTime || 0, ...extra,
+      reservations: this.resStats?.onTime || 0, specials: this.specialsSold, ...extra,
     });
     if (fresh.length) Sfx.play('fanfare');
     return fresh.length ? [`🏆 New achievement${fresh.length > 1 ? 's' : ''}: ${fresh.map(a => `${a.icon} ${a.name}`).join('  ·  ')}`] : [];
@@ -3903,7 +3953,7 @@ export class GameScene extends Phaser.Scene {
     const weekReport = recordDayForWeek(c, day, {
       served: this.served, earned: this.score, upsells: this.upsells, stars,
       newRegulars: this.newRegulars.length, bestCombo: this.bestCombo, angry: this.angry,
-      reservations: this.resStats?.onTime || 0,
+      reservations: this.resStats?.onTime || 0, specials: this.specialsSold, tips: this.tipsEarned, wrongDishes: this.wrongServed,
     });
     // Wages, morale and experience for the staff you employ.
     const payroll = endOfDay(c, stars, this.staffWork || {});
@@ -3915,6 +3965,7 @@ export class GameScene extends Phaser.Scene {
       `Earned $${this.score}  ·  Served ${this.served}  ·  Left unhappy ${this.angry}`,
     ];
     if (this.upsells) lines.push(`Desserts and extra rounds sold: ${this.upsells}`);
+    if (this.special) lines.push(`Today's special, ${this.itemName(this.special)}: ${this.specialsSold} sold`);
     if (this.bestCombo >= 3) lines.push(`Best combo: ${this.bestCombo}`);
     if (this.eventsSeen.length) lines.push(`Today: ${this.eventsSeen.join(' · ')}`);
     if (this.criticReview != null) lines.push(`Food critic's review: ${starString(this.criticReview)}`);
