@@ -81,8 +81,10 @@ const bot = (page) => page.evaluate(() => {
       const b = d?.buttons?.find(b => b.primary) || d?.buttons?.[0]; if (b) ov.choose(b.value); return;
     }
     if (!s.shiftActive) return;
-    // Walk the waiter to the best job and act on it.
-    const c = s.interactionCandidates().filter(c => c.actionable)[0];
+    // Walk the waiter to the best job and act on it. Skip the host stand's
+    // "choose who's next": it's always available with a line and would
+    // keep the bot from serving anyone.
+    const c = s.interactionCandidates().filter(c => c.actionable && c.key !== 'host')[0];
     if (c) { const t = c.tiles[0]; s.waiter.setPosition((t.x + 0.5) * 48, (t.y + 1.5) * 48); s.waiter.tileX = t.x; s.waiter.tileY = t.y + 1; c.run(); }
   }, 400);
 });

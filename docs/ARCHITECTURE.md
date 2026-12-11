@@ -356,7 +356,7 @@ flowchart LR
 ```
 
 - `sw.js` lists every `src/` file in `SHELL`. **Adding a module means adding
-  it there and bumping `CACHE`** (`waiting-game-v40` at the time of writing),
+  it there and bumping `CACHE`** (`waiting-game-v41` at the time of writing),
   or installed copies won't pick it up offline.
 - Requests go network-first, so an online player always gets the newest
   code; the cache is the offline fallback.
