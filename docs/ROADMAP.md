@@ -27,6 +27,7 @@ timeline
         0.7 New face : title screen : pixel UI kit : 97 sprite specs
         0.8 Weeks and staff : themed days : weekly goals : hiring : bussers and manager : co-op : table markers
         0.9 Every sprite drawn : interface art : six staff characters : upgrade icons : medals : docs
+        Next Reservations : food truck and takeout : specials and seasonal dishes : staff quirks : owner's story : rebindable keys : progress export : smoke test : release workflow
 ```
 
 | Area | Status |
@@ -34,21 +35,34 @@ timeline
 | Core service loop (seat, order, cook, deliver, check, bus) | ✅ Done |
 | Career mode with upgrades, rating and saves | ✅ Done |
 | Guest variety (families, dates, regulars, critic, requests, allergies) | ✅ Done |
-| Shift events and themed days | ✅ Done |
-| Four restaurants | ✅ Playable with venue-specific staff art |
-| Staff management (runners, bussers, manager) | ✅ Done, with original Busser and Manager sprites |
+| Shift events and themed days | ✅ Done, with specials and seasonal dishes |
+| Reservations and the host stand | ✅ Done |
+| Five restaurants | ✅ Four with their own art; the food truck plays on stand-ins until its art is drawn |
+| Staff management (runners, bussers, manager, quirks) | ✅ Done, with original Busser and Manager sprites |
 | Daily Challenge, achievements, Journal, reviews | ✅ Done |
-| Controllers, vibration, colour-blind palette | ✅ Done |
+| Controllers, rebindable keys, vibration, colour-blind palette | ✅ Done |
+| Progress backup (export / import) | ✅ Done |
+| Automated smoke test and release workflow | ✅ Done |
 | Local co-op (two waiters) | ✅ Done |
 | Editors (floor plan, components, guests and staff, menu) | ✅ Done |
-| Original art | ✅ 458 of 458 sprites delivered |
+| Original art | 🎨 458 of 494 sprites delivered (36 new specs below) |
 | Interface art (logo, buttons, panel, icons, signs, medals) | ✅ Original title, controls, signs, medals and Shop upgrade icons |
 
 ## Sprite art status
 
-The current sprite manifest is complete. See [SPRITES.md](SPRITES.md) for
-asset paths and [ART_SPEC.md](ART_SPEC.md) for the drawing guide.
+458 of 494 sprites are delivered. The 36 still to draw came with the food
+truck, seasonal menus, reservations and three new achievements; everything
+they're for already works with stand-ins. See [SPRITES.md](SPRITES.md) for
+paths and sizes and [ART_SPEC.md](ART_SPEC.md) for the drawing guide.
 Check delivery with `python3 tools/sprites.py check`.
+
+| Priority | Sprites | What waits on them |
+| --- | --- | --- |
+| 1 | Truck floors (grass, sidewalk, truck), walls (truck side, brick, truck inside), TruckCook idle / walk / sit | The truck borrows the Bistro's floors and walls and a preset cook |
+| 2 | Heart cake, chocolate strawberries, pumpkin pie, spiced cider, gingerbread, eggnog | Holiday seasonal dishes join the menu |
+| 2 | Burrito, quesadilla, elote, churros, horchata, agua fresca | The truck's own menu |
+| 2 | TruckCook carry poses, `service/reserved-sign`, truck awning, menu board, picnic benches (side, end), `ui/sign-truck` | Drawn stand-ins (tent card, plain chairs, text sign) |
+| 3 | Drinks cooler, trash can, park tree, bike rack; medals Right this way, Chef's pick, Street food | Decor is left out; the Journal shows emoji |
 
 The game still draws a stand-in for any sprite that isn't delivered, so new
 features can be specced and shipped before their art. Art ideas for later:
@@ -66,43 +80,38 @@ Small, concrete jobs that are ready to pick up.
 - **Community links.** A Community button on the title screen and links in
   the README to the Discord server and the itch.io page, once their URLs are
   settled.
-- **Release tags.** Tag the milestones in the changelog (`v0.8.0` and so
-  on) and publish GitHub releases, so itch.io devlogs can link to them.
-- **Automated smoke test.** A headless browser script in the repository that
-  plays a Free Shift, a career day and a Daily Challenge and fails on any
-  page error, run by GitHub Actions on each pull request. (These checks are
-  run by hand today.)
-- **Split `Game.js`.** At ~4,300 lines it's the hardest file to change.
-  Natural seams: staff AI, table markers and HUD, co-op, shift events.
+- **Draw the food truck.** The 36 sprites above, starting with priority 1.
+- **Publish the releases.** Run **Actions → Release** once with "all" to
+  tag v0.1.0 to v0.9.0 and create their GitHub releases, then cut v0.10.0
+  from this round's Unreleased notes.
+- **Keep splitting `Game.js`.** Reservations and takeout now live in
+  `src/game/`. Next seams: staff AI, table markers and HUD, co-op, shift
+  events.
 
 ## Ideas
 
 Unscheduled. Grouped by what they'd add.
 
 ### Gameplay
-- **Reservations:** booked parties that arrive at a set time and expect
-  their table to be ready.
-- **Host stand mini-game:** choose which waiting party to seat when tables
-  are scarce, instead of the host always choosing.
+- **Phone reservations:** a ringing phone at the host stand; answer it to
+  book a party (or let it ring out).
 - **Drink orders at the bar station:** an optional mode where you mix the
   drinks yourself.
 - **Late-night shift:** a third rush after dinner at some restaurants.
-- **Staff personalities:** quirks for hired staff, like the busser who
-  chats with regulars or the runner who's great on weekends.
+- **Takeout elsewhere:** a small takeout window at the Diner.
 
 ### Content
-- **A fifth restaurant**, for example a food truck with a tiny counter and a
-  queue on the street.
-- **Seasonal menus** that swap a few dishes on themed days.
-- **More weekly goal types** (no wrong dishes, every critic five stars).
-- **Story beats** from the owner beyond week 5.
+- **A sixth restaurant**, for example a hotel breakfast buffet or a
+  ballpark concession stand.
+- **More seasons:** spring and summer menus, and a Lunar New Year day.
+- **Story choices:** let the owner's notes ask you to pick (a catering job
+  or a quiet week).
 
 ### Players
 - **Online co-op** or **asynchronous challenges** would need a server;
   see "Not planned".
-- **Remappable keys** and a controller button guide.
+- A **controller button guide** and remappable controller buttons.
 - **Translations:** the text is in a handful of files, so this is feasible.
-- **Career save export / import**, like the editors already have.
 
 ### Technical
 - **Leaner first load:** load each restaurant's sheets when it's first
