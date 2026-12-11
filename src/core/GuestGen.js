@@ -95,13 +95,16 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
     // Day 1's first table is a simple two-top for the tutorial.
     const critic = i === criticAt;
     const regular = regularAt.get(i);
-    const bar = !(cfg.tutorial && i === 0) && !critic && !regular && r() < cfg.barShare;
+    // Food truck: some parties order at the window and take it away.
+    const takeout = !!cfg.takeoutShare && !cfg.forceSize && !critic && !regular && r() < cfg.takeoutShare;
+    const bar = !takeout && !(cfg.tutorial && i === 0) && !critic && !regular && r() < cfg.barShare;
     const size = cfg.forceSize ? cfg.forceSize : critic ? 1
+      : takeout ? weighted(r, [[1, 70], [2, 30]])
       : bar ? weighted(r, [[1, 60], [2, 40]])
       : (cfg.tutorial && i === 0) ? 2 : weighted(r, sizes);
     // Who the party is: changes how they want to be served.
     let kind = critic ? 'critic' : null;
-    if (!kind && !bar && cfg.personalities) {
+    if (!kind && !bar && !takeout && cfg.personalities) {
       if (size === 2 && r() < (cfg.dateChance ?? 0.3)) kind = 'date';
       else if (size >= 3 && r() < (cfg.familyChance ?? 0.45)) kind = 'family';
     }
@@ -111,7 +114,7 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
       const persona = !kid && personas.length && r() < 0.35 ? pick(r, personas) : null;
       const charName = kid ? pick(r, KIDS)
         : persona?.appearance?.charName || persona?.charName || pick(r, ADULTS);
-      const allergic = !(cfg.tutorial && i === 0) && menuAllergens.length && r() < cfg.allergyChance;
+      const allergic = !takeout && !(cfg.tutorial && i === 0) && menuAllergens.length && r() < cfg.allergyChance;
       const allergies = allergic ? [pick(r, menuAllergens)] : [];
       // About half the allergic guests "want" something they can't have —
       // that's the order the waiter has to catch.
@@ -127,10 +130,11 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
         appearance: persona?.appearance?.mode === 'custom' ? persona.appearance : { mode: 'preset', charName },
         kind,
         kid,
-        patience: Math.round((55 + r() * 35) * cfg.patienceMult * (kid ? 0.8 : 1)),
-        drinkOrder: drinks.length ? pick(r, drinks).id : null,
+        patience: Math.round((55 + r() * 35) * cfg.patienceMult * (kid ? 0.8 : 1) * (takeout ? 0.85 : 1)),
+        drinkOrder: !takeout && drinks.length ? pick(r, drinks).id : null,
         foodOrder: bar ? null : food?.id || null,
-        dessertOrder: !bar && desserts.length ? pick(r, desserts).id : null,
+        dessertOrder: !bar && !takeout && desserts.length ? pick(r, desserts).id : null,
+        takeout: takeout || undefined,
         allergies,
         prefersBar: bar,
         groupSize: k === 0 ? size : undefined,
@@ -142,17 +146,17 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
           drinkOrder: regular.drink, foodOrder: regular.food,
           regular: { returning: true, visits: regular.visits || 1 },
         });
-      } else if (k === 0 && !kid && !bar && !critic && cfg.personalities && size <= 2 && r() < 0.2) {
+      } else if (k === 0 && !kid && !bar && !takeout && !critic && cfg.personalities && size <= 2 && r() < 0.2) {
         // Someone who might become a regular, if they leave happy.
         def.regular = { returning: false };
       }
-      if (special && !kid && r() < (cfg.specialShare ?? 0.35)) {
+      if (special && !kid && !(takeout && special.category === 'drink') && r() < (cfg.specialShare ?? 0.35)) {
         if (special.category === 'drink') def.drinkOrder = special.id;
         else if (special.station === 'dessert') { if (!bar) def.dessertOrder = special.id; }
         else if (!bar && !def.regular?.returning && !(special.allergens || []).some(a => allergies.includes(a))) { def.foodOrder = special.id; food = special; }
       }
       const reqs = REQUESTS[food?.station];
-      if (cfg.requests && !bar && reqs && r() < (cfg.requestChance ?? 0.25)) def.request = pick(r, reqs);
+      if (cfg.requests && !bar && !takeout && reqs && r() < (cfg.requestChance ?? 0.25)) def.request = pick(r, reqs);
       party.push(def);
     }
     return { at, party };
@@ -176,7 +180,7 @@ function bookReservations(r, days, cfg) {
   if (!want) return;
   const ok = days.map((d, i) => i).filter(i => {
     const lead = days[i].party[0];
-    return i > 0 && !lead.prefersBar && lead.kind !== 'critic' && !lead.regular?.returning && days[i].party.length >= 2;
+    return i > 0 && !lead.prefersBar && !lead.takeout && lead.kind !== 'critic' && !lead.regular?.returning && days[i].party.length >= 2;
   });
   // Spread them over the shift: pick evenly from the eligible parties.
   const picks = [];

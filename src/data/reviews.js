@@ -21,6 +21,12 @@ export function writeReview(v) {
     if (v.stars >= 2.5) return `An uneven evening. The ${d} was fine; the wait less so.`;
     return 'Slow, distracted service. I cannot recommend it.';
   }
+  if (v.takeout) {
+    if (v.angry) return pick(['The line at the truck never moved.', 'Waited at the window forever and gave up.']);
+    return v.stars >= 3.5
+      ? pick([`Grabbed the ${d} from the truck window. Fast and delicious.`, 'Best lunch in the park, and the line moved quickly.'])
+      : `Good ${d}, but the wait at the window was long.`;
+  }
   if (v.wrongDish) return `Asked for ${v.request}, got the opposite. Food was otherwise fine.`;
   if (v.reservation === 'late') return pick(['We had a reservation and still stood at the door for ages.', 'Booked a table, waited anyway. What is the point?']);
   if (v.reservation === 'onTime' && v.stars >= 3.5) return pick(['Booked ahead and our table was ready the moment we walked in.', 'Smooth from the door to dessert. The reservation was handled perfectly.']);

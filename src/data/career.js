@@ -205,6 +205,7 @@ export function dayConfig(c) {
     familyChance: theme.familyChance,
     criticForce: !!theme.criticForce,
     requestChance: rest.requestChance,
+    takeoutShare: rest.takeoutShare,
     day,
     tutorial,
     shiftLength: Math.min(240, 150 + 15 * (day - 1)),
@@ -220,7 +221,7 @@ export function dayConfig(c) {
     events: day < 3 ? 0 : day < 5 ? 1 : 2,   // surprises during the shift
     staffTraits: true,
     // Booked parties: from day 4, more as the restaurant gets known.
-    reservations: day < 4 ? 0 : (day < 8 ? 1 : day < 14 ? 2 : 3) + (rest.reservationBonus || 0) + (theme.reservationBonus || 0),
+    reservations: day < 4 || rest.noReservations ? 0 : (day < 8 ? 1 : day < 14 ? 2 : 3) + (rest.reservationBonus || 0) + (theme.reservationBonus || 0),
   };
 }
 

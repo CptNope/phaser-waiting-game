@@ -88,6 +88,13 @@ for slug, title, frames, look in [
      'light honey bamboo planks with visible nodes, narrow boards'),
     ('floor-deck', 'Skyline Rooftop floor, teak decking', (9, 10, 11, 24, 25, 26),
      'weathered grey-brown teak deck boards with dark gaps between them'),
+    # The Rolling Fork food truck.
+    ('floor-grass', 'Food truck park, grass', (12, 13, 14, 27, 28, 29),
+     'short park lawn, mid green with a few lighter blades and tiny clover, no flowers'),
+    ('floor-sidewalk', 'Food truck park, sidewalk', (30, 31, 32, 45, 46, 47),
+     'light grey concrete sidewalk slabs with thin expansion joints'),
+    ('floor-truck', 'Food truck interior, diamond plate', (33, 34, 35, 48, 49, 50),
+     'brushed aluminium diamond-plate floor, the raised diamond pattern in rows'),
 ]:
     obj(f'tiles/{slug}', title, 'room_floors', [list(frames[:3]), list(frames[3:])],
         f'A 3×2 block of seamless floor tiles: {look}. The six tiles are variants '
@@ -105,6 +112,12 @@ for slug, title, cap, base, look in [
      'paper shoji screens in a dark wooden lattice, warm light behind the paper'),
     ('wall-skyline', 'Skyline Rooftop wall, glass railing', 7, 39,
      'glass balustrade with a steel top rail and the city skyline at dusk seen through it'),
+    ('wall-truck-side', 'Food truck, outside of the truck', 10, 42,
+     'the painted side of a food truck: sunny yellow panel with a teal stripe, a row of rivets along the cap'),
+    ('wall-brick', 'Food truck park, brick facade', 16, 48,
+     'warm red brick wall of a city building, a little weathered, darker mortar'),
+    ('wall-truck-inside', 'Food truck, inside wall', 19, 51,
+     'stainless-steel inner wall of a truck kitchen with a vent strip near the top'),
 ]:
     obj(f'tiles/{slug}', title, 'room_walls', [[cap], [base]],
         f'The face of an interior wall, two tiles tall: {look}. Upper tile has a '
@@ -307,6 +320,22 @@ MENU_NEW += [
     ('greentea', 'Green Tea', 'drink', 3, None, [], 'handleless cup of green tea'),
     ('sake', 'Sake', 'drink', 9, None, [], 'small sake flask with a tiny cup'),
     ('ramune', 'Ramune', 'drink', 4, None, [], 'blue ramune soda bottle with a marble in the neck'),
+]
+# Seasonal dishes (on their holiday only) and The Rolling Fork's own menu.
+# Appended: frames on the menu sheet are assigned in this order.
+MENU_NEW += [
+    ('heartcake', 'Heart Cake', 'food', 9, 'dessert', ['Dairy', 'Egg', 'Gluten'], "heart-shaped red velvet cake slice with pink frosting (Valentine's Day)"),
+    ('chocstrawberries', 'Chocolate Strawberries', 'food', 8, 'dessert', ['Dairy'], "three strawberries half-dipped in dark chocolate on a small plate (Valentine's Day)"),
+    ('pumpkinpie', 'Pumpkin Pie', 'food', 7, 'dessert', ['Dairy', 'Egg', 'Gluten'], 'slice of pumpkin pie with a dollop of whipped cream (Halloween)'),
+    ('spicedcider', 'Spiced Cider', 'drink', 5, None, [], 'mug of warm apple cider with a cinnamon stick (Halloween)'),
+    ('gingerbread', 'Gingerbread', 'food', 5, 'dessert', ['Gluten', 'Egg'], 'gingerbread person with white icing buttons (holidays)'),
+    ('eggnog', 'Eggnog', 'drink', 6, None, ['Dairy', 'Egg'], 'glass of creamy eggnog dusted with nutmeg (holidays)'),
+    ('burrito', 'Burrito', 'food', 11, 'grill', ['Gluten', 'Dairy'], 'foil-wrapped burrito, cut open to show rice, beans and salsa'),
+    ('quesadilla', 'Quesadilla', 'food', 9, 'grill', ['Gluten', 'Dairy'], 'quesadilla cut in wedges with melted cheese pulling apart'),
+    ('elote', 'Elote', 'food', 6, 'grill', ['Dairy'], 'grilled corn on the cob with cotija, chili powder and a lime wedge'),
+    ('churros', 'Churros', 'food', 6, 'fry', ['Gluten', 'Egg'], 'three cinnamon-sugar churros in a paper sleeve with chocolate dip'),
+    ('horchata', 'Horchata', 'drink', 4, None, ['Dairy', 'Nuts'], 'tall cup of milky horchata with ice and a cinnamon dusting'),
+    ('aguafresca', 'Agua Fresca', 'drink', 4, None, [], 'clear plastic cup of pink watermelon agua fresca with a straw'),
 ]
 for mid, name, cat, price, station, allergens, look in MENU_NEW:
     new(f'menu/{mid}', name, 'menu', 1, 1,
@@ -571,6 +600,7 @@ CAST = [
     ('SkyBartender', 'staff', 'rooftop bartender: black shirt, gold bow tie, slicked-back hair'),
     ('Busser', 'staff', 'busser: grey T-shirt, long dark-green apron, rolled sleeves, a cloth over one shoulder'),
     ('Manager', 'npc', 'floor manager: charcoal suit jacket over a white shirt, gold name tag, neat short hair, holding a tablet'),
+    ('TruckCook', 'staff', 'food truck cook: bright teal T-shirt, red bandana on the head, black apron, short beard'),
 ]
 DIRS = 'right, back (up), left, front (down)'
 STRIPS = {
@@ -601,7 +631,7 @@ def char_key(name):
 
 
 # Cast members the game doesn't draw yet: used once their strips exist.
-NEW_CAST = {'Inspector', 'DinerCook', 'SushiChef', 'SkyBartender', 'Busser', 'Manager'}
+NEW_CAST = {'Inspector', 'DinerCook', 'SushiChef', 'SkyBartender', 'Busser', 'Manager', 'TruckCook'}
 
 for name, kind, look in CAST:
     for strip, (frames, kinds, how) in STRIPS.items():
@@ -713,6 +743,53 @@ for slug, title, motif in [
     new(f'ui/upgrade-{slug}', f'Upgrade icon: {title}', 'ui', 1, 1,
         f'A small pixel icon of {motif}, centered in the tile.',
         priority=3, notes=UI_NOTE, hook='On the matching Shop upgrade card.')
+
+
+# --------------------------------------------------------------------------
+# Reservations, specials and The Rolling Fork food truck. Appended: frames
+# on the new sheets are assigned in declaration order.
+
+new('service/reserved-sign', 'Reserved sign', 'service', 1, 1,
+    'A small white tent card standing on a table, a burgundy RESERVED in pixel capitals across the front '
+    '(or a little burgundy bookmark-ribbon motif if the word does not fit), soft shadow on the left.',
+    priority=2, hook='Stands on a table held for a booking (the game writes the name under it).')
+TRUCK_NOTE = 'The Rolling Fork: a sunny yellow and teal food truck parked by a city park.'
+new('venue/truck-awning', 'Food truck awning', 'venue', 3, 1,
+    'A striped yellow-and-white awning seen from the front at 3/4, scalloped edge hanging down, '
+    'with a small hand-lettered ROLLING FORK board under it. Sits above the serving window.',
+    priority=2, notes=TRUCK_NOTE, hook='Above the truck\'s serving window.')
+new('venue/menu-board', 'Sidewalk menu board', 'venue', 1, 2,
+    'A-frame chalkboard on the grass with doodled tacos and a few unreadable chalk lines.',
+    priority=2, notes=TRUCK_NOTE, hook='Beside the order line at the truck.')
+new('venue/drinks-cooler', 'Drinks cooler', 'venue', 1, 1,
+    'Red-and-white camping cooler with the lid open, cans and bottles on ice.',
+    priority=3, notes=TRUCK_NOTE, hook='The drinks stand at the truck.')
+new('venue/trash-can', 'Park trash can', 'venue', 1, 1,
+    'Green metal park bin with a domed lid.', priority=3, notes=TRUCK_NOTE, hook='Decor in the park.')
+new('venue/park-tree', 'Park tree', 'venue', 2, 2,
+    'Round leafy tree seen from 3/4 above, a short trunk at the bottom centre, dappled greens.',
+    priority=3, notes=TRUCK_NOTE, hook='Decor in the park.')
+new('venue/bike-rack', 'Bike rack', 'venue', 2, 1,
+    'Steel hoop bike rack with one teal bicycle locked to it.', priority=3, notes=TRUCK_NOTE, hook='Decor on the sidewalk.')
+new('venue/picnic-bench-side', 'Picnic bench, side', 'venue', 1, 1,
+    'The end-on view of a wooden picnic bench seat seen from the side: a plank seat on two splayed legs, '
+    'the same height and placement as the Bistro\'s side chairs\' seat.',
+    priority=2, notes=TRUCK_NOTE, hook='Seats on the left and right of picnic tables (both directions).')
+new('venue/picnic-bench-end', 'Picnic bench, front', 'venue', 1, 1,
+    'A wooden picnic bench seat seen from the front: a plank across the tile on two legs.',
+    priority=2, notes=TRUCK_NOTE, hook='Seats above and below picnic tables.')
+new('ui/sign-truck', 'Restaurant sign: The Rolling Fork', 'ui', 4, 2,
+    'Hanging shop sign reading ROLLING FORK: sunny yellow board, teal lettering, a fork crossed with a wheel. '
+    'Lettering must be readable at 64×32 art px.',
+    priority=2, notes=UI_NOTE, hook='The food truck\'s card in the Shop.')
+for slug, name, look in [
+    ('right-this-way', 'Right this way', 'open reservation book'),
+    ('chefs-pick', "Chef's recommendation", 'chef\'s hat'),
+    ('street-food', 'Street food', 'small food truck'),
+]:
+    new(f'ui/ach-{slug}', f'Achievement: {name}', 'ui', 1, 1,
+        f'Achievement medal: a round gold-rimmed badge with a {look} on a teal centre, 14×14 art px.',
+        priority=3, notes=UI_NOTE, hook='The Journal\'s achievement cards (emoji until drawn).')
 
 
 # --------------------------------------------------------------------------
