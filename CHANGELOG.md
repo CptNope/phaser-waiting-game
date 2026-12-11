@@ -21,7 +21,8 @@ requests it came from.
 - **Fifth restaurant: The Rolling Fork food truck** (day 17, $1,500). Picnic
   tables, a lunch crowd and a **takeout window**: nearly half the parties
   queue at the window, where you take their order and hand it over when
-  it's ready; runners hand orders over too. 36 new sprite specs for the
+  it's ready; runners hand orders over too; when the line of seven is
+  full, newcomers walk on by. 36 new sprite specs for the
   truck, its menu, seasonal dishes, a reserved sign and three medals; it
   plays on stand-ins until they're drawn.
 - **Specials and seasonal dishes.** Themed days have specials (about a
