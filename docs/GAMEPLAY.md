@@ -419,7 +419,9 @@ the truck. At the window, the action takes the front guest's order (+30%
 patience for them, +10% for the rest of the line) and hands over any
 takeout dishes on your tray; they pay there and leave. Runners hand
 takeout orders over too. The ORDER WINDOW label counts the line and the
-orders waiting to be picked up. The truck's own dishes (burrito,
+orders waiting to be picked up. The line holds seven; when it's full, new
+takeout customers walk on by (no penalty, no sale; the day card counts
+them). The truck's own dishes (burrito,
 quesadilla, elote, churros, horchata, agua fresca) join its menu once
 drawn; until then it serves tacos, nachos, wings, burgers and the like.
 
