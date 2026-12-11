@@ -19,3 +19,4 @@ venv/
 
 # Local-only notes / scratch
 .scratch/
+node_modules/

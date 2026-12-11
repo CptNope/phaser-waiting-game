@@ -3907,6 +3907,7 @@ export class GameScene extends Phaser.Scene {
     this.mobileControls?.setVisible(false);
     this.scene.pause();
     this.scene.launch('Overlay', {
+      kind: 'day',   // end-of-shift cards carry a kind (tests look for it)
       title: `${weekdayOf(day)}, day ${day} done!`,
       body: lines.join('\n'),
       buttons: [
@@ -3969,6 +3970,7 @@ export class GameScene extends Phaser.Scene {
     this.mobileControls?.setVisible(false);
     this.scene.pause();
     this.scene.launch('Overlay', {
+      kind: 'results',
       title: `Daily Challenge ${this.dailyKey}`,
       body: lines.join('\n'),
       buttons: [

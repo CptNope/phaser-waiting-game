@@ -1,0 +1,212 @@
+// Smoke test: plays the game in headless Chromium and fails on any page
+// error or broken flow. Run from the repo root:
+//
+//   cd tests && npm ci && npx playwright install chromium && node smoke.mjs
+//
+// Env: CHROME_PATH (use this Chromium binary), PORT (default 8765),
+// SHOTS=dir (save a screenshot per check), ONLY=regex (run matching checks).
+import { chromium } from 'playwright';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const PORT = Number(process.env.PORT || 8765);
+const SHOTS = process.env.SHOTS || '';
+const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
+const PHASER_URL = 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
+const PHASER_LOCAL = path.join(ROOT, 'tests/node_modules/phaser/dist/phaser.esm.js');
+
+// ---- A tiny static server for the repo.
+const TYPES = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png',
+  '.html': 'text/html', '.css': 'text/css', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.webmanifest': 'application/manifest+json' };
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(req.url.split('?')[0]);
+  if (p.endsWith('/')) p += 'index.html';
+  const f = path.join(ROOT, p);
+  if (!f.startsWith(ROOT)) { res.writeHead(403); res.end(); return; }
+  fs.readFile(f, (err, data) => {
+    if (err) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
+    res.end(data);
+  });
+});
+await new Promise(r => server.listen(PORT, r));
+
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+const results = [];
+let failed = 0;
+
+/** Open the game in a fresh context. `opts.pad` adds an emulated controller. */
+async function openGame({ viewport = { width: 1280, height: 800 }, touch = false, pad = false, storage = {} } = {}) {
+  const ctx = await browser.newContext({ viewport, isMobile: touch, hasTouch: touch, deviceScaleFactor: touch ? 2 : 1, serviceWorkers: 'block' });
+  if (pad) await ctx.addInitScript(() => {
+    const mk = () => ({ id: 'Smoke pad (STANDARD GAMEPAD)', index: 0, connected: true, mapping: 'standard', timestamp: 0,
+      buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })), axes: [0, 0, 0, 0] });
+    window.__pads = [mk()];
+    navigator.getGamepads = () => [window.__pads[0], null, null, null];
+  });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  if (fs.existsSync(PHASER_LOCAL)) await page.route(PHASER_URL, r => r.fulfill({ path: PHASER_LOCAL, contentType: 'text/javascript' }));
+  await page.goto(`http://localhost:${PORT}/index.html`);
+  await page.evaluate((storage) => {
+    localStorage.clear();
+    localStorage.setItem('waiting-game.settings', JSON.stringify({ music: 0, sfx: 0, tutorialDone: true }));
+    for (const [k, v] of Object.entries(storage)) localStorage.setItem(k, JSON.stringify(v));
+  }, storage);
+  await page.reload();
+  await page.waitForFunction(() => window.__game?.scene?.isActive('Menu'), null, { timeout: 45000 });
+  await page.waitForTimeout(800);
+  return { ctx, page, errors };
+}
+
+const scenes = (page) => page.evaluate(() => window.__game.scene.getScenes(true).map(s => s.scene.key));
+const start = (page, key, data) => page.evaluate(([key, data]) => {
+  const g = window.__game; g.scene.getScenes(true).forEach(s => g.scene.stop(s.scene.key)); g.scene.start(key, data);
+}, [key, data]);
+const waitReady = (page) => page.waitForFunction(() => window.__game.scene.getScene('Game')?.ready, null, { timeout: 45000 });
+
+/** A simple bot: answers cards with their main button and serves whatever is in reach. */
+const bot = (page) => page.evaluate(() => {
+  const s = window.__game.scene.getScene('Game');
+  window.__bot = setInterval(() => {
+    const g = window.__game;
+    if (g.scene.isActive('Overlay')) {
+      const ov = g.scene.getScene('Overlay'); const d = ov.scene.settings.data;
+      if (d?.kind === 'day' || d?.kind === 'results') return;   // leave end cards for the test
+      const b = d?.buttons?.find(b => b.primary) || d?.buttons?.[0]; if (b) ov.choose(b.value); return;
+    }
+    if (!s.shiftActive) return;
+    // Walk the waiter to the best job and act on it.
+    const c = s.interactionCandidates().filter(c => c.actionable)[0];
+    if (c) { const t = c.tiles[0]; s.waiter.setPosition((t.x + 0.5) * 48, (t.y + 1.5) * 48); s.waiter.tileX = t.x; s.waiter.tileY = t.y + 1; c.run(); }
+  }, 400);
+});
+
+async function check(name, fn) {
+  if (ONLY && !ONLY.test(name)) return;
+  const t0 = Date.now();
+  let ctx;
+  try {
+    const out = await fn((c) => { ctx = c; });
+    results.push(`PASS  ${name}${out ? '  ' + out : ''}  (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
+  } catch (e) {
+    failed++;
+    results.push(`FAIL  ${name}  ${String(e.message || e).split('\n')[0]}`);
+  } finally {
+    if (ctx?.page && SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await ctx.page.screenshot({ path: path.join(SHOTS, name.replace(/\W+/g, '-') + '.png') }).catch(() => {}); }
+    await ctx?.ctx?.close().catch(() => {});
+  }
+  console.log(results[results.length - 1]);
+}
+const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
+const noErrors = (errors) => assert(!errors.length, 'page errors: ' + errors.slice(0, 3).join(' | '));
+
+// ---------------------------------------------------------------- checks
+await check('boots to the title screen', async (keep) => {
+  const g = await openGame(); keep(g);
+  assert((await scenes(g.page)).includes('Menu'), 'no Menu');
+  noErrors(g.errors);
+});
+
+await check('free shift: guests get served', async (keep) => {
+  const g = await openGame(); keep(g);
+  await start(g.page, 'Game', { mode: 'free' }); await waitReady(g.page); await bot(g.page);
+  await g.page.waitForTimeout(40000);
+  const served = await g.page.evaluate(() => window.__game.scene.getScene('Game').served);
+  noErrors(g.errors);
+  assert(served > 0, 'nobody served in 40 s');
+  return `${served} served`;
+});
+
+await check('career day 1 ends with a day card', async (keep) => {
+  const g = await openGame(); keep(g);
+  await g.page.evaluate(() => localStorage.removeItem('waiting-game.career'));
+  await start(g.page, 'Game', { mode: 'career' }); await waitReady(g.page); await bot(g.page);
+  await g.page.evaluate(() => { window.__game.scene.getScene('Game').shiftTime = 45; });
+  await g.page.waitForFunction(() => window.__game.scene.getScene('Overlay')?.scene.settings.data?.kind === 'day', null, { timeout: 150000 });
+  const day = await g.page.evaluate(() => JSON.parse(localStorage.getItem('waiting-game.career')).day);
+  noErrors(g.errors);
+  assert(day === 2, `career day is ${day}, expected 2`);
+  return 'day 2 saved';
+});
+
+await check('daily challenge starts', async (keep) => {
+  const g = await openGame(); keep(g);
+  await start(g.page, 'Game', { mode: 'daily' }); await waitReady(g.page);
+  await g.page.waitForTimeout(3000);
+  noErrors(g.errors);
+});
+
+const CAREER = (o = {}) => ({ version: 1, day: 20, money: 5000, earned: 9000, ratings: [4.5], upgrades: {}, regulars: [],
+  history: [{ day: 19, served: 30, angry: 1, earned: 600, stars: 4.5 }], restaurant: 'bistro', unlocked: ['bistro'], ...o });
+
+await check('shop: buy an upgrade', async (keep) => {
+  const g = await openGame({ storage: { 'waiting-game.career': CAREER() } }); keep(g);
+  await start(g.page, 'Shop'); await g.page.waitForTimeout(1000);
+  const [m0, m1] = await g.page.evaluate(() => { const s = window.__game.scene.getScene('Shop'); const m0 = s.career.money;
+    const b = s.focusGroup.buttons.find(b => /^Buy \$/.test(b.label.text)); b.activate(); return [m0, window.__game.scene.getScene('Shop').career.money]; });
+  noErrors(g.errors);
+  assert(m1 < m0, 'money did not change');
+});
+
+await check('every restaurant opens a shift', async (keep) => {
+  const g = await openGame(); keep(g);
+  const ids = await g.page.evaluate(async () => (await import('./src/data/restaurants.js')).RESTAURANTS.map(r => r.id));
+  for (const id of ids) {
+    await g.page.evaluate((c) => localStorage.setItem('waiting-game.career', JSON.stringify(c)), CAREER({ restaurant: id, unlocked: ids }));
+    await start(g.page, 'Game', { mode: 'career' }); await waitReady(g.page);
+    await g.page.waitForTimeout(1500);
+    const opened = await g.page.evaluate(() => window.__game.scene.getScene('Game').restaurant.id);
+    assert(opened === id || id !== opened && opened === 'bistro', `${id}: opened ${opened}`);
+  }
+  noErrors(g.errors);
+  return ids.join(', ');
+});
+
+await check('touch: tap a title button', async (keep) => {
+  const g = await openGame({ viewport: { width: 390, height: 780 }, touch: true }); keep(g);
+  const pos = await g.page.evaluate(() => { const s = window.__game.scene.getScene('Menu'); const b = s.focusGroup.buttons.find(b => b.label.text === 'Free Shift'); const r = b.getBounds(); return { x: r.centerX, y: r.centerY }; });
+  const cdp = await g.ctx.newCDPSession(g.page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: pos.x, y: pos.y, id: 0 }] });
+  await g.page.waitForTimeout(250);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await g.page.waitForTimeout(1500);
+  noErrors(g.errors);
+  assert((await scenes(g.page)).includes('Game'), 'tap did not start the game');
+});
+
+await check('controller: pick from the title and act', async (keep) => {
+  const g = await openGame({ pad: true }); keep(g);
+  const press = async (i) => { await g.page.evaluate((i) => { window.__pads[0].buttons[i] = { pressed: true, touched: true, value: 1 }; }, i); await g.page.waitForTimeout(90);
+    await g.page.evaluate((i) => { window.__pads[0].buttons[i] = { pressed: false, touched: false, value: 0 }; }, i); await g.page.waitForTimeout(200); };
+  for (let i = 0; i < 6; i++) {
+    const f = await g.page.evaluate(() => { const fg = window.__game.scene.getScene('Menu').focusGroup; return fg.buttons[fg.index].label.text; });
+    if (f === 'Free Shift') break;
+    await press(13);
+  }
+  await press(0); await g.page.waitForTimeout(1500);
+  assert((await scenes(g.page)).includes('Game'), 'A did not start the game');
+  await waitReady(g.page);
+  await press(9); await g.page.waitForTimeout(400);
+  assert((await scenes(g.page)).includes('Overlay'), 'Start did not pause');
+  noErrors(g.errors);
+});
+
+await check('editors open', async (keep) => {
+  const g = await openGame(); keep(g);
+  for (const key of ['FloorPlanEditor', 'ComponentEditor', 'GuestEditor', 'MenuEditor', 'Journal']) {
+    await start(g.page, key); await g.page.waitForTimeout(1500);
+    assert((await scenes(g.page)).includes(key), `${key} did not open`);
+  }
+  noErrors(g.errors);
+});
+
+console.log(`\n${results.length - failed}/${results.length} passed`);
+await browser.close();
+server.close();
+process.exit(failed ? 1 : 0);
