@@ -15,6 +15,7 @@ const LINE_MAX = 7;   // spots in the line before it spills sideways
 
 export const TakeoutMixin = {
   initTakeout() {
+    this.takeoutLost = 0;
     this.takeoutLine = [];      // guests queueing, front first
     this.takeoutWaiting = [];   // ordered, waiting beside the window
     this.takeoutServed = 0;
@@ -53,6 +54,19 @@ export const TakeoutMixin = {
   /** spawnParty(): a takeout party joins the line. Returns true if handled. */
   joinTakeout(group) {
     if (!group[0]?.def.takeout || !this.restaurant?.takeout) return false;
+    // A full line turns people away: they walk on by (no penalty, but no sale).
+    const room = this.takeoutSpots().line.length - this.takeoutLine.length;
+    if (room < group.length) {
+      const door = this.plan.door || { x: 1, y: 0 };
+      for (const g of group) {
+        g.state = 'leaving';
+        this.clearGuestUI(g);
+        this.walkGuestTo(g, door.x, door.y, () => this.removeGuestSprite(g));
+      }
+      this.takeoutLost = (this.takeoutLost || 0) + group.length;
+      this.popText?.(group[0].sprite.x, group[0].sprite.y - 40, 'Line too long', '#ffb3b3');
+      return true;
+    }
     for (const g of group) {
       g.takeout = true;
       g.drink = null;                 // takeout is one dish, paid at the window
@@ -66,7 +80,7 @@ export const TakeoutMixin = {
   reflowTakeout() {
     const { line, pickup } = this.takeoutSpots();
     this.takeoutLine.forEach((g, i) => {
-      const spot = line[Math.min(i, line.length - 1)] || this.plan.kitchen;
+      const spot = line[i] || line[line.length - 1] || this.plan.kitchen;
       if (g.waitSpot?.x === spot.x && g.waitSpot?.y === spot.y) return;
       g.waitSpot = spot;
       g.atFront = false;

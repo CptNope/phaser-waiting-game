@@ -3995,6 +3995,7 @@ export class GameScene extends Phaser.Scene {
     if (this.upsells) lines.push(`Desserts and extra rounds sold: ${this.upsells}`);
     if (this.special) lines.push(`Today's special, ${this.itemName(this.special)}: ${this.specialsSold} sold`);
     if (this.takeoutServed) lines.push(`Takeout orders handed over: ${this.takeoutServed}`);
+    if (this.takeoutLost) lines.push(`Walked past a full takeout line: ${this.takeoutLost}`);
     if (this.bestCombo >= 3) lines.push(`Best combo: ${this.bestCombo}`);
     if (this.eventsSeen.length) lines.push(`Today: ${this.eventsSeen.join(' · ')}`);
     if (this.criticReview != null) lines.push(`Food critic's review: ${starString(this.criticReview)}`);
