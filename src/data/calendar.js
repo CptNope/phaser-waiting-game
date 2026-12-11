@@ -11,32 +11,36 @@ export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday',
 /**
  * Themes. `cfg` merges into the day config (GuestGen and Game read it);
  * `mods` multiply / add onto the shift's modifiers; `force` lists shift
- * events that will happen; `decor` names a sprite shown around the room.
+ * events that will happen; `decor` names a sprite shown around the room;
+ * `special` lists the day's special in order of preference: the first one
+ * on today's menu wins (seasonal dishes only exist once drawn, so an
+ * everyday dish follows each as a stand-in).
  */
 export const THEMES = {
   weekend: {
     name: 'Weekend rush', icon: '🎉', blurb: 'A busy night: more parties, and they tip a little better.',
-    cfg: { partyMult: 1.25 }, mods: { tipMult: 1.1 },
+    cfg: { partyMult: 1.25 }, mods: { tipMult: 1.1 }, special: ['burger', 'pizza', 'nachos'],
   },
   family: {
     name: 'Family Sunday', icon: '👪', blurb: 'Big tables of families with kids. Watch for spills; desserts sell well.',
-    cfg: { familyChance: 0.8, bigParties: true }, mods: { upsellBonus: 0.15 },
+    cfg: { familyChance: 0.8, bigParties: true }, mods: { upsellBonus: 0.15 }, special: ['sundae', 'cake'],
   },
   brunch: {
     name: 'Sunday Brunch', icon: '🥞', blurb: 'An early crowd that eats quickly and orders lots of coffee.',
-    cfg: { lunchShare: 0.95 }, mods: { eatMult: 0.8 },
+    cfg: { lunchShare: 0.95 }, mods: { eatMult: 0.8 }, special: ['oj', 'coffee'],
   },
   date: {
     name: 'Date Night', icon: '💕', blurb: 'Couples everywhere. Give them space while they eat and they tip extra.',
-    cfg: { dateChance: 0.75, lunchShare: 0.1 }, mods: { tipMult: 1.1 }, decor: 'service/heart-garland',
+    cfg: { dateChance: 0.75, lunchShare: 0.1, reservationBonus: 1 }, mods: { tipMult: 1.1 }, decor: 'service/heart-garland',
+    special: ['spaghetti', 'wine'],
   },
   rainy: {
     name: 'Rainy Day', icon: '🌧️', blurb: 'Fewer guests, but they are in no hurry, and comfort food sells.',
-    cfg: { partyMult: 0.75 }, mods: { patienceMult: 1.25, upsellBonus: 0.15 },
+    cfg: { partyMult: 0.75 }, mods: { patienceMult: 1.25, upsellBonus: 0.15 }, special: ['soup', 'hotchocolate'],
   },
   banquet: {
     name: 'Banquet Night', icon: '🥂', blurb: 'A private party has booked your biggest table for tonight.',
-    cfg: { bigParties: true }, force: ['walkIn'], mods: { tipMult: 1.05 },
+    cfg: { bigParties: true, reservationBonus: 1 }, force: ['walkIn'], mods: { tipMult: 1.05 },
   },
   inspection: {
     name: 'Inspection Day', icon: '📋', blurb: 'The health inspector is due today. Keep tables bussed and floors clean.',
@@ -48,17 +52,24 @@ export const THEMES = {
   },
   valentine: {
     name: "Valentine's Day", icon: '💘', blurb: 'The busiest date night of the year.',
-    cfg: { dateChance: 0.9, lunchShare: 0.1, partyMult: 1.15 }, mods: { tipMult: 1.2 }, decor: 'service/heart-garland',
+    cfg: { dateChance: 0.9, lunchShare: 0.1, partyMult: 1.15, reservationBonus: 1 }, mods: { tipMult: 1.2 }, decor: 'service/heart-garland',
+    special: ['heartcake', 'chocstrawberries', 'cake'],
   },
   halloween: {
     name: 'Halloween', icon: '🎃', blurb: 'Families out trick-or-treating stop in for dinner. Expect sugar-fuelled kids.',
     cfg: { familyChance: 0.85, partyMult: 1.1 }, mods: { upsellBonus: 0.2 }, decor: 'service/pumpkin',
+    special: ['pumpkinpie', 'spicedcider', 'applepie'],
   },
   holidays: {
     name: 'Holiday Party Season', icon: '🎄', blurb: 'Office parties and big family dinners. Generous tips all round.',
     cfg: { bigParties: true, partyMult: 1.15, familyChance: 0.6 }, force: ['walkIn'], mods: { tipMult: 1.15 }, decor: 'service/holiday-wreath',
+    special: ['gingerbread', 'eggnog', 'hotchocolate'],
   },
 };
+
+/** Dishes and drinks that only appear on their theme's days. */
+export const SEASONAL_ITEMS = { heartcake: 'valentine', chocstrawberries: 'valentine', pumpkinpie: 'halloween',
+  spicedcider: 'halloween', gingerbread: 'holidays', eggnog: 'holidays' };
 
 const MIDWEEK = ['date', 'rainy', 'banquet', 'inspection', 'critic'];
 const SUNDAY = ['family', 'brunch'];
@@ -99,6 +110,9 @@ const GOALS = {
   combo: { text: (t) => `Reach a combo of ${t}`, count: (s) => s.bestCombo, target: (n) => 10 + 5 * n, best: true },
   calm: { text: (t) => `No more than ${t} guests leave unhappy`, count: (s) => s.angry, target: (n) => Math.max(3, 10 - n), atMost: true },
   reservations: { text: (t) => `Seat ${t} reservation${t > 1 ? 's' : ''} on time`, count: (s) => s.reservations, target: (n) => Math.min(12, 2 + 2 * n) },
+  specials: { text: (t) => `Sell ${t} of the day's specials`, count: (s) => s.specials, target: (n) => 6 + 4 * n },
+  tips: { text: (t) => `Earn $${t} in tips`, count: (s) => s.tips, target: (n) => 80 + 70 * n },
+  noWrong: { text: (t) => t ? `Serve no more than ${t} wrong dish${t > 1 ? 'es' : ''}` : 'Serve no wrong dishes all week', count: (s) => s.wrongDishes, target: (n) => Math.max(0, 4 - Math.floor(n / 2)), atMost: true },
 };
 const ROTATION = [
   ['served', 'upsells', 'calm'],
@@ -106,6 +120,10 @@ const ROTATION = [
   ['served', 'combo', 'calm'],
   ['earned', 'upsells', 'goodDays'],
   ['served', 'regulars', 'combo'],
+  ['reservations', 'specials', 'calm'],
+  ['earned', 'tips', 'noWrong'],
+  ['served', 'reservations', 'combo'],
+  ['upsells', 'specials', 'goodDays'],
 ];
 
 /** A short note from the owner at the start of each week: the career's story. */
@@ -115,13 +133,26 @@ const NOTES = [
   'The local paper has noticed us. A critic or two may drop by: every table counts now.',
   'We are doing well enough to think bigger. Save up: there is a diner down Route 9 looking for a new owner.',
   'This is a real restaurant now. Keep the standards high and the staff happy, and the city will follow.',
+  'People are calling ahead now! Keep a table ready for every name in the book: a booked party should never wait.',
+  'Ask the kitchen about a special each day. Point guests to it and they will order it.',
+  'Your staff talk about you to their friends. Good people want to work here: hire well, train them, feed them.',
+  'Summer is coming. A food truck at the park would put us in front of a whole new crowd, and fast.',
+  'The Golden Fork awards are this month. The judges eat anonymously, like the critics. Every table matters.',
+  'We won the Golden Fork! Thank you. Now the hard part: staying the best in town, week after week.',
+];
+/** After the story: one of these, in turn. */
+const LATER_NOTES = [
+  'Another week, another full book. Keep the regulars happy and the new faces coming back.',
+  'A cookbook publisher called about our specials. Keep them interesting.',
+  'The neighbourhood has changed around us, and we helped. Look after the people who got us here.',
+  'Rest, train and feed the team. A tired crew is a slow crew.',
 ];
 
 export function newWeek(n) {
   const ids = ROTATION[(n - 1) % ROTATION.length];
   return {
     n,
-    note: NOTES[Math.min(n, NOTES.length) - 1],
+    note: n <= NOTES.length ? NOTES[n - 1] : LATER_NOTES[(n - NOTES.length - 1) % LATER_NOTES.length],
     goals: ids.map(id => ({ id, target: GOALS[id].target(n), progress: 0 })),
   };
 }

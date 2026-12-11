@@ -76,6 +76,8 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
     : [[1, 15], [2, 45], [3, 15], [4, 25]];
 
   const times = arrivalTimes(r, cfg.parties, cfg.shiftLength, cfg.lunchShare ?? 0.4);
+  // Today's special (Game picks it): about a third of guests go for it.
+  const special = cfg.special ? menu.find(m => m.id === cfg.special) : null;
   // A food critic, some days: one solo diner somewhere in the middle.
   const criticAt = cfg.critic && times.length > 3 && (cfg.criticForce || r() < 0.6)
     ? 1 + Math.floor(r() * (times.length - 2)) : -1;
@@ -143,6 +145,11 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
       } else if (k === 0 && !kid && !bar && !critic && cfg.personalities && size <= 2 && r() < 0.2) {
         // Someone who might become a regular, if they leave happy.
         def.regular = { returning: false };
+      }
+      if (special && !kid && r() < (cfg.specialShare ?? 0.35)) {
+        if (special.category === 'drink') def.drinkOrder = special.id;
+        else if (special.station === 'dessert') { if (!bar) def.dessertOrder = special.id; }
+        else if (!bar && !def.regular?.returning && !(special.allergens || []).some(a => allergies.includes(a))) { def.foodOrder = special.id; food = special; }
       }
       const reqs = REQUESTS[food?.station];
       if (cfg.requests && !bar && reqs && r() < (cfg.requestChance ?? 0.25)) def.request = pick(r, reqs);

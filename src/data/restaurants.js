@@ -7,6 +7,7 @@ import { buildFloorPlan } from './defaults.js';
 import { isPainted, art } from './art.js';
 import { ART_NAMES } from './artNames.js';
 import { CHAIRS } from './catalog.js';
+import { SEASONAL_ITEMS } from './calendar.js';
 
 /** All the frames of a named venue sprite as rows of { s, f } (sheet rows are 16 wide). */
 function cells(name) {
@@ -37,8 +38,11 @@ function registerVenueChairs() {
 
 const SUSHI_MENU = ['nigiri', 'maki', 'sashimi', 'ramen', 'miso', 'tempura', 'gyoza', 'edamame', 'mochi', 'matcha', 'greentea', 'sake', 'ramune'];
 
-/** Menu items only served at one restaurant (kept off the Bistro's default menu). */
-export const EXCLUSIVE_ITEMS = new Set(SUSHI_MENU);
+/**
+ * Menu items kept off the Bistro's default menu: one restaurant's own dishes,
+ * and seasonal dishes (they join the menu on their themed days).
+ */
+export const EXCLUSIVE_ITEMS = new Set([...SUSHI_MENU, ...Object.keys(SEASONAL_ITEMS)]);
 
 export const RESTAURANTS = [
   {
