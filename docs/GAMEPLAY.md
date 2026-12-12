@@ -10,6 +10,7 @@ see the [README](../README.md).
 - [Money: bills, tips and penalties](#money-bills-tips-and-penalties)
 - [Stars and rating](#stars-and-rating)
 - [Guests](#guests)
+- [Reservations and the host stand](#reservations-and-the-host-stand)
 - [Shift surprises](#shift-surprises)
 - [Your staff](#your-staff)
 - [Career mode](#career-mode)
@@ -162,6 +163,36 @@ lunch rush and a dinner rush (the restaurant and theme decide the balance).
 | **Special requests** | Day 2 | About 25% of mains have one ("no onions"). The kitchen gets 22% of them wrong (halved by each level of Kitchen Training). You spot it at the pass and send it back. |
 | **Allergies** | Day 1 | About 30% of guests have one; about half of those pick something they can't have. |
 
+## Reservations and the host stand
+
+From day 4 some parties book ahead (one a day at first, two from day 8,
+three from day 14; one more on Date Night, Banquet Night and Valentine's
+Day, and at the Skyline Rooftop). The **BOOKINGS** panel under the ≡ button
+lists them with a countdown.
+
+```mermaid
+flowchart LR
+    Book[Booked for 2:30] -->|25 s before| Hold[Host holds a table:<br/>RESERVED card]
+    Hold --> Arrive{They arrive?}
+    Arrive -->|front of the line| Seat{Seated within 15 s?}
+    Seat -->|yes| On[On time: tip ×1.15]
+    Seat -->|no| Late[Late: tip ×0.85]
+    Arrive -->|40 s past the booking| NoShow[No-show: the table is freed]
+```
+
+| | |
+| --- | --- |
+| Who comes | 70% arrive on time, 20% late, 10% never show |
+| The held table | Walk-ins can't take it, and it doesn't count against your table cap |
+| Waiting | A booked party in line loses patience 1.5× as fast; if they walk out, the hold is released |
+| Free Shift / Daily | Free Shift has none; the Daily Challenge books two (plus the theme's bonus) |
+
+**The host stand.** With two or more parties waiting, walk to the host stand
+and choose who's seated next: each choice shows the party's size, how long
+they've waited, their patience and whether a table fits them. The host seats
+your pick first, then bookings, then everyone else in order. Stopping by
+also calms the line (+20% patience, once every 20 seconds).
+
 ## Shift surprises
 
 From day 3 the career throws in one surprise a shift (two from day 5). Some
@@ -221,6 +252,17 @@ candidates. Each has three stats from 1 to 3:
 deliveries. Under 35 a runner walks 15% slower; under 15 they quit.
 **Experience:** every 60 deliveries raises their weakest stat.
 
+**Quirks.** About 60% of candidates have one, shown on their card with ✦.
+
+| Quirk | Who | Effect |
+| --- | --- | --- |
+| Chatty | Runners | Guests they deliver to get +10% patience |
+| Weekend warrior | Runners, bussers | Walk 15% faster on Fridays and Saturdays |
+| Night owl | Runners, bussers | Walk 15% faster in the second half of a shift |
+| Steady | Runners, bussers | Tire half as fast |
+| Tidy | Bussers | Walk 15% faster and always mop spills |
+| Clumsy | Runners | Drop a dish 6% of the time (the kitchen remakes it); $4 a day cheaper |
+
 ## Career mode
 
 ```mermaid
@@ -238,9 +280,12 @@ flowchart LR
 | 1 (Monday) | Tutorial day: 5 parties, gentle patience, tips on screen |
 | 2 | Families, dates, regulars and special requests |
 | 3 | The food critic on some days, one shift surprise, big parties |
+| 4 | Reservations |
 | 5 | Two surprises a shift; Route 9 Diner can be bought |
+| 6 | The chef's special on ordinary days |
 | 9 | Hana Sushi Bar can be bought |
 | 13 | Skyline Rooftop can be bought |
+| 17 | The Rolling Fork food truck can be bought |
 
 Each day has more parties (about 5 + 1.4 per day, adjusted by your rating,
 the restaurant and the theme) and slightly less patient guests (115% on day 1,
@@ -275,9 +320,33 @@ Season** from 18 December to the end of the year.
 | 🎃 Halloween | 85% families, 10% more parties | Desserts +20% | Pumpkin |
 | 🎄 Holiday Party Season | Big parties, 60% families, 15% more parties, a walk-in party | Tips ×1.15 | Holiday wreath |
 
+### The day's special and seasonal dishes
+
+Every themed day has **specials**, and about 35% of guests order the special
+if the menu has it. From day 6, ordinary days get a chef's special picked
+from the restaurant's mains. The day card and the hint at the start of the
+shift name it.
+
+| Theme | Specials |
+| --- | --- |
+| Weekend rush | Burger, pizza, nachos |
+| Family Sunday | Sundae, cake |
+| Sunday Brunch | Orange juice, coffee |
+| Date Night | Spaghetti, wine |
+| Rainy Day | Soup, hot chocolate |
+| Valentine's Day | Heart cake*, chocolate strawberries*, cake |
+| Halloween | Pumpkin pie*, spiced cider*, apple pie |
+| Holiday Party Season | Gingerbread*, eggnog*, hot chocolate |
+
+\* Seasonal dishes: on the menu only on that day, once their art is drawn.
+The first one on the list that's on the menu becomes the special.
+
 ## Weekly goals
 
 Every career week (7 days) comes with three goals and a note from the owner.
+The notes tell the owner's story through the first eleven weeks (the
+second restaurant, the truck, a cookbook publisher, a wedding booking…),
+then rotate.
 On the 7th day each goal met pays **$40 + $30 × week**, and meeting all three
 pays a further **$75 + $50 × week** (and the Perfect Week achievement).
 
@@ -290,16 +359,24 @@ pays a further **$75 + $50 × week** (and the Perfect Week achievement).
 | Gain new regulars | 1 + ⌊*n*/2⌋, up to 4 |
 | Reach a combo of… | 10 + 5*n* (best single shift) |
 | No more than … unhappy guests | 10 − *n*, at least 3 |
+| Seat reservations on time | 2 + 2*n*, up to 12 |
+| Sell the day's specials | 6 + 4*n* |
+| Earn in tips | $80 + $70*n* |
+| No more than … wrong dishes served | 4 − ⌊*n*/2⌋, at least 0 |
 
-The goals rotate through five sets:
+The goals rotate through nine sets:
 
 | Week | Goals |
 | --- | --- |
-| 1, 6, 11… | Serve, desserts, calm |
-| 2, 7, 12… | Earn, regulars, good days |
-| 3, 8, 13… | Serve, combo, calm |
-| 4, 9, 14… | Earn, desserts, good days |
-| 5, 10, 15… | Serve, regulars, combo |
+| 1, 10, 19… | Serve, desserts, calm |
+| 2, 11… | Earn, regulars, good days |
+| 3, 12… | Serve, combo, calm |
+| 4, 13… | Earn, desserts, good days |
+| 5, 14… | Serve, regulars, combo |
+| 6, 15… | Reservations, specials, calm |
+| 7, 16… | Earn, tips, wrong dishes |
+| 8, 17… | Serve, reservations, combo |
+| 9, 18… | Desserts, specials, good days |
 
 ## Upgrades
 
@@ -328,12 +405,25 @@ Upgrades, money and staff move with you between restaurants.
 | 🍷 **The Corner Bistro** | Start | A bit of everything, lunch and dinner rushes | Baseline |
 | 🍔 **Route 9 Diner** | Day 5, $300 | 60% lunch crowd, 35% at the counter, few dates | Meals 20% quicker, tips ×0.9 |
 | 🍣 **Hana Sushi Bar** | Day 9, $700 | Two-tops, 40% special requests, more allergies, no big parties | Tips ×1.15 |
-| 🌆 **Skyline Rooftop** | Day 13, $1,100 | 85% dinner crowd, 60% dates, 20% fewer parties | Tips ×1.3, patience ×0.95 |
+| 🌆 **Skyline Rooftop** | Day 13, $1,100 | 85% dinner crowd, 60% dates, 20% fewer parties, one more booking a day | Tips ×1.3, patience ×0.95 |
+| 🌮 **The Rolling Fork** (food truck) | Day 17, $1,500 | 30% more parties, 70% lunch crowd, 45% takeout, no reservations, few dates, no big parties | Meals 25% quicker, tips ×0.85 |
 
 Each has its own floors, walls, tables, chairs, decor, menu and staff: a
 diner cook on the Diner's line, sushi chefs at Hana, a rooftop bartender at
 Skyline. Move between the ones you own from the Shop. The Floor Plan and
 Menu editors shape the Bistro and Free Shift only.
+
+**Takeout at the food truck.** Takeout guests (one or two people, one dish
+each, no drinks, allergies or requests) line up at the serving window below
+the truck. At the window, the action takes the front guest's order (+30%
+patience for them, +10% for the rest of the line) and hands over any
+takeout dishes on your tray; they pay there and leave. Runners hand
+takeout orders over too. The ORDER WINDOW label counts the line and the
+orders waiting to be picked up. The line holds seven; when it's full, new
+takeout customers walk on by (no penalty, no sale; the day card counts
+them). The truck's own dishes (burrito,
+quesadilla, elote, churros, horchata, agua fresca) join its menu once
+drawn; until then it serves tacos, nachos, wings, burgers and the like.
 
 ## Achievements
 
@@ -358,6 +448,9 @@ Kept across careers, shown in the Journal with the date you earned them.
 | 🏙️ | Under new management | Open a second restaurant |
 | 🏅 | Perfect week | Meet all three of a week's goals |
 | 🗓️ | Challenger | Finish a Daily Challenge |
+| 📖 | Right this way | Seat 10 reservations on time |
+| 👨‍🍳 | Chef's pick | Sell 10 specials in one shift |
+| 🌮 | Street food | Hand over 40 takeout orders |
 
 The Journal also keeps **guest reviews** from your career (the newest 30):
 every memorable guest writes one (critics, dates, remembered usuals, wrong
@@ -381,7 +474,8 @@ zooms out to keep you both in view. Each waiter carries their own tray.
 | Move | WASD or arrows (diagonals work) | Left stick or d-pad | Drag on the left half of the screen |
 | Act on what's outlined | E or Space | A (or X) | Tap anywhere, or the E button |
 | Pause | Esc or P | Start | ≡ button |
-| Zoom | Mouse wheel | LB / RB | Pinch, or the + / − buttons |
+| Zoom | Mouse wheel, = and − | LB / RB | Pinch, or the + / − buttons |
+| Marker legend | L | | From the pause menu |
 | Menus and the Shop | Arrows, Enter, Esc | D-pad or stick, A, B; Start starts the day in the Shop | Tap; drag to scroll |
 | Player 2 (co-op) | Arrows + Enter | A on a second controller to join | |
 
@@ -389,6 +483,12 @@ Anything within about a tile and a half counts as in reach, and the prompt
 above the waiter always says what the button will do. It names the button
 you last used: (A) on a controller, E on a keyboard, nothing on a
 touchscreen. The editors are for mouse and touch.
+
+**Rebinding keys.** Settings → **Controls** lets player one change the keys
+for moving, serving, pausing, the legend and zooming: pick an action, then
+press the new key (Esc, or B on a controller, cancels). Choosing a key
+another action uses swaps the two. Arrows, Space, Esc and Enter always keep
+their jobs; **Defaults** puts everything back.
 
 ## Settings and accessibility
 
@@ -400,3 +500,6 @@ From the main menu or the pause menu:
 | Vibration / rumble | Phones and controllers |
 | Colour-blind friendly | Swaps the patience colours for an Okabe-Ito palette |
 | Tutorial | Replay the first-shift tips |
+| Controls | Rebind the keyboard (title screen only) |
+| Export progress | Title screen only. Downloads one file with your career, achievements, daily bests, settings and editor work |
+| Import progress | Title screen only. Loads such a file, replacing what this browser has, after asking (export first to keep a copy) |

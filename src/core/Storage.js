@@ -82,6 +82,38 @@ export const Storage = {
     try { localStorage.setItem(KEY_SETTINGS, JSON.stringify(settings)); } catch {}
   },
 
+  /**
+   * Everything this game keeps in the browser (career, achievements, daily
+   * bests, settings, editor work) as one file, for moving a save to another
+   * device or keeping a backup.
+   */
+  exportProgress() {
+    const data = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('waiting-game.')) data[k] = localStorage.getItem(k);
+      }
+    } catch { /* storage blocked */ }
+    return { game: 'waiting-game', kind: 'progress', version: 1, saved: new Date().toISOString(), data };
+  },
+  /** Checks an exported progress file; returns its entry count or throws. */
+  checkProgress(file) {
+    if (!file || file.game !== 'waiting-game' || file.kind !== 'progress' || typeof file.data !== 'object' || !file.data)
+      throw new Error('That isn\'t a Waiting Game progress file.');
+    const keys = Object.keys(file.data).filter(k => k.startsWith('waiting-game.') && typeof file.data[k] === 'string');
+    if (!keys.length) throw new Error('That progress file is empty.');
+    return keys.length;
+  },
+  /** Replaces this browser's saves with an exported progress file. */
+  importProgress(file) {
+    this.checkProgress(file);
+    const old = [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k?.startsWith('waiting-game.')) old.push(k); }
+    for (const k of old) localStorage.removeItem(k);
+    for (const [k, v] of Object.entries(file.data)) if (k.startsWith('waiting-game.') && typeof v === 'string') localStorage.setItem(k, v);
+  },
+
   downloadJSON(obj, filename) {
     const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);

@@ -7,6 +7,7 @@ import { buildFloorPlan } from './defaults.js';
 import { isPainted, art } from './art.js';
 import { ART_NAMES } from './artNames.js';
 import { CHAIRS } from './catalog.js';
+import { SEASONAL_ITEMS } from './calendar.js';
 
 /** All the frames of a named venue sprite as rows of { s, f } (sheet rows are 16 wide). */
 function cells(name) {
@@ -28,6 +29,12 @@ function registerVenueChairs() {
       up: { sheet: 'venue', back: f('venue/diner-chair-back'), seat: f('venue/diner-chair-front') + 16 },
     };
   }
+  // Picnic benches: a side bench for left / right seats, an end bench above and below.
+  if (art('venue/picnic-bench-side') && art('venue/picnic-bench-end')) {
+    const side = { sheet: 'venue', back: null, seat: f('venue/picnic-bench-side') };
+    const end = { sheet: 'venue', back: null, seat: f('venue/picnic-bench-end') };
+    CHAIRS.picnic = { right: side, left: side, down: end, up: end };
+  }
   for (const [style, name] of [['dinerstool', 'venue/diner-stool'], ['zabuton', 'venue/zabuton']]) {
     if (!art(name)) continue;
     const seat = { sheet: 'venue', back: null, seat: f(name) };
@@ -35,10 +42,16 @@ function registerVenueChairs() {
   }
 }
 
+/** The food truck's own dishes (each appears once its icon is drawn). */
+const TRUCK_MENU = ['burrito', 'quesadilla', 'elote', 'churros', 'horchata', 'aguafresca'];
+
 const SUSHI_MENU = ['nigiri', 'maki', 'sashimi', 'ramen', 'miso', 'tempura', 'gyoza', 'edamame', 'mochi', 'matcha', 'greentea', 'sake', 'ramune'];
 
-/** Menu items only served at one restaurant (kept off the Bistro's default menu). */
-export const EXCLUSIVE_ITEMS = new Set(SUSHI_MENU);
+/**
+ * Menu items kept off the Bistro's default menu: one restaurant's own dishes,
+ * and seasonal dishes (they join the menu on their themed days).
+ */
+export const EXCLUSIVE_ITEMS = new Set([...SUSHI_MENU, ...TRUCK_MENU, ...Object.keys(SEASONAL_ITEMS)]);
 
 export const RESTAURANTS = [
   {
@@ -125,8 +138,43 @@ export const RESTAURANTS = [
     menu: ['cocktail', 'mojito', 'sangria', 'wine', 'whitewine', 'whiskey', 'beer', 'water', 'espresso', 'smoothie',
       'steak', 'salmon', 'calamari', 'spaghetti', 'stirfry', 'salad', 'breadbasket', 'pizza',
       'tiramisu', 'cheesecake', 'cremebrulee', 'cake'],
-    cfg: { lunchShare: 0.15, dateChance: 0.6, partyMult: 0.8 },
+    cfg: { lunchShare: 0.15, dateChance: 0.6, partyMult: 0.8, reservationBonus: 1 },
     mods: { tipMult: 1.3, patienceMult: 0.95 },
+  },
+  {
+    id: 'truck', name: 'The Rolling Fork', icon: '🚚',
+    blurb: 'A food truck in the park. Half the crowd orders at the window and walks off; the rest grab a picnic table. Busy, quick and cheap.',
+    unlock: { day: 17, cost: 1500 },
+    takeout: true,           // takeout guests line up at the serving window (src/game/takeout.js)
+    theme: {
+      // Park grass, a sidewalk, the truck's diamond-plate floor; the truck's
+      // side panel faces the park, a brick facade behind the drinks stand.
+      floors: { dining: [12, 180], lobby: [30, 428], bar: [30, 402], kitchen: [33, 72] },
+      walls: { dining: [[10, 42], [193, 225]], bar: [[16, 48], [87, 119]], kitchen: [[19, 51], [471, 503]] },
+      // Picnic tables, leaving the strip below the window clear for the line.
+      tables: [
+        [2, 12, 2, 2, 'checker', 'sides'], [11, 12, 2, 2, 'checker', 'sides'], [16, 12, 2, 2, 'checker', 'sides'],
+        [21, 12, 2, 2, 'checker', 'sides'],
+        [2, 17, 2, 2, 'checker', 'sides'], [11, 17, 2, 2, 'checker', 'sides'], [16, 17, 2, 2, 'checker', 'sides'],
+        [21, 17, 2, 2, 'checker', 'sides'],
+      ],
+    },
+    chair: 'picnic',
+    decor: [
+      { name: 'venue/truck-awning', x: 6, y: 8, solid: false },
+      { name: 'venue/menu-board', x: 10, y: 10 },
+      { name: 'venue/string-lights', x: 2, y: 9, solid: false },
+      { name: 'venue/string-lights', x: 14, y: 9, solid: false },
+      { name: 'venue/drinks-cooler', x: 33, y: 8 },
+      { name: 'venue/trash-can', x: 24, y: 10 },
+      { name: 'venue/park-tree', x: 7, y: 18 },
+      { name: 'venue/bike-rack', x: 27, y: 19, solid: false },
+    ],
+    staffLooks: { GrillCook: 'TruckCook', FryCook: 'TruckCook', SauteCook: 'TruckCook', SaladCook: 'TruckCook', PastryCook: 'TruckCook' },
+    menu: [...TRUCK_MENU, 'tacos', 'nachos', 'wings', 'fries', 'burger', 'onionrings', 'clubsandwich', 'brownie', 'sundae',
+      'soda', 'lemonade', 'icedtea', 'water', 'beer', 'icedcoffee'],
+    cfg: { lunchShare: 0.7, barShare: 0.1, takeoutShare: 0.45, partyMult: 1.3, dateChance: 0.1, bigParties: false, noReservations: true },
+    mods: { tipMult: 0.85, eatMult: 0.75 },
   },
 ];
 

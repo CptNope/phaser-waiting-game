@@ -53,5 +53,17 @@
   {"id": "matcha", "name": "Matcha Ice Cream", "category": "food", "price": 6, "sheet": "menu", "frame": 34, "tint": null, "station": "dessert", "allergens": ["Dairy"]},
   {"id": "greentea", "name": "Green Tea", "category": "drink", "price": 3, "sheet": "menu", "frame": 35, "tint": null, "station": null, "allergens": []},
   {"id": "sake", "name": "Sake", "category": "drink", "price": 9, "sheet": "menu", "frame": 36, "tint": null, "station": null, "allergens": []},
-  {"id": "ramune", "name": "Ramune", "category": "drink", "price": 4, "sheet": "menu", "frame": 37, "tint": null, "station": null, "allergens": []}
+  {"id": "ramune", "name": "Ramune", "category": "drink", "price": 4, "sheet": "menu", "frame": 37, "tint": null, "station": null, "allergens": []},
+  {"id": "heartcake", "name": "Heart Cake", "category": "food", "price": 9, "sheet": "menu", "frame": 38, "tint": null, "station": "dessert", "allergens": ["Dairy", "Egg", "Gluten"]},
+  {"id": "chocstrawberries", "name": "Chocolate Strawberries", "category": "food", "price": 8, "sheet": "menu", "frame": 39, "tint": null, "station": "dessert", "allergens": ["Dairy"]},
+  {"id": "pumpkinpie", "name": "Pumpkin Pie", "category": "food", "price": 7, "sheet": "menu", "frame": 40, "tint": null, "station": "dessert", "allergens": ["Dairy", "Egg", "Gluten"]},
+  {"id": "spicedcider", "name": "Spiced Cider", "category": "drink", "price": 5, "sheet": "menu", "frame": 41, "tint": null, "station": null, "allergens": []},
+  {"id": "gingerbread", "name": "Gingerbread", "category": "food", "price": 5, "sheet": "menu", "frame": 42, "tint": null, "station": "dessert", "allergens": ["Gluten", "Egg"]},
+  {"id": "eggnog", "name": "Eggnog", "category": "drink", "price": 6, "sheet": "menu", "frame": 43, "tint": null, "station": null, "allergens": ["Dairy", "Egg"]},
+  {"id": "burrito", "name": "Burrito", "category": "food", "price": 11, "sheet": "menu", "frame": 44, "tint": null, "station": "grill", "allergens": ["Gluten", "Dairy"]},
+  {"id": "quesadilla", "name": "Quesadilla", "category": "food", "price": 9, "sheet": "menu", "frame": 45, "tint": null, "station": "grill", "allergens": ["Gluten", "Dairy"]},
+  {"id": "elote", "name": "Elote", "category": "food", "price": 6, "sheet": "menu", "frame": 46, "tint": null, "station": "grill", "allergens": ["Dairy"]},
+  {"id": "churros", "name": "Churros", "category": "food", "price": 6, "sheet": "menu", "frame": 47, "tint": null, "station": "fry", "allergens": ["Gluten", "Egg"]},
+  {"id": "horchata", "name": "Horchata", "category": "drink", "price": 4, "sheet": "menu", "frame": 48, "tint": null, "station": null, "allergens": ["Dairy", "Nuts"]},
+  {"id": "aguafresca", "name": "Agua Fresca", "category": "drink", "price": 4, "sheet": "menu", "frame": 49, "tint": null, "station": null, "allergens": []}
 ]

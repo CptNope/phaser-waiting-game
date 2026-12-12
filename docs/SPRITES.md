@@ -4,7 +4,7 @@
 
 Every sprite the Waiting Game draws, and the new ones it is ready for. Each row says **where the PNG goes**, its **size**, and what to draw. Follow [ART_SPEC.md](ART_SPEC.md) for the style (16 px per tile, 3/4 view, chibi characters, 4-tone ramps, light from the top left).
 
-458 sprites: 204 replace art that is on screen now, 138 are new and used by the game as soon as they exist, 116 are extras.
+494 sprites: 213 replace art that is on screen now, 158 are new and used by the game as soon as they exist, 123 are extras.
 
 ## How to deliver
 
@@ -30,12 +30,18 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `tiles/floor-tatami.png` | 144×96 | 1 | **Hana Sushi Bar floor, tatami.** A 3×2 block of seamless floor tiles: pale green-gold tatami mats with dark cloth borders, woven texture in rows. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 3, 4, 5, 18, 19, 20 |
 | `tiles/floor-bamboo.png` | 144×96 | 1 | **Hana Sushi Bar floor, bamboo.** A 3×2 block of seamless floor tiles: light honey bamboo planks with visible nodes, narrow boards. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 6, 7, 8, 21, 22, 23 |
 | `tiles/floor-deck.png` | 144×96 | 1 | **Skyline Rooftop floor, teak decking.** A 3×2 block of seamless floor tiles: weathered grey-brown teak deck boards with dark gaps between them. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 9, 10, 11, 24, 25, 26 |
+| `tiles/floor-grass.png` | 144×96 | 1 | **Food truck park, grass.** A 3×2 block of seamless floor tiles: short park lawn, mid green with a few lighter blades and tiny clover, no flowers. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 12, 13, 14, 27, 28, 29 |
+| `tiles/floor-sidewalk.png` | 144×96 | 1 | **Food truck park, sidewalk.** A 3×2 block of seamless floor tiles: light grey concrete sidewalk slabs with thin expansion joints. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 30, 31, 32, 45, 46, 47 |
+| `tiles/floor-truck.png` | 144×96 | 1 | **Food truck interior, diamond plate.** A 3×2 block of seamless floor tiles: brushed aluminium diamond-plate floor, the raised diamond pattern in rows. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 33, 34, 35, 48, 49, 50 |
 | `tiles/wall-ivory.png` | 48×96 | 1 | **Dining room wall, ivory wallpaper.** The face of an interior wall, two tiles tall: ivory wallpaper with a faint vertical pattern. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 193, 225 |
 | `tiles/wall-mulberry.png` | 48×96 | 1 | **Bar wall, mulberry panelling.** The face of an interior wall, two tiles tall: deep mulberry-red wood panelling. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 87, 119 |
 | `tiles/wall-ceramic.png` | 48×96 | 1 | **Kitchen wall, white ceramic tile.** The face of an interior wall, two tiles tall: white square ceramic tiles with grey grout. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 471, 503 |
 | `tiles/wall-diner-mint.png` | 48×96 | 1 | **Route 9 Diner wall, mint and chrome.** The face of an interior wall, two tiles tall: mint-green tiles with a chrome strip along the cap and a red stripe above the baseboard. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 1, 33 |
 | `tiles/wall-shoji.png` | 48×96 | 1 | **Hana Sushi Bar wall, shoji screens.** The face of an interior wall, two tiles tall: paper shoji screens in a dark wooden lattice, warm light behind the paper. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 4, 36 |
 | `tiles/wall-skyline.png` | 48×96 | 1 | **Skyline Rooftop wall, glass railing.** The face of an interior wall, two tiles tall: glass balustrade with a steel top rail and the city skyline at dusk seen through it. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 7, 39 |
+| `tiles/wall-truck-side.png` | 48×96 | 1 | **Food truck, outside of the truck.** The face of an interior wall, two tiles tall: the painted side of a food truck: sunny yellow panel with a teal stripe, a row of rivets along the cap. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 10, 42 |
+| `tiles/wall-brick.png` | 48×96 | 1 | **Food truck park, brick facade.** The face of an interior wall, two tiles tall: warm red brick wall of a city building, a little weathered, darker mortar. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 16, 48 |
+| `tiles/wall-truck-inside.png` | 48×96 | 1 | **Food truck, inside wall.** The face of an interior wall, two tiles tall: stainless-steel inner wall of a truck kitchen with a vent strip near the top. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 19, 51 |
 
 ## Kitchen
 
@@ -169,6 +175,18 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `menu/greentea.png` | 48×48 | 2 | **Green Tea.** Menu icon: handleless cup of green tea. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
 | `menu/sake.png` | 48×48 | 2 | **Sake.** Menu icon: small sake flask with a tiny cup. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
 | `menu/ramune.png` | 48×48 | 2 | **Ramune.** Menu icon: blue ramune soda bottle with a marble in the neck. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/heartcake.png` | 48×48 | 2 | **Heart Cake.** Menu icon: heart-shaped red velvet cake slice with pink frosting (Valentine's Day). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/chocstrawberries.png` | 48×48 | 2 | **Chocolate Strawberries.** Menu icon: three strawberries half-dipped in dark chocolate on a small plate (Valentine's Day). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/pumpkinpie.png` | 48×48 | 2 | **Pumpkin Pie.** Menu icon: slice of pumpkin pie with a dollop of whipped cream (Halloween). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/spicedcider.png` | 48×48 | 2 | **Spiced Cider.** Menu icon: mug of warm apple cider with a cinnamon stick (Halloween). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/gingerbread.png` | 48×48 | 2 | **Gingerbread.** Menu icon: gingerbread person with white icing buttons (holidays). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/eggnog.png` | 48×48 | 2 | **Eggnog.** Menu icon: glass of creamy eggnog dusted with nutmeg (holidays). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/burrito.png` | 48×48 | 2 | **Burrito.** Menu icon: foil-wrapped burrito, cut open to show rice, beans and salsa. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/quesadilla.png` | 48×48 | 2 | **Quesadilla.** Menu icon: quesadilla cut in wedges with melted cheese pulling apart. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/elote.png` | 48×48 | 2 | **Elote.** Menu icon: grilled corn on the cob with cotija, chili powder and a lime wedge. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/churros.png` | 48×48 | 2 | **Churros.** Menu icon: three cinnamon-sugar churros in a paper sleeve with chocolate dip. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/horchata.png` | 48×48 | 2 | **Horchata.** Menu icon: tall cup of milky horchata with ice and a cinnamon dusting. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/aguafresca.png` | 48×48 | 2 | **Agua Fresca.** Menu icon: clear plastic cup of pink watermelon agua fresca with a straw. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
 
 ## Service and decor
 
@@ -201,6 +219,7 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `service/heart-garland.png` | 96×48 | 3 | **Heart garland.** A garland of small red and pink paper hearts strung across the wall, sagging slightly between two pins. | On the dining-room wall on Date Night and Valentine's Day. |
 | `service/pumpkin.png` | 48×48 | 3 | **Jack-o'-lantern.** A small carved orange pumpkin with a friendly face and a warm candle glow inside. | In the dining room's corners on Halloween. |
 | `service/holiday-wreath.png` | 48×48 | 3 | **Holiday wreath.** Round green wreath with red berries and a red bow, hung on the wall. | On the dining-room wall in late December. |
+| `service/reserved-sign.png` | 48×48 | 2 | **Reserved sign.** A small white tent card standing on a table, a burgundy RESERVED in pixel capitals across the front (or a little burgundy bookmark-ribbon motif if the word does not fit), soft shadow on the left. | Stands on a table held for a booking (the game writes the name under it). |
 
 ## Emotes
 
@@ -259,6 +278,7 @@ Each character has its own folder. Frames are 48×96 (two tiles tall). Strips pe
 | `skybartender` (staff) | rooftop bartender: black shirt, gold bow tie, slicked-back hair |
 | `busser` (staff) | busser: grey T-shirt, long dark-green apron, rolled sleeves, a cloth over one shoulder |
 | `manager` (npc) | floor manager: charcoal suit jacket over a white shirt, gold name tag, neat short hair, holding a tablet |
+| `truckcook` (staff) | food truck cook: bright teal T-shirt, red bandana on the head, black apron, short beard |
 
 | Strip | Frames | Size | Priority | What |
 |---|---|---|---|---|
@@ -409,3 +429,7 @@ Each character has its own folder. Frames are 48×96 (two tiles tall). Strips pe
 | `ui/upgrade-dessertcase.png` | 48×48 | 3 | **Upgrade icon: Dessert case.** A small pixel icon of a pink slice of layer cake, centered in the tile. | On the matching Shop upgrade card. |
 | `ui/upgrade-training.png` | 48×48 | 3 | **Upgrade icon: Kitchen training.** A small pixel icon of a clipboard with two checks, centered in the tile. | On the matching Shop upgrade card. |
 | `ui/upgrade-music.png` | 48×48 | 3 | **Upgrade icon: Background music.** A small pixel icon of a pair of gold musical notes, centered in the tile. | On the matching Shop upgrade card. |
+| `ui/sign-truck.png` | 192×96 | 2 | **Restaurant sign: The Rolling Fork.** Hanging shop sign reading ROLLING FORK: sunny yellow board, teal lettering, a fork crossed with a wheel. Lettering must be readable at 64×32 art px. | The food truck's card in the Shop. |
+| `ui/ach-right-this-way.png` | 48×48 | 3 | **Achievement: Right this way.** Achievement medal: a round gold-rimmed badge with a open reservation book on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
+| `ui/ach-chefs-pick.png` | 48×48 | 3 | **Achievement: Chef's recommendation.** Achievement medal: a round gold-rimmed badge with a chef's hat on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
+| `ui/ach-street-food.png` | 48×48 | 3 | **Achievement: Street food.** Achievement medal: a round gold-rimmed badge with a small food truck on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |

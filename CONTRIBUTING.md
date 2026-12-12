@@ -85,8 +85,25 @@ list order, and saved designs refer to frame numbers.
 
 ## Testing
 
-There's no automated test suite yet (it's on the [roadmap](docs/ROADMAP.md#next)).
-Before opening a pull request, play through what you touched and check the
+**Automated:** `tests/smoke.mjs` drives the game in headless Chromium with
+[Playwright](https://playwright.dev) and runs on every pull request
+(`.github/workflows/test.yml`). Run it locally:
+
+```bash
+cd tests && npm ci && npx playwright install chromium && cd ..
+node tests/smoke.mjs                 # all checks, about 4 minutes
+ONLY='truck|reservations' node tests/smoke.mjs
+SHOTS=shots node tests/smoke.mjs     # a screenshot per check
+```
+
+It boots the title, serves guests in a Free Shift, plays career day 1 to
+its card, starts the Daily Challenge, buys in the Shop, opens every
+restaurant, seats a reservation, hands over takeout at the food truck,
+rebinds a key and exports progress, taps with touch, plays with a
+controller and opens the editors and Journal, failing on any page error.
+When you add a mode, restaurant or system, add a check.
+
+**By hand:** before opening a pull request, play through what you touched and check the
 browser console for errors. A good minimum:
 
 | Check | How |
@@ -95,15 +112,25 @@ browser console for errors. A good minimum:
 | Career | New Career → day 1 to the Shop, buy something, start day 2 |
 | Daily Challenge | Menu → Daily Challenge to its results card |
 | Phone layout and touch | DevTools device toolbar at about 390 × 800 with touch on: tap title buttons, the pause menu and Shop buttons; drag the joystick |
+| Keys and saves | Settings → Controls: rebind a key and use it in a shift; Export progress, then Import it |
 | Controller | Any gamepad: title and Shop navigation (buy something), moving, A to act, LB / RB zoom, Start to pause |
 | Editors | Open each, save, reload, export and import |
 | Offline | Build the art if you changed it, reload once online, then go offline in DevTools and reload |
 
-Headless checks with [Playwright](https://playwright.dev) work well: block
+For your own headless checks, copy the smoke test's setup: block
 service workers in the browser context, wait for
 `window.__game.scene.isActive('Menu')`, then start a scene with
 `__game.scene.start('Game', { mode: 'free' })` and drive it with
 `scene.interactionCandidates()`.
+
+## Releases
+
+Versions are milestones in `CHANGELOG.md`. To release one, move the
+**Unreleased** notes under a new `## [x.y.z] - date` heading, add it to
+`tools/releases.json` with its last commit, then push a `vx.y.z` tag or run
+**Actions → Release** by hand. The release notes are that changelog section
+(`python3 tools/release_notes.py x.y.z`), ready to paste into an itch.io
+devlog.
 
 ## Pull requests
 

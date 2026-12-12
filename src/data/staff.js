@@ -17,7 +17,21 @@ export const ROLES = { runner: 'Food runner', busser: 'Busser' };
 const STATS = ['speed', 'care', 'stamina'];
 export const STAT_LABEL = { speed: 'Speed', care: 'Care', stamina: 'Stamina' };
 
-export const wageFor = (s) => (s.role === 'busser' ? 14 : 18) + (s.role === 'busser' ? 5 : 7) * (s.speed + s.care + s.stamina - 3);
+/**
+ * A personal quirk (about 60% of candidates have one). Effects are applied
+ * by the Game scene: chatty and clumsy on deliveries, weekend and night owl
+ * on walking speed, steady on fatigue, tidy on bussing.
+ */
+export const QUIRKS = {
+  chatty: { name: 'Chatty', desc: 'Guests they serve get +10% patience', roles: ['runner'] },
+  weekend: { name: 'Weekend warrior', desc: 'Faster on Fridays and Saturdays', roles: ['runner', 'busser'] },
+  nightowl: { name: 'Night owl', desc: 'Faster in the second half of a shift', roles: ['runner', 'busser'] },
+  steady: { name: 'Steady', desc: 'Tires half as fast', roles: ['runner', 'busser'] },
+  tidy: { name: 'Tidy', desc: 'Quicker at clearing, and always mops spills', roles: ['busser'] },
+  clumsy: { name: 'Clumsy', desc: 'Now and then drops a dish; $4 a day cheaper', roles: ['runner'] },
+};
+
+export const wageFor = (s) => (s.role === 'busser' ? 14 : 18) + (s.role === 'busser' ? 5 : 7) * (s.speed + s.care + s.stamina - 3) - (s.quirk === 'clumsy' ? 4 : 0);
 /** The floor manager's daily salary (an upgrade in the Shop, not a hire). */
 export const MANAGER_WAGE = 40;
 export const hireFee = (s) => wageFor(s) * 2;
@@ -36,8 +50,11 @@ export function makeCandidate(seed, role = 'runner') {
     const k = STATS[Math.floor(r() * 3)];
     if (stats[k] < 3) stats[k]++;
   }
+  const mine = Object.keys(QUIRKS).filter(k => QUIRKS[k].roles.includes(role));
+  const quirk = r() < 0.6 ? mine[Math.floor(r() * mine.length)] : null;
   return {
     id: `s${seed.toString(36)}${(counter++).toString(36)}`,
+    quirk,
     name: NAMES[Math.floor(r() * NAMES.length)],
     role,
     look: LOOKS[role][Math.floor(r() * LOOKS[role].length)],
@@ -106,14 +123,21 @@ export function staffMeal(c) {
   return true;
 }
 
-/** How a staff member plays in a shift. */
-export function runnerTuning(s) {
+/**
+ * How a staff member plays in a shift. `ctx.weekday` (Mon..Sun) lets a
+ * weekend warrior speed up; the night owl's boost depends on the clock, so
+ * the scene applies it while walking.
+ */
+export function runnerTuning(s, ctx = {}) {
   const tired = s.morale < 35 ? 1.15 : 1;
+  const weekend = s.quirk === 'weekend' && /^(Fri|Sat)/.test(ctx.weekday || '') ? 0.85 : 1;
+  const tidy = s.quirk === 'tidy' ? 0.85 : 1;
   return {
-    walkMs: [125, 105, 85][s.speed - 1] * tired,
+    walkMs: [125, 105, 85][s.speed - 1] * tired * weekend * tidy,
     sendBackChance: [0, 0.5, 1][s.care - 1],
-    fatiguePerDelivery: [1.5, 1, 0.6][s.stamina - 1],
-    mops: s.care >= 2,
+    fatiguePerDelivery: [1.5, 1, 0.6][s.stamina - 1] * (s.quirk === 'steady' ? 0.5 : 1),
+    mops: s.care >= 2 || s.quirk === 'tidy',
+    quirk: s.quirk || null,
   };
 }
 

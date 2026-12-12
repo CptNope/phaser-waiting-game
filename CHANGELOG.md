@@ -3,13 +3,45 @@
 All notable changes to the Waiting Game. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-The project hasn't tagged releases yet, so the version numbers below were
-assigned afterwards to group the work into milestones. Each entry links the
-pull requests it came from.
+The version numbers below were assigned afterwards to group the work into
+milestones; the Release workflow (`.github/workflows/release.yml`) turns
+each section into a tagged GitHub release. Each entry links the pull
+requests it came from.
 
 ## [Unreleased]
 
 ### Added
+- **Reservations and the host stand.** From day 4 some parties book ahead
+  (more on Date Night, Banquet Night, Valentine's Day and at the Rooftop).
+  The host holds a table 25 seconds before the booking (a RESERVED card on
+  it), a BOOKINGS panel counts down, booked parties go to the front of the
+  line, and seating them within 15 seconds of arriving tips ×1.15 (late
+  ×0.85). One in ten never shows. With two or more parties waiting you can
+  choose at the host stand who's seated next, which also calms the line.
+- **Fifth restaurant: The Rolling Fork food truck** (day 17, $1,500). Picnic
+  tables, a lunch crowd and a **takeout window**: nearly half the parties
+  queue at the window, where you take their order and hand it over when
+  it's ready; runners hand orders over too; when the line of seven is
+  full, newcomers walk on by. 36 new sprite specs for the
+  truck, its menu, seasonal dishes, a reserved sign and three medals; it
+  plays on stand-ins until they're drawn.
+- **Specials and seasonal dishes.** Themed days have specials (about a
+  third of guests order them), and from day 6 ordinary days get a chef's
+  special. Valentine's Day, Halloween and the holidays add seasonal dishes
+  once drawn.
+- **Staff quirks:** chatty, weekend warrior, night owl, steady, tidy and
+  clumsy, shown on candidates' cards.
+- **The owner's story** continues for eleven weeks, and four new weekly
+  goals (reservations on time, specials sold, tips, few wrong dishes)
+  bring the rotation to nine sets.
+- Achievements: Right this way, Chef's pick and Street food (20 in all).
+- **Rebindable keys:** Settings → Controls. New keys: L for the marker
+  legend, = and − to zoom.
+- **Export / Import progress** in Settings: one backup file with your
+  career, achievements, daily bests, settings and editor work.
+- **Automated smoke test** (`tests/smoke.mjs`) on every pull request, and a
+  **Release workflow** that makes GitHub releases (and itch.io devlog text)
+  from this changelog.
 - **Controller support everywhere you play.**
   - The Shop is fully navigable: the d-pad or stick moves to the nearest
     button in that direction, A buys, hires, trains or moves restaurant, B

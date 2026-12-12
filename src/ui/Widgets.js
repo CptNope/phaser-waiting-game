@@ -307,7 +307,7 @@ export class FocusGroup {
   }
 
   onKey(e) {
-    if (!this.scene.sys.isActive()) return;
+    if (!this.scene.sys.isActive() || this.paused) return;
     const k = e.key;
     if (k === 'ArrowDown' || k === 's' || k === 'S') this.move(0, 1);
     else if (k === 'ArrowUp' || k === 'w' || k === 'W') this.move(0, -1);
@@ -319,6 +319,7 @@ export class FocusGroup {
 
   update() {
     Pad.poll();
+    if (this.paused) return;
     // Any connected controller can work the menus (co-op player two too).
     const n = Math.max(1, Pad.count());
     const any = (b) => { for (let i = 0; i < n; i++) if (Pad.pressed(b, i)) return true; return false; };

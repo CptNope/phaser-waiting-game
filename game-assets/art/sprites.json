@@ -210,6 +210,75 @@
   },
   {
    "kind": "tiles",
+   "id": "tiles/floor-grass",
+   "title": "Food truck park, grass",
+   "sheet": "room_floors",
+   "grid": [
+    [
+     12,
+     13,
+     14
+    ],
+    [
+     27,
+     28,
+     29
+    ]
+   ],
+   "describe": "A 3×2 block of seamless floor tiles: short park lawn, mid green with a few lighter blades and tiny clover, no flowers. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/floor-grass.png",
+   "size": "144×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "tiles/floor-sidewalk",
+   "title": "Food truck park, sidewalk",
+   "sheet": "room_floors",
+   "grid": [
+    [
+     30,
+     31,
+     32
+    ],
+    [
+     45,
+     46,
+     47
+    ]
+   ],
+   "describe": "A 3×2 block of seamless floor tiles: light grey concrete sidewalk slabs with thin expansion joints. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/floor-sidewalk.png",
+   "size": "144×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "tiles/floor-truck",
+   "title": "Food truck interior, diamond plate",
+   "sheet": "room_floors",
+   "grid": [
+    [
+     33,
+     34,
+     35
+    ],
+    [
+     48,
+     49,
+     50
+    ]
+   ],
+   "describe": "A 3×2 block of seamless floor tiles: brushed aluminium diamond-plate floor, the raised diamond pattern in rows. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/floor-truck.png",
+   "size": "144×96"
+  },
+  {
+   "kind": "tiles",
    "id": "tiles/wall-ivory",
    "title": "Dining room wall, ivory wallpaper",
    "sheet": "room_walls",
@@ -320,6 +389,63 @@
    "priority": 1,
    "status": "replace",
    "file": "art-src/tiles/wall-skyline.png",
+   "size": "48×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "tiles/wall-truck-side",
+   "title": "Food truck, outside of the truck",
+   "sheet": "room_walls",
+   "grid": [
+    [
+     10
+    ],
+    [
+     42
+    ]
+   ],
+   "describe": "The face of an interior wall, two tiles tall: the painted side of a food truck: sunny yellow panel with a teal stripe, a row of rivets along the cap. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/wall-truck-side.png",
+   "size": "48×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "tiles/wall-brick",
+   "title": "Food truck park, brick facade",
+   "sheet": "room_walls",
+   "grid": [
+    [
+     16
+    ],
+    [
+     48
+    ]
+   ],
+   "describe": "The face of an interior wall, two tiles tall: warm red brick wall of a city building, a little weathered, darker mortar. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/wall-brick.png",
+   "size": "48×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "tiles/wall-truck-inside",
+   "title": "Food truck, inside wall",
+   "sheet": "room_walls",
+   "grid": [
+    [
+     19
+    ],
+    [
+     51
+    ]
+   ],
+   "describe": "The face of an interior wall, two tiles tall: stainless-steel inner wall of a truck kitchen with a vent strip near the top. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/wall-truck-inside.png",
    "size": "48×96"
   },
   {
@@ -2879,6 +3005,372 @@
     ]
    ],
    "file": "art-src/menu/ramune.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/heartcake",
+   "title": "Heart Cake",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: heart-shaped red velvet cake slice with pink frosting (Valentine's Day). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "heartcake",
+    "name": "Heart Cake",
+    "category": "food",
+    "price": 9,
+    "station": "dessert",
+    "allergens": [
+     "Dairy",
+     "Egg",
+     "Gluten"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     38
+    ]
+   ],
+   "file": "art-src/menu/heartcake.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/chocstrawberries",
+   "title": "Chocolate Strawberries",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: three strawberries half-dipped in dark chocolate on a small plate (Valentine's Day). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "chocstrawberries",
+    "name": "Chocolate Strawberries",
+    "category": "food",
+    "price": 8,
+    "station": "dessert",
+    "allergens": [
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     39
+    ]
+   ],
+   "file": "art-src/menu/chocstrawberries.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/pumpkinpie",
+   "title": "Pumpkin Pie",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: slice of pumpkin pie with a dollop of whipped cream (Halloween). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "pumpkinpie",
+    "name": "Pumpkin Pie",
+    "category": "food",
+    "price": 7,
+    "station": "dessert",
+    "allergens": [
+     "Dairy",
+     "Egg",
+     "Gluten"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     40
+    ]
+   ],
+   "file": "art-src/menu/pumpkinpie.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/spicedcider",
+   "title": "Spiced Cider",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: mug of warm apple cider with a cinnamon stick (Halloween). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "spicedcider",
+    "name": "Spiced Cider",
+    "category": "drink",
+    "price": 5,
+    "station": null,
+    "allergens": [],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     41
+    ]
+   ],
+   "file": "art-src/menu/spicedcider.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/gingerbread",
+   "title": "Gingerbread",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: gingerbread person with white icing buttons (holidays). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "gingerbread",
+    "name": "Gingerbread",
+    "category": "food",
+    "price": 5,
+    "station": "dessert",
+    "allergens": [
+     "Gluten",
+     "Egg"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     42
+    ]
+   ],
+   "file": "art-src/menu/gingerbread.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/eggnog",
+   "title": "Eggnog",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: glass of creamy eggnog dusted with nutmeg (holidays). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "eggnog",
+    "name": "Eggnog",
+    "category": "drink",
+    "price": 6,
+    "station": null,
+    "allergens": [
+     "Dairy",
+     "Egg"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     43
+    ]
+   ],
+   "file": "art-src/menu/eggnog.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/burrito",
+   "title": "Burrito",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: foil-wrapped burrito, cut open to show rice, beans and salsa. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "burrito",
+    "name": "Burrito",
+    "category": "food",
+    "price": 11,
+    "station": "grill",
+    "allergens": [
+     "Gluten",
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     44
+    ]
+   ],
+   "file": "art-src/menu/burrito.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/quesadilla",
+   "title": "Quesadilla",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: quesadilla cut in wedges with melted cheese pulling apart. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "quesadilla",
+    "name": "Quesadilla",
+    "category": "food",
+    "price": 9,
+    "station": "grill",
+    "allergens": [
+     "Gluten",
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     45
+    ]
+   ],
+   "file": "art-src/menu/quesadilla.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/elote",
+   "title": "Elote",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: grilled corn on the cob with cotija, chili powder and a lime wedge. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "elote",
+    "name": "Elote",
+    "category": "food",
+    "price": 6,
+    "station": "grill",
+    "allergens": [
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     46
+    ]
+   ],
+   "file": "art-src/menu/elote.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/churros",
+   "title": "Churros",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: three cinnamon-sugar churros in a paper sleeve with chocolate dip. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "churros",
+    "name": "Churros",
+    "category": "food",
+    "price": 6,
+    "station": "fry",
+    "allergens": [
+     "Gluten",
+     "Egg"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     47
+    ]
+   ],
+   "file": "art-src/menu/churros.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/horchata",
+   "title": "Horchata",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: tall cup of milky horchata with ice and a cinnamon dusting. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "horchata",
+    "name": "Horchata",
+    "category": "drink",
+    "price": 4,
+    "station": null,
+    "allergens": [
+     "Dairy",
+     "Nuts"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     48
+    ]
+   ],
+   "file": "art-src/menu/horchata.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/aguafresca",
+   "title": "Agua Fresca",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: clear plastic cup of pink watermelon agua fresca with a straw. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists.",
+   "menu": {
+    "id": "aguafresca",
+    "name": "Agua Fresca",
+    "category": "drink",
+    "price": 4,
+    "station": null,
+    "allergens": [],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     49
+    ]
+   ],
+   "file": "art-src/menu/aguafresca.png",
    "size": "48×48"
   },
   {
@@ -7060,6 +7552,81 @@
    "size": "1152×96"
   },
   {
+   "kind": "strip",
+   "id": "characters/truckcook/idle",
+   "title": "TruckCook: idle",
+   "character": "TruckCook",
+   "key": "truckcook",
+   "strip": "idle",
+   "frames": 4,
+   "describe": "food truck cook: bright teal T-shirt, red bandana on the head, black apron, short beard. Standing, one frame per direction: right, back (up), left, front (down).",
+   "priority": 1,
+   "status": "new",
+   "hook": "New cast member: appears once its idle and walk strips exist.",
+   "file": "art-src/characters/truckcook/idle.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/truckcook/walk",
+   "title": "TruckCook: walk",
+   "character": "TruckCook",
+   "key": "truckcook",
+   "strip": "walk",
+   "frames": 24,
+   "describe": "food truck cook: bright teal T-shirt, red bandana on the head, black apron, short beard. Walk cycle, 6 frames per direction in the order right, back (up), left, front (down): contact, down, passing, contact (other leg), down, passing.",
+   "priority": 1,
+   "status": "new",
+   "hook": "New cast member: appears once its idle and walk strips exist.",
+   "file": "art-src/characters/truckcook/walk.png",
+   "size": "1152×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/truckcook/sit",
+   "title": "TruckCook: sit",
+   "character": "TruckCook",
+   "key": "truckcook",
+   "strip": "sit",
+   "frames": 4,
+   "describe": "food truck cook: bright teal T-shirt, red bandana on the head, black apron, short beard. Seated on an invisible chair, one frame per direction: side view facing right, back view, side view facing left, front view. Forearms rest forward as if on a table.",
+   "priority": 1,
+   "status": "new",
+   "hook": "New cast member: appears once its idle and walk strips exist.",
+   "file": "art-src/characters/truckcook/sit.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/truckcook/carry",
+   "title": "TruckCook: carry",
+   "character": "TruckCook",
+   "key": "truckcook",
+   "strip": "carry",
+   "frames": 24,
+   "describe": "food truck cook: bright teal T-shirt, red bandana on the head, black apron, short beard. Walk cycle holding a tray up at shoulder height with the right hand, 6 frames per direction (right, back (up), left, front (down)). The tray itself is drawn by the game; leave the hand empty.",
+   "priority": 2,
+   "status": "new",
+   "hook": "Used while carrying a tray.",
+   "file": "art-src/characters/truckcook/carry.png",
+   "size": "1152×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/truckcook/carry-idle",
+   "title": "TruckCook: carry-idle",
+   "character": "TruckCook",
+   "key": "truckcook",
+   "strip": "carry-idle",
+   "frames": 4,
+   "describe": "food truck cook: bright teal T-shirt, red bandana on the head, black apron, short beard. Standing with the hand raised for a tray, one frame per direction (right, back (up), left, front (down)).",
+   "priority": 2,
+   "status": "new",
+   "hook": "Used while carrying a tray.",
+   "file": "art-src/characters/truckcook/carry-idle.png",
+   "size": "192×96"
+  },
+  {
    "kind": "fx",
    "id": "fx/food-pickup",
    "title": "Food pickup",
@@ -7375,6 +7942,285 @@
     ]
    ],
    "file": "art-src/ui/upgrade-music.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "service/reserved-sign",
+   "title": "Reserved sign",
+   "sheet": "service",
+   "w": 1,
+   "h": 1,
+   "describe": "A small white tent card standing on a table, a burgundy RESERVED in pixel capitals across the front (or a little burgundy bookmark-ribbon motif if the word does not fit), soft shadow on the left.",
+   "priority": 2,
+   "hook": "Stands on a table held for a booking (the game writes the name under it).",
+   "status": "new",
+   "grid": [
+    [
+     33
+    ]
+   ],
+   "file": "art-src/service/reserved-sign.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/truck-awning",
+   "title": "Food truck awning",
+   "sheet": "venue",
+   "w": 3,
+   "h": 1,
+   "describe": "A striped yellow-and-white awning seen from the front at 3/4, scalloped edge hanging down, with a small hand-lettered ROLLING FORK board under it. Sits above the serving window.",
+   "priority": 2,
+   "hook": "Above the truck's serving window.",
+   "notes": "The Rolling Fork: a sunny yellow and teal food truck parked by a city park.",
+   "status": "new",
+   "grid": [
+    [
+     19,
+     20,
+     21
+    ]
+   ],
+   "file": "art-src/venue/truck-awning.png",
+   "size": "144×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/menu-board",
+   "title": "Sidewalk menu board",
+   "sheet": "venue",
+   "w": 1,
+   "h": 2,
+   "describe": "A-frame chalkboard on the grass with doodled tacos and a few unreadable chalk lines.",
+   "priority": 2,
+   "hook": "Beside the order line at the truck.",
+   "notes": "The Rolling Fork: a sunny yellow and teal food truck parked by a city park.",
+   "status": "new",
+   "grid": [
+    [
+     22
+    ],
+    [
+     38
+    ]
+   ],
+   "file": "art-src/venue/menu-board.png",
+   "size": "48×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/drinks-cooler",
+   "title": "Drinks cooler",
+   "sheet": "venue",
+   "w": 1,
+   "h": 1,
+   "describe": "Red-and-white camping cooler with the lid open, cans and bottles on ice.",
+   "priority": 3,
+   "hook": "The drinks stand at the truck.",
+   "notes": "The Rolling Fork: a sunny yellow and teal food truck parked by a city park.",
+   "status": "new",
+   "grid": [
+    [
+     24
+    ]
+   ],
+   "file": "art-src/venue/drinks-cooler.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/trash-can",
+   "title": "Park trash can",
+   "sheet": "venue",
+   "w": 1,
+   "h": 1,
+   "describe": "Green metal park bin with a domed lid.",
+   "priority": 3,
+   "hook": "Decor in the park.",
+   "notes": "The Rolling Fork: a sunny yellow and teal food truck parked by a city park.",
+   "status": "new",
+   "grid": [
+    [
+     25
+    ]
+   ],
+   "file": "art-src/venue/trash-can.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/park-tree",
+   "title": "Park tree",
+   "sheet": "venue",
+   "w": 2,
+   "h": 2,
+   "describe": "Round leafy tree seen from 3/4 above, a short trunk at the bottom centre, dappled greens.",
+   "priority": 3,
+   "hook": "Decor in the park.",
+   "notes": "The Rolling Fork: a sunny yellow and teal food truck parked by a city park.",
+   "status": "new",
+   "grid": [
+    [
+     28,
+     29
+    ],
+    [
+     44,
+     45
+    ]
+   ],
+   "file": "art-src/venue/park-tree.png",
+   "size": "96×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/bike-rack",
+   "title": "Bike rack",
+   "sheet": "venue",
+   "w": 2,
+   "h": 1,
+   "describe": "Steel hoop bike rack with one teal bicycle locked to it.",
+   "priority": 3,
+   "hook": "Decor on the sidewalk.",
+   "notes": "The Rolling Fork: a sunny yellow and teal food truck parked by a city park.",
+   "status": "new",
+   "grid": [
+    [
+     32,
+     33
+    ]
+   ],
+   "file": "art-src/venue/bike-rack.png",
+   "size": "96×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/picnic-bench-side",
+   "title": "Picnic bench, side",
+   "sheet": "venue",
+   "w": 1,
+   "h": 1,
+   "describe": "The end-on view of a wooden picnic bench seat seen from the side: a plank seat on two splayed legs, the same height and placement as the Bistro's side chairs' seat.",
+   "priority": 2,
+   "hook": "Seats on the left and right of picnic tables (both directions).",
+   "notes": "The Rolling Fork: a sunny yellow and teal food truck parked by a city park.",
+   "status": "new",
+   "grid": [
+    [
+     26
+    ]
+   ],
+   "file": "art-src/venue/picnic-bench-side.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/picnic-bench-end",
+   "title": "Picnic bench, front",
+   "sheet": "venue",
+   "w": 1,
+   "h": 1,
+   "describe": "A wooden picnic bench seat seen from the front: a plank across the tile on two legs.",
+   "priority": 2,
+   "hook": "Seats above and below picnic tables.",
+   "notes": "The Rolling Fork: a sunny yellow and teal food truck parked by a city park.",
+   "status": "new",
+   "grid": [
+    [
+     34
+    ]
+   ],
+   "file": "art-src/venue/picnic-bench-end.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/sign-truck",
+   "title": "Restaurant sign: The Rolling Fork",
+   "sheet": "ui",
+   "w": 4,
+   "h": 2,
+   "describe": "Hanging shop sign reading ROLLING FORK: sunny yellow board, teal lettering, a fork crossed with a wheel. Lettering must be readable at 64×32 art px.",
+   "priority": 2,
+   "hook": "The food truck's card in the Shop.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     128,
+     129,
+     130,
+     131
+    ],
+    [
+     144,
+     145,
+     146,
+     147
+    ]
+   ],
+   "file": "art-src/ui/sign-truck.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-right-this-way",
+   "title": "Achievement: Right this way",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a open reservation book on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     132
+    ]
+   ],
+   "file": "art-src/ui/ach-right-this-way.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-chefs-pick",
+   "title": "Achievement: Chef's recommendation",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a chef's hat on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     133
+    ]
+   ],
+   "file": "art-src/ui/ach-chefs-pick.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-street-food",
+   "title": "Achievement: Street food",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a small food truck on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     134
+    ]
+   ],
+   "file": "art-src/ui/ach-street-food.png",
    "size": "48×48"
   },
   {
