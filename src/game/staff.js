@@ -208,8 +208,9 @@ export const StaffMixin = {
     if (!dest) { this.releaseParty(); return; }
 
     let arrived = 0;
+    const everyone = h.party.length + 1;   // the party and the host (h.party may be cleared meanwhile)
     const done = () => {
-      if (++arrived < h.party.length + 1) return;
+      if (++arrived < everyone) return;
       this.hostReturnToPost();
     };
 

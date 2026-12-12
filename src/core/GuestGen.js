@@ -42,9 +42,18 @@ function weighted(r, table) {
  * bigger, nobody in the last stretch so the room can empty out. The first
  * party always arrives right away so the shift never opens on dead air.
  */
-function arrivalTimes(r, count, shiftLength, lunchShare = 0.4, lateShare = 0) {
+function arrivalTimes(r, count, shiftLength, lunchShare = 0.4, lateShare = 0, innings = 0) {
   const last = Math.max(20, shiftLength - 40);
   const times = [2];
+  // A ballgame: most people come to the window at the breaks between innings.
+  if (innings) {
+    const len = shiftLength / innings;
+    for (let i = 1; i < count; i++) {
+      const t = r() < 0.8 ? Math.floor(r() * innings) * len + r() * 12 : r() * last;
+      times.push(Math.max(4, Math.min(last, t)));
+    }
+    return times.sort((a, b) => a - b);
+  }
   for (let i = 1; i < count; i++) {
     // A late-night rush (some nights) after the lunch and dinner peaks.
     const late = lateShare > 0 && r() < lateShare;
@@ -77,7 +86,7 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
     ? [[1, 12], [2, 38], [3, 15], [4, 25], [6, 10]]
     : [[1, 15], [2, 45], [3, 15], [4, 25]];
 
-  const times = arrivalTimes(r, cfg.parties, cfg.shiftLength, cfg.lunchShare ?? 0.4, cfg.lateShare || 0);
+  const times = arrivalTimes(r, cfg.parties, cfg.shiftLength, cfg.lunchShare ?? 0.4, cfg.lateShare || 0, cfg.innings || 0);
   // Parties arriving in the late rush are the late-night crowd.
   const lateFrom = cfg.lateShare ? Math.max(20, cfg.shiftLength - 40) * LATE_FROM : Infinity;
   // Today's special (Game picks it): about a third of guests go for it.

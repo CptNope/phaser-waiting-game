@@ -100,6 +100,9 @@ for slug, title, frames, look in [
      'deep navy hotel carpet with a small gold diamond-and-dot pattern repeating evenly'),
     ('floor-marble', 'Hotel lobby, marble', (39, 40, 41, 54, 55, 56),
      'polished cream marble tiles with faint grey veining and thin dark joints'),
+    # Riverside Ballpark.
+    ('floor-stands', 'Ballpark stands, painted concrete', (42, 43, 44, 57, 58, 59),
+     'grey painted concrete of a ballpark stand, faint yellow aisle-number stencils and a few peanut shells'),
 ]:
     obj(f'tiles/{slug}', title, 'room_floors', [list(frames[:3]), list(frames[3:])],
         f'A 3×2 block of seamless floor tiles: {look}. The six tiles are variants '
@@ -127,6 +130,8 @@ for slug, title, cap, base, look in [
      'pale gold damask wallpaper above dark walnut wainscoting'),
     ('wall-hotel-bar', 'Hotel coffee bar, walnut panelling', 25, 57,
      'warm walnut panelling with a thin brass rail along the cap'),
+    ('wall-outfield', 'Ballpark, outfield wall', 28, 60,
+     'dark green padded outfield wall with a yellow line along the cap and faded sponsor panels'),
 ]:
     obj(f'tiles/{slug}', title, 'room_walls', [[cap], [base]],
         f'The face of an interior wall, two tiles tall: {look}. Upper tile has a '
@@ -918,6 +923,48 @@ NEW_CAST.add('Courier')
 new('service/cocktail-shaker', 'Cocktail shaker', 'service', 1, 1,
     'A steel cocktail shaker on a small bar mat, with a jigger and a sprig of mint beside it.',
     priority=3, hook='Beside the bar where drinks are mixed by hand.')
+
+
+# --------------------------------------------------------------------------
+# Riverside Ballpark. Appended.
+
+PARK_NOTE = 'Riverside Ballpark: a small-town minor-league park, green and cream, red-white-and-blue bunting.'
+BALLPARK_MENU = [
+    ('hotdog', 'Hot Dog', 'food', 6, 'grill', ['Gluten'], 'hot dog in a bun with a squiggle of mustard, in a paper tray'),
+    ('pretzel', 'Soft Pretzel', 'food', 5, 'dessert', ['Gluten'], 'big golden soft pretzel with coarse salt'),
+    ('popcorn', 'Popcorn', 'food', 5, 'fry', ['Dairy'], 'red-and-white striped box overflowing with buttered popcorn'),
+    ('peanuts', 'Peanuts', 'food', 4, 'salad', ['Nuts'], 'paper bag of roasted peanuts in the shell, a few spilling out'),
+    ('cottoncandy', 'Cotton Candy', 'food', 5, 'dessert', [], 'pink cotton candy cloud on a paper cone'),
+]
+MENU_NEW += BALLPARK_MENU
+for mid, name, cat, price, station, allergens, look in BALLPARK_MENU:
+    new(f'menu/{mid}', name, 'menu', 1, 1,
+        f'Menu icon: {look}. Fills most of the tile, bold silhouette, details at '
+        'least 2 art pixels thick.',
+        hook='Added to the default menu once the icon exists (the ballpark only).',
+        menu=dict(id=mid, name=name, category=cat, price=price, station=station,
+                  allergens=allergens, tint=None))
+new('venue/bleacher', 'Bleacher seat', 'venue', 1, 1,
+    'One tile of an aluminium bleacher bench seen from 3/4 above: a long silver plank on a grey riser, '
+    'seamless left to right.', priority=1, notes=PARK_NOTE, hook='Rows of the stands, under the fans.')
+new('venue/hawker-box', 'Hawker box', 'venue', 1, 1,
+    'A vendor\'s open carrying box with a shoulder strap, hot dogs in foil and bags of peanuts in it.',
+    priority=2, notes=PARK_NOTE, hook='The vendor cart at the end of the aisles, where the hawker tray is loaded.')
+new('venue/scoreboard', 'Scoreboard', 'venue', 4, 2,
+    'An old-fashioned green scoreboard with HOME and AWAY rows, nine inning boxes and a clock on top.',
+    priority=3, notes=PARK_NOTE, hook='On the outfield wall above the stands.')
+new('venue/pennants', 'Pennants', 'venue', 2, 1,
+    'A string of red, white and blue triangular pennants hanging in a gentle curve.',
+    priority=3, notes=PARK_NOTE, hook='Along the wall above the concourse.')
+new('venue/foam-finger', 'Foam finger', 'venue', 1, 1,
+    'A big green foam finger pointing up, leaning on a crate.', priority=3, notes=PARK_NOTE, hook='By the gate.')
+new('ui/sign-ballpark', 'Restaurant sign: Riverside Ballpark', 'ui', 4, 2,
+    'A sign reading RIVERSIDE in cream baseball script on a green board, a baseball for the dot of the i. '
+    'Lettering must be readable at 64×32 art px.',
+    priority=2, notes=UI_NOTE, hook='The ballpark\'s card in the Shop.')
+new('ui/ach-peanuts', 'Achievement: Get your peanuts!', 'ui', 1, 1,
+    'Achievement medal: a round gold-rimmed badge with a peanut in its shell on a teal centre, 14×14 art px.',
+    priority=3, notes=UI_NOTE, hook='The Journal\'s achievement cards (emoji until drawn).')
 
 
 # --------------------------------------------------------------------------

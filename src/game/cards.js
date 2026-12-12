@@ -122,6 +122,7 @@ export const CardsMixin = {
     if (dl) lines.push(`Delivery: ${dl.done}/${dl.total} orders, $${dl.paid} after the app's cut, today ${dl.avg.toFixed(1)}★ · app rating ${dl.rating}★`);
     const cr = this.closingResult;
     if (cr) lines.push(`Closing: ${cr.done}/${cr.total} jobs, +$${cr.pay}` + (cr.all ? ' · a spotless close, staff morale +3' : ''));
+    if (this.hawkSold || this.hawkMissed) lines.push(`Sold in the stands: ${this.hawkSold}` + (this.hawkMissed ? ` · ${this.hawkMissed} fans gave up` : '') + `  ·  Final: home ${this.parkScore.home}, away ${this.parkScore.away}`);
     if (this.buffetServed) lines.push(`Buffet plates: ${this.buffetServed}  ·  Pans restocked: ${this.pansRestocked}`);
     if (this.takeoutServed) lines.push(`Takeout orders handed over: ${this.takeoutServed}`);
     if (this.takeoutLost) lines.push(`Walked past a full takeout line: ${this.takeoutLost}`);
