@@ -13,10 +13,10 @@
 // Mixed into GameScene at the bottom of scenes/Game.js; `this` is the scene.
 import { TILE } from '../data/catalog.js';
 import { art } from '../data/art.js';
-import { artImage } from '../ui/Widgets.js';
 import { Sfx } from '../core/Sfx.js';
 import { Settings } from '../core/Settings.js';
 import { LATE_FROM } from '../core/GuestGen.js';
+import { artSprite } from './shared.js';
 
 export const CLOSE_S = 45;
 export const CLOSE_TASK_PAY = 4;
@@ -86,7 +86,7 @@ export const LateNightMixin = {
     const cx = cells.reduce((a, c) => a + c.x, 0) / cells.length, cy = cells.reduce((a, c) => a + c.y, 0) / cells.length;
     const x = (cx + 0.5) * TILE, y = (cy + 0.5) * TILE;
     let m;
-    if (task.kind === 'mop' && art('service/floor-scuff')) m = artImage(this, 'service/floor-scuff').setPosition(x, y);
+    if (task.kind === 'mop' && art('service/floor-scuff')) m = artSprite(this, 'service/floor-scuff', x, y);
     else m = this.add.text(x, y - (task.kind === 'cash' ? TILE * 0.8 : 0), { chairs: '🪑', mop: '🧹', cash: '💵' }[task.kind], {
       fontFamily: 'system-ui', fontSize: '22px', backgroundColor: 'rgba(255,233,168,0.85)', padding: { x: 4, y: 2 },
     }).setOrigin(0.5);
@@ -116,7 +116,7 @@ export const LateNightMixin = {
       const cells = t.tiles;
       const x = (cells[0].x + 0.5) * TILE, y = (cells[0].y + 0.4) * TILE;
       const stack = art('service/chairs-stacked')
-        ? artImage(this, 'service/chairs-stacked').setPosition(x + TILE / 2, y)
+        ? artSprite(this, 'service/chairs-stacked', x + TILE / 2, y)
         : this.add.text(x + TILE / 2, y, '🪑🪑', { fontFamily: 'system-ui', fontSize: '18px' }).setOrigin(0.5);
       stack.setDepth(9);
       this.worldOnly(stack);

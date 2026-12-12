@@ -14,7 +14,7 @@
 // Mixed into GameScene at the bottom of scenes/Game.js; `this` is the scene.
 import { TILE } from '../data/catalog.js';
 import { Sfx } from '../core/Sfx.js';
-import { PREP_MS } from './shared.js';
+import { PREP_MS, besideTile, charDepth, artSprite } from './shared.js';
 
 export const APP_CUT = 0.85;          // the app keeps 15%
 export const COURIER_WAIT_S = 25;     // how long a courier waits at the door
@@ -47,6 +47,13 @@ export const DeliveryMixin = {
       backgroundColor: 'rgba(20,20,28,0.72)', padding: { x: 8, y: 5 },
     }).setOrigin(1, 0).setDepth(1001).setVisible(false);
     this.uiOnly(this.deliveryText);
+    // The app's tablet sits on the counter beside the pass: pack bags there.
+    this.deliveryTile = besideTile(this, this.plan.kitchen, [1, -1]) || this.plan.kitchen;
+    const t = this.deliveryTile, x = (t.x + 0.5) * TILE, y = (t.y + 0.5) * TILE;
+    this.deliveryTablet = artSprite(this, 'service/delivery-tablet', x, y, TILE * 0.8)
+      || this.add.text(x, y, '🛵', { fontSize: '22px' }).setOrigin(0.5);
+    this.deliveryTablet.setDepth(charDepth(y) + 0.01).setAlpha(0.5);
+    this.worldOnly(this.deliveryTablet);
   },
 
   /** Once a second (from tickShift). */
@@ -98,6 +105,7 @@ export const DeliveryMixin = {
     const t = this.deliveryText;
     if (!t) return;
     const open = this.deliveries.filter(o => o.status !== 'done' && o.status !== 'failed');
+    this.deliveryTablet?.setAlpha(open.some(o => o.status === 'ready') ? 1 : 0.5);
     t.setVisible(open.length > 0 && this.shiftActive);
     if (!open.length) return;
     const lines = ['DELIVERY'];
@@ -117,7 +125,7 @@ export const DeliveryMixin = {
   deliveryCandidates() {
     const out = [];
     if (!this.deliveries?.length) return out;
-    const k = this.plan.kitchen;
+    const k = this.deliveryTile;
     const ready = this.deliveries.find(o => o.status === 'ready');
     if (k && ready) {
       const room = this.carryCap - this.carrying.length;
