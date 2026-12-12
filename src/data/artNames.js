@@ -185,7 +185,19 @@ export const ART_NAMES = {
   'service/red-lanterns': ['service', 41],
   'service/patio-planter': ['service', 42],
   'service/restaurant-week-sign': ['service', 44],
-  'service/phone': ['service', 45]
+  'service/phone': ['service', 45],
+  'menu/pancakes': ['menu', 61],
+  'menu/scrambledeggs': ['menu', 62],
+  'menu/bacon': ['menu', 63],
+  'menu/fruitbowl': ['menu', 64],
+  'menu/croissant': ['menu', 65],
+  'venue/buffet-counter': ['venue', 35],
+  'venue/hotel-sign': ['venue', 36, 2, 1],
+  'venue/luggage-cart': ['venue', 39, 1, 2],
+  'venue/potted-palm': ['venue', 40, 1, 2],
+  'ui/sign-buffet': ['ui', 135, 4, 2],
+  'ui/ach-fully-stocked': ['ui', 139],
+  'ui/ach-on-the-line': ['ui', 140]
 };
 
 export const NEW_SHEETS = {

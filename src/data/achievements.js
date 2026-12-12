@@ -24,6 +24,8 @@ export const ACHIEVEMENTS = [
   { id: 'daily', icon: '🗓️', name: 'Challenger', desc: 'Finish a Daily Challenge.', test: (s) => s.mode === 'daily' },
   { id: 'right-this-way', icon: '📖', name: 'Right this way', desc: 'Seat 10 reservations on time.', test: (_s, l) => l.reservations >= 10 },
   { id: 'street-food', icon: '🚚', name: 'Street food', desc: 'Hand over 40 takeout orders at the food truck.', test: (_s, l) => l.takeout >= 40 },
+  { id: 'fully-stocked', icon: '🥞', name: 'Fully stocked', desc: 'Restock 40 buffet pans at the hotel.', test: (_s, l) => l.pans >= 40 },
+  { id: 'on-the-line', icon: '☎️', name: 'On the line', desc: 'Book 10 parties over the phone.', test: (_s, l) => l.phone >= 10 },
   { id: 'chefs-pick', icon: '🧑‍🍳', name: "Chef's recommendation", desc: 'Sell 10 of the day\'s special in one shift.', test: (s) => s.specials >= 10 },
 ];
 
@@ -37,7 +39,7 @@ function save(d) {
 /** { unlocked: { id: 'YYYY-MM-DD' }, life: { served, usuals } } */
 export function loadAchievements() {
   const d = load();
-  return { unlocked: d.unlocked || {}, life: { served: 0, usuals: 0, reservations: 0, takeout: 0, ...(d.life || {}) } };
+  return { unlocked: d.unlocked || {}, life: { served: 0, usuals: 0, reservations: 0, takeout: 0, pans: 0, phone: 0, ...(d.life || {}) } };
 }
 
 /**
@@ -50,6 +52,8 @@ export function recordShift(s) {
   d.life.usuals += s.usuals || 0;
   d.life.reservations += s.reservations || 0;
   d.life.takeout += s.takeout || 0;
+  d.life.pans += s.pans || 0;
+  d.life.phone += s.phone || 0;
   const fresh = [];
   for (const a of ACHIEVEMENTS) {
     if (d.unlocked[a.id]) continue;

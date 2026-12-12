@@ -278,6 +278,7 @@ export const StaffMixin = {
         runner.restAt = this.elapsed;
       }
       runner.badge.setBackgroundColor(runner.fatigue >= 5 ? '#ffcf9e' : '#c9f2a0');
+      if (this.readyPans?.length && this.dispatchRunnerToPan(runner)) continue;
       if (this.readyFood.length > 0) this.dispatchRunnerToFood(runner);
       else if (this.dirtyTables.size > 0 && !this.bussers?.length) this.dispatchRunnerToBus(runner);   // bussers handle it when on shift
     }
