@@ -24,3 +24,4 @@ node_modules/
 # Leaderboard server secrets and local data
 server/leaderboard/config.php
 server/leaderboard/*.sqlite
+tests/i18n-missing-*.txt

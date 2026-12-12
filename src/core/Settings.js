@@ -4,7 +4,9 @@ import { Storage } from './Storage.js';
 
 // Reduced motion follows the system setting until the player picks.
 const prefersReduced = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();
-const DEFAULTS = { music: 0.35, sfx: 0.7, tutorialDone: false, vibrate: true, colorblind: false,
+// Spanish-speaking browsers start in Spanish (Settings → Language changes it).
+const browserLang = (() => { try { return /^es\b/i.test(navigator.language) ? 'es' : 'en'; } catch { return 'en'; } })();
+const DEFAULTS = { lang: browserLang, music: 0.35, sfx: 0.7, tutorialDone: false, vibrate: true, colorblind: false,
   largeText: false, reducedMotion: prefersReduced, leaderOptIn: false, leaderName: '' };
 let current = { ...DEFAULTS, ...(Storage.loadSettings() || {}) };
 const listeners = new Set();
