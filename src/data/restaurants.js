@@ -56,12 +56,12 @@ export const EXCLUSIVE_ITEMS = new Set([...SUSHI_MENU, ...TRUCK_MENU, ...Object.
 
 export const RESTAURANTS = [
   {
-    id: 'bistro', lateNight: true, name: 'The Corner Bistro', icon: '🍷',
+    id: 'bistro', delivery: true, lateNight: true, name: 'The Corner Bistro', icon: '🍷',
     blurb: 'Where it all started: a bit of everything, lunch and dinner rushes.',
     unlock: null,
   },
   {
-    id: 'diner', lateNight: true, name: 'Route 9 Diner', icon: '🍔',
+    id: 'diner', delivery: true, lateNight: true, name: 'Route 9 Diner', icon: '🍔',
     blurb: 'Burgers, shakes and pie. A big lunch rush, lots of counter seats, quick eaters, smaller checks.',
     unlock: { day: 5, cost: 300 },
     theme: {
@@ -87,7 +87,7 @@ export const RESTAURANTS = [
     mods: { eatMult: 0.8, tipMult: 0.9 },
   },
   {
-    id: 'sushi', name: 'Hana Sushi Bar', icon: '🍣',
+    id: 'sushi', delivery: true, name: 'Hana Sushi Bar', icon: '🍣',
     blurb: 'Two-tops, a long counter and a careful kitchen: more special requests and allergies, generous tips.',
     unlock: { day: 9, cost: 700 },
     needsMenu: 6,   // at least this many of its dishes drawn

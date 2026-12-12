@@ -101,6 +101,7 @@ export const CardsMixin = {
     // Wages, morale and experience for the staff you employ.
     // A spotless close lifts everyone's morale a little.
     if (this.closingResult?.all) for (const s of c.staff || []) s.morale = Math.min(100, s.morale + CLOSE_MORALE);
+    const dl = this.deliveryDay();   // moves the app rating, so before the save
     const payroll = endOfDay(c, stars, this.staffWork || {});
     saveCareer(c);
     const unlocked = this.shiftAchievements({ stars, day, restaurants: c.unlocked?.length || 1,
@@ -116,6 +117,7 @@ export const CardsMixin = {
     if (this.upsells) lines.push(`Desserts and extra rounds sold: ${this.upsells}`);
     if (this.special) lines.push(`Today's special, ${this.itemName(this.special)}: ${this.specialsSold} sold`);
     if (this.lateServed) lines.push(`Late-night guests served: ${this.lateServed} (tips ×1.15)`);
+    if (dl) lines.push(`Delivery: ${dl.done}/${dl.total} orders, $${dl.paid} after the app's cut, today ${dl.avg.toFixed(1)}★ · app rating ${dl.rating}★`);
     const cr = this.closingResult;
     if (cr) lines.push(`Closing: ${cr.done}/${cr.total} jobs, +$${cr.pay}` + (cr.all ? ' · a spotless close, staff morale +3' : ''));
     if (this.buffetServed) lines.push(`Buffet plates: ${this.buffetServed}  ·  Pans restocked: ${this.pansRestocked}`);

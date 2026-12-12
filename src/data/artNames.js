@@ -202,7 +202,9 @@ export const ART_NAMES = {
   'ui/ach-prestige': ['ui', 142],
   'service/chairs-stacked': ['service', 46],
   'service/floor-scuff': ['service', 47],
-  'service/cash-drawer': ['service', 48]
+  'service/cash-drawer': ['service', 48],
+  'service/delivery-bag': ['service', 49],
+  'service/delivery-tablet': ['service', 50]
 };
 
 export const NEW_SHEETS = {

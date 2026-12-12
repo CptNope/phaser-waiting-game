@@ -25,6 +25,7 @@ import { TakeoutMixin } from '../game/takeout.js';
 import { PhoneMixin } from '../game/phone.js';
 import { BuffetMixin, PLATE_TIP } from '../game/buffet.js';
 import { LateNightMixin } from '../game/latenight.js';
+import { DeliveryMixin } from '../game/delivery.js';
 import { LATE_TIP } from '../core/GuestGen.js';
 import { storyDay } from '../data/story.js';
 import { StaffMixin } from '../game/staff.js';
@@ -202,6 +203,7 @@ export class GameScene extends Phaser.Scene {
     this.initReservations();
     this.initPhone();
     this.initLateNight();
+    this.initDelivery();
     this.shiftActive = true;
     this.carrying = [];        // tray: { type: 'drink'|'food'|'dirty_dish', item, guest }
     this.readyDrinks = [];     // { guest, item } dine-in drinks ready to fetch from the bar
@@ -579,7 +581,7 @@ export class GameScene extends Phaser.Scene {
    * tile), directional footfalls, and badges, bars and bubbles carried along.
    */
   updateActors(dt) {
-    for (const a of [...this.guests, ...this.staffActors()]) {
+    for (const a of [...this.guests, ...this.staffActors(), ...(this.couriers || [])]) {
       const w = a.walk;
       if (!w) continue;
       const s = a.sprite;
@@ -1822,6 +1824,7 @@ export class GameScene extends Phaser.Scene {
     }
     out.push(...this.plateCandidates(byTable));
     out.push(...this.closingCandidates());
+    out.push(...this.deliveryCandidates());
     return out;
   }
 
@@ -2690,6 +2693,7 @@ export class GameScene extends Phaser.Scene {
     this.tickPhone();
     this.tickBuffet();
     this.tickLateNight();
+    this.tickDelivery();
     this.shiftTime -= 1;
     if (this.shiftTime > 0) return;
     if (this.mode === 'free') { this.endShift(); return; }
@@ -2704,6 +2708,7 @@ export class GameScene extends Phaser.Scene {
   closeDoors() {
     this.doorsClosed = true;
     this.stopRinging();
+    this.closeDelivery();
     this.schedule = [];
     this.cancelReservations();
     Sfx.play('bell');
@@ -2738,4 +2743,4 @@ export class GameScene extends Phaser.Scene {
 }
 
 // Systems kept in their own files, mixed into the scene.
-Object.assign(GameScene.prototype, StaffMixin, HudMixin, CoopMixin, EventsMixin, CardsMixin, ReservationMixin, TakeoutMixin, PhoneMixin, BuffetMixin, LateNightMixin);
+Object.assign(GameScene.prototype, StaffMixin, HudMixin, CoopMixin, EventsMixin, CardsMixin, ReservationMixin, TakeoutMixin, PhoneMixin, BuffetMixin, LateNightMixin, DeliveryMixin);

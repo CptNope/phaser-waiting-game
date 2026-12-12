@@ -900,6 +900,19 @@ new('service/cash-drawer', 'Cash drawer', 'service', 1, 1,
 
 
 # --------------------------------------------------------------------------
+# Delivery orders. Appended.
+
+new('service/delivery-bag', 'Delivery bag', 'service', 1, 1,
+    'A brown paper takeout bag, folded and stapled at the top, with a small order slip.',
+    priority=3, hook='Delivery bags on trays.')
+new('service/delivery-tablet', 'Delivery tablet', 'service', 1, 1,
+    'A tablet on a stand showing a bright order card with a scooter icon.',
+    priority=3, hook='On the pass at restaurants that take delivery orders.')
+CAST.append(('Courier', 'guest', 'delivery courier: bright green jacket and cap, insulated backpack, cycling gloves'))
+NEW_CAST.add('Courier')
+
+
+# --------------------------------------------------------------------------
 # Packing new sprites and building outputs
 
 def pack():
