@@ -25,12 +25,13 @@ of play see [GAMEPLAY.md](GAMEPLAY.md); for detailed notes on every system
 | Engine | [Phaser 3.90.0](https://phaser.io), `import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js'` (the ESM build has no default export) |
 | Language | Modern JavaScript, ES modules, no transpiler |
 | Rendering | `pixelArt: true`, `Scale.RESIZE` (fills the window), two cameras in the Game scene (world and UI) |
-| Size | ~12,700 lines in `src/` (Game.js alone is ~4,300) |
+| Size | ~13,900 lines in `src/` (Game.js alone is ~4,500; newer Game systems live in `src/game/`) |
 | Art | Original 16 px pixel art exported at 3× (48 px tiles), packed by Python tools into sheets and a character atlas |
 | Sound | Synthesised with WebAudio at runtime: no audio files |
 | Storage | `localStorage` plus JSON export / import |
 | Offline | Service worker caches the app shell and every art file |
 | Hosting | GitHub Pages, deployed by a GitHub Actions workflow on every push to `main` |
+| Tests | A Playwright smoke test (`tests/smoke.mjs`) runs on every pull request |
 
 ## Scenes
 
@@ -44,6 +45,8 @@ flowchart TD
     Menu -->|Continue, day 2+| Shop
     Menu -->|Daily Challenge, Free Shift| Game
     Menu --> Journal
+    Menu -->|Settings → Controls| Controls[Controls<br/>rebind keys]
+    Controls -->|back| Menu
     Menu --> FPE[FloorPlanEditor]
     Menu --> CE[ComponentEditor]
     Menu --> GE[GuestEditor<br/>Guests and Staff]
@@ -67,6 +70,7 @@ flowchart TD
 | Game | `scenes/Game.js` | The shift: map, waiter(s), guests, staff, kitchen, money, markers, HUD, end-of-shift cards |
 | Shop | `scenes/Shop.js` | Between career days: report, week goals, upgrades, staff hiring, restaurants |
 | Journal | `scenes/Journal.js` | Achievements, lifetime totals, guest reviews |
+| Controls | `scenes/Controls.js` | Rebind player one's keys (`core/Keys.js`) |
 | Overlay | `scenes/Overlay.js` | Modal cards: pause menu, settings, choices; keyboard, pad and touch focus via `FocusGroup` |
 | Floor Plan Editor | `scenes/FloorPlanEditor.js` | Paint tiles and place tables and markers on a zoomable grid |
 | Components | `scenes/ComponentEditor.js` | Named sprite + collision presets, including uploaded images |
@@ -77,11 +81,14 @@ flowchart TD
 
 ```mermaid
 flowchart TB
-    S["<b>scenes/</b><br/>Menu · Game · Shop · Journal · Overlay · four editors"]
+    S["<b>scenes/</b><br/>Menu · Game · Shop · Journal · Controls · Overlay · four editors"]
+    G["<b>game/</b> — Game-scene mixins<br/>reservations · takeout"]
     U["<b>ui/</b><br/>Widgets (UIButton, panel, FocusGroup) · Backdrop"]
     D["<b>data/</b> — rules and content, no Phaser<br/>career · calendar · staff · restaurants · achievements · reviews<br/>catalog · defaults · menu · art / artNames"]
-    C["<b>core/</b> — services with browser state<br/>GuestGen · Storage · Settings · Sfx · Gamepad<br/>MobileControls · Tutorial · AppearanceCompositor"]
+    C["<b>core/</b> — services with browser state<br/>GuestGen · Storage · Settings · Keys · Sfx · Gamepad<br/>MobileControls · Tutorial · AppearanceCompositor"]
     S --> U
+    S --> G
+    G --> D
     S --> D
     S --> C
     U --> D
@@ -98,7 +105,17 @@ flowchart TB
 | `data/achievements.js`, `reviews.js` | Game, Journal, Menu | localStorage |
 | `core/GuestGen.js` | Game | menu |
 | `core/Gamepad.js` | Game, Overlay, Shop, Journal, Sfx (rumble), `FocusGroup` | — |
-| `ui/Widgets.js` | Menu, Overlay, Shop, Journal, Game (`artImage`) | art |
+| `ui/Widgets.js` | Menu, Overlay, Shop, Journal, Controls, Game (`artImage`) | art |
+| `core/Keys.js` | Game, Menu, Controls | Settings |
+| `game/reservations.js`, `game/takeout.js` | Game (mixed in) | catalog, art, Widgets, Sfx |
+
+**Mixins.** Game.js was past 4,000 lines, so newer systems of the Game
+scene live in `src/game/` as plain objects of methods, mixed in at the
+bottom of Game.js with `Object.assign(GameScene.prototype, ReservationMixin,
+TakeoutMixin)`. They use `this` exactly like Game's own methods; Game calls
+their hooks (`initReservations()`, `tickReservations()`, `joinTakeout()`,
+`takeoutCandidate()`…) at the right points. Put the next big Game feature
+there too.
 
 `data/` modules are plain functions over plain objects (no Phaser), which keeps
 the rules easy to read and test. `core/` holds services with browser state.
@@ -108,7 +125,8 @@ The scenes do the rendering and call into both.
 
 `create()` is async (it waits for the menu and any extra sheets), so
 `update()` does nothing until `this.ready`. A one-second `tickShift()` timer
-runs the clock, patience drain, music intensity and shift events.
+runs the clock, patience drain, music intensity, shift events and
+`tickReservations()` (holding tables, no-shows).
 
 ```mermaid
 flowchart TD
@@ -121,7 +139,7 @@ flowchart TD
     F --> G[updateGuests: patience, eating, quirks]
     G --> H[updateCombo]
     H --> I[handleSpawning: parties arrive on schedule]
-    I --> J[updateHost / updateBarWaiting / updateBartender]
+    I --> J[updateHost: hostOrder — player's pick, bookings, walk-ins<br/>updateBarWaiting / updateBartender]
     J --> K[updateFoodRunners / updateBussers / updateManager]
     K --> L[updateAttention: table markers]
     L --> M[tutorial, edge arrows, HUD]
@@ -274,7 +292,7 @@ All keys live in `localStorage`. Nothing leaves the device.
 | --- | --- | --- |
 | `waiting-game.career` | Day, money, upgrades, staff, candidates, week, regulars, reviews, restaurants | `career.js` (`saveCareer`) |
 | `waiting-game.achievements` | Unlocked achievements (with dates) and lifetime counters | `achievements.js` |
-| `waiting-game.settings` | Volumes, vibration, colour-blind palette, tutorial done | `core/Settings.js` |
+| `waiting-game.settings` | Volumes, vibration, colour-blind palette, tutorial done, key bindings (`keys`) | `core/Settings.js`, `core/Keys.js` |
 | `waiting-game.best-score` | Free Shift best | Game |
 | `waiting-game.daily.<YYYY-MM-DD>` | Daily Challenge best for that date | Game |
 | `waiting-game.floorplan` | Custom floor plan | Floor Plan Editor |
@@ -284,7 +302,11 @@ All keys live in `localStorage`. Nothing leaves the device.
 | `waiting-game.components` | Components catalog and uploaded images | Components editor |
 
 Each editor also exports and imports its data as JSON, so designs can be
-shared without an account. Saves carry a `version`; loaders fill in fields
+shared without an account. **Export progress** (Settings on the title
+screen, `Storage.exportProgress()`) writes every `waiting-game.*` key into one
+file (`{ game, kind: 'progress', version: 1, saved, data }`); **Import
+progress** checks it (`checkProgress()`), asks, replaces those keys
+(`importProgress()`) and reloads. Saves carry a `version`; loaders fill in fields
 added since (`loadCareer()`, `ensureStaff()`).
 
 ## Art pipeline
@@ -310,9 +332,10 @@ flowchart LR
 - New cast members (`NEW_CAST`) join the character atlas once their idle
   strip is delivered; until then the game borrows a preset look and a name
   badge.
-- As of December 2026 **all 458** listed sprites are delivered
-  (`python3 tools/sprites.py check`). The stand-in path stays, so new specs
-  can be added before their art (see [ROADMAP.md](ROADMAP.md#sprite-art-status)).
+- 494 sprites are listed; 458 are delivered and 36 new specs (the food
+  truck, seasonal dishes, a reserved sign, three medals) wait for art
+  (`python3 tools/sprites.py check`, [ROADMAP.md](ROADMAP.md#sprite-art-status)).
+  Everything they're for already works with stand-ins.
 - Interface art: `ui/logo`, 3-slice `ui/button*`, 9-slice `ui/panel`,
   `ui/icon-*` (menu buttons), `ui/upgrade-*` (Shop cards and staff roles),
   `ui/sign-*` (restaurant cards), `ui/ach-*` (Journal medals).
@@ -321,6 +344,8 @@ flowchart LR
 
 ```mermaid
 flowchart LR
+    PR[pull request] --> Test[GitHub Actions:<br/>test.yml smoke test]
+    Tag[tag vX.Y.Z or a manual run] --> Rel[release.yml:<br/>release notes from CHANGELOG]
     Push[push to main] --> GA[GitHub Actions:<br/>deploy-pages.yml] --> Pages[GitHub Pages]
     Pages --> Browser
     Browser -->|register| SW[sw.js]
@@ -331,11 +356,19 @@ flowchart LR
 ```
 
 - `sw.js` lists every `src/` file in `SHELL`. **Adding a module means adding
-  it there and bumping `CACHE`** (`waiting-game-v37` at the time of writing),
+  it there and bumping `CACHE`** (`waiting-game-v41` at the time of writing),
   or installed copies won't pick it up offline.
 - Requests go network-first, so an online player always gets the newest
   code; the cache is the offline fallback.
 - The workflow uploads the repository as-is; there is nothing to build.
+- `test.yml` runs `tests/smoke.mjs` (Playwright, headless Chromium) on every
+  pull request and push to `main`: boot, a Free Shift, a career day to its
+  card, the Daily Challenge, the Shop, every restaurant, reservations, the
+  food truck's window, a touch tap, a controller, the editors and the
+  Journal. Screenshots are uploaded as an artifact.
+- `release.yml` makes GitHub releases from `CHANGELOG.md`
+  (`tools/release_notes.py`): on a pushed `vX.Y.Z` tag, or by hand for one
+  version or every version in `tools/releases.json`.
 
 ## Conventions
 

@@ -2,7 +2,7 @@ import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.
 import { UPGRADES, loadCareer, newCareer, saveCareer, canBuy, buy, rating, starString, dayConfig, canUnlock, unlockRestaurant, moveTo } from '../data/career.js';
 import { RESTAURANTS, restaurantById, restaurantReady } from '../data/restaurants.js';
 import { loadDefaultMenuItems } from '../data/menu.js';
-import { STAT_LABEL, wageFor, hireFee, trainCost, positions, staffIn, ROLES, canHire, hire, letGo, train, staffMeal, STAFF_MEAL_COST } from '../data/staff.js';
+import { STAT_LABEL, wageFor, hireFee, trainCost, positions, staffIn, ROLES, canHire, hire, letGo, train, staffMeal, STAFF_MEAL_COST, QUIRKS } from '../data/staff.js';
 import { THEMES, weekdayOf, goalText, goalProgress, goalMet, goalReward, perfectBonus } from '../data/calendar.js';
 import { Sfx } from '../core/Sfx.js';
 import { Pad } from '../core/Gamepad.js';
@@ -129,7 +129,7 @@ export class ShopScene extends Phaser.Scene {
     if (!open) {
       txt(x0, y, 'Buy a food runner or busser position above to start hiring.', 13, '#77778a'); y += 24;
     }
-    const staffH = 98;
+    const staffH = 114;   // room for a quirk line under the stats
     // Candidates show even when every position is filled, so you can see
     // who's available before letting someone go.
     const people = [...c.staff.map(s => ({ s, hired: true })),
@@ -215,6 +215,9 @@ export class ShopScene extends Phaser.Scene {
         this.add.rectangle(sx + p * 12, y + 72, 9, 9, p < s[k] ? 0x8fb6ff : 0x44445a).setOrigin(0, 0.5);
       }
     });
+    if (s.quirk && QUIRKS[s.quirk]) {
+      t(x + 12, y + 86, `✦ ${QUIRKS[s.quirk].name}: ${QUIRKS[s.quirk].desc}`, 11, '#ffcf9e').setWordWrapWidth(w - 24);
+    }
     if (hired) {
       // Morale bar.
       const mx = x + w - 120, mw = 100;

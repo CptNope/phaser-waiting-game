@@ -1,0 +1,13 @@
+{
+  "name": "waiting-game-tests",
+  "private": true,
+  "description": "Headless smoke test for the Waiting Game (see smoke.mjs).",
+  "type": "module",
+  "scripts": {
+    "smoke": "node smoke.mjs"
+  },
+  "devDependencies": {
+    "phaser": "3.90.0",
+    "playwright": "^1.65.1"
+  }
+}
