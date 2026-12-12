@@ -83,6 +83,19 @@ To add a sprite to the list, edit `tools/sprites.py` and run
 `emotes`, `venue` and `ui` sheets **only append**: frames are assigned in
 list order, and saved designs refer to frame numbers.
 
+## Translations
+
+The game is written in English; `src/i18n/es.js` is the Spanish dictionary,
+keyed by the English text exactly as shown (see the comments at the top of
+`src/core/i18n.js` for lines, separators and patterns). To find gaps, run
+`SMOKE_LANG=es node tests/smoke.mjs` and read `tests/i18n-missing-es.txt`,
+or play in Spanish and type `__i18nMissing` in the console. Add plain text
+to `exact`; text with numbers or names in it to `patterns` (most specific
+first). A new language is a new file in `src/i18n/`, an entry in
+`LANGUAGES` and `DICTS` in `i18n.js`, and both files in `sw.js`'s `SHELL`.
+Write new game text in plain English sentences so it translates cleanly,
+and don't compare displayed text in code (buttons keep `labelEn`).
+
 ## Testing
 
 **Automated:** `tests/smoke.mjs` drives the game in headless Chromium with
@@ -94,6 +107,8 @@ cd tests && npm ci && npx playwright install chromium && cd ..
 node tests/smoke.mjs                 # all checks, about 5 minutes
 ONLY='truck|reservations' node tests/smoke.mjs
 SHOTS=shots node tests/smoke.mjs     # a screenshot per check
+SMOKE_LANG=es node tests/smoke.mjs   # every check in Spanish; lists untranslated text
+node tests/boot-time.mjs             # first load on a throttled 10 Mbps link (3 runs)
 ```
 
 It boots the title, serves guests in a Free Shift, plays career day 1 to
@@ -101,8 +116,11 @@ its card, starts the Daily Challenge, buys in the Shop, opens every
 restaurant, seats a reservation, hands over takeout at the food truck,
 rebinds a key and exports progress, answers a story choice, takes a phone
 booking, restocks the hotel buffet, runs a franchise day, turns on the
-accessibility settings, taps with touch, plays with a controller and opens
-the editors and Journal (17 checks), failing on any page error.
+accessibility settings, taps with touch, plays with a controller, runs a
+late night into closing time, delivers an order, mixes a perfect drink,
+sells in the ballpark's stands, follows a story branch, checks the holiday
+dates, plays in Spanish and opens the editors and Journal (24 checks),
+failing on any page error.
 When you add a mode, restaurant or system, add a check.
 
 **By hand:** before opening a pull request, play through what you touched and check the

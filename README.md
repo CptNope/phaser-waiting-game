@@ -40,16 +40,18 @@ friend can join as a second waiter.
 
 | | |
 | --- | --- |
-| 🍽️ **Real table service** | Drinks, then food, then dessert or another round, then the check. One visit handles the whole table. Tips depend on how long they waited. |
+| 🍽️ **Real table service** | Drinks, then food, then dessert or another round, then the check. One visit handles the whole table. Tips depend on how long they waited. Mix cocktails, shakes and lemonade by hand at the bar for a bigger tip. |
+| 🌙 **Late nights and delivery** | Friday and Saturday nights run late with a bar crowd, then you close up: stack chairs, mop, count the drawer. A delivery app pings at the Bistro, Diner and Sushi Bar: pack the bag with what the note asks for and beat the courier's clock. |
 | 🧭 **Readable floor** | One marker per table shows the most urgent need, with a count and a patience ring. Orders sit on the table. Edge arrows point at jobs off screen. |
 | 👪 **Guests with personalities** | Families with kids (and spills), date-night couples, regulars who want "the usual", and a food critic in disguise. Special requests and allergies. |
 | 📖 **Reservations** | Booked parties at set times: the host holds a table, on-time seating tips better, some never show. Answer the phone at the host stand to take bookings mid-shift, and choose who's seated next. |
 | 🎲 **Surprises** | The kitchen runs out of a dish, a cook drops a tray, a big party walks in, or the health inspector visits. |
-| 📅 **Weeks, seasons and stories** | Weekend rushes, Date Night, Rainy Day, Banquet Night, Family Sunday, Brunch, summer Patio Days, Restaurant Week and real holidays (Lunar New Year among them), each with its specials, plus a menu for each season. Three goals a week with a bonus, an owner's story told week by week, and choices that shape the week: a catering job, a festival booth, a wedding party. |
+| 📅 **Weeks, seasons and stories** | Weekend rushes, Date Night, Rainy Day, Banquet Night, Family Sunday, Brunch, summer Patio Days, Restaurant Week and real holidays (Lunar New Year, St Patrick's Day, Cinco de Mayo, the Fourth of July, Thanksgiving and Diwali among them), each with its specials, plus a menu for each season. Three goals a week with a bonus, an owner's story told week by week, and choices that shape the weeks after: Mina the food blogger, Priya's office and a wedding couple come back, remember how it went, and lead to new stories. |
 | 👥 **Your staff** | Hire food runners and bussers with their own stats, quirks, wages and morale; train them, feed them, keep them happy. Add a floor manager. |
-| 🏙️ **Six restaurants and a franchise** | The Corner Bistro, Route 9 Diner, Hana Sushi Bar, Skyline Rooftop, The Rolling Fork food truck (with a takeout window) and The Grand Harbor Hotel's breakfast buffet, each with its own room, menu, crowd and rules. Own them all and hire general managers to run the rest, then raise the prestige. |
+| 🏙️ **Seven restaurants and a franchise** | The Corner Bistro, Route 9 Diner, Hana Sushi Bar, Skyline Rooftop, The Rolling Fork food truck (with a takeout window), The Grand Harbor Hotel's breakfast buffet and Riverside Ballpark (innings, a concession window and selling in the stands), each with its own room, menu, crowd and rules. Own the first six and hire general managers to run the rest, then raise the prestige. |
 | 🛒 **Upgrades** | Eleven upgrades between days: bigger tray, faster kitchen, cosier room, running shoes, a bigger section, a dessert case and more. |
-| 🏆 **Reasons to come back** | A Daily Challenge (the same day for everyone, with an optional shared leaderboard), 24 achievements and a Journal of guest reviews. |
+| 🏆 **Reasons to come back** | A Daily Challenge (the same day for everyone, with an optional shared leaderboard), 25 achievements and a Journal of guest reviews. |
+| 🌐 **English or Spanish** | Settings → Language / Idioma. A Spanish-speaking browser starts in Spanish. |
 | 🎮 **Play your way** | Keyboard or controller (both rebindable, with your controller's own button names) or touch; local co-op for two; larger text, reduced motion, vibration, a colour-blind palette, and music that speeds up as the room fills. |
 | 🛠️ **Make it yours** | Editors for the floor plan, components, guests and staff, and the menu. Share designs as JSON. |
 | 📴 **Offline, no account** | A static PWA: no sign-up, and nothing leaves your device unless you join the daily leaderboard. Export your progress to a file to back it up or move it to another device. |
@@ -101,7 +103,7 @@ The [gameplay guide](docs/GAMEPLAY.md) has every rule and number.
 
 | Mode | What it is |
 | --- | --- |
-| **Career** | Days that get busier, a star rating, money, upgrades, staff, weeks with goals and story choices, five more restaurants to unlock, then a franchise. Saves automatically. |
+| **Career** | Days that get busier, a star rating, money, upgrades, staff, weeks with goals and story choices, six more restaurants to unlock, then a franchise. Saves automatically. |
 | **Daily Challenge** | The same guests and surprises for everyone on a given date, with a fixed mid-career setup. Keep your best score, copy a result line to share, and (if you join) see today's board. |
 | **Free Shift** | Your own guest roster from the editors, with a full staff and no stakes. |
 
@@ -119,7 +121,8 @@ flowchart LR
     D9 --> D13[Day 13<br/>Rooftop opens]
     D13 --> D17[Day 17<br/>food truck opens]
     D17 --> D21[Day 21<br/>hotel buffet opens]
-    D21 --> F[All six owned<br/>franchise, prestige]
+    D21 --> F[First six owned<br/>franchise, prestige]
+    D21 --> D25[Day 25<br/>ballpark opens]
 ```
 
 | Restaurant | Opens | Crowd | Tips |
@@ -130,6 +133,7 @@ flowchart LR
 | 🌆 Skyline Rooftop | Day 13, $1,100 | Dinner crowd, lots of date nights, more bookings | ×1.3 |
 | 🌮 The Rolling Fork | Day 17, $1,500 | Lunch crowds, nearly half takeout at the window | ×0.85 |
 | 🏨 The Grand Harbor Hotel | Day 21, $2,000 | Breakfast buffet: guests help themselves, you keep the stations stocked | ×0.9 |
+| ⚾ Riverside Ballpark | Day 25, $2,500 | Nine innings: a window rush at each break, fans in the stands buying from your hawker tray | ×0.85 |
 
 | Weekday | Theme |
 | --- | --- |
@@ -137,12 +141,12 @@ flowchart LR
 | Wednesday | Rotates: Date Night, Rainy Day, Banquet Night, Inspection Day, Critic's Table |
 | Friday, Saturday | Weekend rush |
 | Sunday | Alternates: Family Sunday, Sunday Brunch |
-| 14 Feb, Lunar New Year, 31 Oct, 18–31 Dec | Valentine's Day, Lunar New Year, Halloween, Holiday Party Season |
+| 14 Feb, Lunar New Year, 17 Mar, 5 May, 4 Jul, 31 Oct, Diwali, Thanksgiving, 18–31 Dec | Valentine's Day, Lunar New Year, St Patrick's Day, Cinco de Mayo, Fourth of July, Halloween, Diwali, Thanksgiving, Holiday Party Season |
 | Weeks 4, 10, 16… | Restaurant Week, Monday to Thursday |
 
 Between days the **Shop** has upgrades, your staff and candidates to hire, the
 week's goals (and some weeks a decision from the owner), your restaurants and,
-once you own all six, the franchise. Full tables are in the
+once you own the first six, the franchise. Full tables are in the
 [gameplay guide](docs/GAMEPLAY.md#upgrades).
 
 ## Controls
@@ -214,24 +218,26 @@ src/
   main.js               Phaser config and scene list
   scenes/               Boot, Menu, Game, Shop, Journal, Controls, Overlay and the four editors
   game/                 Game-scene systems mixed into the Game scene: staff, HUD, co-op, events,
-                        cards, reservations, the phone, takeout, the buffet
+                        cards, reservations, the phone, takeout, the buffet, late night and closing,
+                        delivery, drink mixing, the ballpark, recurring story guests
   data/                 Rules and content: career, calendar, story, franchise, staff, restaurants,
-                        achievements, reviews, catalog, defaults, menu, art names
+                        drinks, achievements, reviews, catalog, defaults, menu, art names
   config.js             Site settings (the daily leaderboard's address)
   core/                 Services: GuestGen, Storage, Settings, Keys, Leaderboard, Sfx, Gamepad,
-                        MobileControls, Tutorial, appearance compositor
+                        MobileControls, Tutorial, i18n (translations), appearance compositor
+  i18n/                 Dictionaries for other languages (es.js: Spanish)
   ui/                   Widgets (buttons, panels, focus) and the title Backdrop
 tools/
   sprites.py            The sprite list: writes docs/SPRITES.md, checks art-src/
   build_original_art.py Packs art into sheets, the atlas and the editor index
   release_notes.py      A version's changelog section, for releases and devlogs
-tests/                  Browser smoke test (Playwright)
+tests/                  Browser smoke test and boot-time measurement (Playwright)
 server/leaderboard/     The optional Daily Challenge leaderboard (PHP)
 art-src/                Finished sprites waiting to be packed
 game-assets/
   art/                  Sheets, character atlas, effects and app icons
   fonts/                Pixelify Sans (OFL)
-  default-menu.json     The default menu (83 dishes and drinks across the restaurants and seasons)
+  default-menu.json     The default menu (100 dishes and drinks across the restaurants, seasons and holidays)
   asset-index.json      Editor sheet list (frame names in asset-index/)
 docs/                   Guides (below) and media
 ```
