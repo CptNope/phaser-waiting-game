@@ -166,7 +166,7 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
 }
 
 /** Family names for the reservation book. */
-const SURNAMES = ['Patel', 'Kim', 'Okafor', 'Rossi', 'Nguyen', 'Silva', 'Novak', 'Haddad', 'Larsen', 'Mendes',
+export const SURNAMES = ['Patel', 'Kim', 'Okafor', 'Rossi', 'Nguyen', 'Silva', 'Novak', 'Haddad', 'Larsen', 'Mendes',
   'Ito', 'Brennan', 'Costa', 'Dubois', 'Fischer', 'Garcia', 'Huang', 'Ivanova', 'Jensen', 'Kowalski', 'Moreau', 'Osei'];
 
 /**

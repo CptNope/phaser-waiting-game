@@ -1,5 +1,6 @@
 // The cards that pause or end a shift: pause menu, results, the day card, the daily card and the legend.
 // Mixed into GameScene at the bottom of scenes/Game.js; `this` is the scene.
+import { storyDay } from '../data/story.js';
 import { IDLE_FRAMES, IDLE_FRAME_DOWN } from '../data/catalog.js';
 import { saveCareer, rating, starString, finishDay } from '../data/career.js';
 import { endOfDay } from '../data/staff.js';
@@ -82,7 +83,10 @@ export const CardsMixin = {
     const satisfaction = this.satisfaction.length
       ? this.satisfaction.reduce((a, b) => a + b, 0) / this.satisfaction.length : null;
     c.reviews = [...this.reviews.map(r => ({ ...r, day })), ...(c.reviews || [])].slice(0, 30);
-    const stars = finishDay(c, { served: this.served, angry: this.angry, earned: this.score, satisfaction, review: this.criticReview });
+    // The week's story choice can pay for a day (catering) or lift its rating.
+    const story = storyDay(c, day);
+    if (story.pay) c.money += story.pay;
+    const stars = finishDay(c, { served: this.served, angry: this.angry, earned: this.score, satisfaction, review: this.criticReview, bonusStars: story.stars });
     // This week's goals (data/calendar.js); the week's last day pays out.
     const weekReport = recordDayForWeek(c, day, {
       served: this.served, earned: this.score, upsells: this.upsells, stars,
@@ -98,6 +102,9 @@ export const CardsMixin = {
       `${starString(stars)}  today`,
       `Earned $${this.score}  ·  Served ${this.served}  ·  Left unhappy ${this.angry}`,
     ];
+    if (story.pay) lines.push(`${story.title}: paid $${story.pay}`);
+    if (story.stars) lines.push(`The town noticed: +${story.stars === 0.5 ? '½' : story.stars} ★ today`);
+    if (this.phoneBooked || this.phoneMissed) lines.push(`Phone: ${this.phoneBooked || 0} booked` + (this.phoneMissed ? ` · ${this.phoneMissed} missed` : ''));
     if (this.upsells) lines.push(`Desserts and extra rounds sold: ${this.upsells}`);
     if (this.special) lines.push(`Today's special, ${this.itemName(this.special)}: ${this.specialsSold} sold`);
     if (this.takeoutServed) lines.push(`Takeout orders handed over: ${this.takeoutServed}`);

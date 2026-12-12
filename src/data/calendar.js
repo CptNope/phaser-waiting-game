@@ -6,6 +6,7 @@
 // Daily Challenge too. Each week has three goals; meeting them pays a bonus
 // at the end of the week.
 
+import { storyForWeek } from './story.js';
 export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 /**
@@ -154,6 +155,7 @@ export function newWeek(n) {
     n,
     note: n <= NOTES.length ? NOTES[n - 1] : LATER_NOTES[(n - NOTES.length - 1) % LATER_NOTES.length],
     goals: ids.map(id => ({ id, target: GOALS[id].target(n), progress: 0 })),
+    story: storyForWeek(n),
   };
 }
 

@@ -2,6 +2,7 @@ import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.
 import { UPGRADES, loadCareer, newCareer, saveCareer, canBuy, buy, rating, starString, dayConfig, canUnlock, unlockRestaurant, moveTo } from '../data/career.js';
 import { RESTAURANTS, restaurantById, restaurantReady } from '../data/restaurants.js';
 import { loadDefaultMenuItems } from '../data/menu.js';
+import { STORIES, needsChoice, makeChoice, chosenOption } from '../data/story.js';
 import { STAT_LABEL, wageFor, hireFee, trainCost, positions, staffIn, ROLES, canHire, hire, letGo, train, staffMeal, STAFF_MEAL_COST, QUIRKS } from '../data/staff.js';
 import { THEMES, weekdayOf, goalText, goalProgress, goalMet, goalReward, perfectBonus } from '../data/calendar.js';
 import { Sfx } from '../core/Sfx.js';
@@ -23,6 +24,8 @@ export class ShopScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#1b1b22');
     this.defaultMenu = [];
     this.build();
+    // A new week can open with a decision from the owner (data/story.js).
+    if (needsChoice(this.career)) this.time.delayedCall(250, () => this.askStory());
     // Whether a restaurant's own dishes are drawn yet decides if it can open.
     loadDefaultMenuItems().then(m => { this.defaultMenu = m; if (this.sys.isActive()) this.build(); });
     onRelayout(this, () => this.build());
@@ -83,12 +86,15 @@ export class ShopScene extends Phaser.Scene {
       const ww = Math.min(740, w - 24), wx = (w - ww) / 2;
       const dayOfWeek = ((c.day - 1) % 7) + 1;
       const noteH = week.note ? 34 : 0;
-      const wh = 44 + noteH + week.goals.length * 22 + 8;
+      const picked = chosenOption(c);
+      const storyH = picked ? 22 : 0;
+      const wh = 44 + noteH + storyH + week.goals.length * 22 + 8;
       panel(this, wx, y, ww, wh, { accent: C.wood, accentHi: C.woodHi, fill: 0x2b2b39 });
       txt(wx + 16, y + 12, `WEEK ${week.n}  ·  DAY ${dayOfWeek} OF 7`, 13, '#ffe9a8', { bold: true });
       txt(wx + ww - 16, y + 13, `$${goalReward(week.n)} a goal · +$${perfectBonus(week.n)} for all three`, 11, '#9a9aae').setOrigin(1, 0);
       let gy = y + 36;
       if (week.note) { txt(wx + 16, gy, `“${week.note}”`, 12, '#c9c9d6', { wrap: ww - 32 }); gy += noteH; }
+      if (picked) { txt(wx + 16, gy, `📣 ${STORIES[week.story].title}: ${picked.label}`, 11, '#ffe9a8', { wrap: ww - 32 }); gy += storyH; }
       for (const g of week.goals) {
         const met = goalMet(g);
         txt(wx + 16, gy, `${met ? '✓' : '·'}  ${goalText(g)}`, 13, met ? '#9aff9a' : '#e6e6f0');
@@ -237,6 +243,26 @@ export class ShopScene extends Phaser.Scene {
         if (hire(c, s)) { saveCareer(c); Sfx.play('cash'); this.build(); } else Sfx.play('error');
       }, ok, !ok);
     }
+  }
+
+  /** The week's story: a card with the owner's question and two or three choices. */
+  askStory() {
+    const c = this.career;
+    const st = STORIES[c.week.story];
+    if (!st || !this.sys.isActive()) return;
+    this.scene.pause();
+    this.scene.launch('Overlay', {
+      resume: 'Shop', kind: 'story', title: `Week ${c.week.n}: ${st.title}`,
+      body: st.text + '\n\n' + st.options.map(o => `${o.label}: ${o.desc}`).join('\n'),
+      buttons: st.options.map((o, i) => ({ label: o.label, value: o.id, primary: i === 0 })),
+      onChoose: (v) => {
+        if (!v) { this.time.delayedCall(50, () => this.askStory()); return; }   // it needs an answer
+        makeChoice(c, v);
+        saveCareer(c);
+        Sfx.play('cash');
+        this.build();
+      },
+    });
   }
 
   confirmLetGo(s) {

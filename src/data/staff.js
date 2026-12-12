@@ -31,7 +31,7 @@ export const QUIRKS = {
   clumsy: { name: 'Clumsy', desc: 'Now and then drops a dish; $4 a day cheaper', roles: ['runner'] },
 };
 
-export const wageFor = (s) => (s.role === 'busser' ? 14 : 18) + (s.role === 'busser' ? 5 : 7) * (s.speed + s.care + s.stamina - 3) - (s.quirk === 'clumsy' ? 4 : 0);
+export const wageFor = (s) => (s.role === 'busser' ? 14 : 18) + (s.role === 'busser' ? 5 : 7) * (s.speed + s.care + s.stamina - 3) - (s.quirk === 'clumsy' ? 4 : 0) + (s.raise || 0);
 /** The floor manager's daily salary (an upgrade in the Shop, not a hire). */
 export const MANAGER_WAGE = 40;
 export const hireFee = (s) => wageFor(s) * 2;
