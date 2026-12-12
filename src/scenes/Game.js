@@ -26,6 +26,7 @@ import { PhoneMixin } from '../game/phone.js';
 import { BuffetMixin, PLATE_TIP } from '../game/buffet.js';
 import { LateNightMixin } from '../game/latenight.js';
 import { DeliveryMixin } from '../game/delivery.js';
+import { MixingMixin } from '../game/mixing.js';
 import { LATE_TIP } from '../core/GuestGen.js';
 import { storyDay } from '../data/story.js';
 import { StaffMixin } from '../game/staff.js';
@@ -204,6 +205,7 @@ export class GameScene extends Phaser.Scene {
     this.initPhone();
     this.initLateNight();
     this.initDelivery();
+    this.initMixing();
     this.shiftActive = true;
     this.carrying = [];        // tray: { type: 'drink'|'food'|'dirty_dish', item, guest }
     this.readyDrinks = [];     // { guest, item } dine-in drinks ready to fetch from the bar
@@ -1825,6 +1827,7 @@ export class GameScene extends Phaser.Scene {
     out.push(...this.plateCandidates(byTable));
     out.push(...this.closingCandidates());
     out.push(...this.deliveryCandidates());
+    out.push(...this.mixCandidates());
     return out;
   }
 
@@ -2344,8 +2347,9 @@ export class GameScene extends Phaser.Scene {
     if (g.knewUsual) tipMult *= 1.6;
     if (g.reservation?.status === 'seated') tipMult *= g.reservation.onTime ? RES_ON_TIME_TIP : RES_LATE_TIP;
     tipMult *= this.mods.tipMult ?? 1;
-    if (g.table && this.buffetPlates?.get(g.table)?.length) tipMult *= PLATE_TIP;
-    if (g.def.late) { tipMult *= LATE_TIP; this.lateServed++; }   // the late-night crowd   // used plates still on the table
+    if (g.table && this.buffetPlates?.get(g.table)?.length) tipMult *= PLATE_TIP;   // used plates still on the table
+    if (g.def.late) { tipMult *= LATE_TIP; this.lateServed++; }   // the late-night crowd
+    tipMult *= this.mixTip(g);   // a drink mixed by hand
     if (!g.table?.isBar) tipMult *= 1 + COMBO_STEP * Math.min(this.combo, COMBO_MAX);
     if (g.wrongDish) tipMult = g.comped ? 0.5 : 0;   // the manager's comp wins some of it back
     const requestBonus = g.request && !g.wrongDish ? 2 : 0;
@@ -2743,4 +2747,4 @@ export class GameScene extends Phaser.Scene {
 }
 
 // Systems kept in their own files, mixed into the scene.
-Object.assign(GameScene.prototype, StaffMixin, HudMixin, CoopMixin, EventsMixin, CardsMixin, ReservationMixin, TakeoutMixin, PhoneMixin, BuffetMixin, LateNightMixin, DeliveryMixin);
+Object.assign(GameScene.prototype, StaffMixin, HudMixin, CoopMixin, EventsMixin, CardsMixin, ReservationMixin, TakeoutMixin, PhoneMixin, BuffetMixin, LateNightMixin, DeliveryMixin, MixingMixin);

@@ -71,11 +71,22 @@ export class OverlayScene extends Phaser.Scene {
       }
     }
 
-    const btnH = 44, gap = 8;
     const buttons = d.buttons || [];
     y += 6;
     const btnY0 = y;
-    y += buttons.length * (btnH + gap) + pad - gap;
+    // Long lists (packing a bag, mixing a drink) on a short screen: smaller
+    // buttons first, then two columns, so the card always fits.
+    const gap = 8, room = h - 20 - y - pad;
+    let cols = 1, btnH = 44;
+    if (buttons.length * (btnH + gap) - gap > room) {
+      btnH = Math.max(32, Math.floor((room + gap) / buttons.length) - gap);
+      if (buttons.length * (btnH + gap) - gap > room && pw >= 300) {
+        cols = 2;
+        btnH = Math.max(30, Math.min(44, Math.floor((room + gap) / Math.ceil(buttons.length / 2)) - gap));
+      }
+    }
+    const rows = Math.ceil(buttons.length / cols);
+    y += rows * (btnH + gap) + pad - gap;
 
     const ph = y;
     const px = (w - pw) / 2, py = Math.max(10, (h - ph) / 2);
@@ -85,16 +96,19 @@ export class OverlayScene extends Phaser.Scene {
       else if (it.toggleRow) this.toggleRow(px + pad, py + it.y, pw - pad * 2, it.toggleRow);
       else this.settingsRow(px + pad, py + it.y, pw - pad * 2, it.settingsRow);
     }
+    const bw = (pw - pad * 2 - (cols - 1) * gap) / cols;
     const made = buttons.map((b, i) => {
-      const by = py + btnY0 + i * (btnH + gap);
-      const label = buttons.length > 1 ? `${i + 1}.  ${b.label}` : b.label;
-      return new UIButton(this, { x: w / 2, y: by + btnH / 2, w: pw - pad * 2, h: btnH, label, primary: !!b.primary,
-        size: 16, onClick: () => this.choose(b.value) }).setDepth(2);
+      const col = cols > 1 ? i % cols : 0, row = cols > 1 ? Math.floor(i / cols) : i;
+      const by = py + btnY0 + row * (btnH + gap);
+      const bx = px + pad + col * (bw + gap) + bw / 2;
+      const label = buttons.length > 1 && cols === 1 ? `${i + 1}.  ${b.label}` : b.label;
+      return new UIButton(this, { x: bx, y: by + btnH / 2, w: bw, h: btnH, label, primary: !!b.primary,
+        size: btnH < 40 || cols > 1 ? 13 : 16, onClick: () => this.choose(b.value) }).setDepth(2);
     });
     // Arrows / Enter / controller; focus starts on the primary button.
     const start = Math.max(0, buttons.findIndex(b => b.primary));
     this.focusGroup = new FocusGroup(this, made, {
-      start, onBack: d.escValue !== undefined ? () => this.choose(d.escValue) : null,
+      start, spatial: cols > 1, onBack: d.escValue !== undefined ? () => this.choose(d.escValue) : null,
     });
   }
 
