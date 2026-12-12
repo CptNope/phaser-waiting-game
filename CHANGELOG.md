@@ -10,6 +10,11 @@ requests it came from.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-11
+
+Reservations, a food truck, seasons, rebindable keys and controller
+support everywhere. ([#37], [#38], [#39], [#40])
+
 ### Added
 - **Reservations and the host stand.** From day 4 some parties book ahead
   (more on Date Night, Banquet Night, Valentine's Day and at the Rooftop).
@@ -286,7 +291,8 @@ First playable.
 - A host who seats parties from a waiting queue; multi-tile tables.
 - Responsive rendering, a separate UI camera and GitHub Pages deployment.
 
-[Unreleased]: https://github.com/CptNope/phaser-waiting-game/compare/5129858...HEAD
+[Unreleased]: https://github.com/CptNope/phaser-waiting-game/compare/33e8789...HEAD
+[0.10.0]: https://github.com/CptNope/phaser-waiting-game/compare/5129858...33e8789
 [0.9.0]: https://github.com/CptNope/phaser-waiting-game/compare/b2f3b8b...5129858
 [0.8.0]: https://github.com/CptNope/phaser-waiting-game/compare/31875a6...b2f3b8b
 [0.7.0]: https://github.com/CptNope/phaser-waiting-game/compare/0ba4d3e...31875a6
@@ -332,3 +338,7 @@ First playable.
 [#34]: https://github.com/CptNope/phaser-waiting-game/pull/34
 [#35]: https://github.com/CptNope/phaser-waiting-game/pull/35
 [#36]: https://github.com/CptNope/phaser-waiting-game/pull/36
+[#37]: https://github.com/CptNope/phaser-waiting-game/pull/37
+[#38]: https://github.com/CptNope/phaser-waiting-game/pull/38
+[#39]: https://github.com/CptNope/phaser-waiting-game/pull/39
+[#40]: https://github.com/CptNope/phaser-waiting-game/pull/40

@@ -27,7 +27,7 @@ timeline
         0.7 New face : title screen : pixel UI kit : 97 sprite specs
         0.8 Weeks and staff : themed days : weekly goals : hiring : bussers and manager : co-op : table markers
         0.9 Every sprite drawn : interface art : six staff characters : upgrade icons : medals : docs
-        Next Reservations : food truck and takeout : specials and seasonal dishes : staff quirks : owner's story : rebindable keys : progress export : smoke test : release workflow
+        0.10 Reservations : food truck and takeout : specials and seasonal dishes : staff quirks : owner's story : rebindable keys : progress export : smoke test : release workflow
 ```
 
 | Area | Status |
@@ -82,8 +82,8 @@ Small, concrete jobs that are ready to pick up.
   settled.
 - **Draw the food truck.** The 36 sprites above, starting with priority 1.
 - **Publish the releases.** Run **Actions → Release** once with "all" to
-  tag v0.1.0 to v0.9.0 and create their GitHub releases, then cut v0.10.0
-  from this round's Unreleased notes.
+  tag v0.1.0 to v0.10.0 and create their GitHub releases. Devlog text for
+  itch.io is in [devlogs/](devlogs/).
 - **Keep splitting `Game.js`.** Reservations and takeout now live in
   `src/game/`. Next seams: staff AI, table markers and HUD, co-op, shift
   events.
