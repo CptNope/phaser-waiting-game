@@ -22,6 +22,8 @@ import { Tutorial } from '../core/Tutorial.js';
 import { keyBindings, keyLabel } from '../core/Keys.js';
 import { ReservationMixin, RES_WAIT_DRAIN, RES_ON_TIME_TIP, RES_LATE_TIP } from '../game/reservations.js';
 import { TakeoutMixin } from '../game/takeout.js';
+import { PhoneMixin } from '../game/phone.js';
+import { storyDay } from '../data/story.js';
 import { StaffMixin } from '../game/staff.js';
 import { HudMixin } from '../game/hud.js';
 import { CoopMixin } from '../game/coop.js';
@@ -194,6 +196,7 @@ export class GameScene extends Phaser.Scene {
       this.shiftTime = 180;   // visits are longer now (eat, then pay)
     }
     this.initReservations();
+    this.initPhone();
     this.shiftActive = true;
     this.carrying = [];        // tray: { type: 'drink'|'food'|'dirty_dish', item, guest }
     this.readyDrinks = [];     // { guest, item } dine-in drinks ready to fetch from the bar
@@ -249,6 +252,8 @@ export class GameScene extends Phaser.Scene {
       const criticDue = this.schedule?.some(p => p.party.some(d => d.kind === 'critic'));
       this.hint(`${this.restaurant.name}, ${weekdayOf(this.career.day)} (day ${this.career.day}) — ${this.dayCfg.parties} parties expected. Doors close in ${this.formatTime(this.shiftTime)}.` +
         (criticDue ? ' Word is a food critic is coming in: watch for someone taking notes.' : '') + this.specialHint());
+      const story = storyDay(this.career, this.career.day);
+      if (story.note) this.time.delayedCall(this.theme ? 4200 : 900, () => this.announce(`📣  ${story.note}`));
     }
     // `once`, not `on`: scene event listeners outlive a restart, so `on`
     // would stack one more handler per shift played. And the keyboard plugin
@@ -1758,7 +1763,7 @@ export class GameScene extends Phaser.Scene {
       });
     }
     const hs = this.plan.host;
-    if (hs) out.push(this.hostStandCandidate(hs));
+    if (hs) out.push(this.phoneCandidate(hs) || this.hostStandCandidate(hs));
     const win = this.takeoutCandidate();
     if (win) out.push(win);
 
@@ -2644,6 +2649,7 @@ export class GameScene extends Phaser.Scene {
     const busy = this.guests.filter(g => PATIENCE_STATES.has(g.state)).length;
     Sfx.setIntensity(busy / 16);
     this.tickReservations();
+    this.tickPhone();
     this.shiftTime -= 1;
     if (this.shiftTime > 0) return;
     if (this.mode === 'free') { this.endShift(); return; }
@@ -2657,6 +2663,7 @@ export class GameScene extends Phaser.Scene {
    */
   closeDoors() {
     this.doorsClosed = true;
+    this.stopRinging();
     this.schedule = [];
     this.cancelReservations();
     Sfx.play('bell');
@@ -2691,4 +2698,4 @@ export class GameScene extends Phaser.Scene {
 }
 
 // Systems kept in their own files, mixed into the scene.
-Object.assign(GameScene.prototype, StaffMixin, HudMixin, CoopMixin, EventsMixin, CardsMixin, ReservationMixin, TakeoutMixin);
+Object.assign(GameScene.prototype, StaffMixin, HudMixin, CoopMixin, EventsMixin, CardsMixin, ReservationMixin, TakeoutMixin, PhoneMixin);

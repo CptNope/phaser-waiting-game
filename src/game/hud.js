@@ -461,6 +461,8 @@ export const HudMixin = {
       const look = { check: [0x7ee08a, '$'], order: [0xffd24a, '!'], dessert: [0xff9ad5, '+'] }[need];
       jobs.push({ x: c.x * TILE + TILE / 2, y: c.y * TILE + TILE / 2, color: look[0], label: look[1] });
     }
+    const hs = this.plan.host;
+    if (hs && this.ringing) jobs.unshift({ x: hs.x * TILE + TILE / 2, y: hs.y * TILE + TILE / 2, color: 0xffe9a8, label: '☎' });
     const k = this.plan.kitchen, b = this.plan.bar;
     if (k && this.readyFood.length) jobs.push({ x: k.x * TILE + TILE / 2, y: k.y * TILE + TILE / 2, color: 0xffcf9e, label: String(this.readyFood.length) });
     if (b && this.readyDrinks.length) jobs.push({ x: b.x * TILE + TILE / 2, y: b.y * TILE + TILE / 2, color: 0xa8e6ff, label: String(this.readyDrinks.length) });
