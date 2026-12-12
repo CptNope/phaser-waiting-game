@@ -112,6 +112,8 @@ export const CardsMixin = {
       `Earned $${this.score}  ·  Served ${this.served}  ·  Left unhappy ${this.angry}`,
     ];
     if (story.pay) lines.push(`${story.title}: paid $${story.pay}`);
+    const sv = this.storyVisitLine();
+    if (sv) lines.push(sv);
     if (story.stars) lines.push(`The town noticed: +${story.stars === 0.5 ? '½' : story.stars} ★ today`);
     if (this.phoneBooked || this.phoneMissed) lines.push(`Phone: ${this.phoneBooked || 0} booked` + (this.phoneMissed ? ` · ${this.phoneMissed} missed` : ''));
     if (this.upsells) lines.push(`Desserts and extra rounds sold: ${this.upsells}`);

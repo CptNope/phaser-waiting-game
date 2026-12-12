@@ -109,7 +109,7 @@ export function loadCareer() {
   c.reviews ??= [];
   c.restaurant ??= 'bistro';
   c.unlocked ??= ['bistro'];
-  c.week ??= newWeek(weekOf(c.day));
+  c.week ??= newWeek(weekOf(c.day), c);
   ensureStaff(c);
   return c;
 }
@@ -225,6 +225,9 @@ export function dayConfig(c) {
     criticForce: !!(story.criticForce || theme.criticForce),
     requestChance: rest.requestChance,
     takeoutShare: rest.takeoutShare,
+    innings: rest.innings,
+    // A recurring guest from the story comes in today (data/story.js STORY_GUESTS).
+    storyGuest: storyDay(c, day).visit,
     day,
     tutorial,
     shiftLength: Math.round((Math.min(240, 150 + 15 * (day - 1)) + (lateNight ? LATE_EXTRA_S : 0)) * (story.shiftMult ?? 1)),

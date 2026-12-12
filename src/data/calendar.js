@@ -207,13 +207,13 @@ const LATER_NOTES = [
   'Rest, train and feed the team. A tired crew is a slow crew.',
 ];
 
-export function newWeek(n) {
+export function newWeek(n, c = null) {
   const ids = ROTATION[(n - 1) % ROTATION.length];
   return {
     n,
     note: n <= NOTES.length ? NOTES[n - 1] : LATER_NOTES[(n - NOTES.length - 1) % LATER_NOTES.length],
     goals: ids.map(id => ({ id, target: GOALS[id].target(n), progress: 0 })),
-    story: storyForWeek(n),
+    story: storyForWeek(n, c),
   };
 }
 
@@ -240,7 +240,7 @@ export const perfectBonus = (n) => 75 + 50 * n;
  * { n, met, total, reward, perfect }; otherwise null.
  */
 export function recordDayForWeek(c, day, stats) {
-  c.week ??= newWeek(weekOf(day));
+  c.week ??= newWeek(weekOf(day), c);
   for (const g of c.week.goals) {
     const def = GOALS[g.id];
     const v = def.count(stats) || 0;
@@ -253,7 +253,7 @@ export function recordDayForWeek(c, day, stats) {
   const reward = met.length * goalReward(n) + (perfect ? perfectBonus(n) : 0);
   c.money += reward;
   const report = { n, goals: c.week.goals.map(g => ({ text: goalText(g), met: goalMet(g) })), met: met.length, total: c.week.goals.length, reward, perfect };
-  c.week = newWeek(n + 1);
+  c.week = newWeek(n + 1, c);
   c.perfectWeeks = (c.perfectWeeks || 0) + (perfect ? 1 : 0);
   return report;
 }
