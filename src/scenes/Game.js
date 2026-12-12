@@ -24,6 +24,8 @@ import { ReservationMixin, RES_WAIT_DRAIN, RES_ON_TIME_TIP, RES_LATE_TIP } from 
 import { TakeoutMixin } from '../game/takeout.js';
 import { PhoneMixin } from '../game/phone.js';
 import { BuffetMixin, PLATE_TIP } from '../game/buffet.js';
+import { LateNightMixin } from '../game/latenight.js';
+import { LATE_TIP } from '../core/GuestGen.js';
 import { storyDay } from '../data/story.js';
 import { StaffMixin } from '../game/staff.js';
 import { HudMixin } from '../game/hud.js';
@@ -199,6 +201,7 @@ export class GameScene extends Phaser.Scene {
     }
     this.initReservations();
     this.initPhone();
+    this.initLateNight();
     this.shiftActive = true;
     this.carrying = [];        // tray: { type: 'drink'|'food'|'dirty_dish', item, guest }
     this.readyDrinks = [];     // { guest, item } dine-in drinks ready to fetch from the bar
@@ -415,20 +418,24 @@ export class GameScene extends Phaser.Scene {
    * chair's back would collide with the chair behind it.
    */
   renderSeatChairs() {
-    const add = (x, y, facing, style) => {
+    // Each table's chair images, so closing time can stack them (src/game/latenight.js).
+    this.tableChairs = new Map();
+    const add = (x, y, facing, style, table) => {
       const cy = y * TILE + TILE / 2;
       for (const p of chairPieces(x, y, facing, style)) {
         if (!this.textures.exists(p.sheet)) continue;
         // Just behind whoever sits here — or just in front, for a chair
         // back seen from behind.
         const depth = charDepth(cy) + (p.front ? 0.0005 : -0.0005);
-        this.floorTiles.push(this.add.image(p.x, p.y, p.sheet, p.frame).setOrigin(0.5, 1).setDepth(depth));
+        const im = this.add.image(p.x, p.y, p.sheet, p.frame).setOrigin(0.5, 1).setDepth(depth);
+        this.floorTiles.push(im);
+        if (table) { if (!this.tableChairs.has(table)) this.tableChairs.set(table, []); this.tableChairs.get(table).push(im); }
       }
     };
     for (const t of this.plan.tables) {
       if (t.chair === 'none') continue;
       for (const seat of this.seatsForTable(t)) {
-        add(seat.x, seat.y, SEAT_FACING[seat.side], t.chair || 'chair');
+        add(seat.x, seat.y, SEAT_FACING[seat.side], t.chair || 'chair', t);
       }
     }
     for (const spot of this.waitingSpots()) {
@@ -1814,6 +1821,7 @@ export class GameScene extends Phaser.Scene {
       });
     }
     out.push(...this.plateCandidates(byTable));
+    out.push(...this.closingCandidates());
     return out;
   }
 
@@ -2333,7 +2341,8 @@ export class GameScene extends Phaser.Scene {
     if (g.knewUsual) tipMult *= 1.6;
     if (g.reservation?.status === 'seated') tipMult *= g.reservation.onTime ? RES_ON_TIME_TIP : RES_LATE_TIP;
     tipMult *= this.mods.tipMult ?? 1;
-    if (g.table && this.buffetPlates?.get(g.table)?.length) tipMult *= PLATE_TIP;   // used plates still on the table
+    if (g.table && this.buffetPlates?.get(g.table)?.length) tipMult *= PLATE_TIP;
+    if (g.def.late) { tipMult *= LATE_TIP; this.lateServed++; }   // the late-night crowd   // used plates still on the table
     if (!g.table?.isBar) tipMult *= 1 + COMBO_STEP * Math.min(this.combo, COMBO_MAX);
     if (g.wrongDish) tipMult = g.comped ? 0.5 : 0;   // the manager's comp wins some of it back
     const requestBonus = g.request && !g.wrongDish ? 2 : 0;
@@ -2664,17 +2673,23 @@ export class GameScene extends Phaser.Scene {
     const noneComing = this.schedule ? this.schedule.length === 0 : this.queue.length === 0;
     if (noneComing && this.guests.length === 0 &&
         this.waitingGroups.length === 0 && this.barWaitingGroups.length === 0 &&
-        !this.host?.party) this.endShift();
+        !this.host?.party) {
+      // Career nights end with closing duties first (src/game/latenight.js).
+      if (this.shouldClose()) { this.startClosing(); return; }
+      this.endShift();
+    }
   }
 
   tickShift() {
     if (!this.shiftActive) return;
+    if (this.closing) { this.tickClosing(); return; }
     // The music picks up with the room: guests waiting on something.
     const busy = this.guests.filter(g => PATIENCE_STATES.has(g.state)).length;
     Sfx.setIntensity(busy / 16);
     this.tickReservations();
     this.tickPhone();
     this.tickBuffet();
+    this.tickLateNight();
     this.shiftTime -= 1;
     if (this.shiftTime > 0) return;
     if (this.mode === 'free') { this.endShift(); return; }
@@ -2723,4 +2738,4 @@ export class GameScene extends Phaser.Scene {
 }
 
 // Systems kept in their own files, mixed into the scene.
-Object.assign(GameScene.prototype, StaffMixin, HudMixin, CoopMixin, EventsMixin, CardsMixin, ReservationMixin, TakeoutMixin, PhoneMixin, BuffetMixin);
+Object.assign(GameScene.prototype, StaffMixin, HudMixin, CoopMixin, EventsMixin, CardsMixin, ReservationMixin, TakeoutMixin, PhoneMixin, BuffetMixin, LateNightMixin);

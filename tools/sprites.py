@@ -886,6 +886,20 @@ for slug, name, look in [
 
 
 # --------------------------------------------------------------------------
+# Late night and closing time. Appended.
+
+new('service/chairs-stacked', 'Stacked chairs', 'service', 1, 1,
+    'Two wooden chairs stacked upside down on a tabletop edge, legs up, seen from 3/4 above.',
+    priority=3, hook='On a table once you stack its chairs at closing time.')
+new('service/floor-scuff', 'Scuffed floor', 'service', 1, 1,
+    'A grey-brown scuff and a few crumbs on the floor, semi-transparent at the edges.',
+    priority=3, hook='Spots to mop at closing time.')
+new('service/cash-drawer', 'Cash drawer', 'service', 1, 1,
+    'An open register cash drawer with bills and coins in its slots.',
+    priority=3, hook='Over the host stand at closing time (count the drawer).')
+
+
+# --------------------------------------------------------------------------
 # Packing new sprites and building outputs
 
 def pack():
