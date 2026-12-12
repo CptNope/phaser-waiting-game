@@ -4,7 +4,7 @@
 
 Every sprite the Waiting Game draws, and the new ones it is ready for. Each row says **where the PNG goes**, its **size**, and what to draw. Follow [ART_SPEC.md](ART_SPEC.md) for the style (16 px per tile, 3/4 view, chibi characters, 4-tone ramps, light from the top left).
 
-552 sprites: 224 replace art that is on screen now, 185 are new and used by the game as soon as they exist, 143 are extras.
+569 sprites: 224 replace art that is on screen now, 197 are new and used by the game as soon as they exist, 148 are extras.
 
 ## How to deliver
 
@@ -214,6 +214,18 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `menu/popcorn.png` | 48×48 | 2 | **Popcorn.** Menu icon: red-and-white striped box overflowing with buttered popcorn. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (the ballpark only). |
 | `menu/peanuts.png` | 48×48 | 2 | **Peanuts.** Menu icon: paper bag of roasted peanuts in the shell, a few spilling out. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (the ballpark only). |
 | `menu/cottoncandy.png` | 48×48 | 2 | **Cotton Candy.** Menu icon: pink cotton candy cloud on a paper cone. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (the ballpark only). |
+| `menu/irishstew.png` | 48×48 | 2 | **Irish Stew.** Menu icon: lamb and potato stew in a crock with a sprig of parsley (St Patrick's Day). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu on its holiday only). |
+| `menu/sodabread.png` | 48×48 | 2 | **Soda Bread.** Menu icon: round loaf of Irish soda bread with a cross cut on top and a pat of butter (St Patrick's Day). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu on its holiday only). |
+| `menu/mintshake.png` | 48×48 | 2 | **Mint Shake.** Menu icon: pale green mint milkshake with whipped cream and a cherry (St Patrick's Day). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu on its holiday only). |
+| `menu/enchiladas.png` | 48×48 | 2 | **Enchiladas.** Menu icon: two enchiladas in red sauce with melted cheese and cilantro (Cinco de Mayo). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu on its holiday only). |
+| `menu/tresleches.png` | 48×48 | 2 | **Tres Leches Cake.** Menu icon: square of soaked tres leches cake with whipped cream and a strawberry (Cinco de Mayo). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu on its holiday only). |
+| `menu/bbqribs.png` | 48×48 | 2 | **BBQ Ribs.** Menu icon: rack of glazed barbecue ribs with a corn cob on the side (Fourth of July). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu on its holiday only). |
+| `menu/flagcake.png` | 48×48 | 2 | **Flag Cake.** Menu icon: slice of white sheet cake topped with blueberries and strawberries in stripes (Fourth of July). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu on its holiday only). |
+| `menu/roastturkey.png` | 48×48 | 2 | **Roast Turkey Plate.** Menu icon: sliced roast turkey with stuffing, cranberry sauce and gravy on a plate (Thanksgiving). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu on its holiday only). |
+| `menu/pecanpie.png` | 48×48 | 2 | **Pecan Pie.** Menu icon: slice of glossy pecan pie with a dollop of cream (Thanksgiving). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu on its holiday only). |
+| `menu/samosas.png` | 48×48 | 2 | **Samosas.** Menu icon: three golden triangular samosas with green chutney (Diwali). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu on its holiday only). |
+| `menu/gulabjamun.png` | 48×48 | 2 | **Gulab Jamun.** Menu icon: three syrupy brown gulab jamun in a small bowl (Diwali). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu on its holiday only). |
+| `menu/masalachai.png` | 48×48 | 2 | **Masala Chai.** Menu icon: milky spiced chai in a small clay cup (Diwali). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu on its holiday only). |
 
 ## Service and decor
 
@@ -257,6 +269,11 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `service/delivery-bag.png` | 48×48 | 3 | **Delivery bag.** A brown paper takeout bag, folded and stapled at the top, with a small order slip. | Delivery bags on trays. |
 | `service/delivery-tablet.png` | 48×48 | 3 | **Delivery tablet.** A tablet on a stand showing a bright order card with a scooter icon. | On the pass at restaurants that take delivery orders. |
 | `service/cocktail-shaker.png` | 48×48 | 3 | **Cocktail shaker.** A steel cocktail shaker on a small bar mat, with a jigger and a sprig of mint beside it. | Beside the bar where drinks are mixed by hand. |
+| `service/shamrock-garland.png` | 48×48 | 3 | **Shamrock garland.** A string of green paper shamrocks and small gold coins, for a wall. | On the walls for St Patrick's Day. |
+| `service/papel-picado.png` | 48×48 | 3 | **Papel picado.** A string of bright cut-paper flags (pink, orange, teal, yellow) with lace-like patterns. | On the walls for Cinco de Mayo. |
+| `service/bunting.png` | 48×48 | 3 | **Stars and stripes bunting.** A swag of red, white and blue pleated bunting with a few white stars. | On the walls for the Fourth of July. |
+| `service/autumn-garland.png` | 48×48 | 3 | **Autumn garland.** A garland of orange and red leaves, small gourds and wheat stalks. | On the walls for Thanksgiving. |
+| `service/diyas.png` | 48×48 | 3 | **Diyas.** Three small clay oil lamps with flames, on a rangoli pattern of coloured powder. | Around the room for Diwali. |
 
 ## Emotes
 
