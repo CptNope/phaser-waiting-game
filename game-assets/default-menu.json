@@ -81,5 +81,10 @@
   {"id": "scrambledeggs", "name": "Scrambled Eggs", "category": "food", "price": 8, "sheet": "menu", "frame": 62, "tint": null, "station": "saute", "allergens": ["Egg", "Dairy"]},
   {"id": "bacon", "name": "Bacon", "category": "food", "price": 7, "sheet": "menu", "frame": 63, "tint": null, "station": "grill", "allergens": []},
   {"id": "fruitbowl", "name": "Fruit Bowl", "category": "food", "price": 7, "sheet": "menu", "frame": 64, "tint": null, "station": "salad", "allergens": []},
-  {"id": "croissant", "name": "Croissant", "category": "food", "price": 5, "sheet": "menu", "frame": 65, "tint": null, "station": "dessert", "allergens": ["Gluten", "Dairy"]}
+  {"id": "croissant", "name": "Croissant", "category": "food", "price": 5, "sheet": "menu", "frame": 65, "tint": null, "station": "dessert", "allergens": ["Gluten", "Dairy"]},
+  {"id": "hotdog", "name": "Hot Dog", "category": "food", "price": 6, "sheet": "menu", "frame": 66, "tint": null, "station": "grill", "allergens": ["Gluten"]},
+  {"id": "pretzel", "name": "Soft Pretzel", "category": "food", "price": 5, "sheet": "menu", "frame": 67, "tint": null, "station": "dessert", "allergens": ["Gluten"]},
+  {"id": "popcorn", "name": "Popcorn", "category": "food", "price": 5, "sheet": "menu", "frame": 68, "tint": null, "station": "fry", "allergens": ["Dairy"]},
+  {"id": "peanuts", "name": "Peanuts", "category": "food", "price": 4, "sheet": "menu", "frame": 69, "tint": null, "station": "salad", "allergens": ["Nuts"]},
+  {"id": "cottoncandy", "name": "Cotton Candy", "category": "food", "price": 5, "sheet": "menu", "frame": 70, "tint": null, "station": "dessert", "allergens": []}
 ]

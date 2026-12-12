@@ -205,7 +205,19 @@ export const ART_NAMES = {
   'service/cash-drawer': ['service', 48],
   'service/delivery-bag': ['service', 49],
   'service/delivery-tablet': ['service', 50],
-  'service/cocktail-shaker': ['service', 51]
+  'service/cocktail-shaker': ['service', 51],
+  'menu/hotdog': ['menu', 66],
+  'menu/pretzel': ['menu', 67],
+  'menu/popcorn': ['menu', 68],
+  'menu/peanuts': ['menu', 69],
+  'menu/cottoncandy': ['menu', 70],
+  'venue/bleacher': ['venue', 41],
+  'venue/hawker-box': ['venue', 42],
+  'venue/scoreboard': ['venue', 48, 4, 2],
+  'venue/pennants': ['venue', 46, 2, 1],
+  'venue/foam-finger': ['venue', 43],
+  'ui/sign-ballpark': ['ui', 155, 4, 2],
+  'ui/ach-peanuts': ['ui', 143]
 };
 
 export const NEW_SHEETS = {

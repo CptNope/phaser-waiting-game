@@ -4,7 +4,7 @@
 
 Every sprite the Waiting Game draws, and the new ones it is ready for. Each row says **where the PNG goes**, its **size**, and what to draw. Follow [ART_SPEC.md](ART_SPEC.md) for the style (16 px per tile, 3/4 view, chibi characters, 4-tone ramps, light from the top left).
 
-538 sprites: 221 replace art that is on screen now, 178 are new and used by the game as soon as they exist, 139 are extras.
+552 sprites: 224 replace art that is on screen now, 185 are new and used by the game as soon as they exist, 143 are extras.
 
 ## How to deliver
 
@@ -35,6 +35,7 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `tiles/floor-truck.png` | 144×96 | 1 | **Food truck interior, diamond plate.** A 3×2 block of seamless floor tiles: brushed aluminium diamond-plate floor, the raised diamond pattern in rows. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 33, 34, 35, 48, 49, 50 |
 | `tiles/floor-hotel-carpet.png` | 144×96 | 1 | **Hotel breakfast room, carpet.** A 3×2 block of seamless floor tiles: deep navy hotel carpet with a small gold diamond-and-dot pattern repeating evenly. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 36, 37, 38, 51, 52, 53 |
 | `tiles/floor-marble.png` | 144×96 | 1 | **Hotel lobby, marble.** A 3×2 block of seamless floor tiles: polished cream marble tiles with faint grey veining and thin dark joints. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 39, 40, 41, 54, 55, 56 |
+| `tiles/floor-stands.png` | 144×96 | 1 | **Ballpark stands, painted concrete.** A 3×2 block of seamless floor tiles: grey painted concrete of a ballpark stand, faint yellow aisle-number stencils and a few peanut shells. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 42, 43, 44, 57, 58, 59 |
 | `tiles/wall-ivory.png` | 48×96 | 1 | **Dining room wall, ivory wallpaper.** The face of an interior wall, two tiles tall: ivory wallpaper with a faint vertical pattern. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 193, 225 |
 | `tiles/wall-mulberry.png` | 48×96 | 1 | **Bar wall, mulberry panelling.** The face of an interior wall, two tiles tall: deep mulberry-red wood panelling. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 87, 119 |
 | `tiles/wall-ceramic.png` | 48×96 | 1 | **Kitchen wall, white ceramic tile.** The face of an interior wall, two tiles tall: white square ceramic tiles with grey grout. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 471, 503 |
@@ -46,6 +47,7 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `tiles/wall-truck-inside.png` | 48×96 | 1 | **Food truck, inside wall.** The face of an interior wall, two tiles tall: stainless-steel inner wall of a truck kitchen with a vent strip near the top. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 19, 51 |
 | `tiles/wall-damask.png` | 48×96 | 1 | **Hotel breakfast room, damask wallpaper.** The face of an interior wall, two tiles tall: pale gold damask wallpaper above dark walnut wainscoting. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 22, 54 |
 | `tiles/wall-hotel-bar.png` | 48×96 | 1 | **Hotel coffee bar, walnut panelling.** The face of an interior wall, two tiles tall: warm walnut panelling with a thin brass rail along the cap. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 25, 57 |
+| `tiles/wall-outfield.png` | 48×96 | 1 | **Ballpark, outfield wall.** The face of an interior wall, two tiles tall: dark green padded outfield wall with a yellow line along the cap and faded sponsor panels. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 28, 60 |
 
 ## Kitchen
 
@@ -207,6 +209,11 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `menu/bacon.png` | 48×48 | 2 | **Bacon.** Menu icon: four crispy rashers of bacon side by side. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (the hotel buffet only). |
 | `menu/fruitbowl.png` | 48×48 | 2 | **Fruit Bowl.** Menu icon: glass bowl of melon, berries, kiwi and orange segments. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (the hotel buffet only). |
 | `menu/croissant.png` | 48×48 | 2 | **Croissant.** Menu icon: golden flaky croissant. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (the hotel buffet only). |
+| `menu/hotdog.png` | 48×48 | 2 | **Hot Dog.** Menu icon: hot dog in a bun with a squiggle of mustard, in a paper tray. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (the ballpark only). |
+| `menu/pretzel.png` | 48×48 | 2 | **Soft Pretzel.** Menu icon: big golden soft pretzel with coarse salt. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (the ballpark only). |
+| `menu/popcorn.png` | 48×48 | 2 | **Popcorn.** Menu icon: red-and-white striped box overflowing with buttered popcorn. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (the ballpark only). |
+| `menu/peanuts.png` | 48×48 | 2 | **Peanuts.** Menu icon: paper bag of roasted peanuts in the shell, a few spilling out. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (the ballpark only). |
+| `menu/cottoncandy.png` | 48×48 | 2 | **Cotton Candy.** Menu icon: pink cotton candy cloud on a paper cone. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (the ballpark only). |
 
 ## Service and decor
 
@@ -470,3 +477,5 @@ Each character has its own folder. Frames are 48×96 (two tiles tall). Strips pe
 | `ui/ach-on-the-line.png` | 48×48 | 3 | **Achievement: On the line.** Achievement medal: a round gold-rimmed badge with a old desk telephone on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
 | `ui/ach-franchise.png` | 48×48 | 3 | **Achievement: Franchise.** Achievement medal: a round gold-rimmed badge with a row of three little shopfronts on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
 | `ui/ach-prestige.png` | 48×48 | 3 | **Achievement: Prestige.** Achievement medal: a round gold-rimmed badge with a gold star with a laurel on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
+| `ui/sign-ballpark.png` | 192×96 | 2 | **Restaurant sign: Riverside Ballpark.** A sign reading RIVERSIDE in cream baseball script on a green board, a baseball for the dot of the i. Lettering must be readable at 64×32 art px. | The ballpark's card in the Shop. |
+| `ui/ach-peanuts.png` | 48×48 | 3 | **Achievement: Get your peanuts!.** Achievement medal: a round gold-rimmed badge with a peanut in its shell on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |

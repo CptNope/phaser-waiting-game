@@ -325,6 +325,29 @@
   },
   {
    "kind": "tiles",
+   "id": "tiles/floor-stands",
+   "title": "Ballpark stands, painted concrete",
+   "sheet": "room_floors",
+   "grid": [
+    [
+     42,
+     43,
+     44
+    ],
+    [
+     57,
+     58,
+     59
+    ]
+   ],
+   "describe": "A 3×2 block of seamless floor tiles: grey painted concrete of a ballpark stand, faint yellow aisle-number stencils and a few peanut shells. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/floor-stands.png",
+   "size": "144×96"
+  },
+  {
+   "kind": "tiles",
    "id": "tiles/wall-ivory",
    "title": "Dining room wall, ivory wallpaper",
    "sheet": "room_walls",
@@ -530,6 +553,25 @@
    "priority": 1,
    "status": "replace",
    "file": "art-src/tiles/wall-hotel-bar.png",
+   "size": "48×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "tiles/wall-outfield",
+   "title": "Ballpark, outfield wall",
+   "sheet": "room_walls",
+   "grid": [
+    [
+     28
+    ],
+    [
+     60
+    ]
+   ],
+   "describe": "The face of an interior wall, two tiles tall: dark green padded outfield wall with a yellow line along the cap and faded sponsor panels. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/wall-outfield.png",
    "size": "48×96"
   },
   {
@@ -9251,6 +9293,313 @@
     ]
    ],
    "file": "art-src/service/cocktail-shaker.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/hotdog",
+   "title": "Hot Dog",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: hot dog in a bun with a squiggle of mustard, in a paper tray. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (the ballpark only).",
+   "menu": {
+    "id": "hotdog",
+    "name": "Hot Dog",
+    "category": "food",
+    "price": 6,
+    "station": "grill",
+    "allergens": [
+     "Gluten"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     66
+    ]
+   ],
+   "file": "art-src/menu/hotdog.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/pretzel",
+   "title": "Soft Pretzel",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: big golden soft pretzel with coarse salt. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (the ballpark only).",
+   "menu": {
+    "id": "pretzel",
+    "name": "Soft Pretzel",
+    "category": "food",
+    "price": 5,
+    "station": "dessert",
+    "allergens": [
+     "Gluten"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     67
+    ]
+   ],
+   "file": "art-src/menu/pretzel.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/popcorn",
+   "title": "Popcorn",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: red-and-white striped box overflowing with buttered popcorn. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (the ballpark only).",
+   "menu": {
+    "id": "popcorn",
+    "name": "Popcorn",
+    "category": "food",
+    "price": 5,
+    "station": "fry",
+    "allergens": [
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     68
+    ]
+   ],
+   "file": "art-src/menu/popcorn.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/peanuts",
+   "title": "Peanuts",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: paper bag of roasted peanuts in the shell, a few spilling out. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (the ballpark only).",
+   "menu": {
+    "id": "peanuts",
+    "name": "Peanuts",
+    "category": "food",
+    "price": 4,
+    "station": "salad",
+    "allergens": [
+     "Nuts"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     69
+    ]
+   ],
+   "file": "art-src/menu/peanuts.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/cottoncandy",
+   "title": "Cotton Candy",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: pink cotton candy cloud on a paper cone. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (the ballpark only).",
+   "menu": {
+    "id": "cottoncandy",
+    "name": "Cotton Candy",
+    "category": "food",
+    "price": 5,
+    "station": "dessert",
+    "allergens": [],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     70
+    ]
+   ],
+   "file": "art-src/menu/cottoncandy.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/bleacher",
+   "title": "Bleacher seat",
+   "sheet": "venue",
+   "w": 1,
+   "h": 1,
+   "describe": "One tile of an aluminium bleacher bench seen from 3/4 above: a long silver plank on a grey riser, seamless left to right.",
+   "priority": 1,
+   "hook": "Rows of the stands, under the fans.",
+   "notes": "Riverside Ballpark: a small-town minor-league park, green and cream, red-white-and-blue bunting.",
+   "status": "new",
+   "grid": [
+    [
+     41
+    ]
+   ],
+   "file": "art-src/venue/bleacher.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/hawker-box",
+   "title": "Hawker box",
+   "sheet": "venue",
+   "w": 1,
+   "h": 1,
+   "describe": "A vendor's open carrying box with a shoulder strap, hot dogs in foil and bags of peanuts in it.",
+   "priority": 2,
+   "hook": "The vendor cart at the end of the aisles, where the hawker tray is loaded.",
+   "notes": "Riverside Ballpark: a small-town minor-league park, green and cream, red-white-and-blue bunting.",
+   "status": "new",
+   "grid": [
+    [
+     42
+    ]
+   ],
+   "file": "art-src/venue/hawker-box.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/scoreboard",
+   "title": "Scoreboard",
+   "sheet": "venue",
+   "w": 4,
+   "h": 2,
+   "describe": "An old-fashioned green scoreboard with HOME and AWAY rows, nine inning boxes and a clock on top.",
+   "priority": 3,
+   "hook": "On the outfield wall above the stands.",
+   "notes": "Riverside Ballpark: a small-town minor-league park, green and cream, red-white-and-blue bunting.",
+   "status": "new",
+   "grid": [
+    [
+     48,
+     49,
+     50,
+     51
+    ],
+    [
+     64,
+     65,
+     66,
+     67
+    ]
+   ],
+   "file": "art-src/venue/scoreboard.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/pennants",
+   "title": "Pennants",
+   "sheet": "venue",
+   "w": 2,
+   "h": 1,
+   "describe": "A string of red, white and blue triangular pennants hanging in a gentle curve.",
+   "priority": 3,
+   "hook": "Along the wall above the concourse.",
+   "notes": "Riverside Ballpark: a small-town minor-league park, green and cream, red-white-and-blue bunting.",
+   "status": "new",
+   "grid": [
+    [
+     46,
+     47
+    ]
+   ],
+   "file": "art-src/venue/pennants.png",
+   "size": "96×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/foam-finger",
+   "title": "Foam finger",
+   "sheet": "venue",
+   "w": 1,
+   "h": 1,
+   "describe": "A big green foam finger pointing up, leaning on a crate.",
+   "priority": 3,
+   "hook": "By the gate.",
+   "notes": "Riverside Ballpark: a small-town minor-league park, green and cream, red-white-and-blue bunting.",
+   "status": "new",
+   "grid": [
+    [
+     43
+    ]
+   ],
+   "file": "art-src/venue/foam-finger.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/sign-ballpark",
+   "title": "Restaurant sign: Riverside Ballpark",
+   "sheet": "ui",
+   "w": 4,
+   "h": 2,
+   "describe": "A sign reading RIVERSIDE in cream baseball script on a green board, a baseball for the dot of the i. Lettering must be readable at 64×32 art px.",
+   "priority": 2,
+   "hook": "The ballpark's card in the Shop.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     155,
+     156,
+     157,
+     158
+    ],
+    [
+     171,
+     172,
+     173,
+     174
+    ]
+   ],
+   "file": "art-src/ui/sign-ballpark.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-peanuts",
+   "title": "Achievement: Get your peanuts!",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a peanut in its shell on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     143
+    ]
+   ],
+   "file": "art-src/ui/ach-peanuts.png",
    "size": "48×48"
   },
   {

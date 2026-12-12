@@ -27,6 +27,7 @@ import { BuffetMixin, PLATE_TIP } from '../game/buffet.js';
 import { LateNightMixin } from '../game/latenight.js';
 import { DeliveryMixin } from '../game/delivery.js';
 import { MixingMixin } from '../game/mixing.js';
+import { BallparkMixin } from '../game/ballpark.js';
 import { LATE_TIP } from '../core/GuestGen.js';
 import { storyDay } from '../data/story.js';
 import { StaffMixin } from '../game/staff.js';
@@ -206,6 +207,7 @@ export class GameScene extends Phaser.Scene {
     this.initLateNight();
     this.initDelivery();
     this.initMixing();
+    this.initBallpark();
     this.shiftActive = true;
     this.carrying = [];        // tray: { type: 'drink'|'food'|'dirty_dish', item, guest }
     this.readyDrinks = [];     // { guest, item } dine-in drinks ready to fetch from the bar
@@ -1828,6 +1830,7 @@ export class GameScene extends Phaser.Scene {
     out.push(...this.closingCandidates());
     out.push(...this.deliveryCandidates());
     out.push(...this.mixCandidates());
+    out.push(...this.ballparkCandidates());
     return out;
   }
 
@@ -2452,7 +2455,7 @@ export class GameScene extends Phaser.Scene {
       bestCombo: this.bestCombo, criticReview: this.criticReview, inspection: this.inspection,
       newRegulars: this.newRegulars.length, usuals: this.usuals, allergyCatches: this.allergyCatches,
       reservations: this.resStats?.onTime || 0, specials: this.specialsSold, takeout: this.takeoutServed || 0,
-      pans: this.pansRestocked || 0, phone: this.phoneBooked || 0, ...extra,
+      pans: this.pansRestocked || 0, phone: this.phoneBooked || 0, hawked: this.hawkSold || 0, ...extra,
     });
     if (fresh.length) Sfx.play('fanfare');
     return fresh.length ? [`🏆 New achievement${fresh.length > 1 ? 's' : ''}: ${fresh.map(a => `${a.icon} ${a.name}`).join('  ·  ')}`] : [];
@@ -2698,6 +2701,7 @@ export class GameScene extends Phaser.Scene {
     this.tickBuffet();
     this.tickLateNight();
     this.tickDelivery();
+    this.tickBallpark();
     this.shiftTime -= 1;
     if (this.shiftTime > 0) return;
     if (this.mode === 'free') { this.endShift(); return; }
@@ -2713,6 +2717,7 @@ export class GameScene extends Phaser.Scene {
     this.doorsClosed = true;
     this.stopRinging();
     this.closeDelivery();
+    this.closeBallpark();
     this.schedule = [];
     this.cancelReservations();
     Sfx.play('bell');
@@ -2747,4 +2752,4 @@ export class GameScene extends Phaser.Scene {
 }
 
 // Systems kept in their own files, mixed into the scene.
-Object.assign(GameScene.prototype, StaffMixin, HudMixin, CoopMixin, EventsMixin, CardsMixin, ReservationMixin, TakeoutMixin, PhoneMixin, BuffetMixin, LateNightMixin, DeliveryMixin, MixingMixin);
+Object.assign(GameScene.prototype, StaffMixin, HudMixin, CoopMixin, EventsMixin, CardsMixin, ReservationMixin, TakeoutMixin, PhoneMixin, BuffetMixin, LateNightMixin, DeliveryMixin, MixingMixin, BallparkMixin);

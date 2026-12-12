@@ -53,6 +53,7 @@ const SUSHI_MENU = ['nigiri', 'maki', 'sashimi', 'ramen', 'miso', 'tempura', 'gy
  */
 export const EXCLUSIVE_ITEMS = new Set([...SUSHI_MENU, ...TRUCK_MENU, ...Object.keys(SEASONAL_ITEMS),
   'pancakes', 'scrambledeggs', 'bacon', 'fruitbowl', 'croissant']);
+const EXCLUSIVE_ITEMS_ADD = (ids) => ids.forEach(id => EXCLUSIVE_ITEMS.add(id));
 
 export const RESTAURANTS = [
   {
@@ -222,6 +223,46 @@ RESTAURANTS.push({
   // Guests fetch their own food, so you can keep more tables going at once.
   mods: { tipMult: 0.9, eatMult: 1.1, tableBonus: 2 },
 });
+
+/** Riverside Ballpark: what the vendors sell in the stands, with stand-ins until drawn. */
+const BALLPARK_MENU = ['hotdog', 'pretzel', 'popcorn', 'peanuts', 'cottoncandy'];
+RESTAURANTS.push({
+  id: 'ballpark', name: 'Riverside Ballpark', icon: '⚾',
+  blurb: 'The minor-league park by the river. A rush at the concession window between innings, and selling up and down the stands while the game is on.',
+  unlock: { day: 25, cost: 2500 },
+  afterFranchise: true,    // opened after the franchise; not needed to start it
+  takeout: true,           // the concession window (src/game/takeout.js)
+  // Bleacher rows (src/game/ballpark.js), clear of the window's line.
+  stands: [{ y: 16, x0: 11, x1: 24 }, { y: 19, x0: 11, x1: 24 }],
+  hawkCart: { x: 10, y: 18 },   // the vendor cart at the end of the aisles
+  hawkItems: [
+    { item: 'hotdog', fallbacks: ['burger'] }, { item: 'peanuts', fallbacks: ['fries'] },
+    { item: 'popcorn', fallbacks: ['nachos'] }, { item: 'soda' },
+  ],
+  theme: {
+    // Concrete stands, a green outfield wall behind the seats.
+    floors: { dining: [42, 180] },
+    walls: { dining: [[28, 60], [193, 225]] },
+    // Picnic tables on the concourse, the strip below the window kept clear.
+    tables: [
+      [2, 12, 2, 2, 'checker', 'sides'], [11, 12, 2, 2, 'checker', 'sides'], [16, 12, 2, 2, 'checker', 'sides'],
+      [21, 12, 2, 2, 'checker', 'sides'],
+    ],
+  },
+  chair: 'picnic',
+  decor: [
+    { name: 'venue/scoreboard', x: 14, y: 9, solid: false },
+    { name: 'venue/pennants', x: 2, y: 9, solid: false },
+    { name: 'venue/foam-finger', x: 26, y: 19 },
+  ],
+  menu: [...BALLPARK_MENU, 'burger', 'fries', 'nachos', 'wings', 'sundae', 'brownie',
+    'soda', 'lemonade', 'beer', 'water', 'icedtea'],
+  // Most people eat in their seats: few sit down on the concourse.
+  cfg: { takeoutShare: 0.8, barShare: 0.1, partyMult: 1, dateChance: 0.1, familyChance: 0.4, bigParties: false,
+    noReservations: true, innings: 9 },
+  mods: { tipMult: 0.85, eatMult: 0.75 },
+});
+EXCLUSIVE_ITEMS_ADD(BALLPARK_MENU);
 
 export const restaurantById = (id) => RESTAURANTS.find(r => r.id === id) || RESTAURANTS[0];
 
