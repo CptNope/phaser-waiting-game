@@ -4,7 +4,7 @@
 
 Every sprite the Waiting Game draws, and the new ones it is ready for. Each row says **where the PNG goes**, its **size**, and what to draw. Follow [ART_SPEC.md](ART_SPEC.md) for the style (16 px per tile, 3/4 view, chibi characters, 4-tone ramps, light from the top left).
 
-530 sprites: 221 replace art that is on screen now, 178 are new and used by the game as soon as they exist, 131 are extras.
+532 sprites: 221 replace art that is on screen now, 178 are new and used by the game as soon as they exist, 133 are extras.
 
 ## How to deliver
 
@@ -461,3 +461,5 @@ Each character has its own folder. Frames are 48×96 (two tiles tall). Strips pe
 | `ui/sign-buffet.png` | 192×96 | 2 | **Restaurant sign: The Grand Harbor Hotel.** Hanging sign reading GRAND HARBOR: navy board, gold serif lettering, a little anchor. Lettering must be readable at 64×32 art px. | The hotel's card in the Shop. |
 | `ui/ach-fully-stocked.png` | 48×48 | 3 | **Achievement: Fully stocked.** Achievement medal: a round gold-rimmed badge with a stack of pancakes on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
 | `ui/ach-on-the-line.png` | 48×48 | 3 | **Achievement: On the line.** Achievement medal: a round gold-rimmed badge with a old desk telephone on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
+| `ui/ach-franchise.png` | 48×48 | 3 | **Achievement: Franchise.** Achievement medal: a round gold-rimmed badge with a row of three little shopfronts on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
+| `ui/ach-prestige.png` | 48×48 | 3 | **Achievement: Prestige.** Achievement medal: a round gold-rimmed badge with a gold star with a laurel on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |

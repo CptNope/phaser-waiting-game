@@ -877,6 +877,8 @@ new('ui/sign-buffet', 'Restaurant sign: The Grand Harbor Hotel', 'ui', 4, 2,
 for slug, name, look in [
     ('fully-stocked', 'Fully stocked', 'stack of pancakes'),
     ('on-the-line', 'On the line', 'old desk telephone'),
+    ('franchise', 'Franchise', 'row of three little shopfronts'),
+    ('prestige', 'Prestige', 'gold star with a laurel'),
 ]:
     new(f'ui/ach-{slug}', f'Achievement: {name}', 'ui', 1, 1,
         f'Achievement medal: a round gold-rimmed badge with a {look} on a teal centre, 14×14 art px.',

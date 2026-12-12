@@ -1,5 +1,6 @@
 // The cards that pause or end a shift: pause menu, results, the day card, the daily card and the legend.
 // Mixed into GameScene at the bottom of scenes/Game.js; `this` is the scene.
+import { runFranchiseDay, restaurantName } from '../data/franchise.js';
 import { storyDay } from '../data/story.js';
 import { IDLE_FRAMES, IDLE_FRAME_DOWN } from '../data/catalog.js';
 import { saveCareer, rating, starString, finishDay } from '../data/career.js';
@@ -93,10 +94,13 @@ export const CardsMixin = {
       newRegulars: this.newRegulars.length, bestCombo: this.bestCombo, angry: this.angry,
       reservations: this.resStats?.onTime || 0, specials: this.specialsSold, tips: this.tipsEarned, wrongDishes: this.wrongServed,
     });
+    // The franchise: managed restaurants earn their day too.
+    const fran = Object.keys(c.franchise?.managers || {}).length ? runFranchiseDay(c, day) : null;
     // Wages, morale and experience for the staff you employ.
     const payroll = endOfDay(c, stars, this.staffWork || {});
     saveCareer(c);
-    const unlocked = this.shiftAchievements({ stars, day, restaurants: c.unlocked?.length || 1, perfectWeek: weekReport?.perfect });
+    const unlocked = this.shiftAchievements({ stars, day, restaurants: c.unlocked?.length || 1,
+      managers: Object.keys(c.franchise?.managers || {}).length, prestige: c.prestige || 0, perfectWeek: weekReport?.perfect });
     Sfx.play('fanfare');
     const lines = [
       `${starString(stars)}  today`,
@@ -118,6 +122,9 @@ export const CardsMixin = {
     if (this.newRegulars.length) lines.push(`New regular${this.newRegulars.length > 1 ? 's' : ''}: ${this.newRegulars.join(', ')}`);
     if (this.incidents) lines.push(`Allergic reactions: ${this.incidents}`);
     if (payroll.wages) lines.push(`Staff wages: −$${payroll.wages}`);
+    if (fran) lines.push(`Franchise: ${fran.total >= 0 ? '+' : '−'}$${Math.abs(fran.total)}  (` +
+      fran.lines.filter(l => l.stars != null).map(l => `${restaurantName(l.id)} $${l.earned} ${l.stars}★${l.note ? ', ' + l.note : ''}`).join(' · ') + ')');
+    if (c.prestige) lines.push(`Prestige ★${c.prestige}`);
     lines.push(...payroll.news);
     lines.push(`Restaurant rating ${rating(c).toFixed(1)} ★  ·  Bank $${c.money}`);
     if (this.reviews.length) lines.push(`${this.reviews.length} new review${this.reviews.length > 1 ? 's' : ''} in the Journal`);
