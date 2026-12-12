@@ -15,8 +15,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT || 8765);
 const SHOTS = process.env.SHOTS || '';
 const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
-const PHASER_URL = 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
-const PHASER_LOCAL = path.join(ROOT, 'tests/node_modules/phaser/dist/phaser.esm.js');
+const PHASER_URL = 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js';
+const PHASER_LOCAL = path.join(ROOT, 'tests/node_modules/phaser/dist/phaser.esm.min.js');
 
 // ---- A tiny static server for the repo.
 const TYPES = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png',
@@ -39,6 +39,11 @@ const results = [];
 let failed = 0;
 
 /** Open the game in a fresh context. `opts.pad` adds an emulated controller. */
+// SMOKE_LANG=es runs every check in that language and writes what was shown
+// untranslated to tests/i18n-missing-<lang>.txt, for translators.
+const SMOKE_LANG = process.env.SMOKE_LANG || '';
+const missingText = new Set();
+
 async function openGame({ viewport = { width: 1280, height: 800 }, touch = false, pad = false, storage = {} } = {}) {
   const ctx = await browser.newContext({ viewport, isMobile: touch, hasTouch: touch, deviceScaleFactor: touch ? 2 : 1, serviceWorkers: 'block' });
   if (pad) await ctx.addInitScript(() => {
@@ -53,11 +58,11 @@ async function openGame({ viewport = { width: 1280, height: 800 }, touch = false
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   if (fs.existsSync(PHASER_LOCAL)) await page.route(PHASER_URL, r => r.fulfill({ path: PHASER_LOCAL, contentType: 'text/javascript' }));
   await page.goto(`http://localhost:${PORT}/index.html`);
-  await page.evaluate((storage) => {
+  await page.evaluate(([storage, lang]) => {
     localStorage.clear();
-    localStorage.setItem('waiting-game.settings', JSON.stringify({ music: 0, sfx: 0, tutorialDone: true }));
+    localStorage.setItem('waiting-game.settings', JSON.stringify({ music: 0, sfx: 0, tutorialDone: true, lang: lang || 'en' }));
     for (const [k, v] of Object.entries(storage)) localStorage.setItem(k, JSON.stringify(v));
-  }, storage);
+  }, [storage, SMOKE_LANG]);
   await page.reload();
   await page.waitForFunction(() => window.__game?.scene?.isActive('Menu'), null, { timeout: 45000 });
   await page.waitForTimeout(800);
@@ -100,6 +105,7 @@ async function check(name, fn) {
     failed++;
     results.push(`FAIL  ${name}  ${String(e.message || e).split('\n')[0]}`);
   } finally {
+    if (ctx?.page && SMOKE_LANG) for (const s of await ctx.page.evaluate(() => [...(window.__i18nMissing || [])]).catch(() => [])) missingText.add(s);
     if (ctx?.page && SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await ctx.page.screenshot({ path: path.join(SHOTS, name.replace(/\W+/g, '-') + '.png') }).catch(() => {}); }
     await ctx?.ctx?.close().catch(() => {});
   }
@@ -151,7 +157,7 @@ await check('shop: buy an upgrade', async (keep) => {
   const g = await openGame({ storage: { 'waiting-game.career': CAREER() } }); keep(g);
   await start(g.page, 'Shop'); await g.page.waitForTimeout(1000);
   const [m0, m1] = await g.page.evaluate(() => { const s = window.__game.scene.getScene('Shop'); const m0 = s.career.money;
-    const b = s.focusGroup.buttons.find(b => /^Buy \$/.test(b.label.text)); b.activate(); return [m0, window.__game.scene.getScene('Shop').career.money]; });
+    const b = s.focusGroup.buttons.find(b => /^Buy \$/.test(b.labelEn)); b.activate(); return [m0, window.__game.scene.getScene('Shop').career.money]; });
   noErrors(g.errors);
   assert(m1 < m0, 'money did not change');
 });
@@ -286,7 +292,7 @@ await check('accessibility: larger text and reduced motion', async (keep) => {
 
 await check('touch: tap a title button', async (keep) => {
   const g = await openGame({ viewport: { width: 390, height: 780 }, touch: true }); keep(g);
-  const pos = await g.page.evaluate(() => { const s = window.__game.scene.getScene('Menu'); const b = s.focusGroup.buttons.find(b => b.label.text === 'Free Shift'); const r = b.getBounds(); return { x: r.centerX, y: r.centerY }; });
+  const pos = await g.page.evaluate(() => { const s = window.__game.scene.getScene('Menu'); const b = s.focusGroup.buttons.find(b => b.labelEn === 'Free Shift'); const r = b.getBounds(); return { x: r.centerX, y: r.centerY }; });
   const cdp = await g.ctx.newCDPSession(g.page);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: pos.x, y: pos.y, id: 0 }] });
   await g.page.waitForTimeout(250);
@@ -301,7 +307,7 @@ await check('controller: pick from the title and act', async (keep) => {
   const press = async (i) => { await g.page.evaluate((i) => { window.__pads[0].buttons[i] = { pressed: true, touched: true, value: 1 }; }, i); await g.page.waitForTimeout(90);
     await g.page.evaluate((i) => { window.__pads[0].buttons[i] = { pressed: false, touched: false, value: 0 }; }, i); await g.page.waitForTimeout(200); };
   for (let i = 0; i < 6; i++) {
-    const f = await g.page.evaluate(() => { const fg = window.__game.scene.getScene('Menu').focusGroup; return fg.buttons[fg.index].label.text; });
+    const f = await g.page.evaluate(() => { const fg = window.__game.scene.getScene('Menu').focusGroup; return fg.buttons[fg.index].labelEn; });
     if (f === 'Free Shift') break;
     await press(13);
   }
@@ -313,15 +319,124 @@ await check('controller: pick from the title and act', async (keep) => {
   noErrors(g.errors);
 });
 
+await check('late night and closing: the shade, the rush, then closing jobs', async (keep) => {
+  // Day 26 is a Friday: late night at the Bistro, and closing duties after.
+  const g = await openGame({ storage: { 'waiting-game.career': CAREER({ day: 26 }) } }); keep(g);
+  await start(g.page, 'Game', { mode: 'career' }); await waitReady(g.page);
+  const late = await g.page.evaluate(() => { const s = window.__game.scene.getScene('Game'); return { on: s.dayCfg.lateNight, n: s.schedule.filter(e => e.party[0].late).length }; });
+  assert(late.on && late.n > 0, 'no late night on a Friday: ' + JSON.stringify(late));
+  // Skip to the end of the day with an empty room.
+  await g.page.evaluate(() => { const s = window.__game.scene.getScene('Game'); s.schedule = []; s.shiftTime = 1; });
+  await g.page.waitForFunction(() => !!window.__game.scene.getScene('Game').closing, null, { timeout: 30000 });
+  const jobs = await g.page.evaluate(() => { const s = window.__game.scene.getScene('Game');
+    const n = s.closing.tasks.length;
+    for (const c of s.closingCandidates().filter(c => c.key === 'close')) c.run();
+    return n; });
+  await g.page.waitForFunction(() => window.__game.scene.getScene('Overlay')?.scene.settings.data?.kind === 'day', null, { timeout: 30000 });
+  const line = await g.page.evaluate(() => window.__game.scene.getScene('Overlay').scene.settings.data.body.split('\n').find(l => l.startsWith('Closing')));
+  noErrors(g.errors);
+  assert(/spotless/.test(line || ''), 'no spotless close: ' + line);
+  return `${late.n} late parties, ${jobs} closing jobs`;
+});
+
+await check('delivery: pack a bag and hand it to the courier', async (keep) => {
+  const g = await openGame({ storage: { 'waiting-game.career': CAREER({ day: 22 }) } }); keep(g);
+  await start(g.page, 'Game', { mode: 'career' }); await waitReady(g.page);
+  await g.page.evaluate(() => { const s = window.__game.scene.getScene('Game'); s.deliveryPlan = []; s.newDelivery(); });
+  await g.page.waitForFunction(() => window.__game.scene.getScene('Game').deliveries[0].status === 'ready', null, { timeout: 40000 });
+  await g.page.evaluate(() => { const s = window.__game.scene.getScene('Game'); const o = s.deliveries[0]; s.sealBag(o, new Set(o.want)); o.eta = s.elapsed; });
+  await g.page.waitForFunction(() => window.__game.scene.getScene('Game').deliveries[0].courier?.arrived, null, { timeout: 30000 });
+  const r = await g.page.evaluate(() => { const s = window.__game.scene.getScene('Game'); s.handOverBag(s.deliveries[0]); return { status: s.deliveries[0].status, stars: s.deliveryStars[0], paid: s.deliveryPaid }; });
+  noErrors(g.errors);
+  assert(r.status === 'done' && r.stars === 5 && r.paid > 0, 'delivery: ' + JSON.stringify(r));
+  return `${r.stars}★, $${r.paid}`;
+});
+
+await check('bar mixing: a perfect drink tips more', async (keep) => {
+  const g = await openGame(); keep(g);
+  await start(g.page, 'Game', { mode: 'free' }); await waitReady(g.page);
+  await g.page.waitForFunction(() => window.__game.scene.getScene('Game').guests.some(g => g.state === 'seated' && !g.table?.isBar), null, { timeout: 90000 });
+  await g.page.evaluate(() => { const s = window.__game.scene.getScene('Game'); const g = s.guests.find(g => g.state === 'seated' && !g.table?.isBar);
+    g.drink = 'lemonade'; g.state = 'ordered_drink'; s.readyDrinks.push({ guest: g, item: 'lemonade' }); window.__mixG = g;
+    s.mixCandidates()[0].run(); });
+  for (const v of ['lemon', 'sugar', 'ice', '__stir']) { await g.page.evaluate((v) => window.__game.scene.getScene('Overlay').choose(v), v); await g.page.waitForTimeout(120); }
+  await g.page.waitForFunction(() => window.__mixG.mixQuality, null, { timeout: 10000 });
+  const r = await g.page.evaluate(() => ({ q: window.__mixG.mixQuality, tip: window.__game.scene.getScene('Game').mixTip(window.__mixG) }));
+  noErrors(g.errors);
+  assert(r.q === 'craft' && r.tip > 1, 'mix: ' + JSON.stringify(r));
+  return `${r.q}, tip ×${r.tip}`;
+});
+
+await check('ballpark: innings, fans in the stands and the hawker tray', async (keep) => {
+  const g = await openGame({ storage: { 'waiting-game.career': CAREER({ day: 30, restaurant: 'ballpark', unlocked: ['bistro', 'ballpark'] }) } }); keep(g);
+  await start(g.page, 'Game', { mode: 'career' }); await waitReady(g.page);
+  await g.page.evaluate(() => { const s = window.__game.scene.getScene('Game'); s.elapsed = s.inningLen + 12; s.fanWants(s.fans[0], s.hawkItems[0]); });
+  const r = await g.page.evaluate(() => { const s = window.__game.scene.getScene('Game'); s.loadHawkTray(); const f = s.fans[0];
+    const c = s.ballparkCandidates().find(c => c.key === 'fan' && c.tiles[0].x === f.x && c.tiles[0].y === f.y); c.run();
+    return { fans: s.fans.length, sold: s.hawkSold, takeout: s.schedule.filter(e => e.party[0].takeout).length }; });
+  noErrors(g.errors);
+  assert(r.fans > 10 && r.sold === 1 && r.takeout > 0, 'ballpark: ' + JSON.stringify(r));
+  return `${r.fans} fans, ${r.takeout} at the window`;
+});
+
+await check('story branches: Mina remembers, and her visit picks the follow-up', async (keep) => {
+  const g = await openGame(); keep(g);
+  const r = await g.page.evaluate(async () => {
+    const st = await import('/src/data/story.js'); const cal = await import('/src/data/calendar.js'); const career = await import('/src/data/career.js');
+    const run = (happy) => { const c = { day: 15, week: cal.newWeek(3), staff: [], money: 500, restaurant: 'bistro', upgrades: {}, regulars: [], ratings: [4] };
+      st.makeChoice(c, 'host'); const visit = career.dayConfig({ ...c, day: 17 }).storyGuest?.guest; st.rememberGuest(c, 'mina', happy, 17);
+      return { visit, w6: cal.newWeek(6, c).story, line: st.guestLine(c, 'mina', 'arrive') }; };
+    return [run(true), run(false)];
+  });
+  noErrors(g.errors);
+  assert(r[0].visit === 'mina' && r[0].w6 === 'blogger_feature' && r[1].w6 === 'blogger_grudge' && /liked/.test(r[0].line), 'story: ' + JSON.stringify(r));
+  return `${r[0].w6} / ${r[1].w6}`;
+});
+
+await check('holidays: real dates pick their themes', async (keep) => {
+  const g = await openGame(); keep(g);
+  const r = await g.page.evaluate(async () => { const cal = await import('/src/data/calendar.js'); const d = (y, m, dd) => cal.holidayFor(new Date(y, m - 1, dd));
+    return [d(2027, 3, 17), d(2027, 5, 5), d(2027, 7, 4), d(2026, 11, 26), d(2027, 10, 29), d(2027, 2, 14), d(2027, 6, 1)]; });
+  noErrors(g.errors);
+  assert(r.join() === 'stpatricks,cincodemayo,fourth,thanksgiving,diwali,valentine,', 'holidays: ' + r.join());
+  return r.filter(Boolean).length + ' holidays';
+});
+
+await check('spanish: title, a shift and its prompts in Spanish', async (keep) => {
+  const g = await openGame(); keep(g);
+  await g.page.evaluate(() => { const s = JSON.parse(localStorage.getItem('waiting-game.settings')); s.lang = 'es'; localStorage.setItem('waiting-game.settings', JSON.stringify(s)); });
+  await g.page.reload(); await g.page.waitForFunction(() => window.__game?.scene?.isActive('Menu'), null, { timeout: 45000 });
+  const menu = await g.page.evaluate(() => window.__game.scene.getScene('Menu').focusGroup.buttons.map(b => b.label.text));
+  assert(menu.some(t => /Turno libre/.test(t)), 'title not in Spanish: ' + menu.join(', '));
+  const samples = await g.page.evaluate(async () => {
+    const { translate } = await import('/src/core/i18n.js');
+    return ['E  Take 2 orders  (Date night)', 'Doors close 3:20', 'Served 2, took 2 drink orders.', 'Coffee → Burger', '2.  Settings'].map(translate);
+  });
+  assert(samples[0] === 'E  Tomar 2 pedidos  (Cita)' && samples[1] === 'Cierre en 3:20' && samples[2] === 'Serviste 2, tomaste 2 pedidos de bebida.'
+    && samples[3] === 'Café → Hamburguesa' && samples[4] === '2.  Ajustes', 'translations: ' + samples.join(' | '));
+  await start(g.page, 'Game', { mode: 'free' }); await waitReady(g.page);
+  await g.page.waitForTimeout(1500);
+  noErrors(g.errors);
+  return samples[2];
+});
+
 await check('editors open', async (keep) => {
   const g = await openGame(); keep(g);
   for (const key of ['FloorPlanEditor', 'ComponentEditor', 'GuestEditor', 'MenuEditor', 'Journal']) {
-    await start(g.page, key); await g.page.waitForTimeout(1500);
+    // Editors load on first use, through the title screen's buttons.
+    if (key !== 'Journal') { await start(g.page, 'Menu'); await g.page.waitForTimeout(300); await g.page.evaluate((k) => window.__game.scene.getScene('Menu').go(k), key); }
+    else await start(g.page, key);
+    await g.page.waitForTimeout(1500);
     assert((await scenes(g.page)).includes(key), `${key} did not open`);
   }
   noErrors(g.errors);
 });
 
+if (SMOKE_LANG) {
+  const file = path.join(path.dirname(new URL(import.meta.url).pathname), `i18n-missing-${SMOKE_LANG}.txt`);
+  fs.writeFileSync(file, [...missingText].sort().join('\n') + '\n');
+  console.log(`${missingText.size} strings shown untranslated: ${file}`);
+}
 console.log(`\n${results.length - failed}/${results.length} passed`);
 await browser.close();
 server.close();

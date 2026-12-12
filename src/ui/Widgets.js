@@ -2,7 +2,7 @@
 // controller focus. They use the drawn interface art (ui/* in
 // docs/SPRITES.md) once it exists and draw a matching pixel style until then.
 import { Settings } from '../core/Settings.js';
-import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
+import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js';
 import { ART_NAMES } from '../data/artNames.js';
 import { art } from '../data/art.js';
 import { Sfx } from '../core/Sfx.js';
@@ -108,6 +108,7 @@ export class UIButton extends Phaser.GameObjects.Container {
     const padL = iconRef ? h * 0.9 : 0;
     const tx = align === 'left' ? -w / 2 + 16 + padL : padL / 2;
     this.label = pixelText(scene, tx, sub ? -h * 0.15 : 0, label, fs, primary ? C.cream : C.text, { ox: align === 'left' ? 0 : 0.5 });
+    this.labelEn = label;   // the English label (what's shown may be translated)
     this.add(this.label);
     if (sub) {
       this.sub = pixelText(scene, tx, h * 0.17, sub, Math.max(11, Math.round(fs * 0.62)), C.blue, { ox: align === 'left' ? 0 : 0.5, bold: false });

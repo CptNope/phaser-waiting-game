@@ -3,7 +3,7 @@
 // always move too (they belong to player two in keyboard co-op), Space
 // always serves, Esc always pauses and Enter is player two's serve key, so
 // those can't be rebound.
-import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
+import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js';
 import { Settings } from './Settings.js';
 
 export const ACTIONS = [

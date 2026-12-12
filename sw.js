@@ -1,6 +1,6 @@
 // Service worker for Waiting Game PWA.
 // Caches the app shell and game assets for offline play.
-const CACHE = 'waiting-game-v46';
+const CACHE = 'waiting-game-v53';
 const SHELL = [
   './',
   './index.html',
@@ -23,6 +23,14 @@ const SHELL = [
   './src/game/cards.js',
   './src/game/phone.js',
   './src/game/buffet.js',
+  './src/game/latenight.js',
+  './src/game/delivery.js',
+  './src/game/mixing.js',
+  './src/game/ballpark.js',
+  './src/game/storyguests.js',
+  './src/core/i18n.js',
+  './src/i18n/es.js',
+  './src/data/drinks.js',
   './src/data/story.js',
   './src/data/franchise.js',
   './src/config.js',
@@ -31,6 +39,7 @@ const SHELL = [
   './src/scenes/Overlay.js',
   './src/scenes/Journal.js',
   './src/scenes/Controls.js',
+  './src/scenes/editors.js',
   './src/core/Keys.js',
   './src/data/defaults.js',
   './src/data/catalog.js',
@@ -72,7 +81,7 @@ self.addEventListener('install', (e) => {
       await cache.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })));
       const manifest = await cache.match('./game-assets/art/cache.json');
       await cache.addAll(await manifest.json());
-      await cache.add('https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js').catch(() => {});
+      await cache.add('https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js').catch(() => {});
       await self.skipWaiting();
     })
   );

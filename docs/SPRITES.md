@@ -4,7 +4,7 @@
 
 Every sprite the Waiting Game draws, and the new ones it is ready for. Each row says **where the PNG goes**, its **size**, and what to draw. Follow [ART_SPEC.md](ART_SPEC.md) for the style (16 px per tile, 3/4 view, chibi characters, 4-tone ramps, light from the top left).
 
-532 sprites: 221 replace art that is on screen now, 178 are new and used by the game as soon as they exist, 133 are extras.
+569 sprites: 224 replace art that is on screen now, 197 are new and used by the game as soon as they exist, 148 are extras.
 
 ## How to deliver
 
@@ -35,6 +35,7 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `tiles/floor-truck.png` | 144×96 | 1 | **Food truck interior, diamond plate.** A 3×2 block of seamless floor tiles: brushed aluminium diamond-plate floor, the raised diamond pattern in rows. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 33, 34, 35, 48, 49, 50 |
 | `tiles/floor-hotel-carpet.png` | 144×96 | 1 | **Hotel breakfast room, carpet.** A 3×2 block of seamless floor tiles: deep navy hotel carpet with a small gold diamond-and-dot pattern repeating evenly. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 36, 37, 38, 51, 52, 53 |
 | `tiles/floor-marble.png` | 144×96 | 1 | **Hotel lobby, marble.** A 3×2 block of seamless floor tiles: polished cream marble tiles with faint grey veining and thin dark joints. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 39, 40, 41, 54, 55, 56 |
+| `tiles/floor-stands.png` | 144×96 | 1 | **Ballpark stands, painted concrete.** A 3×2 block of seamless floor tiles: grey painted concrete of a ballpark stand, faint yellow aisle-number stencils and a few peanut shells. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 42, 43, 44, 57, 58, 59 |
 | `tiles/wall-ivory.png` | 48×96 | 1 | **Dining room wall, ivory wallpaper.** The face of an interior wall, two tiles tall: ivory wallpaper with a faint vertical pattern. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 193, 225 |
 | `tiles/wall-mulberry.png` | 48×96 | 1 | **Bar wall, mulberry panelling.** The face of an interior wall, two tiles tall: deep mulberry-red wood panelling. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 87, 119 |
 | `tiles/wall-ceramic.png` | 48×96 | 1 | **Kitchen wall, white ceramic tile.** The face of an interior wall, two tiles tall: white square ceramic tiles with grey grout. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 471, 503 |
@@ -46,6 +47,7 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `tiles/wall-truck-inside.png` | 48×96 | 1 | **Food truck, inside wall.** The face of an interior wall, two tiles tall: stainless-steel inner wall of a truck kitchen with a vent strip near the top. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 19, 51 |
 | `tiles/wall-damask.png` | 48×96 | 1 | **Hotel breakfast room, damask wallpaper.** The face of an interior wall, two tiles tall: pale gold damask wallpaper above dark walnut wainscoting. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 22, 54 |
 | `tiles/wall-hotel-bar.png` | 48×96 | 1 | **Hotel coffee bar, walnut panelling.** The face of an interior wall, two tiles tall: warm walnut panelling with a thin brass rail along the cap. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 25, 57 |
+| `tiles/wall-outfield.png` | 48×96 | 1 | **Ballpark, outfield wall.** The face of an interior wall, two tiles tall: dark green padded outfield wall with a yellow line along the cap and faded sponsor panels. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 28, 60 |
 
 ## Kitchen
 
@@ -207,6 +209,23 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `menu/bacon.png` | 48×48 | 2 | **Bacon.** Menu icon: four crispy rashers of bacon side by side. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (the hotel buffet only). |
 | `menu/fruitbowl.png` | 48×48 | 2 | **Fruit Bowl.** Menu icon: glass bowl of melon, berries, kiwi and orange segments. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (the hotel buffet only). |
 | `menu/croissant.png` | 48×48 | 2 | **Croissant.** Menu icon: golden flaky croissant. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (the hotel buffet only). |
+| `menu/hotdog.png` | 48×48 | 2 | **Hot Dog.** Menu icon: hot dog in a bun with a squiggle of mustard, in a paper tray. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (the ballpark only). |
+| `menu/pretzel.png` | 48×48 | 2 | **Soft Pretzel.** Menu icon: big golden soft pretzel with coarse salt. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (the ballpark only). |
+| `menu/popcorn.png` | 48×48 | 2 | **Popcorn.** Menu icon: red-and-white striped box overflowing with buttered popcorn. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (the ballpark only). |
+| `menu/peanuts.png` | 48×48 | 2 | **Peanuts.** Menu icon: paper bag of roasted peanuts in the shell, a few spilling out. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (the ballpark only). |
+| `menu/cottoncandy.png` | 48×48 | 2 | **Cotton Candy.** Menu icon: pink cotton candy cloud on a paper cone. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (the ballpark only). |
+| `menu/irishstew.png` | 48×48 | 2 | **Irish Stew.** Menu icon: lamb and potato stew in a crock with a sprig of parsley (St Patrick's Day). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu on its holiday only). |
+| `menu/sodabread.png` | 48×48 | 2 | **Soda Bread.** Menu icon: round loaf of Irish soda bread with a cross cut on top and a pat of butter (St Patrick's Day). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu on its holiday only). |
+| `menu/mintshake.png` | 48×48 | 2 | **Mint Shake.** Menu icon: pale green mint milkshake with whipped cream and a cherry (St Patrick's Day). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu on its holiday only). |
+| `menu/enchiladas.png` | 48×48 | 2 | **Enchiladas.** Menu icon: two enchiladas in red sauce with melted cheese and cilantro (Cinco de Mayo). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu on its holiday only). |
+| `menu/tresleches.png` | 48×48 | 2 | **Tres Leches Cake.** Menu icon: square of soaked tres leches cake with whipped cream and a strawberry (Cinco de Mayo). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu on its holiday only). |
+| `menu/bbqribs.png` | 48×48 | 2 | **BBQ Ribs.** Menu icon: rack of glazed barbecue ribs with a corn cob on the side (Fourth of July). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu on its holiday only). |
+| `menu/flagcake.png` | 48×48 | 2 | **Flag Cake.** Menu icon: slice of white sheet cake topped with blueberries and strawberries in stripes (Fourth of July). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu on its holiday only). |
+| `menu/roastturkey.png` | 48×48 | 2 | **Roast Turkey Plate.** Menu icon: sliced roast turkey with stuffing, cranberry sauce and gravy on a plate (Thanksgiving). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu on its holiday only). |
+| `menu/pecanpie.png` | 48×48 | 2 | **Pecan Pie.** Menu icon: slice of glossy pecan pie with a dollop of cream (Thanksgiving). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu on its holiday only). |
+| `menu/samosas.png` | 48×48 | 2 | **Samosas.** Menu icon: three golden triangular samosas with green chutney (Diwali). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu on its holiday only). |
+| `menu/gulabjamun.png` | 48×48 | 2 | **Gulab Jamun.** Menu icon: three syrupy brown gulab jamun in a small bowl (Diwali). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu on its holiday only). |
+| `menu/masalachai.png` | 48×48 | 2 | **Masala Chai.** Menu icon: milky spiced chai in a small clay cup (Diwali). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu on its holiday only). |
 
 ## Service and decor
 
@@ -244,6 +263,17 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `service/patio-planter.png` | 48×48 | 3 | **Patio planter.** A terracotta planter with a small lemon tree and a string of warm lights wound through it. | Around the room on Patio Day. |
 | `service/restaurant-week-sign.png` | 48×48 | 3 | **Restaurant Week sign.** A small A-frame chalkboard with a fork and knife and "PRIX FIXE" in chalk capitals. | By the door during Restaurant Week. |
 | `service/phone.png` | 48×48 | 2 | **Host stand phone.** An old-fashioned cream desk telephone with a curly cord, the handset slightly lifted as if ringing, with two small motion lines. | Shakes above the host stand while the phone rings. |
+| `service/chairs-stacked.png` | 48×48 | 3 | **Stacked chairs.** Two wooden chairs stacked upside down on a tabletop edge, legs up, seen from 3/4 above. | On a table once you stack its chairs at closing time. |
+| `service/floor-scuff.png` | 48×48 | 3 | **Scuffed floor.** A grey-brown scuff and a few crumbs on the floor, semi-transparent at the edges. | Spots to mop at closing time. |
+| `service/cash-drawer.png` | 48×48 | 3 | **Cash drawer.** An open register cash drawer with bills and coins in its slots. | Over the host stand at closing time (count the drawer). |
+| `service/delivery-bag.png` | 48×48 | 3 | **Delivery bag.** A brown paper takeout bag, folded and stapled at the top, with a small order slip. | Delivery bags on trays. |
+| `service/delivery-tablet.png` | 48×48 | 3 | **Delivery tablet.** A tablet on a stand showing a bright order card with a scooter icon. | On the pass at restaurants that take delivery orders. |
+| `service/cocktail-shaker.png` | 48×48 | 3 | **Cocktail shaker.** A steel cocktail shaker on a small bar mat, with a jigger and a sprig of mint beside it. | Beside the bar where drinks are mixed by hand. |
+| `service/shamrock-garland.png` | 48×48 | 3 | **Shamrock garland.** A string of green paper shamrocks and small gold coins, for a wall. | On the walls for St Patrick's Day. |
+| `service/papel-picado.png` | 48×48 | 3 | **Papel picado.** A string of bright cut-paper flags (pink, orange, teal, yellow) with lace-like patterns. | On the walls for Cinco de Mayo. |
+| `service/bunting.png` | 48×48 | 3 | **Stars and stripes bunting.** A swag of red, white and blue pleated bunting with a few white stars. | On the walls for the Fourth of July. |
+| `service/autumn-garland.png` | 48×48 | 3 | **Autumn garland.** A garland of orange and red leaves, small gourds and wheat stalks. | On the walls for Thanksgiving. |
+| `service/diyas.png` | 48×48 | 3 | **Diyas.** Three small clay oil lamps with flames, on a rangoli pattern of coloured powder. | Around the room for Diwali. |
 
 ## Emotes
 
@@ -304,6 +334,7 @@ Each character has its own folder. Frames are 48×96 (two tiles tall). Strips pe
 | `manager` (npc) | floor manager: charcoal suit jacket over a white shirt, gold name tag, neat short hair, holding a tablet |
 | `truckcook` (staff) | food truck cook: bright teal T-shirt, red bandana on the head, black apron, short beard |
 | `concierge` (staff) | hotel concierge: navy tailcoat with gold buttons, crossed-keys pin, neat grey hair, white gloves |
+| `courier` (guest) | delivery courier: bright green jacket and cap, insulated backpack, cycling gloves |
 
 | Strip | Frames | Size | Priority | What |
 |---|---|---|---|---|
@@ -463,3 +494,5 @@ Each character has its own folder. Frames are 48×96 (two tiles tall). Strips pe
 | `ui/ach-on-the-line.png` | 48×48 | 3 | **Achievement: On the line.** Achievement medal: a round gold-rimmed badge with a old desk telephone on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
 | `ui/ach-franchise.png` | 48×48 | 3 | **Achievement: Franchise.** Achievement medal: a round gold-rimmed badge with a row of three little shopfronts on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
 | `ui/ach-prestige.png` | 48×48 | 3 | **Achievement: Prestige.** Achievement medal: a round gold-rimmed badge with a gold star with a laurel on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
+| `ui/sign-ballpark.png` | 192×96 | 2 | **Restaurant sign: Riverside Ballpark.** A sign reading RIVERSIDE in cream baseball script on a green board, a baseball for the dot of the i. Lettering must be readable at 64×32 art px. | The ballpark's card in the Shop. |
+| `ui/ach-peanuts.png` | 48×48 | 3 | **Achievement: Get your peanuts!.** Achievement medal: a round gold-rimmed badge with a peanut in its shell on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |

@@ -22,7 +22,7 @@ of play see [GAMEPLAY.md](GAMEPLAY.md); for detailed notes on every system
 
 | | |
 | --- | --- |
-| Engine | [Phaser 3.90.0](https://phaser.io), `import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js'` (the ESM build has no default export) |
+| Engine | [Phaser 3.90.0](https://phaser.io), `import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js'` (the ESM build has no default export) |
 | Language | Modern JavaScript, ES modules, no transpiler |
 | Rendering | `pixelArt: true`, `Scale.RESIZE` (fills the window), two cameras in the Game scene (world and UI) |
 | Size | ~15,200 lines in `src/`; Game.js is ~2,700, with eleven of its systems in `src/game/` |
@@ -82,10 +82,12 @@ flowchart TD
 ```mermaid
 flowchart TB
     S["<b>scenes/</b><br/>Menu · Game · Shop · Journal · Controls · Overlay · four editors"]
-    G["<b>game/</b> — Game-scene mixins<br/>staff · hud · coop · events · cards<br/>reservations · phone · takeout · buffet · shared"]
+    G["<b>game/</b> — Game-scene mixins<br/>staff · hud · coop · events · cards<br/>reservations · phone · takeout · buffet<br/>latenight · delivery · mixing · ballpark · storyguests · shared"]
     U["<b>ui/</b><br/>Widgets (UIButton, panel, FocusGroup) · Backdrop"]
-    D["<b>data/</b> — rules and content, no Phaser<br/>career · calendar · story · franchise · staff · restaurants<br/>achievements · reviews · catalog · defaults · menu · art / artNames"]
-    C["<b>core/</b> — services with browser state<br/>GuestGen · Storage · Settings · Keys · Leaderboard · Sfx · Gamepad<br/>MobileControls · Tutorial · AppearanceCompositor"]
+    D["<b>data/</b> — rules and content, no Phaser<br/>career · calendar · story · franchise · staff · restaurants · drinks<br/>achievements · reviews · catalog · defaults · menu · art / artNames"]
+    C["<b>core/</b> — services with browser state<br/>GuestGen · Storage · Settings · Keys · Leaderboard · Sfx · Gamepad<br/>MobileControls · Tutorial · AppearanceCompositor · i18n"]
+    I["<b>i18n/</b><br/>es (Spanish dictionary)"]
+    C --> I
     S --> U
     S --> G
     G --> D
@@ -100,12 +102,14 @@ flowchart TB
 | --- | --- | --- |
 | `data/career.js` | Game, Shop, Menu, Journal | calendar, staff, restaurants, Storage |
 | `data/calendar.js` | career, Game, Shop | story (week stories) |
-| `data/story.js` | calendar, career, Shop, Game (cards) | — |
+| `data/story.js` | calendar, career, Shop, GuestGen, Game (cards, story guests) | — |
+| `data/drinks.js` | Game (mixing) | — |
 | `data/franchise.js` | career (prestige), Shop, Game (cards) | restaurants, calendar |
 | `data/staff.js` | career, Game, Shop | — |
 | `data/restaurants.js` | career, Game, Shop, Menu | defaults, art |
 | `data/achievements.js`, `reviews.js` | Game, Journal, Menu | localStorage |
-| `core/GuestGen.js` | Game | menu |
+| `core/GuestGen.js` | Game | menu, story (recurring guests) |
+| `core/i18n.js` | main.js (first), Menu (language) | Settings, `i18n/es.js`; patches Phaser's `Text.setText` |
 | `core/Gamepad.js` | Game, Overlay, Shop, Journal, Sfx (rumble), `FocusGroup` | — |
 | `ui/Widgets.js` | Menu, Overlay, Shop, Journal, Controls, Game (`artImage`) | art |
 | `core/Keys.js` | Game, Menu, Controls | Settings |
@@ -132,8 +136,36 @@ constants and helpers they share with Game.js (`PREP_MS`, `EAT_MS`,
 | `PhoneMixin` | `phone.js` | The ringing phone and phone bookings |
 | `TakeoutMixin` | `takeout.js` | The food truck's window and line |
 | `BuffetMixin` | `buffet.js` | Buffet stations, pans, used plates |
+| `LateNightMixin` | `latenight.js` | The late rush, the night shade, closing duties |
+| `DeliveryMixin` | `delivery.js` | Delivery orders, packing bags, couriers, the app rating |
+| `MixingMixin` | `mixing.js` | Mixing drinks by hand at the bar |
+| `BallparkMixin` | `ballpark.js` | Innings, the scoreboard, fans in the stands, the hawker tray |
+| `StoryGuestMixin` | `storyguests.js` | Recurring story guests: arrival lines, table tags, how the visit went |
 
 Put the next big Game feature there too.
+
+**Translations.** `core/i18n.js` is imported first in `main.js` and wraps
+Phaser's `Text.prototype.setText`, so every text object is translated as
+it's set and code keeps writing English. `translate()` looks a string up in
+the current dictionary (`i18n/<lang>.js`): whole, then line by line, then
+piece by piece around ` · ` separators, keeping a leading emoji, then
+through regex `patterns` (text with numbers and names in it), sentence by
+sentence, and last the broad `fallback` patterns. Results are cached.
+Anything unmatched stays English and is listed in `window.__i18nMissing`;
+`SMOKE_LANG=es node tests/smoke.mjs` writes that list to
+`tests/i18n-missing-es.txt`. Game logic never reads displayed text (buttons
+keep `labelEn`), so a translation can't change behaviour.
+
+```mermaid
+flowchart LR
+    Code["Code: setText('E  Take 2 orders')"] --> T[translate]
+    T -->|exact| X[ES.exact]
+    T -->|lines, ' · ' pieces, emoji| T
+    T -->|regex| P[ES.patterns]
+    T -->|sentences| T
+    T -->|broad| F[ES.fallback]
+    T --> Out["'E  Tomar 2 pedidos'"]
+```
 
 `data/` modules are plain functions over plain objects (no Phaser), which keeps
 the rules easy to read and test. `core/` holds services with browser state.
@@ -272,19 +304,26 @@ flowchart LR
     Sched --> Shift
     Ev --> Shift
     Shift -->|served, angry, earned,<br/>satisfaction, review| FD[finishDay: stars, money, day + 1]
+    Shift -->|story guest's visit| GM[rememberGuest: guestMemory]
+    Shift -->|delivery stars| DR[deliveryDay: app rating]
+    GM --> NW[newWeek: storyForWeek picks a queued follow-up]
     FD --> WK[recordDayForWeek: goals, payout on day 7]
     FD --> EOD[endOfDay: wages, morale, quits, xp]
     FD --> ACH[recordShift: achievements]
     FD --> FR[runFranchiseDay: managed restaurants' takings]
     FD --> Save
-    Shop[Shop] -->|makeChoice: the week's story| C
+    Shop[Shop] -->|makeChoice: the week's story,<br/>visit, next, flag, standing| C
     Shop -->|hireGM, trainGM, prestige| C
 ```
 
 Theme `mods` (from `calendar.js`) are applied on top of `modsFor()` in
 Game's `create()`. `storyDay(c, day)` (`data/story.js`) gives the week's
 chosen story's effect on a day (`cfg`, `mods`, a payout, extra stars, a
-banner note); `prestigeMods(level)` (`data/franchise.js`) scales guests,
+banner note, and the recurring guest who visits that day: `cfg.storyGuest`,
+which `GuestGen` turns into a party); `makeChoice()` queues follow-ups in
+`c.storyQueue` (even weeks, resolved by `storyForWeek(n, c)` against
+`guestMemory` or `storyFlags`) and weekly arrangements in `c.standing`.
+`prestigeMods(level)` (`data/franchise.js`) scales guests,
 patience and tips. The Daily Challenge uses `dailyConfig(date)` and
 `DAILY_MODS` instead, seeds every random draw from the date, and never
 touches the career save.
@@ -316,9 +355,10 @@ date, their chosen name and four numbers).
 
 | Key | Holds | Written by |
 | --- | --- | --- |
-| `waiting-game.career` | Day, money, upgrades, staff, candidates, week (with its `story` and `choice`), `storyLog`, regulars, reviews, restaurants, `franchise` (`managers`, `ledger`), `prestige` | `career.js` (`saveCareer`), `story.js`, `franchise.js` |
+| `waiting-game.career` | Day, money, upgrades, staff, candidates, week (with its `story` and `choice`), `storyLog`, `storyQueue` (follow-ups), `storyFlags`, `standing` (weekly arrangements), `guestMemory` (recurring guests' visits), `deliveryRating`, `closedBefore`, regulars, reviews, restaurants, `franchise` (`managers`, `ledger`), `prestige` | `career.js` (`saveCareer`), `story.js`, `franchise.js`, Game |
 | `waiting-game.achievements` | Unlocked achievements (with dates) and lifetime counters | `achievements.js` |
-| `waiting-game.settings` | Volumes, vibration, colour-blind palette, `largeText`, `reducedMotion`, tutorial done, key and button bindings (`keys`, `padKeys`), leaderboard opt-in and name | `core/Settings.js`, `core/Keys.js`, Menu |
+| `waiting-game.settings` | `lang`, volumes, vibration, colour-blind palette, `largeText`, `reducedMotion`, tutorial done, key and button bindings (`keys`, `padKeys`), leaderboard opt-in and name | `core/Settings.js`, `core/Keys.js`, Menu |
+| `waiting-game.recipes` | How many times each drink has been mixed (the recipe card shows the first two) | `game/mixing.js` |
 | `waiting-game.best-score` | Free Shift best | Game |
 | `waiting-game.daily.<YYYY-MM-DD>` | Daily Challenge best for that date | Game |
 | `waiting-game.floorplan` | Custom floor plan | Floor Plan Editor |

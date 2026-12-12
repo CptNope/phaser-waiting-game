@@ -1,7 +1,7 @@
 // The title screen's backdrop: the player's restaurant, drawn from its floor
 // plan like the game draws it, with a few guests at the tables and the
 // waiter doing laps, under a slow camera drift.
-import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
+import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js';
 import { TILE, chairPieces, tableSeats, SEAT_FACING, SIT_FRAMES, IDLE_FRAME_DOWN, charKeys, GUEST_CHARACTERS } from '../data/catalog.js';
 
 const ORIGIN_Y = 0.75;

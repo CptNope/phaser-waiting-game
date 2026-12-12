@@ -100,6 +100,9 @@ for slug, title, frames, look in [
      'deep navy hotel carpet with a small gold diamond-and-dot pattern repeating evenly'),
     ('floor-marble', 'Hotel lobby, marble', (39, 40, 41, 54, 55, 56),
      'polished cream marble tiles with faint grey veining and thin dark joints'),
+    # Riverside Ballpark.
+    ('floor-stands', 'Ballpark stands, painted concrete', (42, 43, 44, 57, 58, 59),
+     'grey painted concrete of a ballpark stand, faint yellow aisle-number stencils and a few peanut shells'),
 ]:
     obj(f'tiles/{slug}', title, 'room_floors', [list(frames[:3]), list(frames[3:])],
         f'A 3×2 block of seamless floor tiles: {look}. The six tiles are variants '
@@ -127,6 +130,8 @@ for slug, title, cap, base, look in [
      'pale gold damask wallpaper above dark walnut wainscoting'),
     ('wall-hotel-bar', 'Hotel coffee bar, walnut panelling', 25, 57,
      'warm walnut panelling with a thin brass rail along the cap'),
+    ('wall-outfield', 'Ballpark, outfield wall', 28, 60,
+     'dark green padded outfield wall with a yellow line along the cap and faded sponsor panels'),
 ]:
     obj(f'tiles/{slug}', title, 'room_walls', [[cap], [base]],
         f'The face of an interior wall, two tiles tall: {look}. Upper tile has a '
@@ -883,6 +888,118 @@ for slug, name, look in [
     new(f'ui/ach-{slug}', f'Achievement: {name}', 'ui', 1, 1,
         f'Achievement medal: a round gold-rimmed badge with a {look} on a teal centre, 14×14 art px.',
         priority=3, notes=UI_NOTE, hook='The Journal\'s achievement cards (emoji until drawn).')
+
+
+# --------------------------------------------------------------------------
+# Late night and closing time. Appended.
+
+new('service/chairs-stacked', 'Stacked chairs', 'service', 1, 1,
+    'Two wooden chairs stacked upside down on a tabletop edge, legs up, seen from 3/4 above.',
+    priority=3, hook='On a table once you stack its chairs at closing time.')
+new('service/floor-scuff', 'Scuffed floor', 'service', 1, 1,
+    'A grey-brown scuff and a few crumbs on the floor, semi-transparent at the edges.',
+    priority=3, hook='Spots to mop at closing time.')
+new('service/cash-drawer', 'Cash drawer', 'service', 1, 1,
+    'An open register cash drawer with bills and coins in its slots.',
+    priority=3, hook='Over the host stand at closing time (count the drawer).')
+
+
+# --------------------------------------------------------------------------
+# Delivery orders. Appended.
+
+new('service/delivery-bag', 'Delivery bag', 'service', 1, 1,
+    'A brown paper takeout bag, folded and stapled at the top, with a small order slip.',
+    priority=3, hook='Delivery bags on trays.')
+new('service/delivery-tablet', 'Delivery tablet', 'service', 1, 1,
+    'A tablet on a stand showing a bright order card with a scooter icon.',
+    priority=3, hook='On the pass at restaurants that take delivery orders.')
+CAST.append(('Courier', 'guest', 'delivery courier: bright green jacket and cap, insulated backpack, cycling gloves'))
+NEW_CAST.add('Courier')
+
+
+# --------------------------------------------------------------------------
+# Mixing drinks at the bar. Appended.
+
+new('service/cocktail-shaker', 'Cocktail shaker', 'service', 1, 1,
+    'A steel cocktail shaker on a small bar mat, with a jigger and a sprig of mint beside it.',
+    priority=3, hook='Beside the bar where drinks are mixed by hand.')
+
+
+# --------------------------------------------------------------------------
+# Riverside Ballpark. Appended.
+
+PARK_NOTE = 'Riverside Ballpark: a small-town minor-league park, green and cream, red-white-and-blue bunting.'
+BALLPARK_MENU = [
+    ('hotdog', 'Hot Dog', 'food', 6, 'grill', ['Gluten'], 'hot dog in a bun with a squiggle of mustard, in a paper tray'),
+    ('pretzel', 'Soft Pretzel', 'food', 5, 'dessert', ['Gluten'], 'big golden soft pretzel with coarse salt'),
+    ('popcorn', 'Popcorn', 'food', 5, 'fry', ['Dairy'], 'red-and-white striped box overflowing with buttered popcorn'),
+    ('peanuts', 'Peanuts', 'food', 4, 'salad', ['Nuts'], 'paper bag of roasted peanuts in the shell, a few spilling out'),
+    ('cottoncandy', 'Cotton Candy', 'food', 5, 'dessert', [], 'pink cotton candy cloud on a paper cone'),
+]
+MENU_NEW += BALLPARK_MENU
+for mid, name, cat, price, station, allergens, look in BALLPARK_MENU:
+    new(f'menu/{mid}', name, 'menu', 1, 1,
+        f'Menu icon: {look}. Fills most of the tile, bold silhouette, details at '
+        'least 2 art pixels thick.',
+        hook='Added to the default menu once the icon exists (the ballpark only).',
+        menu=dict(id=mid, name=name, category=cat, price=price, station=station,
+                  allergens=allergens, tint=None))
+new('venue/bleacher', 'Bleacher seat', 'venue', 1, 1,
+    'One tile of an aluminium bleacher bench seen from 3/4 above: a long silver plank on a grey riser, '
+    'seamless left to right.', priority=1, notes=PARK_NOTE, hook='Rows of the stands, under the fans.')
+new('venue/hawker-box', 'Hawker box', 'venue', 1, 1,
+    'A vendor\'s open carrying box with a shoulder strap, hot dogs in foil and bags of peanuts in it.',
+    priority=2, notes=PARK_NOTE, hook='The vendor cart at the end of the aisles, where the hawker tray is loaded.')
+new('venue/scoreboard', 'Scoreboard', 'venue', 4, 2,
+    'An old-fashioned green scoreboard with HOME and AWAY rows, nine inning boxes and a clock on top.',
+    priority=3, notes=PARK_NOTE, hook='On the outfield wall above the stands.')
+new('venue/pennants', 'Pennants', 'venue', 2, 1,
+    'A string of red, white and blue triangular pennants hanging in a gentle curve.',
+    priority=3, notes=PARK_NOTE, hook='Along the wall above the concourse.')
+new('venue/foam-finger', 'Foam finger', 'venue', 1, 1,
+    'A big green foam finger pointing up, leaning on a crate.', priority=3, notes=PARK_NOTE, hook='By the gate.')
+new('ui/sign-ballpark', 'Restaurant sign: Riverside Ballpark', 'ui', 4, 2,
+    'A sign reading RIVERSIDE in cream baseball script on a green board, a baseball for the dot of the i. '
+    'Lettering must be readable at 64×32 art px.',
+    priority=2, notes=UI_NOTE, hook='The ballpark\'s card in the Shop.')
+new('ui/ach-peanuts', 'Achievement: Get your peanuts!', 'ui', 1, 1,
+    'Achievement medal: a round gold-rimmed badge with a peanut in its shell on a teal centre, 14×14 art px.',
+    priority=3, notes=UI_NOTE, hook='The Journal\'s achievement cards (emoji until drawn).')
+
+
+# --------------------------------------------------------------------------
+# More holidays. Appended.
+
+HOLIDAY_MENU = [
+    ('irishstew', 'Irish Stew', 'food', 15, 'saute', ['Gluten'], 'lamb and potato stew in a crock with a sprig of parsley (St Patrick\'s Day)'),
+    ('sodabread', 'Soda Bread', 'food', 5, 'dessert', ['Gluten', 'Dairy'], 'round loaf of Irish soda bread with a cross cut on top and a pat of butter (St Patrick\'s Day)'),
+    ('mintshake', 'Mint Shake', 'drink', 6, None, ['Dairy'], 'pale green mint milkshake with whipped cream and a cherry (St Patrick\'s Day)'),
+    ('enchiladas', 'Enchiladas', 'food', 14, 'saute', ['Dairy', 'Gluten'], 'two enchiladas in red sauce with melted cheese and cilantro (Cinco de Mayo)'),
+    ('tresleches', 'Tres Leches Cake', 'food', 7, 'dessert', ['Dairy', 'Egg', 'Gluten'], 'square of soaked tres leches cake with whipped cream and a strawberry (Cinco de Mayo)'),
+    ('bbqribs', 'BBQ Ribs', 'food', 18, 'grill', [], 'rack of glazed barbecue ribs with a corn cob on the side (Fourth of July)'),
+    ('flagcake', 'Flag Cake', 'food', 7, 'dessert', ['Dairy', 'Egg', 'Gluten'], 'slice of white sheet cake topped with blueberries and strawberries in stripes (Fourth of July)'),
+    ('roastturkey', 'Roast Turkey Plate', 'food', 19, 'grill', ['Gluten'], 'sliced roast turkey with stuffing, cranberry sauce and gravy on a plate (Thanksgiving)'),
+    ('pecanpie', 'Pecan Pie', 'food', 8, 'dessert', ['Nuts', 'Egg', 'Gluten'], 'slice of glossy pecan pie with a dollop of cream (Thanksgiving)'),
+    ('samosas', 'Samosas', 'food', 8, 'fry', ['Gluten'], 'three golden triangular samosas with green chutney (Diwali)'),
+    ('gulabjamun', 'Gulab Jamun', 'food', 6, 'dessert', ['Dairy', 'Gluten'], 'three syrupy brown gulab jamun in a small bowl (Diwali)'),
+    ('masalachai', 'Masala Chai', 'drink', 4, None, ['Dairy'], 'milky spiced chai in a small clay cup (Diwali)'),
+]
+MENU_NEW += HOLIDAY_MENU
+for mid, name, cat, price, station, allergens, look in HOLIDAY_MENU:
+    new(f'menu/{mid}', name, 'menu', 1, 1,
+        f'Menu icon: {look}. Fills most of the tile, bold silhouette, details at '
+        'least 2 art pixels thick.',
+        hook='Added to the default menu once the icon exists (on the menu on its holiday only).',
+        menu=dict(id=mid, name=name, category=cat, price=price, station=station,
+                  allergens=allergens, tint=None))
+for slug, title, look, hook in [
+    ('shamrock-garland', 'Shamrock garland', 'a string of green paper shamrocks and small gold coins, for a wall', 'On the walls for St Patrick\'s Day.'),
+    ('papel-picado', 'Papel picado', 'a string of bright cut-paper flags (pink, orange, teal, yellow) with lace-like patterns', 'On the walls for Cinco de Mayo.'),
+    ('bunting', 'Stars and stripes bunting', 'a swag of red, white and blue pleated bunting with a few white stars', 'On the walls for the Fourth of July.'),
+    ('autumn-garland', 'Autumn garland', 'a garland of orange and red leaves, small gourds and wheat stalks', 'On the walls for Thanksgiving.'),
+    ('diyas', 'Diyas', 'three small clay oil lamps with flames, on a rangoli pattern of coloured powder', 'Around the room for Diwali.'),
+]:
+    new(f'service/{slug}', title, 'service', 1, 1, f'{look[0].upper()}{look[1:]}.', priority=3, hook=hook)
 
 
 # --------------------------------------------------------------------------
