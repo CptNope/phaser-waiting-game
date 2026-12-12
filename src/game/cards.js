@@ -2,6 +2,7 @@
 // Mixed into GameScene at the bottom of scenes/Game.js; `this` is the scene.
 import { runFranchiseDay, restaurantName } from '../data/franchise.js';
 import { storyDay } from '../data/story.js';
+import { Leaderboard } from '../core/Leaderboard.js';
 import { IDLE_FRAMES, IDLE_FRAME_DOWN } from '../data/catalog.js';
 import { saveCareer, rating, starString, finishDay } from '../data/career.js';
 import { endOfDay } from '../data/staff.js';
@@ -179,9 +180,11 @@ export const CardsMixin = {
   },
 
   /** Daily Challenge card: today's score, best today, and a shareable line. */
-  showDailyResults(copied = false) {
+  showDailyResults(copied = false, refresh = false) {
     const key = `waiting-game.daily.${this.dailyKey}`;
-    if (!copied) {
+    if (!copied && !refresh) {
+      this._dailyCopied = false;
+      this.startDailyBoard();
       this._dailyUnlocked = this.shiftAchievements();
       try {
         this._dailyBest = Number(localStorage.getItem(key)) || 0;
@@ -199,6 +202,7 @@ export const CardsMixin = {
     if (this.bestCombo >= 3) lines.push(`Best combo: ${this.bestCombo}`);
     if (this.eventsSeen.length) lines.push(`Today: ${this.eventsSeen.join(' · ')}`);
     if (this.criticReview != null) lines.push(`Food critic's review: ${starString(this.criticReview)}`);
+    lines.push(...this.dailyBoardLines());
     lines.push(...this._dailyUnlocked);
     if (copied) lines.push('Copied! Paste it anywhere to share.');
     this.mobileControls?.setVisible(false);
@@ -216,11 +220,48 @@ export const CardsMixin = {
       onChoose: (v) => {
         if (v === 'copy') {
           navigator.clipboard?.writeText(share).catch(() => {});
+          this._dailyCopied = true;
           this.showDailyResults(true);
         } else if (v === 'again') this.scene.restart({ mode: 'daily' });
         else this.scene.start('Menu');
       }
     });
+  },
+
+  /**
+   * The daily leaderboard (core/Leaderboard.js), if this copy has one: post
+   * the result when the player has opted in, otherwise just read the board.
+   * The card redraws when the answer comes back.
+   */
+  startDailyBoard() {
+    this._board = null;
+    if (!Leaderboard.available()) return;
+    const post = Leaderboard.enabled();
+    this._board = { status: 'loading', post };
+    const req = post
+      ? Leaderboard.submit(this.dailyKey, { score: this.score, served: this.served, angry: this.angry, combo: this.bestCombo })
+      : Leaderboard.top(this.dailyKey);
+    req.then((r) => { this._board = { status: 'ok', post, ...r }; })
+      .catch(() => { this._board = { status: 'error', post }; })
+      .finally(() => {
+        const g = this.game.scene;
+        const ov = g.isActive('Overlay') && g.getScene('Overlay');
+        if (ov && ov.scene.settings.data?.kind === 'results' && /^Daily/.test(ov.scene.settings.data.title || '')) {
+          g.stop('Overlay');
+          this.showDailyResults(this._dailyCopied, true);
+        }
+      });
+  },
+
+  dailyBoardLines() {
+    const b = this._board;
+    if (!b) return [];
+    if (b.status === 'loading') return [b.post ? 'Posting to the daily leaderboard…' : 'Loading the daily leaderboard…'];
+    if (b.status === 'error') return ['The daily leaderboard is out of reach right now.'];
+    const out = [`— Today's board: ${b.count} player${b.count === 1 ? '' : 's'}${b.rank ? `, you're #${b.rank}` : ''} —`];
+    for (const r of (b.top || []).slice(0, 5)) out.push(`${r.rank}. ${r.name}  $${r.score}  ·  ${r.served} served`);
+    if (!b.post) out.push('Join the board in Settings to post your score.');
+    return out;
   },
 
   /**
