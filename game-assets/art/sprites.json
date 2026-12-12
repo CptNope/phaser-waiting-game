@@ -8224,6 +8224,417 @@
    "size": "48×48"
   },
   {
+   "kind": "tiles",
+   "id": "menu/shortcake",
+   "title": "Strawberry Shortcake",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: strawberry shortcake: split biscuit, whipped cream, sliced strawberries (spring). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu in its season or holiday only).",
+   "menu": {
+    "id": "shortcake",
+    "name": "Strawberry Shortcake",
+    "category": "food",
+    "price": 8,
+    "station": "dessert",
+    "allergens": [
+     "Dairy",
+     "Egg",
+     "Gluten"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     50
+    ]
+   ],
+   "file": "art-src/menu/shortcake.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/risotto",
+   "title": "Asparagus Risotto",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: creamy risotto in a shallow bowl with asparagus tips and a lemon twist (spring). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu in its season or holiday only).",
+   "menu": {
+    "id": "risotto",
+    "name": "Asparagus Risotto",
+    "category": "food",
+    "price": 15,
+    "station": "saute",
+    "allergens": [
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     51
+    ]
+   ],
+   "file": "art-src/menu/risotto.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/peachcobbler",
+   "title": "Peach Cobbler",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: peach cobbler in a small skillet with a scoop of vanilla ice cream (summer). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu in its season or holiday only).",
+   "menu": {
+    "id": "peachcobbler",
+    "name": "Peach Cobbler",
+    "category": "food",
+    "price": 8,
+    "station": "dessert",
+    "allergens": [
+     "Dairy",
+     "Gluten"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     52
+    ]
+   ],
+   "file": "art-src/menu/peachcobbler.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/gazpacho",
+   "title": "Gazpacho",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: chilled red gazpacho in a glass bowl with diced cucumber on top (summer). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu in its season or holiday only).",
+   "menu": {
+    "id": "gazpacho",
+    "name": "Gazpacho",
+    "category": "food",
+    "price": 9,
+    "station": "salad",
+    "allergens": [],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     53
+    ]
+   ],
+   "file": "art-src/menu/gazpacho.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/squashsoup",
+   "title": "Butternut Squash Soup",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: orange squash soup with a swirl of cream and toasted seeds (autumn). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu in its season or holiday only).",
+   "menu": {
+    "id": "squashsoup",
+    "name": "Butternut Squash Soup",
+    "category": "food",
+    "price": 9,
+    "station": "saute",
+    "allergens": [
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     54
+    ]
+   ],
+   "file": "art-src/menu/squashsoup.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/ciderdonuts",
+   "title": "Cider Donuts",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: three cinnamon-sugar apple cider donuts on a paper napkin (autumn). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu in its season or holiday only).",
+   "menu": {
+    "id": "ciderdonuts",
+    "name": "Cider Donuts",
+    "category": "food",
+    "price": 6,
+    "station": "fry",
+    "allergens": [
+     "Gluten",
+     "Egg",
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     55
+    ]
+   ],
+   "file": "art-src/menu/ciderdonuts.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/beefstew",
+   "title": "Beef Stew",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: hearty beef stew with carrots and potatoes in a crock, a slice of bread beside it (winter). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu in its season or holiday only).",
+   "menu": {
+    "id": "beefstew",
+    "name": "Beef Stew",
+    "category": "food",
+    "price": 16,
+    "station": "saute",
+    "allergens": [
+     "Gluten"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     56
+    ]
+   ],
+   "file": "art-src/menu/beefstew.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/mulledwine",
+   "title": "Mulled Wine",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: glass mug of dark red mulled wine with an orange slice and star anise (winter). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu in its season or holiday only).",
+   "menu": {
+    "id": "mulledwine",
+    "name": "Mulled Wine",
+    "category": "drink",
+    "price": 9,
+    "station": null,
+    "allergens": [],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     57
+    ]
+   ],
+   "file": "art-src/menu/mulledwine.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/dumplings",
+   "title": "Dumplings",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: six pleated dumplings in a bamboo steamer with a dish of soy sauce (Lunar New Year). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu in its season or holiday only).",
+   "menu": {
+    "id": "dumplings",
+    "name": "Dumplings",
+    "category": "food",
+    "price": 10,
+    "station": "saute",
+    "allergens": [
+     "Gluten",
+     "Soy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     58
+    ]
+   ],
+   "file": "art-src/menu/dumplings.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/longevitynoodles",
+   "title": "Longevity Noodles",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: long stir-fried noodles with scallions in a red-rimmed bowl (Lunar New Year). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu in its season or holiday only).",
+   "menu": {
+    "id": "longevitynoodles",
+    "name": "Longevity Noodles",
+    "category": "food",
+    "price": 13,
+    "station": "saute",
+    "allergens": [
+     "Gluten",
+     "Soy",
+     "Egg"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     59
+    ]
+   ],
+   "file": "art-src/menu/longevitynoodles.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/sesameballs",
+   "title": "Sesame Balls",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: three golden fried sesame balls on a small plate (Lunar New Year). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu in its season or holiday only).",
+   "menu": {
+    "id": "sesameballs",
+    "name": "Sesame Balls",
+    "category": "food",
+    "price": 6,
+    "station": "dessert",
+    "allergens": [
+     "Gluten",
+     "Other"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     60
+    ]
+   ],
+   "file": "art-src/menu/sesameballs.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "service/red-lanterns",
+   "title": "Red lanterns",
+   "sheet": "service",
+   "w": 1,
+   "h": 1,
+   "describe": "Two round red paper lanterns with gold tassels hanging from a short string, for a wall.",
+   "priority": 3,
+   "hook": "On the walls for Lunar New Year.",
+   "status": "new",
+   "grid": [
+    [
+     41
+    ]
+   ],
+   "file": "art-src/service/red-lanterns.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "service/patio-planter",
+   "title": "Patio planter",
+   "sheet": "service",
+   "w": 1,
+   "h": 1,
+   "describe": "A terracotta planter with a small lemon tree and a string of warm lights wound through it.",
+   "priority": 3,
+   "hook": "Around the room on Patio Day.",
+   "status": "new",
+   "grid": [
+    [
+     42
+    ]
+   ],
+   "file": "art-src/service/patio-planter.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "service/restaurant-week-sign",
+   "title": "Restaurant Week sign",
+   "sheet": "service",
+   "w": 1,
+   "h": 1,
+   "describe": "A small A-frame chalkboard with a fork and knife and \"PRIX FIXE\" in chalk capitals.",
+   "priority": 3,
+   "hook": "By the door during Restaurant Week.",
+   "status": "new",
+   "grid": [
+    [
+     44
+    ]
+   ],
+   "file": "art-src/service/restaurant-week-sign.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "service/phone",
+   "title": "Host stand phone",
+   "sheet": "service",
+   "w": 1,
+   "h": 1,
+   "describe": "An old-fashioned cream desk telephone with a curly cord, the handset slightly lifted as if ringing, with two small motion lines.",
+   "priority": 2,
+   "hook": "Shakes above the host stand while the phone rings.",
+   "status": "new",
+   "grid": [
+    [
+     45
+    ]
+   ],
+   "file": "art-src/service/phone.png",
+   "size": "48×48"
+  },
+  {
    "kind": "layer",
    "id": "layers/adult-body/01",
    "title": "Adult. Bare body (skin, outline, no hair or clothes)",

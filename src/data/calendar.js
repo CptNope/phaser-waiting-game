@@ -61,6 +61,20 @@ export const THEMES = {
     cfg: { familyChance: 0.85, partyMult: 1.1 }, mods: { upsellBonus: 0.2 }, decor: 'service/pumpkin',
     special: ['pumpkinpie', 'spicedcider', 'applepie'],
   },
+  lunarnewyear: {
+    name: 'Lunar New Year', icon: '🧧', blurb: 'Families gather for the new year. Big tables, generous tips, dumplings for luck.',
+    cfg: { familyChance: 0.7, bigParties: true, partyMult: 1.15, reservationBonus: 1 }, mods: { tipMult: 1.1 }, decor: 'service/red-lanterns',
+    special: ['dumplings', 'longevitynoodles', 'sesameballs', 'gyoza', 'ramen'],
+  },
+  patio: {
+    name: 'Patio Day', icon: '⛱️', blurb: 'The patio is open. People linger over drinks in the sun: they stay longer and wait happily.',
+    cfg: { partyMult: 1.15, lunchShare: 0.6 }, mods: { eatMult: 1.2, patienceMult: 1.15 }, decor: 'service/patio-planter',
+    special: ['lemonade', 'icedtea', 'sangria'],
+  },
+  restaurantweek: {
+    name: 'Restaurant Week', icon: '🍽️', blurb: 'Prix fixe all week: more guests, nearly everyone takes dessert, tips a bit lower.',
+    cfg: { partyMult: 1.2, reservationBonus: 1 }, mods: { upsellBonus: 0.3, tipMult: 0.95 }, decor: 'service/restaurant-week-sign',
+  },
   holidays: {
     name: 'Holiday Party Season', icon: '🎄', blurb: 'Office parties and big family dinners. Generous tips all round.',
     cfg: { bigParties: true, partyMult: 1.15, familyChance: 0.6 }, force: ['walkIn'], mods: { tipMult: 1.15 }, decor: 'service/holiday-wreath',
@@ -68,9 +82,42 @@ export const THEMES = {
   },
 };
 
-/** Dishes and drinks that only appear on their theme's days. */
+/**
+ * The seasons, by real date. Each brings two dishes (once drawn) that are on
+ * the menu every day of the season, and the chef's special on ordinary days
+ * comes from them when it can.
+ */
+export const SEASONS = {
+  spring: { name: 'Spring', icon: '🌷', dishes: ['shortcake', 'risotto'] },
+  summer: { name: 'Summer', icon: '☀️', dishes: ['peachcobbler', 'gazpacho'] },
+  autumn: { name: 'Autumn', icon: '🍂', dishes: ['squashsoup', 'ciderdonuts'] },
+  winter: { name: 'Winter', icon: '❄️', dishes: ['beefstew', 'mulledwine'] },
+};
+
+/** The season for a real date (northern hemisphere, by the equinoxes and solstices). */
+export function seasonFor(date = new Date()) {
+  const md = (date.getMonth() + 1) * 100 + date.getDate();
+  if (md >= 320 && md < 621) return 'spring';
+  if (md >= 621 && md < 923) return 'summer';
+  if (md >= 923 && md < 1221) return 'autumn';
+  return 'winter';
+}
+
+/**
+ * Dishes and drinks that only appear on their theme's days (or, for a
+ * season id, every day of that season).
+ */
 export const SEASONAL_ITEMS = { heartcake: 'valentine', chocstrawberries: 'valentine', pumpkinpie: 'halloween',
-  spicedcider: 'halloween', gingerbread: 'holidays', eggnog: 'holidays' };
+  spicedcider: 'halloween', gingerbread: 'holidays', eggnog: 'holidays',
+  dumplings: 'lunarnewyear', longevitynoodles: 'lunarnewyear', sesameballs: 'lunarnewyear',
+  ...Object.fromEntries(Object.entries(SEASONS).flatMap(([id, s]) => s.dishes.map(d => [d, id]))) };
+
+/** Lunar New Year's day, by year (it moves with the moon): the festival here runs three days. */
+const LUNAR_NEW_YEAR = { 2026: '02-17', 2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: '02-03', 2031: '01-23',
+  2032: '02-11', 2033: '01-31', 2034: '02-19', 2035: '02-08' };
+
+/** Every sixth week from week 4 is Restaurant Week (prix fixe on weekdays). */
+export const isRestaurantWeek = (week) => week >= 4 && week % 6 === 4;
 
 const MIDWEEK = ['date', 'rainy', 'banquet', 'inspection', 'critic'];
 const SUNDAY = ['family', 'brunch'];
@@ -84,6 +131,13 @@ export function holidayFor(date = new Date()) {
   if (m === 2 && d === 14) return 'valentine';
   if (m === 10 && d === 31) return 'halloween';
   if (m === 12 && d >= 18) return 'holidays';
+  const lny = LUNAR_NEW_YEAR[date.getFullYear()];
+  if (lny) {
+    const [lm, ld] = lny.split('-').map(Number);
+    const start = new Date(date.getFullYear(), lm - 1, ld);
+    const days = Math.round((new Date(date.getFullYear(), m - 1, d) - start) / 86400000);
+    if (days >= 0 && days < 3) return 'lunarnewyear';
+  }
   return null;
 }
 
@@ -93,6 +147,10 @@ export function themeForDay(day, date = new Date()) {
   const holiday = holidayFor(date);
   if (holiday) return holiday;
   const wd = (day - 1) % 7, week = weekOf(day);
+  // Restaurant Week takes over the weekdays (the weekend stays a weekend).
+  if (isRestaurantWeek(week) && wd <= 3) return 'restaurantweek';
+  // In summer, Thursdays open the patio.
+  if (wd === 3 && seasonFor(date) === 'summer') return 'patio';
   if (wd === 2) return MIDWEEK[(week - 1) % MIDWEEK.length];
   if (wd === 4 || wd === 5) return 'weekend';
   if (wd === 6) return SUNDAY[(week - 1) % SUNDAY.length];

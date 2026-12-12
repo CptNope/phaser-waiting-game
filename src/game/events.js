@@ -86,7 +86,9 @@ export const EventsMixin = {
     if (hit) return hit;
     const day = this.mode === 'career' ? this.career?.day : this.mode === 'daily' ? 6 : 0;
     if (!day || day < 6) return null;
-    const mains = this.menuItems.filter(m => m.category === 'food' && m.station !== 'dessert');
+    // In season, the chef cooks the season's dishes.
+    const inSeason = this.menuItems.filter(m => m.category === 'food' && SEASONAL_ITEMS[m.id] && SEASONAL_ITEMS[m.id] === this.dayCfg?.season);
+    const mains = inSeason.length ? inSeason : this.menuItems.filter(m => m.category === 'food' && m.station !== 'dessert');
     if (!mains.length) return null;
     const seed = this.mode === 'daily' ? [...this.dailyKey].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) : day * 2654435761;
     return mains[Math.abs(seed) % mains.length].id;
@@ -234,6 +236,9 @@ export const EventsMixin = {
       'service/heart-garland': [[8, 9], [1, 9]],
       'service/holiday-wreath': [[8, 9], [2, 9], [13, 9]],
       'service/pumpkin': [[1, 10], [24, 10], [12, 20]],
+      'service/red-lanterns': [[2, 9], [8, 9], [13, 9]],
+      'service/patio-planter': [[1, 10], [24, 10], [12, 20]],
+      'service/restaurant-week-sign': [[1, 10]],
     }[name] || [];
     for (const [x, y] of spots) {
       if (x >= this.cols || y >= this.rows) continue;

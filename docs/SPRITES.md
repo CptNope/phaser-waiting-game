@@ -4,7 +4,7 @@
 
 Every sprite the Waiting Game draws, and the new ones it is ready for. Each row says **where the PNG goes**, its **size**, and what to draw. Follow [ART_SPEC.md](ART_SPEC.md) for the style (16 px per tile, 3/4 view, chibi characters, 4-tone ramps, light from the top left).
 
-494 sprites: 213 replace art that is on screen now, 158 are new and used by the game as soon as they exist, 123 are extras.
+509 sprites: 213 replace art that is on screen now, 170 are new and used by the game as soon as they exist, 126 are extras.
 
 ## How to deliver
 
@@ -187,6 +187,17 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `menu/churros.png` | 48×48 | 2 | **Churros.** Menu icon: three cinnamon-sugar churros in a paper sleeve with chocolate dip. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
 | `menu/horchata.png` | 48×48 | 2 | **Horchata.** Menu icon: tall cup of milky horchata with ice and a cinnamon dusting. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
 | `menu/aguafresca.png` | 48×48 | 2 | **Agua Fresca.** Menu icon: clear plastic cup of pink watermelon agua fresca with a straw. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists. |
+| `menu/shortcake.png` | 48×48 | 2 | **Strawberry Shortcake.** Menu icon: strawberry shortcake: split biscuit, whipped cream, sliced strawberries (spring). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu in its season or holiday only). |
+| `menu/risotto.png` | 48×48 | 2 | **Asparagus Risotto.** Menu icon: creamy risotto in a shallow bowl with asparagus tips and a lemon twist (spring). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu in its season or holiday only). |
+| `menu/peachcobbler.png` | 48×48 | 2 | **Peach Cobbler.** Menu icon: peach cobbler in a small skillet with a scoop of vanilla ice cream (summer). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu in its season or holiday only). |
+| `menu/gazpacho.png` | 48×48 | 2 | **Gazpacho.** Menu icon: chilled red gazpacho in a glass bowl with diced cucumber on top (summer). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu in its season or holiday only). |
+| `menu/squashsoup.png` | 48×48 | 2 | **Butternut Squash Soup.** Menu icon: orange squash soup with a swirl of cream and toasted seeds (autumn). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu in its season or holiday only). |
+| `menu/ciderdonuts.png` | 48×48 | 2 | **Cider Donuts.** Menu icon: three cinnamon-sugar apple cider donuts on a paper napkin (autumn). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu in its season or holiday only). |
+| `menu/beefstew.png` | 48×48 | 2 | **Beef Stew.** Menu icon: hearty beef stew with carrots and potatoes in a crock, a slice of bread beside it (winter). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu in its season or holiday only). |
+| `menu/mulledwine.png` | 48×48 | 2 | **Mulled Wine.** Menu icon: glass mug of dark red mulled wine with an orange slice and star anise (winter). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu in its season or holiday only). |
+| `menu/dumplings.png` | 48×48 | 2 | **Dumplings.** Menu icon: six pleated dumplings in a bamboo steamer with a dish of soy sauce (Lunar New Year). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu in its season or holiday only). |
+| `menu/longevitynoodles.png` | 48×48 | 2 | **Longevity Noodles.** Menu icon: long stir-fried noodles with scallions in a red-rimmed bowl (Lunar New Year). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu in its season or holiday only). |
+| `menu/sesameballs.png` | 48×48 | 2 | **Sesame Balls.** Menu icon: three golden fried sesame balls on a small plate (Lunar New Year). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu in its season or holiday only). |
 
 ## Service and decor
 
@@ -220,6 +231,10 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `service/pumpkin.png` | 48×48 | 3 | **Jack-o'-lantern.** A small carved orange pumpkin with a friendly face and a warm candle glow inside. | In the dining room's corners on Halloween. |
 | `service/holiday-wreath.png` | 48×48 | 3 | **Holiday wreath.** Round green wreath with red berries and a red bow, hung on the wall. | On the dining-room wall in late December. |
 | `service/reserved-sign.png` | 48×48 | 2 | **Reserved sign.** A small white tent card standing on a table, a burgundy RESERVED in pixel capitals across the front (or a little burgundy bookmark-ribbon motif if the word does not fit), soft shadow on the left. | Stands on a table held for a booking (the game writes the name under it). |
+| `service/red-lanterns.png` | 48×48 | 3 | **Red lanterns.** Two round red paper lanterns with gold tassels hanging from a short string, for a wall. | On the walls for Lunar New Year. |
+| `service/patio-planter.png` | 48×48 | 3 | **Patio planter.** A terracotta planter with a small lemon tree and a string of warm lights wound through it. | Around the room on Patio Day. |
+| `service/restaurant-week-sign.png` | 48×48 | 3 | **Restaurant Week sign.** A small A-frame chalkboard with a fork and knife and "PRIX FIXE" in chalk capitals. | By the door during Restaurant Week. |
+| `service/phone.png` | 48×48 | 2 | **Host stand phone.** An old-fashioned cream desk telephone with a curly cord, the handset slightly lifted as if ringing, with two small motion lines. | Shakes above the host stand while the phone rings. |
 
 ## Emotes
 

@@ -6,7 +6,7 @@ import { storyDay } from './story.js';
 import { Storage } from '../core/Storage.js';
 import { restaurantById } from './restaurants.js';
 import { ensureStaff } from './staff.js';
-import { THEMES, themeForDay, holidayFor, newWeek, weekOf } from './calendar.js';
+import { THEMES, themeForDay, holidayFor, newWeek, weekOf, seasonFor } from './calendar.js';
 
 /**
  * Upgrades. `costs[i]` buys level i+1. `effect(level)` describes the level
@@ -178,6 +178,7 @@ export function dailyConfig(key) {
   const theme = (themeId && THEMES[themeId].cfg) || {};
   return {
     theme: themeId,
+    season: seasonFor(new Date(y, m - 1, d)),
     familyChance: theme.familyChance, dateChance: theme.dateChance, lunchShare: theme.lunchShare,
     day: 'daily', daily: key, tutorial: false,
     shiftLength: 200, parties: Math.round(15 * (theme.partyMult ?? 1)), patienceMult: 0.95,
@@ -202,6 +203,7 @@ export function dayConfig(c) {
   const story = storyDay(c, day).cfg;
   return {
     theme: themeId,
+    season: seasonFor(),
     restaurant: c.restaurant || 'bistro',
     lunchShare: story.lunchShare ?? theme.lunchShare ?? rest.lunchShare,
     dateChance: story.dateChance ?? theme.dateChance ?? rest.dateChance,

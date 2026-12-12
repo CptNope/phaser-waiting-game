@@ -793,6 +793,44 @@ for slug, name, look in [
 
 
 # --------------------------------------------------------------------------
+# Seasons, Lunar New Year, Restaurant Week and the phone. Appended.
+
+SEASON_MENU = [
+    ('shortcake', 'Strawberry Shortcake', 'food', 8, 'dessert', ['Dairy', 'Egg', 'Gluten'], 'strawberry shortcake: split biscuit, whipped cream, sliced strawberries (spring)'),
+    ('risotto', 'Asparagus Risotto', 'food', 15, 'saute', ['Dairy'], 'creamy risotto in a shallow bowl with asparagus tips and a lemon twist (spring)'),
+    ('peachcobbler', 'Peach Cobbler', 'food', 8, 'dessert', ['Dairy', 'Gluten'], 'peach cobbler in a small skillet with a scoop of vanilla ice cream (summer)'),
+    ('gazpacho', 'Gazpacho', 'food', 9, 'salad', [], 'chilled red gazpacho in a glass bowl with diced cucumber on top (summer)'),
+    ('squashsoup', 'Butternut Squash Soup', 'food', 9, 'saute', ['Dairy'], 'orange squash soup with a swirl of cream and toasted seeds (autumn)'),
+    ('ciderdonuts', 'Cider Donuts', 'food', 6, 'fry', ['Gluten', 'Egg', 'Dairy'], 'three cinnamon-sugar apple cider donuts on a paper napkin (autumn)'),
+    ('beefstew', 'Beef Stew', 'food', 16, 'saute', ['Gluten'], 'hearty beef stew with carrots and potatoes in a crock, a slice of bread beside it (winter)'),
+    ('mulledwine', 'Mulled Wine', 'drink', 9, None, [], 'glass mug of dark red mulled wine with an orange slice and star anise (winter)'),
+    ('dumplings', 'Dumplings', 'food', 10, 'saute', ['Gluten', 'Soy'], 'six pleated dumplings in a bamboo steamer with a dish of soy sauce (Lunar New Year)'),
+    ('longevitynoodles', 'Longevity Noodles', 'food', 13, 'saute', ['Gluten', 'Soy', 'Egg'], 'long stir-fried noodles with scallions in a red-rimmed bowl (Lunar New Year)'),
+    ('sesameballs', 'Sesame Balls', 'food', 6, 'dessert', ['Gluten', 'Other'], 'three golden fried sesame balls on a small plate (Lunar New Year)'),
+]
+MENU_NEW += SEASON_MENU
+for mid, name, cat, price, station, allergens, look in SEASON_MENU:
+    new(f'menu/{mid}', name, 'menu', 1, 1,
+        f'Menu icon: {look}. Fills most of the tile, bold silhouette, details at '
+        'least 2 art pixels thick.',
+        hook='Added to the default menu once the icon exists (on the menu in its season or holiday only).',
+        menu=dict(id=mid, name=name, category=cat, price=price, station=station,
+                  allergens=allergens, tint=None))
+new('service/red-lanterns', 'Red lanterns', 'service', 1, 1,
+    'Two round red paper lanterns with gold tassels hanging from a short string, for a wall.',
+    priority=3, hook='On the walls for Lunar New Year.')
+new('service/patio-planter', 'Patio planter', 'service', 1, 1,
+    'A terracotta planter with a small lemon tree and a string of warm lights wound through it.',
+    priority=3, hook='Around the room on Patio Day.')
+new('service/restaurant-week-sign', 'Restaurant Week sign', 'service', 1, 1,
+    'A small A-frame chalkboard with a fork and knife and "PRIX FIXE" in chalk capitals.',
+    priority=3, hook='By the door during Restaurant Week.')
+new('service/phone', 'Host stand phone', 'service', 1, 1,
+    'An old-fashioned cream desk telephone with a curly cord, the handset slightly lifted as if ringing, '
+    'with two small motion lines.', priority=2, hook='Shakes above the host stand while the phone rings.')
+
+
+# --------------------------------------------------------------------------
 # Packing new sprites and building outputs
 
 def pack():

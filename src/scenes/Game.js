@@ -108,7 +108,7 @@ export class GameScene extends Phaser.Scene {
     // Seasonal dishes join the menu on their day (once drawn), and the day
     // gets a special: the theme's, or from day 6 a chef's special.
     if (this.dayCfg && !Storage.loadMenu()) {
-      const seasonal = (await loadDefaultMenuItems()).filter(m => SEASONAL_ITEMS[m.id] === this.dayCfg.theme && !this.menuById.has(m.id));
+      const seasonal = (await loadDefaultMenuItems()).filter(m => SEASONAL_ITEMS[m.id] && (SEASONAL_ITEMS[m.id] === this.dayCfg.theme || SEASONAL_ITEMS[m.id] === this.dayCfg.season) && !this.menuById.has(m.id));
       if (seasonal.length) { this.menuItems = [...this.menuItems, ...seasonal]; this.menuById = new Map(this.menuItems.map(m => [m.id, m])); }
     }
     this.special = this.dayCfg ? this.pickSpecial() : null;
