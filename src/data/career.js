@@ -184,7 +184,7 @@ export function dailyConfig(key) {
     familyChance: theme.familyChance, dateChance: theme.dateChance, lunchShare: theme.lunchShare,
     day: 'daily', daily: key, tutorial: false,
     shiftLength: 200, parties: Math.round(15 * (theme.partyMult ?? 1)), patienceMult: 0.95,
-    barShare: 0.2, allergyChance: 0.3, bigParties: true,
+    barShare: theme.barShare ?? 0.2, allergyChance: 0.3, bigParties: true,
     personalities: true, critic: true, regulars: [],
     requests: true, events: 2, staffTraits: true,
     reservations: 2 + (theme.reservationBonus || 0),
@@ -233,7 +233,7 @@ export function dayConfig(c) {
     shiftLength: Math.round((Math.min(240, 150 + 15 * (day - 1)) + (lateNight ? LATE_EXTRA_S : 0)) * (story.shiftMult ?? 1)),
     parties: tutorial ? 5 : Math.round((5 + day * 1.4 + (r - 3) * 1.5) * (rest.partyMult ?? 1) * (theme.partyMult ?? 1) * (story.partyMult ?? 1) * pres.partyMult),
     patienceMult: Math.max(0.75, 1.15 - 0.05 * (day - 1)) * pres.patienceMult,
-    barShare: tutorial ? 0.15 : (rest.barShare ?? 0.25),
+    barShare: tutorial ? 0.15 : (theme.barShare ?? rest.barShare ?? 0.25),
     allergyChance: tutorial ? 0.25 : 0.3 + (rest.allergyBoost || 0),
     bigParties: (day >= 3 && rest.bigParties !== false) || !!theme.bigParties || !!story.bigParties,
     personalities: day >= 2,       // families, dates, regulars-to-be

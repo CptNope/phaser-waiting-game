@@ -9603,6 +9603,468 @@
    "size": "48×48"
   },
   {
+   "kind": "tiles",
+   "id": "menu/irishstew",
+   "title": "Irish Stew",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: lamb and potato stew in a crock with a sprig of parsley (St Patrick's Day). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu on its holiday only).",
+   "menu": {
+    "id": "irishstew",
+    "name": "Irish Stew",
+    "category": "food",
+    "price": 15,
+    "station": "saute",
+    "allergens": [
+     "Gluten"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     71
+    ]
+   ],
+   "file": "art-src/menu/irishstew.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/sodabread",
+   "title": "Soda Bread",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: round loaf of Irish soda bread with a cross cut on top and a pat of butter (St Patrick's Day). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu on its holiday only).",
+   "menu": {
+    "id": "sodabread",
+    "name": "Soda Bread",
+    "category": "food",
+    "price": 5,
+    "station": "dessert",
+    "allergens": [
+     "Gluten",
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     72
+    ]
+   ],
+   "file": "art-src/menu/sodabread.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/mintshake",
+   "title": "Mint Shake",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: pale green mint milkshake with whipped cream and a cherry (St Patrick's Day). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu on its holiday only).",
+   "menu": {
+    "id": "mintshake",
+    "name": "Mint Shake",
+    "category": "drink",
+    "price": 6,
+    "station": null,
+    "allergens": [
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     73
+    ]
+   ],
+   "file": "art-src/menu/mintshake.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/enchiladas",
+   "title": "Enchiladas",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: two enchiladas in red sauce with melted cheese and cilantro (Cinco de Mayo). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu on its holiday only).",
+   "menu": {
+    "id": "enchiladas",
+    "name": "Enchiladas",
+    "category": "food",
+    "price": 14,
+    "station": "saute",
+    "allergens": [
+     "Dairy",
+     "Gluten"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     74
+    ]
+   ],
+   "file": "art-src/menu/enchiladas.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/tresleches",
+   "title": "Tres Leches Cake",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: square of soaked tres leches cake with whipped cream and a strawberry (Cinco de Mayo). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu on its holiday only).",
+   "menu": {
+    "id": "tresleches",
+    "name": "Tres Leches Cake",
+    "category": "food",
+    "price": 7,
+    "station": "dessert",
+    "allergens": [
+     "Dairy",
+     "Egg",
+     "Gluten"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     75
+    ]
+   ],
+   "file": "art-src/menu/tresleches.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/bbqribs",
+   "title": "BBQ Ribs",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: rack of glazed barbecue ribs with a corn cob on the side (Fourth of July). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu on its holiday only).",
+   "menu": {
+    "id": "bbqribs",
+    "name": "BBQ Ribs",
+    "category": "food",
+    "price": 18,
+    "station": "grill",
+    "allergens": [],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     76
+    ]
+   ],
+   "file": "art-src/menu/bbqribs.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/flagcake",
+   "title": "Flag Cake",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: slice of white sheet cake topped with blueberries and strawberries in stripes (Fourth of July). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu on its holiday only).",
+   "menu": {
+    "id": "flagcake",
+    "name": "Flag Cake",
+    "category": "food",
+    "price": 7,
+    "station": "dessert",
+    "allergens": [
+     "Dairy",
+     "Egg",
+     "Gluten"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     77
+    ]
+   ],
+   "file": "art-src/menu/flagcake.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/roastturkey",
+   "title": "Roast Turkey Plate",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: sliced roast turkey with stuffing, cranberry sauce and gravy on a plate (Thanksgiving). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu on its holiday only).",
+   "menu": {
+    "id": "roastturkey",
+    "name": "Roast Turkey Plate",
+    "category": "food",
+    "price": 19,
+    "station": "grill",
+    "allergens": [
+     "Gluten"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     78
+    ]
+   ],
+   "file": "art-src/menu/roastturkey.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/pecanpie",
+   "title": "Pecan Pie",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: slice of glossy pecan pie with a dollop of cream (Thanksgiving). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu on its holiday only).",
+   "menu": {
+    "id": "pecanpie",
+    "name": "Pecan Pie",
+    "category": "food",
+    "price": 8,
+    "station": "dessert",
+    "allergens": [
+     "Nuts",
+     "Egg",
+     "Gluten"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     79
+    ]
+   ],
+   "file": "art-src/menu/pecanpie.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/samosas",
+   "title": "Samosas",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: three golden triangular samosas with green chutney (Diwali). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu on its holiday only).",
+   "menu": {
+    "id": "samosas",
+    "name": "Samosas",
+    "category": "food",
+    "price": 8,
+    "station": "fry",
+    "allergens": [
+     "Gluten"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     80
+    ]
+   ],
+   "file": "art-src/menu/samosas.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/gulabjamun",
+   "title": "Gulab Jamun",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: three syrupy brown gulab jamun in a small bowl (Diwali). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu on its holiday only).",
+   "menu": {
+    "id": "gulabjamun",
+    "name": "Gulab Jamun",
+    "category": "food",
+    "price": 6,
+    "station": "dessert",
+    "allergens": [
+     "Dairy",
+     "Gluten"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     81
+    ]
+   ],
+   "file": "art-src/menu/gulabjamun.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/masalachai",
+   "title": "Masala Chai",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: milky spiced chai in a small clay cup (Diwali). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu on its holiday only).",
+   "menu": {
+    "id": "masalachai",
+    "name": "Masala Chai",
+    "category": "drink",
+    "price": 4,
+    "station": null,
+    "allergens": [
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     82
+    ]
+   ],
+   "file": "art-src/menu/masalachai.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "service/shamrock-garland",
+   "title": "Shamrock garland",
+   "sheet": "service",
+   "w": 1,
+   "h": 1,
+   "describe": "A string of green paper shamrocks and small gold coins, for a wall.",
+   "priority": 3,
+   "hook": "On the walls for St Patrick's Day.",
+   "status": "new",
+   "grid": [
+    [
+     52
+    ]
+   ],
+   "file": "art-src/service/shamrock-garland.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "service/papel-picado",
+   "title": "Papel picado",
+   "sheet": "service",
+   "w": 1,
+   "h": 1,
+   "describe": "A string of bright cut-paper flags (pink, orange, teal, yellow) with lace-like patterns.",
+   "priority": 3,
+   "hook": "On the walls for Cinco de Mayo.",
+   "status": "new",
+   "grid": [
+    [
+     53
+    ]
+   ],
+   "file": "art-src/service/papel-picado.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "service/bunting",
+   "title": "Stars and stripes bunting",
+   "sheet": "service",
+   "w": 1,
+   "h": 1,
+   "describe": "A swag of red, white and blue pleated bunting with a few white stars.",
+   "priority": 3,
+   "hook": "On the walls for the Fourth of July.",
+   "status": "new",
+   "grid": [
+    [
+     54
+    ]
+   ],
+   "file": "art-src/service/bunting.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "service/autumn-garland",
+   "title": "Autumn garland",
+   "sheet": "service",
+   "w": 1,
+   "h": 1,
+   "describe": "A garland of orange and red leaves, small gourds and wheat stalks.",
+   "priority": 3,
+   "hook": "On the walls for Thanksgiving.",
+   "status": "new",
+   "grid": [
+    [
+     55
+    ]
+   ],
+   "file": "art-src/service/autumn-garland.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "service/diyas",
+   "title": "Diyas",
+   "sheet": "service",
+   "w": 1,
+   "h": 1,
+   "describe": "Three small clay oil lamps with flames, on a rangoli pattern of coloured powder.",
+   "priority": 3,
+   "hook": "Around the room for Diwali.",
+   "status": "new",
+   "grid": [
+    [
+     56
+    ]
+   ],
+   "file": "art-src/service/diyas.png",
+   "size": "48×48"
+  },
+  {
    "kind": "layer",
    "id": "layers/adult-body/01",
    "title": "Adult. Bare body (skin, outline, no hair or clothes)",

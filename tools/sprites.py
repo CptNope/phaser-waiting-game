@@ -968,6 +968,41 @@ new('ui/ach-peanuts', 'Achievement: Get your peanuts!', 'ui', 1, 1,
 
 
 # --------------------------------------------------------------------------
+# More holidays. Appended.
+
+HOLIDAY_MENU = [
+    ('irishstew', 'Irish Stew', 'food', 15, 'saute', ['Gluten'], 'lamb and potato stew in a crock with a sprig of parsley (St Patrick\'s Day)'),
+    ('sodabread', 'Soda Bread', 'food', 5, 'dessert', ['Gluten', 'Dairy'], 'round loaf of Irish soda bread with a cross cut on top and a pat of butter (St Patrick\'s Day)'),
+    ('mintshake', 'Mint Shake', 'drink', 6, None, ['Dairy'], 'pale green mint milkshake with whipped cream and a cherry (St Patrick\'s Day)'),
+    ('enchiladas', 'Enchiladas', 'food', 14, 'saute', ['Dairy', 'Gluten'], 'two enchiladas in red sauce with melted cheese and cilantro (Cinco de Mayo)'),
+    ('tresleches', 'Tres Leches Cake', 'food', 7, 'dessert', ['Dairy', 'Egg', 'Gluten'], 'square of soaked tres leches cake with whipped cream and a strawberry (Cinco de Mayo)'),
+    ('bbqribs', 'BBQ Ribs', 'food', 18, 'grill', [], 'rack of glazed barbecue ribs with a corn cob on the side (Fourth of July)'),
+    ('flagcake', 'Flag Cake', 'food', 7, 'dessert', ['Dairy', 'Egg', 'Gluten'], 'slice of white sheet cake topped with blueberries and strawberries in stripes (Fourth of July)'),
+    ('roastturkey', 'Roast Turkey Plate', 'food', 19, 'grill', ['Gluten'], 'sliced roast turkey with stuffing, cranberry sauce and gravy on a plate (Thanksgiving)'),
+    ('pecanpie', 'Pecan Pie', 'food', 8, 'dessert', ['Nuts', 'Egg', 'Gluten'], 'slice of glossy pecan pie with a dollop of cream (Thanksgiving)'),
+    ('samosas', 'Samosas', 'food', 8, 'fry', ['Gluten'], 'three golden triangular samosas with green chutney (Diwali)'),
+    ('gulabjamun', 'Gulab Jamun', 'food', 6, 'dessert', ['Dairy', 'Gluten'], 'three syrupy brown gulab jamun in a small bowl (Diwali)'),
+    ('masalachai', 'Masala Chai', 'drink', 4, None, ['Dairy'], 'milky spiced chai in a small clay cup (Diwali)'),
+]
+MENU_NEW += HOLIDAY_MENU
+for mid, name, cat, price, station, allergens, look in HOLIDAY_MENU:
+    new(f'menu/{mid}', name, 'menu', 1, 1,
+        f'Menu icon: {look}. Fills most of the tile, bold silhouette, details at '
+        'least 2 art pixels thick.',
+        hook='Added to the default menu once the icon exists (on the menu on its holiday only).',
+        menu=dict(id=mid, name=name, category=cat, price=price, station=station,
+                  allergens=allergens, tint=None))
+for slug, title, look, hook in [
+    ('shamrock-garland', 'Shamrock garland', 'a string of green paper shamrocks and small gold coins, for a wall', 'On the walls for St Patrick\'s Day.'),
+    ('papel-picado', 'Papel picado', 'a string of bright cut-paper flags (pink, orange, teal, yellow) with lace-like patterns', 'On the walls for Cinco de Mayo.'),
+    ('bunting', 'Stars and stripes bunting', 'a swag of red, white and blue pleated bunting with a few white stars', 'On the walls for the Fourth of July.'),
+    ('autumn-garland', 'Autumn garland', 'a garland of orange and red leaves, small gourds and wheat stalks', 'On the walls for Thanksgiving.'),
+    ('diyas', 'Diyas', 'three small clay oil lamps with flames, on a rangoli pattern of coloured powder', 'Around the room for Diwali.'),
+]:
+    new(f'service/{slug}', title, 'service', 1, 1, f'{look[0].upper()}{look[1:]}.', priority=3, hook=hook)
+
+
+# --------------------------------------------------------------------------
 # Packing new sprites and building outputs
 
 def pack():

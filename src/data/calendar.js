@@ -80,6 +80,31 @@ export const THEMES = {
     cfg: { bigParties: true, partyMult: 1.15, familyChance: 0.6 }, force: ['walkIn'], mods: { tipMult: 1.15 }, decor: 'service/holiday-wreath',
     special: ['gingerbread', 'eggnog', 'hotchocolate'],
   },
+  stpatricks: {
+    name: "St Patrick's Day", icon: '☘️', blurb: 'Everyone\'s wearing green and the bar is packed from lunch on.',
+    cfg: { partyMult: 1.2, barShare: 0.45, dateChance: 0.2 }, mods: { tipMult: 1.1 }, decor: 'service/shamrock-garland',
+    special: ['irishstew', 'sodabread', 'mintshake', 'beer'],
+  },
+  cincodemayo: {
+    name: 'Cinco de Mayo', icon: '🪅', blurb: 'Music, tacos and a crowd that came to celebrate. A big evening.',
+    cfg: { partyMult: 1.2, lunchShare: 0.25, bigParties: true }, mods: { tipMult: 1.05 }, decor: 'service/papel-picado',
+    special: ['enchiladas', 'tresleches', 'tacos', 'churros', 'aguafresca'],
+  },
+  fourth: {
+    name: 'Fourth of July', icon: '🎆', blurb: 'Cookout classics before the fireworks: families, big tables, an early dinner.',
+    cfg: { familyChance: 0.65, bigParties: true, partyMult: 1.15, lunchShare: 0.5 }, mods: { eatMult: 0.9 }, decor: 'service/bunting',
+    special: ['bbqribs', 'flagcake', 'burger', 'applepie'],
+  },
+  thanksgiving: {
+    name: 'Thanksgiving', icon: '🦃', blurb: 'Fewer tables but bigger ones: families in for a long dinner with every trimming. Generous tips.',
+    cfg: { familyChance: 0.8, bigParties: true, partyMult: 0.85, lunchShare: 0.45, reservationBonus: 2 }, mods: { eatMult: 1.25, tipMult: 1.2 }, decor: 'service/autumn-garland',
+    special: ['roastturkey', 'pecanpie', 'pumpkinpie'],
+  },
+  diwali: {
+    name: 'Diwali', icon: '🪔', blurb: 'The festival of lights: families out for a big dinner, and sweets for everyone after.',
+    cfg: { familyChance: 0.7, bigParties: true, partyMult: 1.15, reservationBonus: 1 }, mods: { tipMult: 1.1, upsellBonus: 0.15 }, decor: 'service/diyas',
+    special: ['samosas', 'gulabjamun', 'masalachai'],
+  },
 };
 
 /**
@@ -110,11 +135,23 @@ export function seasonFor(date = new Date()) {
 export const SEASONAL_ITEMS = { heartcake: 'valentine', chocstrawberries: 'valentine', pumpkinpie: 'halloween',
   spicedcider: 'halloween', gingerbread: 'holidays', eggnog: 'holidays',
   dumplings: 'lunarnewyear', longevitynoodles: 'lunarnewyear', sesameballs: 'lunarnewyear',
+  irishstew: 'stpatricks', sodabread: 'stpatricks', mintshake: 'stpatricks', enchiladas: 'cincodemayo', tresleches: 'cincodemayo',
+  bbqribs: 'fourth', flagcake: 'fourth', roastturkey: 'thanksgiving', pecanpie: 'thanksgiving',
+  samosas: 'diwali', gulabjamun: 'diwali', masalachai: 'diwali',
   ...Object.fromEntries(Object.entries(SEASONS).flatMap(([id, s]) => s.dishes.map(d => [d, id]))) };
 
 /** Lunar New Year's day, by year (it moves with the moon): the festival here runs three days. */
 const LUNAR_NEW_YEAR = { 2026: '02-17', 2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: '02-03', 2031: '01-23',
   2032: '02-11', 2033: '01-31', 2034: '02-19', 2035: '02-08' };
+
+/** Diwali's main day (Lakshmi Puja), by year: it follows the lunar calendar. The game keeps it and the day after. */
+const DIWALI = { 2026: '11-08', 2027: '10-29', 2028: '10-17', 2029: '11-05', 2030: '10-26' };
+
+/** Thanksgiving (US): the fourth Thursday of November. */
+export function thanksgivingDay(year) {
+  const first = new Date(year, 10, 1).getDay();   // 0 = Sunday
+  return 1 + ((4 - first + 7) % 7) + 21;
+}
 
 /** Every sixth week from week 4 is Restaurant Week (prix fixe on weekdays). */
 export const isRestaurantWeek = (week) => week >= 4 && week % 6 === 4;
@@ -129,7 +166,17 @@ export const weekdayOf = (day) => WEEKDAYS[(day - 1) % 7];
 export function holidayFor(date = new Date()) {
   const m = date.getMonth() + 1, d = date.getDate();
   if (m === 2 && d === 14) return 'valentine';
+  if (m === 3 && d === 17) return 'stpatricks';
+  if (m === 5 && d === 5) return 'cincodemayo';
+  if (m === 7 && d === 4) return 'fourth';
   if (m === 10 && d === 31) return 'halloween';
+  if (m === 11 && d === thanksgivingDay(date.getFullYear())) return 'thanksgiving';
+  const dw = DIWALI[date.getFullYear()];
+  if (dw) {
+    const [dm, dd] = dw.split('-').map(Number);
+    const days = Math.round((new Date(date.getFullYear(), m - 1, d) - new Date(date.getFullYear(), dm - 1, dd)) / 86400000);
+    if (days === 0 || days === 1) return 'diwali';
+  }
   if (m === 12 && d >= 18) return 'holidays';
   const lny = LUNAR_NEW_YEAR[date.getFullYear()];
   if (lny) {

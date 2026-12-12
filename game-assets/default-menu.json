@@ -86,5 +86,17 @@
   {"id": "pretzel", "name": "Soft Pretzel", "category": "food", "price": 5, "sheet": "menu", "frame": 67, "tint": null, "station": "dessert", "allergens": ["Gluten"]},
   {"id": "popcorn", "name": "Popcorn", "category": "food", "price": 5, "sheet": "menu", "frame": 68, "tint": null, "station": "fry", "allergens": ["Dairy"]},
   {"id": "peanuts", "name": "Peanuts", "category": "food", "price": 4, "sheet": "menu", "frame": 69, "tint": null, "station": "salad", "allergens": ["Nuts"]},
-  {"id": "cottoncandy", "name": "Cotton Candy", "category": "food", "price": 5, "sheet": "menu", "frame": 70, "tint": null, "station": "dessert", "allergens": []}
+  {"id": "cottoncandy", "name": "Cotton Candy", "category": "food", "price": 5, "sheet": "menu", "frame": 70, "tint": null, "station": "dessert", "allergens": []},
+  {"id": "irishstew", "name": "Irish Stew", "category": "food", "price": 15, "sheet": "menu", "frame": 71, "tint": null, "station": "saute", "allergens": ["Gluten"]},
+  {"id": "sodabread", "name": "Soda Bread", "category": "food", "price": 5, "sheet": "menu", "frame": 72, "tint": null, "station": "dessert", "allergens": ["Gluten", "Dairy"]},
+  {"id": "mintshake", "name": "Mint Shake", "category": "drink", "price": 6, "sheet": "menu", "frame": 73, "tint": null, "station": null, "allergens": ["Dairy"]},
+  {"id": "enchiladas", "name": "Enchiladas", "category": "food", "price": 14, "sheet": "menu", "frame": 74, "tint": null, "station": "saute", "allergens": ["Dairy", "Gluten"]},
+  {"id": "tresleches", "name": "Tres Leches Cake", "category": "food", "price": 7, "sheet": "menu", "frame": 75, "tint": null, "station": "dessert", "allergens": ["Dairy", "Egg", "Gluten"]},
+  {"id": "bbqribs", "name": "BBQ Ribs", "category": "food", "price": 18, "sheet": "menu", "frame": 76, "tint": null, "station": "grill", "allergens": []},
+  {"id": "flagcake", "name": "Flag Cake", "category": "food", "price": 7, "sheet": "menu", "frame": 77, "tint": null, "station": "dessert", "allergens": ["Dairy", "Egg", "Gluten"]},
+  {"id": "roastturkey", "name": "Roast Turkey Plate", "category": "food", "price": 19, "sheet": "menu", "frame": 78, "tint": null, "station": "grill", "allergens": ["Gluten"]},
+  {"id": "pecanpie", "name": "Pecan Pie", "category": "food", "price": 8, "sheet": "menu", "frame": 79, "tint": null, "station": "dessert", "allergens": ["Nuts", "Egg", "Gluten"]},
+  {"id": "samosas", "name": "Samosas", "category": "food", "price": 8, "sheet": "menu", "frame": 80, "tint": null, "station": "fry", "allergens": ["Gluten"]},
+  {"id": "gulabjamun", "name": "Gulab Jamun", "category": "food", "price": 6, "sheet": "menu", "frame": 81, "tint": null, "station": "dessert", "allergens": ["Dairy", "Gluten"]},
+  {"id": "masalachai", "name": "Masala Chai", "category": "drink", "price": 4, "sheet": "menu", "frame": 82, "tint": null, "station": null, "allergens": ["Dairy"]}
 ]

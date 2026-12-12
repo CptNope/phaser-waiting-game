@@ -217,7 +217,24 @@ export const ART_NAMES = {
   'venue/pennants': ['venue', 46, 2, 1],
   'venue/foam-finger': ['venue', 43],
   'ui/sign-ballpark': ['ui', 155, 4, 2],
-  'ui/ach-peanuts': ['ui', 143]
+  'ui/ach-peanuts': ['ui', 143],
+  'menu/irishstew': ['menu', 71],
+  'menu/sodabread': ['menu', 72],
+  'menu/mintshake': ['menu', 73],
+  'menu/enchiladas': ['menu', 74],
+  'menu/tresleches': ['menu', 75],
+  'menu/bbqribs': ['menu', 76],
+  'menu/flagcake': ['menu', 77],
+  'menu/roastturkey': ['menu', 78],
+  'menu/pecanpie': ['menu', 79],
+  'menu/samosas': ['menu', 80],
+  'menu/gulabjamun': ['menu', 81],
+  'menu/masalachai': ['menu', 82],
+  'service/shamrock-garland': ['service', 52],
+  'service/papel-picado': ['service', 53],
+  'service/bunting': ['service', 54],
+  'service/autumn-garland': ['service', 55],
+  'service/diyas': ['service', 56]
 };
 
 export const NEW_SHEETS = {
