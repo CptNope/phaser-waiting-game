@@ -4,7 +4,8 @@ import { Settings } from '../core/Settings.js';
 import { Sfx } from '../core/Sfx.js';
 import { Pad } from '../core/Gamepad.js';
 import { Storage } from '../core/Storage.js';
-import { keyBindings, keyLabel } from '../core/Keys.js';
+import { Leaderboard, cleanName } from '../core/Leaderboard.js';
+import { keyBindings, keyLabel, padBindings } from '../core/Keys.js';
 import { DEFAULT_FLOOR_PLAN } from '../data/defaults.js';
 import { restaurantById, planFor } from '../data/restaurants.js';
 import { ACHIEVEMENTS, loadAchievements } from '../data/achievements.js';
@@ -24,6 +25,8 @@ export class MenuScene extends Phaser.Scene {
     // A re-layout after a resize skips the entrance animation, so the
     // buttons are there and tappable straight away.
     const again = !!data?.relayout;
+    // A settings card to reopen after a restart (Settings → Accessibility …).
+    if (data?.open) this.time.delayedCall(0, () => ({ settings: () => this.openSettings(), access: () => this.openAccessibility(), board: () => this.openLeaderboardSettings() })[data.open]?.());
     this.cameras.main.setBackgroundColor('#1b1b22');
     const career = loadCareer();
     const restaurant = restaurantById(career?.restaurant);
@@ -129,7 +132,9 @@ export class MenuScene extends Phaser.Scene {
     this._padHint = false;
 
     // ---- Entrance: logo drops in, buttons slide up one after another.
-    if (!again) {
+    if (!again && !Settings.motion()) {
+      for (const o of [logo, tagline, ...all]) { o.setAlpha(0); this.tweens.add({ targets: o, alpha: 1, duration: 300 }); }
+    } else if (!again) {
       logo.setAlpha(0).y -= 24;
       this.tweens.add({ targets: logo, alpha: 1, y: logo.y + 24, duration: 520, ease: 'Back.out' });
       tagline.setAlpha(0);
@@ -139,7 +144,7 @@ export class MenuScene extends Phaser.Scene {
         this.tweens.add({ targets: b, alpha: 1, y: b.y - 14, duration: 260, delay: 200 + i * 45, ease: 'Quad.out' });
       });
     }
-    this.tweens.add({ targets: logo, y: '+=4', duration: 2400, delay: 600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    if (Settings.motion()) this.tweens.add({ targets: logo, y: '+=4', duration: 2400, delay: 600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
 
     this.input.on('pointerdown', () => Sfx.unlock());
     this.input.keyboard.on('keydown', () => Sfx.unlock());
@@ -163,7 +168,7 @@ export class MenuScene extends Phaser.Scene {
     world.x = clampX(width / 2 - 12.5 * 48 * s);
     world.y = clampY(height / 2 - 13 * 48 * s);
     const left = clampX(world.x - Math.max(30, width * 0.06));
-    if (left !== world.x) this.tweens.add({ targets: world, x: left, duration: 24000, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    if (left !== world.x && Settings.motion()) this.tweens.add({ targets: world, x: left, duration: 24000, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     // Dim it so the menu reads first.
     this.add.rectangle(0, 0, width, height, 0x14141b, 0.42).setOrigin(0);
   }
@@ -174,7 +179,8 @@ export class MenuScene extends Phaser.Scene {
     // Once a controller shows up, the footer names its buttons.
     if (!this._padHint && Pad.count() && this.hintText?.active) {
       this._padHint = true;
-      this.hintText.setText('Controller: stick moves · A serves · Start pauses · LB / RB zoom · B back');
+      const p = padBindings(), g = (n) => Pad.glyph(n);
+      this.hintText.setText(`Controller: stick moves · ${g(p.interact)} serves · ${g(p.pause)} pauses · ${g(p.zoomOut)} / ${g(p.zoomIn)} zoom · ${g('b')} back`);
     }
   }
 
@@ -201,13 +207,17 @@ export class MenuScene extends Phaser.Scene {
 
   openSettings() {
     this.scene.pause();
+    const lb = Leaderboard.available();
     this.scene.launch('Overlay', {
       resume: 'Menu',
       title: 'Settings',
       settings: true,
+      toggles: [],
       buttons: [
         { label: 'Done', value: 'done', primary: true },
-        { label: 'Controls: change keys', value: 'controls' },
+        { label: 'Controls: keyboard & controller', value: 'controls' },
+        { label: 'Accessibility', value: 'access' },
+        ...(lb ? [{ label: `Daily leaderboard: ${Leaderboard.enabled() ? `on, as ${Leaderboard.name()}` : 'off'}`, value: 'board' }] : []),
         { label: 'Export progress (backup file)', value: 'export' },
         { label: 'Import progress', value: 'import' },
         { label: Settings.get().tutorialDone ? 'Show the tutorial again on the next shift' : 'Tutorial is on for your next shift', value: 'tutorial' },
@@ -216,6 +226,8 @@ export class MenuScene extends Phaser.Scene {
       onChoose: (v) => {
         if (v === 'tutorial') Settings.set({ tutorialDone: false });
         if (v === 'controls') { this.scene.stop('Overlay'); this.scene.start('Controls', { back: 'Menu' }); return; }
+        if (v === 'access') { this.scene.restart({ relayout: true, open: 'access' }); return; }
+        if (v === 'board') { this.scene.restart({ relayout: true, open: 'board' }); return; }
         if (v === 'export') {
           Storage.downloadJSON(Storage.exportProgress(), `waiting-game-progress-${new Date().toISOString().slice(0, 10)}.json`);
           this.scene.restart();
@@ -224,6 +236,55 @@ export class MenuScene extends Phaser.Scene {
         if (v === 'import') { this.importProgress(); return; }
         this.scene.restart();
       }
+    });
+  }
+
+  /** Settings → Accessibility: each row a button, so keyboards and controllers can reach it. */
+  openAccessibility() {
+    const s = Settings.get();
+    const onOff = (v) => (v ? 'On' : 'Off');
+    this.scene.pause();
+    this.scene.launch('Overlay', {
+      resume: 'Menu', title: 'Accessibility',
+      body: 'Reduced motion skips screen shake, bursts and confetti, and stops markers and the logo from pulsing or bobbing. ' +
+        'It starts on if your device asks for less motion.',
+      buttons: [
+        { label: 'Done', value: 'done', primary: true },
+        { label: `Larger text: ${onOff(s.largeText)}`, value: 'largeText' },
+        { label: `Reduced motion: ${onOff(s.reducedMotion)}`, value: 'reducedMotion' },
+        { label: `Colour-blind friendly colours: ${onOff(s.colorblind)}`, value: 'colorblind' },
+        { label: `Vibration / rumble: ${onOff(s.vibrate)}`, value: 'vibrate' },
+      ],
+      escValue: 'done',
+      onChoose: (v) => {
+        if (v !== 'done') { Settings.set({ [v]: !Settings.get()[v] }); Sfx.play('click'); }
+        this.scene.restart({ relayout: true, open: v === 'done' ? 'settings' : 'access' });
+      },
+    });
+  }
+
+  /** Settings → Daily leaderboard: opt in with a name, or out. */
+  openLeaderboardSettings() {
+    const on = Leaderboard.enabled();
+    this.scene.pause();
+    this.scene.launch('Overlay', {
+      resume: 'Menu', title: 'Daily leaderboard',
+      body: (on ? `You're on today's board as ${Leaderboard.name()}.` : 'Post your Daily Challenge results to the shared board?') +
+        '\n\nOnly the date, the name you choose and the shift\'s score, guests served, walk-outs and best combo are sent. ' +
+        'Pick a name that isn\'t your real one if you like.',
+      buttons: [
+        { label: 'Done', value: 'done', primary: true },
+        on ? { label: 'Stop posting my scores', value: 'off' } : { label: 'Join with a name', value: 'on' },
+        ...(on ? [{ label: `Change my name (${Leaderboard.name()})`, value: 'name' }] : []),
+      ],
+      escValue: 'done',
+      onChoose: (v) => {
+        if (v === 'on' || v === 'name') {
+          const pick = cleanName(window.prompt('Your name on the daily leaderboard (2-16 letters, numbers, spaces, _ or -):', Leaderboard.name() || ''));
+          if (pick) Settings.set({ leaderName: pick, leaderOptIn: true });
+        } else if (v === 'off') Settings.set({ leaderOptIn: false });
+        this.scene.restart({ relayout: true, open: v === 'done' ? 'settings' : 'board' });
+      },
     });
   }
 

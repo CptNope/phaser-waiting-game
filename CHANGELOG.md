@@ -10,6 +10,51 @@ requests it came from.
 
 ## [Unreleased]
 
+### Added
+- **Story choices.** Weeks 3, 5, 7, 9 and 11 (then every other week) open
+  with a decision from the owner in the Shop: host a food blogger's
+  tasting, take a catering lunch, rent a festival booth, give the team a
+  raise, close early for a team dinner, hold a charity night, book a
+  wedding party. Each choice costs or pays, moves morale, and shapes
+  particular days (more guests, a lunch rush, big tables, tips, a payout
+  after the shift, an extra half star).
+- **The phone.** From day 6 it rings at the host stand a few times a
+  shift. Answer within 12 seconds to book a party for later that shift.
+- **Seasons.** Spring, summer, autumn and winter menus by the real date
+  (two dishes each, once drawn, and the chef's special comes from them),
+  **Lunar New Year** (three days), **Patio Day** on summer Thursdays, and
+  **Restaurant Week** (prix fixe, Monday to Thursday) every sixth week.
+- **Sixth restaurant: The Grand Harbor Hotel** (day 21, $2,000), a
+  breakfast buffet. Guests fetch their own food from five stations; you
+  carry fresh pans from the kitchen to keep them stocked, clear the plates
+  they leave between trips, and bring drinks and checks. Everyone pays $16
+  a head.
+- **The franchise.** Own all six restaurants to hire general managers who
+  run the others and earn every day (a ledger in the Shop and a line on the
+  day card), and set a **prestige** level for harder days that pay more.
+- **Daily leaderboard** (optional). A single PHP file for a Cloudways PHP
+  app (`server/leaderboard/`). Once it's deployed and its address is in
+  `src/config.js`, players can opt in with a name in Settings, and the
+  Daily Challenge card shows today's top five and their place.
+- **Controllers:** button names follow your controller (Xbox-style,
+  PlayStation, Nintendo), and the serve, pause, legend and zoom buttons can
+  be rebound in Settings → Controls. Y / △ opens the marker legend.
+- **Accessibility** in Settings: larger text, and reduced motion (no
+  shake, bursts, confetti, pulsing or bobbing; on by default when the
+  device asks for less motion).
+- Achievements: Fully stocked, On the line, Franchise and Prestige (24 in
+  all). 38 more sprite specs.
+- The smoke test covers story choices, the phone, the buffet, the
+  franchise and accessibility (17 checks).
+
+### Changed
+- Settings is split into cards: Controls, Accessibility and the Daily
+  leaderboard each have their own, so the main card fits on phones.
+- Game.js is down from ~4,500 to ~2,700 lines: staff, the HUD and markers,
+  co-op, shift events and the result cards moved into `src/game/` beside
+  the new phone and buffet systems.
+- The service worker no longer caches other sites' answers.
+
 ## [0.10.0] - 2026-12-11
 
 Reservations, a food truck, seasons, rebindable keys and controller

@@ -11,13 +11,16 @@ see the [README](../README.md).
 - [Stars and rating](#stars-and-rating)
 - [Guests](#guests)
 - [Reservations and the host stand](#reservations-and-the-host-stand)
+- [The phone](#the-phone)
 - [Shift surprises](#shift-surprises)
 - [Your staff](#your-staff)
 - [Career mode](#career-mode)
 - [The calendar: weekdays, themed days and holidays](#the-calendar-weekdays-themed-days-and-holidays)
+- [Story choices](#story-choices)
 - [Weekly goals](#weekly-goals)
 - [Upgrades](#upgrades)
 - [Restaurants](#restaurants)
+- [The franchise and prestige](#the-franchise-and-prestige)
 - [Achievements](#achievements)
 - [Local co-op](#local-co-op)
 - [Controls](#controls)
@@ -28,7 +31,7 @@ see the [README](../README.md).
 | Mode | Guests | Staff and upgrades | Length | Saved |
 | --- | --- | --- | --- | --- |
 | **Career** | Generated each day; busier every day | What you've bought and hired | 150 s on day 1, +15 s a day, up to 240 s | Yes: money, upgrades, staff, regulars, reviews, week |
-| **Daily Challenge** | The same for everyone on a given date (seeded from the date) | Fixed mid-career setup: 1 runner, 1 busser, a manager, tray 5, 4 tables | 200 s, 15 parties | Best score per date |
+| **Daily Challenge** | The same for everyone on a given date (seeded from the date) | Fixed mid-career setup: 1 runner, 1 busser, a manager, tray 5, 4 tables | 200 s, 15 parties | Best score per date, and the shared daily leaderboard if you join it |
 | **Free Shift** | Your own roster from the Guests & Staff editor, a party every 8 s | Full staff: 2 runners, 1 busser, a manager, tray 4, 3 tables | 180 s | Best score |
 
 When the clock runs out the doors close: no more arrivals, parties still
@@ -193,6 +196,17 @@ they've waited, their patience and whether a table fits them. The host seats
 your pick first, then bookings, then everyone else in order. Stopping by
 also calms the line (+20% patience, once every 20 seconds).
 
+## The phone
+
+From day 6, wherever the restaurant takes bookings, the phone at the host
+stand rings two or three times in the first 60% of a shift (a ringing
+sound, a shaking ☎ over the stand and an edge arrow if it's off screen).
+Answer it at the host stand within **12 seconds** and a party of two to
+four books a table for 50-90 seconds later. They go in the book like any
+reservation: a held table, the on-time bonus, the front of the line, and
+they nearly always come. Let it ring out and the call is missed (no
+penalty, but no booking). The day card counts booked and missed calls.
+
 ## Shift surprises
 
 From day 3 the career throws in one surprise a shift (two from day 5). Some
@@ -284,8 +298,13 @@ flowchart LR
 | 5 | Two surprises a shift; Route 9 Diner can be bought |
 | 6 | The chef's special on ordinary days |
 | 9 | Hana Sushi Bar can be bought |
+| 6 | The phone rings at the host stand |
 | 13 | Skyline Rooftop can be bought |
 | 17 | The Rolling Fork food truck can be bought |
+| 21 | The Grand Harbor Hotel can be bought |
+| Week 3 | The first story choice (then weeks 5, 7, 9, 11 and every other week) |
+| Week 4 | The first Restaurant Week (then every sixth week) |
+| All six owned | The franchise and prestige |
 
 Each day has more parties (about 5 + 1.4 per day, adjusted by your rating,
 the restaurant and the theme) and slightly less patient guests (115% on day 1,
@@ -299,12 +318,18 @@ Day 1 is a Monday.
 | --- | --- |
 | Monday, Tuesday, Thursday | An ordinary day |
 | Wednesday | Rotates weekly: Date Night → Rainy Day → Banquet Night → Inspection Day → Critic's Table |
+| Thursday | In summer (by the real date): Patio Day |
 | Friday, Saturday | Weekend rush |
 | Sunday | Alternates: Family Sunday, Sunday Brunch |
 
 Real dates override the weekday (career and Daily Challenge): **Valentine's
-Day** on 14 February, **Halloween** on 31 October, and **Holiday Party
-Season** from 18 December to the end of the year.
+Day** on 14 February, **Lunar New Year** (its first three days, by the lunar
+calendar; dates are listed through 2035), **Halloween** on 31 October, and
+**Holiday Party Season** from 18 December to the end of the year.
+
+**Restaurant Week** (career weeks 4, 10, 16…) takes over Monday to
+Thursday; the weekend stays a weekend. The Shop's week panel says when it's
+on.
 
 | Theme | Guests | Bonus | Decor |
 | --- | --- | --- | --- |
@@ -319,6 +344,9 @@ Season** from 18 December to the end of the year.
 | 💘 Valentine's Day | 90% dates, 15% more parties | Tips ×1.2 | Heart garland |
 | 🎃 Halloween | 85% families, 10% more parties | Desserts +20% | Pumpkin |
 | 🎄 Holiday Party Season | Big parties, 60% families, 15% more parties, a walk-in party | Tips ×1.15 | Holiday wreath |
+| 🧧 Lunar New Year | 70% families, big parties, 15% more parties, one more booking | Tips ×1.1 | Red lanterns |
+| ⛱️ Patio Day | 15% more parties, a lunch lean | Meals 20% slower, patience ×1.15 | Patio planters |
+| 🍽️ Restaurant Week | 20% more parties, one more booking | Dessert +30%, tips ×0.95 | Prix fixe sign |
 
 ### The day's special and seasonal dishes
 
@@ -337,9 +365,40 @@ shift name it.
 | Valentine's Day | Heart cake*, chocolate strawberries*, cake |
 | Halloween | Pumpkin pie*, spiced cider*, apple pie |
 | Holiday Party Season | Gingerbread*, eggnog*, hot chocolate |
+| Lunar New Year | Dumplings*, longevity noodles*, sesame balls*, gyoza, ramen |
+| Patio Day | Lemonade, iced tea, sangria |
 
 \* Seasonal dishes: on the menu only on that day, once their art is drawn.
 The first one on the list that's on the menu becomes the special.
+
+**Seasons.** By the real date (spring from 20 March, summer from 21 June,
+autumn from 23 September, winter from 21 December), two dishes join the
+menu every day of the season once drawn, and the chef's special on
+ordinary days comes from them.
+
+| Season | Dishes |
+| --- | --- |
+| 🌷 Spring | Strawberry shortcake, asparagus risotto |
+| ☀️ Summer | Peach cobbler, gazpacho |
+| 🍂 Autumn | Butternut squash soup, cider donuts |
+| ❄️ Winter | Beef stew, mulled wine |
+
+## Story choices
+
+Some weeks open with a decision from the owner, asked in the Shop before
+the week's first day (it needs an answer). The choice shapes that week:
+
+| Week | Story | Choices |
+| --- | --- | --- |
+| 3 | A food blogger calls | Host her tasting ($60: Wednesday +35% guests and more patient, +10% all week) · charge her (+$40, tips ×0.95 all week) · decline |
+| 5 | A catering job | Take it (Thursday: 40% more parties, a lunch rush, $200 after the shift) · refer them (+$30) |
+| 7 | The street food festival | Rent a booth ($150: Friday and Saturday +25% guests, tips ×1.1) · skip it |
+| 9 | The team asks for a raise | Everyone +$4 a day for good, morale +20 · a $80 bonus, morale +10 · not now, morale −12 |
+| 11 | A night off? | Close early Monday ($60: a 40% shorter shift, fewer guests, morale +20) · stay open |
+| 13, 15… | In rotation | Charity night (no tips Wednesday, +½ ★ that day; or donate $50), catering, a wedding party (Saturday: big parties, 30% more guests, a little less patience, $250 after), the festival, the blogger, the raise |
+
+The day it matters starts with a banner, the day card shows any payout or
+extra star, and the Shop's week panel names your choice.
 
 ## Weekly goals
 
@@ -407,6 +466,7 @@ Upgrades, money and staff move with you between restaurants.
 | 🍣 **Hana Sushi Bar** | Day 9, $700 | Two-tops, 40% special requests, more allergies, no big parties | Tips ×1.15 |
 | 🌆 **Skyline Rooftop** | Day 13, $1,100 | 85% dinner crowd, 60% dates, 20% fewer parties, one more booking a day | Tips ×1.3, patience ×0.95 |
 | 🌮 **The Rolling Fork** (food truck) | Day 17, $1,500 | 30% more parties, 70% lunch crowd, 45% takeout, no reservations, few dates, no big parties | Meals 25% quicker, tips ×0.85 |
+| 🏨 **The Grand Harbor Hotel** (breakfast buffet) | Day 21, $2,000 | 95% morning crowd, families, big tables, few dates | Guests serve themselves; $16 a head plus drinks; two more tables at once; tips ×0.9, meals 10% longer |
 
 Each has its own floors, walls, tables, chairs, decor, menu and staff: a
 diner cook on the Diner's line, sushi chefs at Hana, a rooftop bartender at
@@ -424,6 +484,42 @@ takeout customers walk on by (no penalty, no sale; the day card counts
 them). The truck's own dishes (burrito,
 quesadilla, elote, churros, horchata, agua fresca) join its menu once
 drawn; until then it serves tacos, nachos, wings, burgers and the like.
+
+**The hotel buffet.** Guests are seated and order drinks as usual. Once
+their drink arrives they walk to one of five buffet stations (one with
+nothing they're allergic to), take a plate and eat at their table. About a
+third go back for seconds, leaving the used plate on the table.
+
+```mermaid
+flowchart LR
+    Seat[Seated] --> Drink[Drink order<br/>and delivery] --> Station[Walk to a station]
+    Station -->|food there| Eat[Eat at the table]
+    Station -->|empty| Wait[Wait there,<br/>losing patience]
+    Wait -->|you restock it| Eat
+    Eat -->|a third| Station
+    Eat --> Check[Wants the check: $16 + drinks]
+```
+
+| | |
+| --- | --- |
+| Stations | Pancakes, scrambled eggs, bacon, fruit bowl, croissants (cake, club sandwich, fries, salad and bread basket until drawn), 8 portions each |
+| Restocking | At 3 portions the kitchen cooks a fresh pan (about 5.6 s); it waits at the pass. Carry it to its station to fill it up. Runners carry pans too |
+| Used plates | Clear them at the table (they go on your tray as dirty dishes). A table with plates on it tips ×0.85 |
+| On screen | Portion bars, LOW / EMPTY flags, edge arrows to empty stations and waiting pans |
+
+## The franchise and prestige
+
+Once you own all six restaurants, the Shop's **Franchise** section opens.
+
+- **General managers.** Hire one for any restaurant ($400, then $60 a day
+  from its takings) and train them (skill 1 → 2 for $300, 2 → 3 for $600).
+  After each of your shifts, every managed restaurant you weren't working
+  earns its day: a base for the restaurant ($360 at the Diner up to $600 at
+  the Rooftop) × skill × how the day went (3 to 5 stars), growing a little
+  each week, with the odd burst pipe (−$120) or glowing review (+$80). The
+  day card lists each one, and the Shop keeps a ledger of recent days.
+- **Prestige ★0-5.** Set it in the Shop. Each level means 8% more guests,
+  6% less patience, and 10% more tips and franchise takings.
 
 ## Achievements
 
@@ -451,6 +547,10 @@ Kept across careers, shown in the Journal with the date you earned them.
 | 📖 | Right this way | Seat 10 reservations on time |
 | 👨‍🍳 | Chef's pick | Sell 10 specials in one shift |
 | 🌮 | Street food | Hand over 40 takeout orders |
+| 🥞 | Fully stocked | Restock 40 buffet pans at the hotel |
+| ☎️ | On the line | Book 10 parties over the phone |
+| 🏢 | Franchise | Have general managers running three restaurants |
+| 🌟 | Prestige | Earn 4½ stars or more on a day at prestige ★3 or higher |
 
 The Journal also keeps **guest reviews** from your career (the newest 30):
 every memorable guest writes one (critics, dates, remembered usuals, wrong
@@ -472,34 +572,46 @@ zooms out to keep you both in view. Each waiter carries their own tray.
 | Action | Keyboard | Controller | Touch |
 | --- | --- | --- | --- |
 | Move | WASD or arrows (diagonals work) | Left stick or d-pad | Drag on the left half of the screen |
-| Act on what's outlined | E or Space | A (or X) | Tap anywhere, or the E button |
-| Pause | Esc or P | Start | ≡ button |
-| Zoom | Mouse wheel, = and − | LB / RB | Pinch, or the + / − buttons |
-| Marker legend | L | | From the pause menu |
+| Act on what's outlined | E or Space | A / ✕ (or X / □) | Tap anywhere, or the E button |
+| Pause | Esc or P | Start / Options / + | ≡ button |
+| Zoom | Mouse wheel, = and − | LB / RB (L1 / R1, L / R) | Pinch, or the + / − buttons |
+| Marker legend | L | Y / △ / X | From the pause menu |
 | Menus and the Shop | Arrows, Enter, Esc | D-pad or stick, A, B; Start starts the day in the Shop | Tap; drag to scroll |
 | Player 2 (co-op) | Arrows + Enter | A on a second controller to join | |
 
 Anything within about a tile and a half counts as in reach, and the prompt
 above the waiter always says what the button will do. It names the button
-you last used: (A) on a controller, E on a keyboard, nothing on a
-touchscreen. The editors are for mouse and touch.
+you last used: the controller's own button name ((A) on an Xbox-style
+pad, (✕) on a PlayStation one, (B) on a Nintendo one), E on a keyboard,
+nothing on a touchscreen. The editors are for mouse and touch.
 
-**Rebinding keys.** Settings → **Controls** lets player one change the keys
-for moving, serving, pausing, the legend and zooming: pick an action, then
-press the new key (Esc, or B on a controller, cancels). Choosing a key
-another action uses swaps the two. Arrows, Space, Esc and Enter always keep
-their jobs; **Defaults** puts everything back.
+**Rebinding.** Settings → **Controls** lets player one change the keys for
+moving, serving, pausing, the legend and zooming, and the controller's
+buttons for serving, pausing, the legend and zooming: pick an action, then
+press the new key or button (Esc cancels; B cancels waiting for a key).
+Choosing one another action uses swaps the two. Arrows, Space, Esc and
+Enter keep their keyboard jobs, and the d-pad always moves; **Defaults**
+puts everything back. The controller's type is read from the controller,
+and the names on screen follow it.
 
 ## Settings and accessibility
 
-From the main menu or the pause menu:
+On the title screen, **Settings** has the volumes and these; the pause
+menu has the volumes, vibration and colour-blind colours.
 
 | Setting | |
 | --- | --- |
 | Music and effects volume | All sound is synthesised in the browser; the music speeds up (96 → 120 BPM) and adds layers as the room fills |
-| Vibration / rumble | Phones and controllers |
-| Colour-blind friendly | Swaps the patience colours for an Okabe-Ito palette |
+| Controls | Rebind the keyboard and the controller (above) |
+| Accessibility → Larger text | Interface, card and HUD text at 120% |
+| Accessibility → Reduced motion | No screen shake, bursts or confetti; markers and the phone don't pulse or shake; the logo doesn't bob and the title fades in. On by default when your device asks for less motion |
+| Accessibility → Colour-blind friendly | Swaps the patience colours for an Okabe-Ito palette |
+| Accessibility → Vibration / rumble | Phones and controllers |
+| Daily leaderboard | Only when this copy of the game has one. Join with a name of your choice (2-16 letters, numbers, spaces, _ or -), change it, or stop posting. Only the date, that name and the shift's score, guests served, walk-outs and best combo are sent |
 | Tutorial | Replay the first-shift tips |
-| Controls | Rebind the keyboard (title screen only) |
-| Export progress | Title screen only. Downloads one file with your career, achievements, daily bests, settings and editor work |
-| Import progress | Title screen only. Loads such a file, replacing what this browser has, after asking (export first to keep a copy) |
+| Export progress | Downloads one file with your career, achievements, daily bests, settings and editor work |
+| Import progress | Loads such a file, replacing what this browser has, after asking (export first to keep a copy) |
+
+**The daily leaderboard.** If you've joined, the Daily Challenge card posts
+your result and shows today's top five and your place; if not, it shows the
+board and how to join. Each name keeps its best score of the day.

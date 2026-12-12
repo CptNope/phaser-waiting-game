@@ -20,3 +20,7 @@ venv/
 # Local-only notes / scratch
 .scratch/
 node_modules/
+
+# Leaderboard server secrets and local data
+server/leaderboard/config.php
+server/leaderboard/*.sqlite
