@@ -4,7 +4,7 @@ import { RESTAURANTS, restaurantById, restaurantReady } from '../data/restaurant
 import { loadDefaultMenuItems } from '../data/menu.js';
 import { STORIES, needsChoice, makeChoice, chosenOption } from '../data/story.js';
 import { STAT_LABEL, wageFor, hireFee, trainCost, positions, staffIn, ROLES, canHire, hire, letGo, train, staffMeal, STAFF_MEAL_COST, QUIRKS } from '../data/staff.js';
-import { THEMES, weekdayOf, goalText, goalProgress, goalMet, goalReward, perfectBonus } from '../data/calendar.js';
+import { THEMES, weekdayOf, goalText, goalProgress, goalMet, goalReward, perfectBonus, isRestaurantWeek } from '../data/calendar.js';
 import { Sfx } from '../core/Sfx.js';
 import { Pad } from '../core/Gamepad.js';
 import { UIButton, FocusGroup, panel, artImage, onRelayout, FONT, C } from '../ui/Widgets.js';
@@ -87,14 +87,16 @@ export class ShopScene extends Phaser.Scene {
       const dayOfWeek = ((c.day - 1) % 7) + 1;
       const noteH = week.note ? 34 : 0;
       const picked = chosenOption(c);
-      const storyH = picked ? 22 : 0;
+      const rw = isRestaurantWeek(week.n);
+      const storyH = (picked ? 22 : 0) + (rw ? 22 : 0);
       const wh = 44 + noteH + storyH + week.goals.length * 22 + 8;
       panel(this, wx, y, ww, wh, { accent: C.wood, accentHi: C.woodHi, fill: 0x2b2b39 });
       txt(wx + 16, y + 12, `WEEK ${week.n}  ·  DAY ${dayOfWeek} OF 7`, 13, '#ffe9a8', { bold: true });
       txt(wx + ww - 16, y + 13, `$${goalReward(week.n)} a goal · +$${perfectBonus(week.n)} for all three`, 11, '#9a9aae').setOrigin(1, 0);
       let gy = y + 36;
       if (week.note) { txt(wx + 16, gy, `“${week.note}”`, 12, '#c9c9d6', { wrap: ww - 32 }); gy += noteH; }
-      if (picked) { txt(wx + 16, gy, `📣 ${STORIES[week.story].title}: ${picked.label}`, 11, '#ffe9a8', { wrap: ww - 32 }); gy += storyH; }
+      if (rw) { txt(wx + 16, gy, '🍽️ Restaurant Week: prix fixe Monday to Thursday (more guests, dessert with nearly every meal)', 11, '#ffe9a8', { wrap: ww - 32 }); gy += 22; }
+      if (picked) { txt(wx + 16, gy, `📣 ${STORIES[week.story].title}: ${picked.label}`, 11, '#ffe9a8', { wrap: ww - 32 }); gy += 22; }
       for (const g of week.goals) {
         const met = goalMet(g);
         txt(wx + 16, gy, `${met ? '✓' : '·'}  ${goalText(g)}`, 13, met ? '#9aff9a' : '#e6e6f0');

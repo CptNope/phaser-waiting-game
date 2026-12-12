@@ -170,7 +170,22 @@ export const ART_NAMES = {
   'ui/sign-truck': ['ui', 128, 4, 2],
   'ui/ach-right-this-way': ['ui', 132],
   'ui/ach-chefs-pick': ['ui', 133],
-  'ui/ach-street-food': ['ui', 134]
+  'ui/ach-street-food': ['ui', 134],
+  'menu/shortcake': ['menu', 50],
+  'menu/risotto': ['menu', 51],
+  'menu/peachcobbler': ['menu', 52],
+  'menu/gazpacho': ['menu', 53],
+  'menu/squashsoup': ['menu', 54],
+  'menu/ciderdonuts': ['menu', 55],
+  'menu/beefstew': ['menu', 56],
+  'menu/mulledwine': ['menu', 57],
+  'menu/dumplings': ['menu', 58],
+  'menu/longevitynoodles': ['menu', 59],
+  'menu/sesameballs': ['menu', 60],
+  'service/red-lanterns': ['service', 41],
+  'service/patio-planter': ['service', 42],
+  'service/restaurant-week-sign': ['service', 44],
+  'service/phone': ['service', 45]
 };
 
 export const NEW_SHEETS = {
