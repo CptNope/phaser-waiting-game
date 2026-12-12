@@ -39,6 +39,11 @@ const results = [];
 let failed = 0;
 
 /** Open the game in a fresh context. `opts.pad` adds an emulated controller. */
+// SMOKE_LANG=es runs every check in that language and writes what was shown
+// untranslated to tests/i18n-missing-<lang>.txt, for translators.
+const SMOKE_LANG = process.env.SMOKE_LANG || '';
+const missingText = new Set();
+
 async function openGame({ viewport = { width: 1280, height: 800 }, touch = false, pad = false, storage = {} } = {}) {
   const ctx = await browser.newContext({ viewport, isMobile: touch, hasTouch: touch, deviceScaleFactor: touch ? 2 : 1, serviceWorkers: 'block' });
   if (pad) await ctx.addInitScript(() => {
@@ -53,11 +58,11 @@ async function openGame({ viewport = { width: 1280, height: 800 }, touch = false
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   if (fs.existsSync(PHASER_LOCAL)) await page.route(PHASER_URL, r => r.fulfill({ path: PHASER_LOCAL, contentType: 'text/javascript' }));
   await page.goto(`http://localhost:${PORT}/index.html`);
-  await page.evaluate((storage) => {
+  await page.evaluate(([storage, lang]) => {
     localStorage.clear();
-    localStorage.setItem('waiting-game.settings', JSON.stringify({ music: 0, sfx: 0, tutorialDone: true }));
+    localStorage.setItem('waiting-game.settings', JSON.stringify({ music: 0, sfx: 0, tutorialDone: true, lang: lang || 'en' }));
     for (const [k, v] of Object.entries(storage)) localStorage.setItem(k, JSON.stringify(v));
-  }, storage);
+  }, [storage, SMOKE_LANG]);
   await page.reload();
   await page.waitForFunction(() => window.__game?.scene?.isActive('Menu'), null, { timeout: 45000 });
   await page.waitForTimeout(800);
@@ -100,6 +105,7 @@ async function check(name, fn) {
     failed++;
     results.push(`FAIL  ${name}  ${String(e.message || e).split('\n')[0]}`);
   } finally {
+    if (ctx?.page && SMOKE_LANG) for (const s of await ctx.page.evaluate(() => [...(window.__i18nMissing || [])]).catch(() => [])) missingText.add(s);
     if (ctx?.page && SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await ctx.page.screenshot({ path: path.join(SHOTS, name.replace(/\W+/g, '-') + '.png') }).catch(() => {}); }
     await ctx?.ctx?.close().catch(() => {});
   }
@@ -151,7 +157,7 @@ await check('shop: buy an upgrade', async (keep) => {
   const g = await openGame({ storage: { 'waiting-game.career': CAREER() } }); keep(g);
   await start(g.page, 'Shop'); await g.page.waitForTimeout(1000);
   const [m0, m1] = await g.page.evaluate(() => { const s = window.__game.scene.getScene('Shop'); const m0 = s.career.money;
-    const b = s.focusGroup.buttons.find(b => /^Buy \$/.test(b.label.text)); b.activate(); return [m0, window.__game.scene.getScene('Shop').career.money]; });
+    const b = s.focusGroup.buttons.find(b => /^Buy \$/.test(b.labelEn)); b.activate(); return [m0, window.__game.scene.getScene('Shop').career.money]; });
   noErrors(g.errors);
   assert(m1 < m0, 'money did not change');
 });
@@ -286,7 +292,7 @@ await check('accessibility: larger text and reduced motion', async (keep) => {
 
 await check('touch: tap a title button', async (keep) => {
   const g = await openGame({ viewport: { width: 390, height: 780 }, touch: true }); keep(g);
-  const pos = await g.page.evaluate(() => { const s = window.__game.scene.getScene('Menu'); const b = s.focusGroup.buttons.find(b => b.label.text === 'Free Shift'); const r = b.getBounds(); return { x: r.centerX, y: r.centerY }; });
+  const pos = await g.page.evaluate(() => { const s = window.__game.scene.getScene('Menu'); const b = s.focusGroup.buttons.find(b => b.labelEn === 'Free Shift'); const r = b.getBounds(); return { x: r.centerX, y: r.centerY }; });
   const cdp = await g.ctx.newCDPSession(g.page);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: pos.x, y: pos.y, id: 0 }] });
   await g.page.waitForTimeout(250);
@@ -301,7 +307,7 @@ await check('controller: pick from the title and act', async (keep) => {
   const press = async (i) => { await g.page.evaluate((i) => { window.__pads[0].buttons[i] = { pressed: true, touched: true, value: 1 }; }, i); await g.page.waitForTimeout(90);
     await g.page.evaluate((i) => { window.__pads[0].buttons[i] = { pressed: false, touched: false, value: 0 }; }, i); await g.page.waitForTimeout(200); };
   for (let i = 0; i < 6; i++) {
-    const f = await g.page.evaluate(() => { const fg = window.__game.scene.getScene('Menu').focusGroup; return fg.buttons[fg.index].label.text; });
+    const f = await g.page.evaluate(() => { const fg = window.__game.scene.getScene('Menu').focusGroup; return fg.buttons[fg.index].labelEn; });
     if (f === 'Free Shift') break;
     await press(13);
   }
@@ -311,6 +317,24 @@ await check('controller: pick from the title and act', async (keep) => {
   await press(9); await g.page.waitForTimeout(400);
   assert((await scenes(g.page)).includes('Overlay'), 'Start did not pause');
   noErrors(g.errors);
+});
+
+await check('spanish: title, a shift and its prompts in Spanish', async (keep) => {
+  const g = await openGame(); keep(g);
+  await g.page.evaluate(() => { const s = JSON.parse(localStorage.getItem('waiting-game.settings')); s.lang = 'es'; localStorage.setItem('waiting-game.settings', JSON.stringify(s)); });
+  await g.page.reload(); await g.page.waitForFunction(() => window.__game?.scene?.isActive('Menu'), null, { timeout: 45000 });
+  const menu = await g.page.evaluate(() => window.__game.scene.getScene('Menu').focusGroup.buttons.map(b => b.label.text));
+  assert(menu.some(t => /Turno libre/.test(t)), 'title not in Spanish: ' + menu.join(', '));
+  const samples = await g.page.evaluate(async () => {
+    const { translate } = await import('/src/core/i18n.js');
+    return ['E  Take 2 orders  (Date night)', 'Doors close 3:20', 'Served 2, took 2 drink orders.', 'Coffee → Burger', '2.  Settings'].map(translate);
+  });
+  assert(samples[0] === 'E  Tomar 2 pedidos  (Cita)' && samples[1] === 'Cierre en 3:20' && samples[2] === 'Serviste 2, tomaste 2 pedidos de bebida.'
+    && samples[3] === 'Café → Hamburguesa' && samples[4] === '2.  Ajustes', 'translations: ' + samples.join(' | '));
+  await start(g.page, 'Game', { mode: 'free' }); await waitReady(g.page);
+  await g.page.waitForTimeout(1500);
+  noErrors(g.errors);
+  return samples[2];
 });
 
 await check('editors open', async (keep) => {
@@ -325,6 +349,11 @@ await check('editors open', async (keep) => {
   noErrors(g.errors);
 });
 
+if (SMOKE_LANG) {
+  const file = path.join(path.dirname(new URL(import.meta.url).pathname), `i18n-missing-${SMOKE_LANG}.txt`);
+  fs.writeFileSync(file, [...missingText].sort().join('\n') + '\n');
+  console.log(`${missingText.size} strings shown untranslated: ${file}`);
+}
 console.log(`\n${results.length - failed}/${results.length} passed`);
 await browser.close();
 server.close();

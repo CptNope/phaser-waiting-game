@@ -12,6 +12,7 @@ import { restaurantById, planFor } from '../data/restaurants.js';
 import { ACHIEVEMENTS, loadAchievements } from '../data/achievements.js';
 import { UIButton, FocusGroup, pixelText, artImage, onRelayout, C, BODY_FONT } from '../ui/Widgets.js';
 import { drawRestaurant, walkLoop } from '../ui/Backdrop.js';
+import { LANGUAGES, lang } from '../core/i18n.js';
 
 /**
  * Title screen: the player's restaurant going about its day behind the
@@ -220,6 +221,7 @@ export class MenuScene extends Phaser.Scene {
       toggles: [],
       buttons: [
         { label: 'Done', value: 'done', primary: true },
+        { label: `🌐 Language / Idioma: ${LANGUAGES.find(l => l.id === lang())?.name}`, value: 'lang' },
         { label: 'Controls: keyboard & controller', value: 'controls' },
         { label: 'Accessibility', value: 'access' },
         ...(lb ? [{ label: `Daily leaderboard: ${Leaderboard.enabled() ? `on, as ${Leaderboard.name()}` : 'off'}`, value: 'board' }] : []),
@@ -230,6 +232,13 @@ export class MenuScene extends Phaser.Scene {
       escValue: 'done',
       onChoose: (v) => {
         if (v === 'tutorial') Settings.set({ tutorialDone: false });
+        if (v === 'lang') {
+          const i = LANGUAGES.findIndex(l => l.id === lang());
+          Settings.set({ lang: LANGUAGES[(i + 1) % LANGUAGES.length].id });
+          document.documentElement.lang = lang();
+          this.scene.restart({ relayout: true, open: 'settings' });
+          return;
+        }
         if (v === 'controls') { this.scene.stop('Overlay'); this.scene.start('Controls', { back: 'Menu' }); return; }
         if (v === 'access') { this.scene.restart({ relayout: true, open: 'access' }); return; }
         if (v === 'board') { this.scene.restart({ relayout: true, open: 'board' }); return; }

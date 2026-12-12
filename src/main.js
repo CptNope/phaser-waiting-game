@@ -1,4 +1,6 @@
 import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js';
+// Translations hook into Phaser's Text before any scene makes one.
+import { lang } from './core/i18n.js';
 import { BootScene } from './scenes/Boot.js';
 import { MenuScene } from './scenes/Menu.js';
 import { GameScene } from './scenes/Game.js';
@@ -24,6 +26,7 @@ const config = {
   input: { activePointers: 3 }
 };
 
+document.documentElement.lang = lang();
 const game = new Phaser.Game(config);
 
 // Register service worker for PWA offline support.
