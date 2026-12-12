@@ -10,6 +10,7 @@ import { art } from '../data/art.js';
 import { artImage } from '../ui/Widgets.js';
 import { generateDay, SURNAMES } from '../core/GuestGen.js';
 import { Sfx } from '../core/Sfx.js';
+import { Settings } from '../core/Settings.js';
 
 export const RING_S = 12;            // how long the phone rings before the caller hangs up
 const LEAD_MIN_S = 50;               // the booking is at least this far ahead …
@@ -58,7 +59,7 @@ export const PhoneMixin = {
     else icon = this.add.text(x, y, '☎', { fontFamily: 'system-ui', fontSize: '26px', color: '#ffe9a8', stroke: '#2a2018', strokeThickness: 4 }).setOrigin(0.5);
     icon.setDepth(60);
     this.worldOnly(icon);
-    this.tweens.add({ targets: icon, angle: { from: -14, to: 14 }, duration: 70, yoyo: true, repeat: -1 });
+    if (Settings.motion()) this.tweens.add({ targets: icon, angle: { from: -14, to: 14 }, duration: 70, yoyo: true, repeat: -1 });
     this.phoneIcon = icon;
     Sfx.play('phone');
     this.hint('The phone is ringing at the host stand! Answer it to take a booking.');

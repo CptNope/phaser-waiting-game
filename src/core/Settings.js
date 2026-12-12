@@ -2,7 +2,10 @@
 // Settings.get(); change with Settings.set({ ... }) which saves and notifies.
 import { Storage } from './Storage.js';
 
-const DEFAULTS = { music: 0.35, sfx: 0.7, tutorialDone: false, vibrate: true, colorblind: false };
+// Reduced motion follows the system setting until the player picks.
+const prefersReduced = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();
+const DEFAULTS = { music: 0.35, sfx: 0.7, tutorialDone: false, vibrate: true, colorblind: false,
+  largeText: false, reducedMotion: prefersReduced, leaderOptIn: false, leaderName: '' };
 let current = { ...DEFAULTS, ...(Storage.loadSettings() || {}) };
 const listeners = new Set();
 
@@ -14,4 +17,8 @@ export const Settings = {
     for (const fn of listeners) fn(current);
   },
   onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+  /** Text size multiplier: 1.2 with Larger text on. */
+  textScale() { return current.largeText ? 1.2 : 1; },
+  /** False with Reduced motion on: skip shakes, bursts, bobbing and pulsing. */
+  motion() { return !current.reducedMotion; },
 };

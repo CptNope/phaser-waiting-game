@@ -50,7 +50,7 @@ export const CoopMixin = {
       this._padJoinHinted = true;
       this.hint('Second controller found: press A on it to join as a second waiter.');
     }
-    if (Pad.pressed('a', 1) || Pad.pressed('start', 1)) this.joinPlayerTwo({ padIndex: 1 });
+    if (Pad.pressed(this.padKeys?.interact || 'a', 1) || Pad.pressed(this.padKeys?.pause || 'start', 1)) this.joinPlayerTwo({ padIndex: 1 });
   },
 
   /**

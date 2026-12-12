@@ -19,7 +19,7 @@ import { generateDay, rng } from '../core/GuestGen.js';
 import { Sfx } from '../core/Sfx.js';
 import { Settings } from '../core/Settings.js';
 import { Tutorial } from '../core/Tutorial.js';
-import { keyBindings, keyLabel } from '../core/Keys.js';
+import { keyBindings, keyLabel, padBindings } from '../core/Keys.js';
 import { ReservationMixin, RES_WAIT_DRAIN, RES_ON_TIME_TIP, RES_LATE_TIP } from '../game/reservations.js';
 import { TakeoutMixin } from '../game/takeout.js';
 import { PhoneMixin } from '../game/phone.js';
@@ -715,6 +715,7 @@ export class GameScene extends Phaser.Scene {
     this.cursors = this.input.keyboard.createCursorKeys();
     // Player one's keys can be rebound in Settings (core/Keys.js).
     const keys = this.keys = keyBindings();
+    this.padKeys = padBindings();
     this.wasd = this.input.keyboard.addKeys({ W: keys.up, A: keys.left, S: keys.down, D: keys.right, E: keys.interact });
     // Whichever input a waiter used last decides the button named in their prompt.
     this.input.keyboard.on('keydown', (e) => {
@@ -798,7 +799,7 @@ export class GameScene extends Phaser.Scene {
   /** The button name in front of the action prompt, for the active waiter. */
   promptButton() {
     const p = this.activePlayer;
-    if (p?.input === 'pad') return '(A)  ';
+    if (p?.input === 'pad') return `(${Pad.glyph(this.padKeys?.interact || 'a', p.padIndex ?? 0)})  `;
     if (p?.input === 'touch') return '';
     return p?.keyboard ? 'Enter  ' : `${keyLabel(this.keys?.interact || 'E')}  `;
   }
@@ -876,11 +877,13 @@ export class GameScene extends Phaser.Scene {
     for (const p of this.players) {
       this.usePlayer(p);
       if (p.padIndex != null && Pad.active(p.padIndex)) p.input = 'pad';
-      if (p.padIndex != null && (Pad.pressed('a', p.padIndex) || Pad.pressed('x', p.padIndex))) this.interact();
+      const pk = this.padKeys;
+      if (p.padIndex != null && (Pad.pressed(pk.interact, p.padIndex) || (pk.interact === 'a' && !Object.values(pk).includes('x') && Pad.pressed('x', p.padIndex)))) this.interact();
+      if (p.padIndex != null && Pad.pressed(pk.legend, p.padIndex) && this.shiftActive) { this.usePlayer(this.players[0]); this.showLegend(); return; }
       // LB / RB zoom (shared camera, so either player can).
-      if (p.padIndex != null && Pad.pressed('rb', p.padIndex)) this.applyZoomDelta(0.25);
-      if (p.padIndex != null && Pad.pressed('lb', p.padIndex)) this.applyZoomDelta(-0.25);
-      if (p.padIndex != null && Pad.pressed('start', p.padIndex)) { this.usePlayer(this.players[0]); this.openPause(); return; }
+      if (p.padIndex != null && Pad.pressed(pk.zoomIn, p.padIndex)) this.applyZoomDelta(0.25);
+      if (p.padIndex != null && Pad.pressed(pk.zoomOut, p.padIndex)) this.applyZoomDelta(-0.25);
+      if (p.padIndex != null && Pad.pressed(pk.pause, p.padIndex)) { this.usePlayer(this.players[0]); this.openPause(); return; }
       this.handleMovement(dt);
       this.positionCarry(this.waiterCarry, this.waiter, this.waiter.facing);
       if (p !== this.players[0]) this.setCarry(this.waiterCarry, this.carrying);
@@ -2480,6 +2483,8 @@ export class GameScene extends Phaser.Scene {
   playFx(key, x, y, scale = 1) {
     const tex = `fx_${key}`, f = FX[key];
     if (!f || !this.anims.exists(tex)) return;
+    // Reduced motion: keep the small pickup cues, skip bursts, poofs and confetti.
+    if (!Settings.motion() && !/Pickup$/.test(key)) return;
     const spr = this.add.sprite(x, y, tex, 0)
       .setOrigin(f.pivot[0] / f.w, f.pivot[1] / f.h).setScale(scale).setDepth(70);
     this.worldOnly(spr);
@@ -2639,7 +2644,7 @@ export class GameScene extends Phaser.Scene {
     this.popText(g.sprite.x, g.sprite.y - 70, `-$${penalty}  left angry`, '#ff8a8a');
     this.popEmote(g.sprite, 'angry');
     this.playFx('poof', g.sprite.x, g.sprite.y + 10, 0.8);
-    this.cameras.main.shake(120, 0.002);
+    if (Settings.motion()) this.cameras.main.shake(120, 0.002);
     if (wasWaiting && g.group) {
       const i = g.group.indexOf(g);
       if (i >= 0) g.group.splice(i, 1);
