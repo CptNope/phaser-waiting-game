@@ -107,6 +107,7 @@ export const CardsMixin = {
     if (this.phoneBooked || this.phoneMissed) lines.push(`Phone: ${this.phoneBooked || 0} booked` + (this.phoneMissed ? ` · ${this.phoneMissed} missed` : ''));
     if (this.upsells) lines.push(`Desserts and extra rounds sold: ${this.upsells}`);
     if (this.special) lines.push(`Today's special, ${this.itemName(this.special)}: ${this.specialsSold} sold`);
+    if (this.buffetServed) lines.push(`Buffet plates: ${this.buffetServed}  ·  Pans restocked: ${this.pansRestocked}`);
     if (this.takeoutServed) lines.push(`Takeout orders handed over: ${this.takeoutServed}`);
     if (this.takeoutLost) lines.push(`Walked past a full takeout line: ${this.takeoutLost}`);
     if (this.bestCombo >= 3) lines.push(`Best combo: ${this.bestCombo}`);

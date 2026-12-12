@@ -23,6 +23,7 @@ import { keyBindings, keyLabel } from '../core/Keys.js';
 import { ReservationMixin, RES_WAIT_DRAIN, RES_ON_TIME_TIP, RES_LATE_TIP } from '../game/reservations.js';
 import { TakeoutMixin } from '../game/takeout.js';
 import { PhoneMixin } from '../game/phone.js';
+import { BuffetMixin, PLATE_TIP } from '../game/buffet.js';
 import { storyDay } from '../data/story.js';
 import { StaffMixin } from '../game/staff.js';
 import { HudMixin } from '../game/hud.js';
@@ -117,6 +118,7 @@ export class GameScene extends Phaser.Scene {
     this.rows = this.plan.rows;
     this.idx = (x, y) => y * this.cols + x;
     this.solids = this.plan.solids.slice();
+    this.initBuffet();   // buffet stations are solid counters (src/game/buffet.js)
     // Tables may span several tiles (w/h default to 1). Every tile of the
     // footprint blocks movement; seats are derived from the ring around it.
     for (const t of this.plan.tables) {
@@ -217,6 +219,7 @@ export class GameScene extends Phaser.Scene {
     this.spawnManager();
     this.spawnPickupLabels();
     this.initTakeout();
+    this.drawBuffet();
     // Static staff are y-sorted once; walkers re-sort as they move.
     for (const a of [...this.staffActors(), ...Object.values(this.cooks)]) a.sprite.setDepth(charDepth(a.sprite.y));
     this.setupInput();
@@ -1263,6 +1266,7 @@ export class GameScene extends Phaser.Scene {
 
   clearTableDirty(t) {
     this.dirtyTables.delete(t);
+    this.clearTablePlates(t, true);
     // Bussing the table mops up after the kids too.
     this.spills.get(t)?.destroy();
     this.spills.delete(t);
@@ -1733,7 +1737,8 @@ export class GameScene extends Phaser.Scene {
     const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 
     const k = this.plan.kitchen;
-    if (k) {
+    if (k && this.buffetStations?.length) out.push(this.panCandidate(k));
+    else if (k) {
       const wrong = this.readyFood.filter(o => o.wrong).length;
       const n = Math.min(room, this.readyFood.length - wrong);
       const back = wrong ? `Send back ${wrong} wrong` : '';
@@ -1766,6 +1771,7 @@ export class GameScene extends Phaser.Scene {
     if (hs) out.push(this.phoneCandidate(hs) || this.hostStandCandidate(hs));
     const win = this.takeoutCandidate();
     if (win) out.push(win);
+    out.push(...this.stationCandidates());
 
     for (const t of this.dirtyTables) {
       out.push({
@@ -1790,6 +1796,8 @@ export class GameScene extends Phaser.Scene {
       if (p.orders) parts.push(`Take ${plural(p.orders, 'order')}`);
       if (p.offers) parts.push('Offer dessert');
       if (this.spills.has(t)) parts.push('Mop spill');
+      const plates = this.buffetPlates?.get(t)?.length;
+      if (plates && room > 0) parts.push(`Clear ${plural(plates, 'plate')}`);
       const reg = gs.find(g => g.regular?.returning);
       const tag = gs.some(g => g.kind === 'date') ? 'Date night'
         : gs.some(g => g.kind === 'family') ? 'Family'
@@ -1802,6 +1810,7 @@ export class GameScene extends Phaser.Scene {
         run: () => this.handleTableInteraction(t, gs[0])
       });
     }
+    out.push(...this.plateCandidates(byTable));
     return out;
   }
 
@@ -1987,6 +1996,7 @@ export class GameScene extends Phaser.Scene {
       mopped = 1;
       this.playFx('burst', this.waiter.x, this.waiter.y, 0.6);
     }
+    const cleared = this.clearTablePlates(table);
 
     for (const g of tableGuests) if (g.state !== 'eating') g.patience = g.maxPatience;
 
@@ -2051,12 +2061,13 @@ export class GameScene extends Phaser.Scene {
     if (foodTaken) this.events.emit('tut', 'foodOrder');
 
     if (sold) { Sfx.play('thanks'); this.upsells += sold; }
-    if (delivered || drinksTaken || foodTaken || checks || sold || mopped) this.bumpCombo();
+    if (delivered || drinksTaken || foodTaken || checks || sold || mopped || cleared) this.bumpCombo();
     else if (!declined) this.breakCombo();
 
-    if (delivered || drinksTaken || foodTaken || checks || sold || declined || mopped) {
+    if (delivered || drinksTaken || foodTaken || checks || sold || declined || mopped || cleared) {
       const parts = [];
       if (mopped) parts.push('mopped the spill');
+      if (cleared) parts.push(`cleared ${cleared} plate${cleared > 1 ? 's' : ''}`);
       if (delivered) parts.push(`served ${delivered}`);
       if (sold) parts.push(`sold ${sold} extra${sold > 1 ? 's' : ''}`);
       if (declined && !sold) parts.push(`no dessert for ${declined}`);
@@ -2312,13 +2323,14 @@ export class GameScene extends Phaser.Scene {
    */
   payCheck(g) {
     const ratio = Phaser.Math.Clamp(g.patience / g.maxPatience, 0, 1);
-    const bill = (g.drink ? this.itemPrice(g.drink) : 0) + (g.table?.isBar ? 0 : this.itemPrice(g.food)) +
+    const bill = (g.drink ? this.itemPrice(g.drink) : 0) + (g.table?.isBar ? 0 : g.buffet ? (this.restaurant?.buffetPrice || 16) : this.itemPrice(g.food)) +
       (g.extras || []).reduce((n, id) => n + this.itemPrice(id), 0);
     let tipMult = 1;
     if (g.kind === 'date') tipMult = g.interruptions ? Math.max(0.3, 1 - 0.35 * g.interruptions) : 1.25;
     if (g.knewUsual) tipMult *= 1.6;
     if (g.reservation?.status === 'seated') tipMult *= g.reservation.onTime ? RES_ON_TIME_TIP : RES_LATE_TIP;
     tipMult *= this.mods.tipMult ?? 1;
+    if (g.table && this.buffetPlates?.get(g.table)?.length) tipMult *= PLATE_TIP;   // used plates still on the table
     if (!g.table?.isBar) tipMult *= 1 + COMBO_STEP * Math.min(this.combo, COMBO_MAX);
     if (g.wrongDish) tipMult = g.comped ? 0.5 : 0;   // the manager's comp wins some of it back
     const requestBonus = g.request && !g.wrongDish ? 2 : 0;
@@ -2420,7 +2432,8 @@ export class GameScene extends Phaser.Scene {
       mode: this.mode, served: this.served, angry: this.angry, score: this.score, upsells: this.upsells,
       bestCombo: this.bestCombo, criticReview: this.criticReview, inspection: this.inspection,
       newRegulars: this.newRegulars.length, usuals: this.usuals, allergyCatches: this.allergyCatches,
-      reservations: this.resStats?.onTime || 0, specials: this.specialsSold, takeout: this.takeoutServed || 0, ...extra,
+      reservations: this.resStats?.onTime || 0, specials: this.specialsSold, takeout: this.takeoutServed || 0,
+      pans: this.pansRestocked || 0, phone: this.phoneBooked || 0, ...extra,
     });
     if (fresh.length) Sfx.play('fanfare');
     return fresh.length ? [`🏆 New achievement${fresh.length > 1 ? 's' : ''}: ${fresh.map(a => `${a.icon} ${a.name}`).join('  ·  ')}`] : [];
@@ -2564,6 +2577,12 @@ export class GameScene extends Phaser.Scene {
       this.time.delayedCall(DRINK_MS * Phaser.Math.FloatBetween(0.8, 1.2), () => this.finishCourse(g));
       return;
     }
+    // At a buffet, drink in hand, they go and help themselves.
+    if (this.buffetStations?.length && !g.table?.isBar) {
+      this.events.emit('tut', 'drinkServed');
+      this.goToBuffet(g);
+      return;
+    }
     g.state = 'drink_served';
     this.events.emit('tut', 'drinkServed');
   }
@@ -2650,6 +2669,7 @@ export class GameScene extends Phaser.Scene {
     Sfx.setIntensity(busy / 16);
     this.tickReservations();
     this.tickPhone();
+    this.tickBuffet();
     this.shiftTime -= 1;
     if (this.shiftTime > 0) return;
     if (this.mode === 'free') { this.endShift(); return; }
@@ -2698,4 +2718,4 @@ export class GameScene extends Phaser.Scene {
 }
 
 // Systems kept in their own files, mixed into the scene.
-Object.assign(GameScene.prototype, StaffMixin, HudMixin, CoopMixin, EventsMixin, CardsMixin, ReservationMixin, TakeoutMixin, PhoneMixin);
+Object.assign(GameScene.prototype, StaffMixin, HudMixin, CoopMixin, EventsMixin, CardsMixin, ReservationMixin, TakeoutMixin, PhoneMixin, BuffetMixin);

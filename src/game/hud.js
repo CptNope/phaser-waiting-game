@@ -461,6 +461,7 @@ export const HudMixin = {
       const look = { check: [0x7ee08a, '$'], order: [0xffd24a, '!'], dessert: [0xff9ad5, '+'] }[need];
       jobs.push({ x: c.x * TILE + TILE / 2, y: c.y * TILE + TILE / 2, color: look[0], label: look[1] });
     }
+    jobs.push(...(this.buffetJobs?.() || []));
     const hs = this.plan.host;
     if (hs && this.ringing) jobs.unshift({ x: hs.x * TILE + TILE / 2, y: hs.y * TILE + TILE / 2, color: 0xffe9a8, label: '☎' });
     const k = this.plan.kitchen, b = this.plan.bar;

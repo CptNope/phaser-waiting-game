@@ -51,7 +51,8 @@ const SUSHI_MENU = ['nigiri', 'maki', 'sashimi', 'ramen', 'miso', 'tempura', 'gy
  * Menu items kept off the Bistro's default menu: one restaurant's own dishes,
  * and seasonal dishes (they join the menu on their themed days).
  */
-export const EXCLUSIVE_ITEMS = new Set([...SUSHI_MENU, ...TRUCK_MENU, ...Object.keys(SEASONAL_ITEMS)]);
+export const EXCLUSIVE_ITEMS = new Set([...SUSHI_MENU, ...TRUCK_MENU, ...Object.keys(SEASONAL_ITEMS),
+  'pancakes', 'scrambledeggs', 'bacon', 'fruitbowl', 'croissant']);
 
 export const RESTAURANTS = [
   {
@@ -177,6 +178,50 @@ export const RESTAURANTS = [
     mods: { tipMult: 0.85, eatMult: 0.75 },
   },
 ];
+
+
+/** The hotel's breakfast buffet: each station's dish, with everyday stand-ins until it's drawn. */
+const BUFFET_STATIONS = [
+  { x: 11, y: 10, item: 'pancakes', fallbacks: ['cake'] },
+  { x: 13, y: 10, item: 'scrambledeggs', fallbacks: ['clubsandwich'] },
+  { x: 15, y: 10, item: 'bacon', fallbacks: ['fries'] },
+  { x: 17, y: 10, item: 'fruitbowl', fallbacks: ['salad'] },
+  { x: 19, y: 10, item: 'croissant', fallbacks: ['breadbasket'] },
+];
+const BUFFET_MENU = BUFFET_STATIONS.map(s => s.item);
+RESTAURANTS.push({
+  id: 'buffet', name: 'The Grand Harbor Hotel', icon: '🏨',
+  blurb: 'The hotel\'s breakfast buffet. Guests serve themselves; you keep five stations stocked, clear plates and pour coffee. Everyone pays one price.',
+  unlock: { day: 21, cost: 2000 },
+  buffet: true,            // guests help themselves at the stations (src/game/buffet.js)
+  buffetPrice: 16,
+  stations: BUFFET_STATIONS,
+  theme: {
+    // Hotel carpet in the dining room, marble in the lobby, damask walls.
+    floors: { dining: [36, 180], lobby: [39, 428] },
+    walls: { dining: [[22, 54], [193, 225]], bar: [[25, 57], [87, 119]] },
+    // The top row seats at the sides only, leaving the row under the
+    // buffet clear for the line.
+    tables: [
+      [3, 12, 2, 2, 'linen', 'sides'], [8, 12, 2, 2, 'linen', 'sides'], [13, 13, 2, 2, 'linen', 'sides'],
+      [18, 13, 2, 2, 'linen', 'sides'], [23, 12, 1, 2, 'linen', 'sides'],
+      [3, 17, 2, 2, 'linen', 'all'], [8, 17, 2, 2, 'linen', 'all'], [13, 17, 2, 2, 'linen', 'all'],
+      [18, 17, 2, 2, 'linen', 'all'], [23, 17, 1, 2, 'linen', 'sides'],
+    ],
+  },
+  decor: [
+    { name: 'venue/hotel-sign', x: 5, y: 9, solid: false },
+    { name: 'venue/luggage-cart', x: 28, y: 19 },
+    { name: 'venue/potted-palm', x: 1, y: 19 },
+    { name: 'venue/potted-palm', x: 24, y: 19 },
+  ],
+  staffLooks: { Host: 'Concierge' },
+  menu: [...BUFFET_MENU, 'cake', 'clubsandwich', 'fries', 'salad', 'breadbasket',
+    'coffee', 'espresso', 'tea', 'oj', 'water', 'hotchocolate', 'icedcoffee', 'smoothie', 'milkshake', 'soda'],
+  cfg: { lunchShare: 0.95, barShare: 0.05, familyChance: 0.45, dateChance: 0.05, bigParties: true },
+  // Guests fetch their own food, so you can keep more tables going at once.
+  mods: { tipMult: 0.9, eatMult: 1.1, tableBonus: 2 },
+});
 
 export const restaurantById = (id) => RESTAURANTS.find(r => r.id === id) || RESTAURANTS[0];
 

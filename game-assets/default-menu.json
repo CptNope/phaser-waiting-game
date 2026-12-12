@@ -76,5 +76,10 @@
   {"id": "mulledwine", "name": "Mulled Wine", "category": "drink", "price": 9, "sheet": "menu", "frame": 57, "tint": null, "station": null, "allergens": []},
   {"id": "dumplings", "name": "Dumplings", "category": "food", "price": 10, "sheet": "menu", "frame": 58, "tint": null, "station": "saute", "allergens": ["Gluten", "Soy"]},
   {"id": "longevitynoodles", "name": "Longevity Noodles", "category": "food", "price": 13, "sheet": "menu", "frame": 59, "tint": null, "station": "saute", "allergens": ["Gluten", "Soy", "Egg"]},
-  {"id": "sesameballs", "name": "Sesame Balls", "category": "food", "price": 6, "sheet": "menu", "frame": 60, "tint": null, "station": "dessert", "allergens": ["Gluten", "Other"]}
+  {"id": "sesameballs", "name": "Sesame Balls", "category": "food", "price": 6, "sheet": "menu", "frame": 60, "tint": null, "station": "dessert", "allergens": ["Gluten", "Other"]},
+  {"id": "pancakes", "name": "Pancakes", "category": "food", "price": 9, "sheet": "menu", "frame": 61, "tint": null, "station": "grill", "allergens": ["Gluten", "Egg", "Dairy"]},
+  {"id": "scrambledeggs", "name": "Scrambled Eggs", "category": "food", "price": 8, "sheet": "menu", "frame": 62, "tint": null, "station": "saute", "allergens": ["Egg", "Dairy"]},
+  {"id": "bacon", "name": "Bacon", "category": "food", "price": 7, "sheet": "menu", "frame": 63, "tint": null, "station": "grill", "allergens": []},
+  {"id": "fruitbowl", "name": "Fruit Bowl", "category": "food", "price": 7, "sheet": "menu", "frame": 64, "tint": null, "station": "salad", "allergens": []},
+  {"id": "croissant", "name": "Croissant", "category": "food", "price": 5, "sheet": "menu", "frame": 65, "tint": null, "station": "dessert", "allergens": ["Gluten", "Dairy"]}
 ]

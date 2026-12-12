@@ -4,7 +4,7 @@
 
 Every sprite the Waiting Game draws, and the new ones it is ready for. Each row says **where the PNG goes**, its **size**, and what to draw. Follow [ART_SPEC.md](ART_SPEC.md) for the style (16 px per tile, 3/4 view, chibi characters, 4-tone ramps, light from the top left).
 
-509 sprites: 213 replace art that is on screen now, 170 are new and used by the game as soon as they exist, 126 are extras.
+530 sprites: 221 replace art that is on screen now, 178 are new and used by the game as soon as they exist, 131 are extras.
 
 ## How to deliver
 
@@ -33,6 +33,8 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `tiles/floor-grass.png` | 144×96 | 1 | **Food truck park, grass.** A 3×2 block of seamless floor tiles: short park lawn, mid green with a few lighter blades and tiny clover, no flowers. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 12, 13, 14, 27, 28, 29 |
 | `tiles/floor-sidewalk.png` | 144×96 | 1 | **Food truck park, sidewalk.** A 3×2 block of seamless floor tiles: light grey concrete sidewalk slabs with thin expansion joints. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 30, 31, 32, 45, 46, 47 |
 | `tiles/floor-truck.png` | 144×96 | 1 | **Food truck interior, diamond plate.** A 3×2 block of seamless floor tiles: brushed aluminium diamond-plate floor, the raised diamond pattern in rows. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 33, 34, 35, 48, 49, 50 |
+| `tiles/floor-hotel-carpet.png` | 144×96 | 1 | **Hotel breakfast room, carpet.** A 3×2 block of seamless floor tiles: deep navy hotel carpet with a small gold diamond-and-dot pattern repeating evenly. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 36, 37, 38, 51, 52, 53 |
+| `tiles/floor-marble.png` | 144×96 | 1 | **Hotel lobby, marble.** A 3×2 block of seamless floor tiles: polished cream marble tiles with faint grey veining and thin dark joints. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background. | `room_floors` 39, 40, 41, 54, 55, 56 |
 | `tiles/wall-ivory.png` | 48×96 | 1 | **Dining room wall, ivory wallpaper.** The face of an interior wall, two tiles tall: ivory wallpaper with a faint vertical pattern. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 193, 225 |
 | `tiles/wall-mulberry.png` | 48×96 | 1 | **Bar wall, mulberry panelling.** The face of an interior wall, two tiles tall: deep mulberry-red wood panelling. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 87, 119 |
 | `tiles/wall-ceramic.png` | 48×96 | 1 | **Kitchen wall, white ceramic tile.** The face of an interior wall, two tiles tall: white square ceramic tiles with grey grout. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 471, 503 |
@@ -42,6 +44,8 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `tiles/wall-truck-side.png` | 48×96 | 1 | **Food truck, outside of the truck.** The face of an interior wall, two tiles tall: the painted side of a food truck: sunny yellow panel with a teal stripe, a row of rivets along the cap. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 10, 42 |
 | `tiles/wall-brick.png` | 48×96 | 1 | **Food truck park, brick facade.** The face of an interior wall, two tiles tall: warm red brick wall of a city building, a little weathered, darker mortar. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 16, 48 |
 | `tiles/wall-truck-inside.png` | 48×96 | 1 | **Food truck, inside wall.** The face of an interior wall, two tiles tall: stainless-steel inner wall of a truck kitchen with a vent strip near the top. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 19, 51 |
+| `tiles/wall-damask.png` | 48×96 | 1 | **Hotel breakfast room, damask wallpaper.** The face of an interior wall, two tiles tall: pale gold damask wallpaper above dark walnut wainscoting. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 22, 54 |
+| `tiles/wall-hotel-bar.png` | 48×96 | 1 | **Hotel coffee bar, walnut panelling.** The face of an interior wall, two tiles tall: warm walnut panelling with a thin brass rail along the cap. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right. | `room_walls` 25, 57 |
 
 ## Kitchen
 
@@ -198,6 +202,11 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `menu/dumplings.png` | 48×48 | 2 | **Dumplings.** Menu icon: six pleated dumplings in a bamboo steamer with a dish of soy sauce (Lunar New Year). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu in its season or holiday only). |
 | `menu/longevitynoodles.png` | 48×48 | 2 | **Longevity Noodles.** Menu icon: long stir-fried noodles with scallions in a red-rimmed bowl (Lunar New Year). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu in its season or holiday only). |
 | `menu/sesameballs.png` | 48×48 | 2 | **Sesame Balls.** Menu icon: three golden fried sesame balls on a small plate (Lunar New Year). Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (on the menu in its season or holiday only). |
+| `menu/pancakes.png` | 48×48 | 2 | **Pancakes.** Menu icon: stack of three pancakes with a pat of butter and syrup running down. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (the hotel buffet only). |
+| `menu/scrambledeggs.png` | 48×48 | 2 | **Scrambled Eggs.** Menu icon: fluffy yellow scrambled eggs with chives on a white plate. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (the hotel buffet only). |
+| `menu/bacon.png` | 48×48 | 2 | **Bacon.** Menu icon: four crispy rashers of bacon side by side. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (the hotel buffet only). |
+| `menu/fruitbowl.png` | 48×48 | 2 | **Fruit Bowl.** Menu icon: glass bowl of melon, berries, kiwi and orange segments. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (the hotel buffet only). |
+| `menu/croissant.png` | 48×48 | 2 | **Croissant.** Menu icon: golden flaky croissant. Fills most of the tile, bold silhouette, details at least 2 art pixels thick. | Added to the default menu once the icon exists (the hotel buffet only). |
 
 ## Service and decor
 
@@ -294,6 +303,7 @@ Each character has its own folder. Frames are 48×96 (two tiles tall). Strips pe
 | `busser` (staff) | busser: grey T-shirt, long dark-green apron, rolled sleeves, a cloth over one shoulder |
 | `manager` (npc) | floor manager: charcoal suit jacket over a white shirt, gold name tag, neat short hair, holding a tablet |
 | `truckcook` (staff) | food truck cook: bright teal T-shirt, red bandana on the head, black apron, short beard |
+| `concierge` (staff) | hotel concierge: navy tailcoat with gold buttons, crossed-keys pin, neat grey hair, white gloves |
 
 | Strip | Frames | Size | Priority | What |
 |---|---|---|---|---|
@@ -448,3 +458,6 @@ Each character has its own folder. Frames are 48×96 (two tiles tall). Strips pe
 | `ui/ach-right-this-way.png` | 48×48 | 3 | **Achievement: Right this way.** Achievement medal: a round gold-rimmed badge with a open reservation book on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
 | `ui/ach-chefs-pick.png` | 48×48 | 3 | **Achievement: Chef's recommendation.** Achievement medal: a round gold-rimmed badge with a chef's hat on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
 | `ui/ach-street-food.png` | 48×48 | 3 | **Achievement: Street food.** Achievement medal: a round gold-rimmed badge with a small food truck on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
+| `ui/sign-buffet.png` | 192×96 | 2 | **Restaurant sign: The Grand Harbor Hotel.** Hanging sign reading GRAND HARBOR: navy board, gold serif lettering, a little anchor. Lettering must be readable at 64×32 art px. | The hotel's card in the Shop. |
+| `ui/ach-fully-stocked.png` | 48×48 | 3 | **Achievement: Fully stocked.** Achievement medal: a round gold-rimmed badge with a stack of pancakes on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |
+| `ui/ach-on-the-line.png` | 48×48 | 3 | **Achievement: On the line.** Achievement medal: a round gold-rimmed badge with a old desk telephone on a teal centre, 14×14 art px. | The Journal's achievement cards (emoji until drawn). |

@@ -86,7 +86,7 @@ export const SIT_DROP_BOTTOM = 4;
 
 // Guest states that keep a patience bar ticking: everything from being
 // seated through the final food delivery, across both order stages.
-export const PATIENCE_STATES = new Set(['waiting', 'takeout_line', 'seated', 'ordered_drink', 'drink_served', 'ordered_food', 'wants_check']);
+export const PATIENCE_STATES = new Set(['waiting', 'takeout_line', 'at_buffet', 'seated', 'ordered_drink', 'drink_served', 'ordered_food', 'wants_check']);
 // Guest states the waiter can face-interact with at their seat.
 // 'eating' counts so you can still check in on a table mid-meal.
 export const INTERACTABLE_STATES = new Set(['seated', 'ordered_drink', 'drink_served', 'ordered_food', 'eating', 'finished', 'wants_check']);
