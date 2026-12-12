@@ -25,7 +25,7 @@ of play see [GAMEPLAY.md](GAMEPLAY.md); for detailed notes on every system
 | Engine | [Phaser 3.90.0](https://phaser.io), `import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js'` (the ESM build has no default export) |
 | Language | Modern JavaScript, ES modules, no transpiler |
 | Rendering | `pixelArt: true`, `Scale.RESIZE` (fills the window), two cameras in the Game scene (world and UI) |
-| Size | ~13,900 lines in `src/` (Game.js alone is ~4,500; newer Game systems live in `src/game/`) |
+| Size | ~15,200 lines in `src/`; Game.js is ~2,700, with eleven of its systems in `src/game/` |
 | Art | Original 16 px pixel art exported at 3× (48 px tiles), packed by Python tools into sheets and a character atlas |
 | Sound | Synthesised with WebAudio at runtime: no audio files |
 | Storage | `localStorage` plus JSON export / import |
@@ -82,10 +82,10 @@ flowchart TD
 ```mermaid
 flowchart TB
     S["<b>scenes/</b><br/>Menu · Game · Shop · Journal · Controls · Overlay · four editors"]
-    G["<b>game/</b> — Game-scene mixins<br/>reservations · takeout"]
+    G["<b>game/</b> — Game-scene mixins<br/>staff · hud · coop · events · cards<br/>reservations · phone · takeout · buffet · shared"]
     U["<b>ui/</b><br/>Widgets (UIButton, panel, FocusGroup) · Backdrop"]
-    D["<b>data/</b> — rules and content, no Phaser<br/>career · calendar · staff · restaurants · achievements · reviews<br/>catalog · defaults · menu · art / artNames"]
-    C["<b>core/</b> — services with browser state<br/>GuestGen · Storage · Settings · Keys · Sfx · Gamepad<br/>MobileControls · Tutorial · AppearanceCompositor"]
+    D["<b>data/</b> — rules and content, no Phaser<br/>career · calendar · story · franchise · staff · restaurants<br/>achievements · reviews · catalog · defaults · menu · art / artNames"]
+    C["<b>core/</b> — services with browser state<br/>GuestGen · Storage · Settings · Keys · Leaderboard · Sfx · Gamepad<br/>MobileControls · Tutorial · AppearanceCompositor"]
     S --> U
     S --> G
     G --> D
@@ -99,7 +99,9 @@ flowchart TB
 | Module | Used by | Depends on |
 | --- | --- | --- |
 | `data/career.js` | Game, Shop, Menu, Journal | calendar, staff, restaurants, Storage |
-| `data/calendar.js` | career, Game, Shop | — |
+| `data/calendar.js` | career, Game, Shop | story (week stories) |
+| `data/story.js` | calendar, career, Shop, Game (cards) | — |
+| `data/franchise.js` | career (prestige), Shop, Game (cards) | restaurants, calendar |
 | `data/staff.js` | career, Game, Shop | — |
 | `data/restaurants.js` | career, Game, Shop, Menu | defaults, art |
 | `data/achievements.js`, `reviews.js` | Game, Journal, Menu | localStorage |
@@ -107,15 +109,31 @@ flowchart TB
 | `core/Gamepad.js` | Game, Overlay, Shop, Journal, Sfx (rumble), `FocusGroup` | — |
 | `ui/Widgets.js` | Menu, Overlay, Shop, Journal, Controls, Game (`artImage`) | art |
 | `core/Keys.js` | Game, Menu, Controls | Settings |
-| `game/reservations.js`, `game/takeout.js` | Game (mixed in) | catalog, art, Widgets, Sfx |
+| `core/Leaderboard.js` | Game (cards), Menu | `config.js`, Settings |
+| `game/*.js` | Game (mixed in) | `game/shared.js`, data, core, Widgets |
 
-**Mixins.** Game.js was past 4,000 lines, so newer systems of the Game
-scene live in `src/game/` as plain objects of methods, mixed in at the
-bottom of Game.js with `Object.assign(GameScene.prototype, ReservationMixin,
-TakeoutMixin)`. They use `this` exactly like Game's own methods; Game calls
-their hooks (`initReservations()`, `tickReservations()`, `joinTakeout()`,
-`takeoutCandidate()`…) at the right points. Put the next big Game feature
-there too.
+**Mixins.** Game.js was past 4,000 lines, so its systems live in
+`src/game/` as plain objects of methods, mixed in at the bottom of Game.js
+with `Object.assign(GameScene.prototype, StaffMixin, HudMixin, …)`. They use
+`this` exactly like Game's own methods; Game calls their hooks
+(`initReservations()`, `tickPhone()`, `joinTakeout()`, `initBuffet()`,
+`stationCandidates()`…) at the right points. `game/shared.js` holds the
+constants and helpers they share with Game.js (`PREP_MS`, `EAT_MS`,
+`PATIENCE_STATES`, `charDepth()`…).
+
+| Mixin | File | What |
+| --- | --- | --- |
+| `StaffMixin` | `staff.js` | Host, bartender, cooks, runners, bussers, manager |
+| `HudMixin` | `hud.js` | HUD, tray, table markers, attention, emotes, edge arrows, hints |
+| `CoopMixin` | `coop.js` | Per-player state, joining, the co-op camera |
+| `EventsMixin` | `events.js` | Shift surprises, inspector, combos, spills, specials, themed decor |
+| `CardsMixin` | `cards.js` | Pause, legend, day / daily / free result cards, the franchise day, the daily board |
+| `ReservationMixin` | `reservations.js` | Bookings, held tables, the book, the host-stand chooser |
+| `PhoneMixin` | `phone.js` | The ringing phone and phone bookings |
+| `TakeoutMixin` | `takeout.js` | The food truck's window and line |
+| `BuffetMixin` | `buffet.js` | Buffet stations, pans, used plates |
+
+Put the next big Game feature there too.
 
 `data/` modules are plain functions over plain objects (no Phaser), which keeps
 the rules easy to read and test. `core/` holds services with browser state.
@@ -246,8 +264,8 @@ steam rises while a dish cooks there.
 ```mermaid
 flowchart LR
     Save[(localStorage<br/>waiting-game.career)] -->|loadCareer| C[career object]
-    C -->|dayConfig: day, rating,<br/>restaurant cfg, theme cfg| Cfg[day config]
-    C -->|modsFor: upgrades,<br/>restaurant mods| Mods[mods]
+    C -->|dayConfig: day, rating, restaurant,<br/>theme, season, story day, prestige| Cfg[day config]
+    C -->|modsFor: upgrades, restaurant,<br/>story day, prestige| Mods[mods]
     Cfg --> GG[GuestGen.generateDay] --> Sched[schedule of parties]
     Cfg --> Ev[planShiftEvents]
     Mods --> Shift[Game shift]
@@ -257,11 +275,17 @@ flowchart LR
     FD --> WK[recordDayForWeek: goals, payout on day 7]
     FD --> EOD[endOfDay: wages, morale, quits, xp]
     FD --> ACH[recordShift: achievements]
+    FD --> FR[runFranchiseDay: managed restaurants' takings]
     FD --> Save
+    Shop[Shop] -->|makeChoice: the week's story| C
+    Shop -->|hireGM, trainGM, prestige| C
 ```
 
 Theme `mods` (from `calendar.js`) are applied on top of `modsFor()` in
-Game's `create()`. The Daily Challenge uses `dailyConfig(date)` and
+Game's `create()`. `storyDay(c, day)` (`data/story.js`) gives the week's
+chosen story's effect on a day (`cfg`, `mods`, a payout, extra stars, a
+banner note); `prestigeMods(level)` (`data/franchise.js`) scales guests,
+patience and tips. The Daily Challenge uses `dailyConfig(date)` and
 `DAILY_MODS` instead, seeds every random draw from the date, and never
 touches the career save.
 
@@ -286,13 +310,15 @@ each player reads their own controller; menus accept any.
 
 ## Saved data
 
-All keys live in `localStorage`. Nothing leaves the device.
+All keys live in `localStorage`. Nothing leaves the device, except a Daily
+Challenge result posted to the leaderboard by a player who joined it (the
+date, their chosen name and four numbers).
 
 | Key | Holds | Written by |
 | --- | --- | --- |
-| `waiting-game.career` | Day, money, upgrades, staff, candidates, week, regulars, reviews, restaurants | `career.js` (`saveCareer`) |
+| `waiting-game.career` | Day, money, upgrades, staff, candidates, week (with its `story` and `choice`), `storyLog`, regulars, reviews, restaurants, `franchise` (`managers`, `ledger`), `prestige` | `career.js` (`saveCareer`), `story.js`, `franchise.js` |
 | `waiting-game.achievements` | Unlocked achievements (with dates) and lifetime counters | `achievements.js` |
-| `waiting-game.settings` | Volumes, vibration, colour-blind palette, tutorial done, key bindings (`keys`) | `core/Settings.js`, `core/Keys.js` |
+| `waiting-game.settings` | Volumes, vibration, colour-blind palette, `largeText`, `reducedMotion`, tutorial done, key and button bindings (`keys`, `padKeys`), leaderboard opt-in and name | `core/Settings.js`, `core/Keys.js`, Menu |
 | `waiting-game.best-score` | Free Shift best | Game |
 | `waiting-game.daily.<YYYY-MM-DD>` | Daily Challenge best for that date | Game |
 | `waiting-game.floorplan` | Custom floor plan | Floor Plan Editor |
@@ -332,10 +358,11 @@ flowchart LR
 - New cast members (`NEW_CAST`) join the character atlas once their idle
   strip is delivered; until then the game borrows a preset look and a name
   badge.
-- 494 sprites are listed; 458 are delivered and 36 new specs (the food
-  truck, seasonal dishes, a reserved sign, three medals) wait for art
-  (`python3 tools/sprites.py check`, [ROADMAP.md](ROADMAP.md#sprite-art-status)).
-  Everything they're for already works with stand-ins.
+- 532 sprites are listed; 458 are delivered and 74 new specs (the food
+  truck, the hotel buffet, seasonal and holiday dishes, decor, the phone,
+  a Concierge, medals) wait for art (`python3 tools/sprites.py check`,
+  [ROADMAP.md](ROADMAP.md#sprite-art-status)). Everything they're for
+  already works with stand-ins.
 - Interface art: `ui/logo`, 3-slice `ui/button*`, 9-slice `ui/panel`,
   `ui/icon-*` (menu buttons), `ui/upgrade-*` (Shop cards and staff roles),
   `ui/sign-*` (restaurant cards), `ui/ach-*` (Journal medals).
@@ -356,19 +383,24 @@ flowchart LR
 ```
 
 - `sw.js` lists every `src/` file in `SHELL`. **Adding a module means adding
-  it there and bumping `CACHE`** (`waiting-game-v41` at the time of writing),
+  it there and bumping `CACHE`** (`waiting-game-v46` at the time of writing),
   or installed copies won't pick it up offline.
 - Requests go network-first, so an online player always gets the newest
-  code; the cache is the offline fallback.
+  code; the cache is the offline fallback. Requests to other sites (the
+  leaderboard) bypass the worker, except the Phaser CDN.
 - The workflow uploads the repository as-is; there is nothing to build.
 - `test.yml` runs `tests/smoke.mjs` (Playwright, headless Chromium) on every
   pull request and push to `main`: boot, a Free Shift, a career day to its
   card, the Daily Challenge, the Shop, every restaurant, reservations, the
-  food truck's window, a touch tap, a controller, the editors and the
-  Journal. Screenshots are uploaded as an artifact.
+  food truck's window, rebinding and export, a story choice, the phone, the
+  buffet's pans and plates, the franchise day, accessibility settings, a
+  touch tap, a controller, the editors and the Journal (17 checks). Screenshots are uploaded as an artifact.
 - `release.yml` makes GitHub releases from `CHANGELOG.md`
   (`tools/release_notes.py`): on a pushed `vX.Y.Z` tag, or by hand for one
   version or every version in `tools/releases.json`.
+- The optional leaderboard (`server/leaderboard/index.php`) runs elsewhere
+  (a Cloudways PHP app); `src/config.js` points the game at it. See its
+  README.
 
 ## Conventions
 

@@ -43,16 +43,16 @@ friend can join as a second waiter.
 | 🍽️ **Real table service** | Drinks, then food, then dessert or another round, then the check. One visit handles the whole table. Tips depend on how long they waited. |
 | 🧭 **Readable floor** | One marker per table shows the most urgent need, with a count and a patience ring. Orders sit on the table. Edge arrows point at jobs off screen. |
 | 👪 **Guests with personalities** | Families with kids (and spills), date-night couples, regulars who want "the usual", and a food critic in disguise. Special requests and allergies. |
-| 📖 **Reservations** | Booked parties at set times: the host holds a table, on-time seating tips better, some never show. At the host stand you choose who's seated next. |
+| 📖 **Reservations** | Booked parties at set times: the host holds a table, on-time seating tips better, some never show. Answer the phone at the host stand to take bookings mid-shift, and choose who's seated next. |
 | 🎲 **Surprises** | The kitchen runs out of a dish, a cook drops a tray, a big party walks in, or the health inspector visits. |
-| 📅 **Weeks and themed days** | Weekend rushes, Date Night, Rainy Day, Banquet Night, Family Sunday, Brunch, and real holidays, each with its specials (seasonal dishes on holidays). Three goals a week with a bonus, and an owner's story told week by week. |
+| 📅 **Weeks, seasons and stories** | Weekend rushes, Date Night, Rainy Day, Banquet Night, Family Sunday, Brunch, summer Patio Days, Restaurant Week and real holidays (Lunar New Year among them), each with its specials, plus a menu for each season. Three goals a week with a bonus, an owner's story told week by week, and choices that shape the week: a catering job, a festival booth, a wedding party. |
 | 👥 **Your staff** | Hire food runners and bussers with their own stats, quirks, wages and morale; train them, feed them, keep them happy. Add a floor manager. |
-| 🏙️ **Five restaurants** | The Corner Bistro, Route 9 Diner, Hana Sushi Bar, Skyline Rooftop and The Rolling Fork food truck (with a takeout window), each with its own room, menu, crowd and rules. |
+| 🏙️ **Six restaurants and a franchise** | The Corner Bistro, Route 9 Diner, Hana Sushi Bar, Skyline Rooftop, The Rolling Fork food truck (with a takeout window) and The Grand Harbor Hotel's breakfast buffet, each with its own room, menu, crowd and rules. Own them all and hire general managers to run the rest, then raise the prestige. |
 | 🛒 **Upgrades** | Eleven upgrades between days: bigger tray, faster kitchen, cosier room, running shoes, a bigger section, a dessert case and more. |
-| 🏆 **Reasons to come back** | A Daily Challenge (the same day for everyone), 20 achievements and a Journal of guest reviews. |
-| 🎮 **Play your way** | Keyboard (rebindable), touch or controller; local co-op for two; vibration, a colour-blind palette, and music that speeds up as the room fills. |
+| 🏆 **Reasons to come back** | A Daily Challenge (the same day for everyone, with an optional shared leaderboard), 24 achievements and a Journal of guest reviews. |
+| 🎮 **Play your way** | Keyboard or controller (both rebindable, with your controller's own button names) or touch; local co-op for two; larger text, reduced motion, vibration, a colour-blind palette, and music that speeds up as the room fills. |
 | 🛠️ **Make it yours** | Editors for the floor plan, components, guests and staff, and the menu. Share designs as JSON. |
-| 📴 **Offline, no account** | A static PWA: no server, no sign-up, nothing leaves your device. Export your progress to a file to back it up or move it to another device. |
+| 📴 **Offline, no account** | A static PWA: no sign-up, and nothing leaves your device unless you join the daily leaderboard. Export your progress to a file to back it up or move it to another device. |
 
 ## Screenshots
 
@@ -101,8 +101,8 @@ The [gameplay guide](docs/GAMEPLAY.md) has every rule and number.
 
 | Mode | What it is |
 | --- | --- |
-| **Career** | Days that get busier, a star rating, money, upgrades, staff, weeks with goals and four more restaurants to unlock. Saves automatically. |
-| **Daily Challenge** | The same guests and surprises for everyone on a given date, with a fixed mid-career setup. Keep your best score and copy a result line to share. |
+| **Career** | Days that get busier, a star rating, money, upgrades, staff, weeks with goals and story choices, five more restaurants to unlock, then a franchise. Saves automatically. |
+| **Daily Challenge** | The same guests and surprises for everyone on a given date, with a fixed mid-career setup. Keep your best score, copy a result line to share, and (if you join) see today's board. |
 | **Free Shift** | Your own guest roster from the editors, with a full staff and no stakes. |
 
 ## Career at a glance
@@ -115,8 +115,11 @@ flowchart LR
     D4 --> D5[Day 5<br/>two surprises a shift<br/>Diner opens]
     D5 --> D6[Day 6<br/>chef's specials]
     D6 --> D9[Day 9<br/>Sushi Bar opens]
+    D6 --> P[Day 6<br/>the phone rings]
     D9 --> D13[Day 13<br/>Rooftop opens]
     D13 --> D17[Day 17<br/>food truck opens]
+    D17 --> D21[Day 21<br/>hotel buffet opens]
+    D21 --> F[All six owned<br/>franchise, prestige]
 ```
 
 | Restaurant | Opens | Crowd | Tips |
@@ -126,17 +129,20 @@ flowchart LR
 | 🍣 Hana Sushi Bar | Day 9, $700 | Two-tops, more special requests and allergies | ×1.15 |
 | 🌆 Skyline Rooftop | Day 13, $1,100 | Dinner crowd, lots of date nights, more bookings | ×1.3 |
 | 🌮 The Rolling Fork | Day 17, $1,500 | Lunch crowds, nearly half takeout at the window | ×0.85 |
+| 🏨 The Grand Harbor Hotel | Day 21, $2,000 | Breakfast buffet: guests help themselves, you keep the stations stocked | ×0.9 |
 
 | Weekday | Theme |
 | --- | --- |
-| Monday, Tuesday, Thursday | Ordinary day |
+| Monday, Tuesday, Thursday | Ordinary day (summer Thursdays: Patio Day) |
 | Wednesday | Rotates: Date Night, Rainy Day, Banquet Night, Inspection Day, Critic's Table |
 | Friday, Saturday | Weekend rush |
 | Sunday | Alternates: Family Sunday, Sunday Brunch |
-| 14 Feb, 31 Oct, 18–31 Dec | Valentine's Day, Halloween, Holiday Party Season |
+| 14 Feb, Lunar New Year, 31 Oct, 18–31 Dec | Valentine's Day, Lunar New Year, Halloween, Holiday Party Season |
+| Weeks 4, 10, 16… | Restaurant Week, Monday to Thursday |
 
 Between days the **Shop** has upgrades, your staff and candidates to hire, the
-week's goals and your restaurants. Full tables are in the
+week's goals (and some weeks a decision from the owner), your restaurants and,
+once you own all six, the franchise. Full tables are in the
 [gameplay guide](docs/GAMEPLAY.md#upgrades).
 
 ## Controls
@@ -144,10 +150,10 @@ week's goals and your restaurants. Full tables are in the
 | Action | Keyboard | Controller | Touch |
 | --- | --- | --- | --- |
 | Move | WASD or arrow keys | Left stick or d-pad | Drag on the left half |
-| Act on what's outlined | E or Space | A (or X) | Tap anywhere |
-| Pause | Esc or P | Start | ≡ button |
+| Act on what's outlined | E or Space | A / ✕ (or X / □) | Tap anywhere |
+| Pause | Esc or P | Start / Options | ≡ button |
 | Zoom | Mouse wheel, = and − | LB / RB | Pinch, or + / − |
-| Marker legend | L | | Pause menu |
+| Marker legend | L | Y / △ | Pause menu |
 | Menus and the Shop | Arrows, Enter, Esc | D-pad or stick, A, B (Start starts the day) | Tap, drag to scroll |
 
 **Co-op:** press **A** on a second controller to join, or pause and pick
@@ -155,13 +161,16 @@ week's goals and your restaurants. Full tables are in the
 player 2: arrows + Enter). You share money, the combo and the camera; each
 waiter has their own tray.
 
-Player one's keys can be changed in **Settings → Controls**.
+Player one's keys and the controller's buttons can be changed in
+**Settings → Controls**; on-screen prompts name your controller's buttons
+(Xbox-style, PlayStation or Nintendo).
 
-**Settings** (main menu or pause): music and effects volume, vibration /
-rumble, a colour-blind friendly palette, and replaying the tutorial. From
-the title screen also: **Controls** (rebind keys) and **Export / Import
-progress** (one backup file with your career, achievements and editor
-work).
+**Settings** on the title screen: music and effects volume, **Controls**,
+**Accessibility** (larger text, reduced motion, colour-blind friendly
+colours, vibration), the **Daily leaderboard** (opt in with a name, when
+this copy has one), **Export / Import progress** (one backup file with your
+career, achievements and editor work) and replaying the tutorial. The
+pause menu has the volumes, vibration and colours.
 
 ## Workshop: the editors
 
@@ -189,7 +198,9 @@ python -m http.server 8080
 Any static server works (`npx serve`, `php -S`, …). Pushing to `main` deploys
 to GitHub Pages through `.github/workflows/deploy-pages.yml`. Every pull
 request runs a browser smoke test (`tests/smoke.mjs`, `.github/workflows/test.yml`);
-releases are cut from the changelog by `.github/workflows/release.yml`. See
+releases are cut from the changelog by `.github/workflows/release.yml`. The
+optional daily leaderboard is one PHP file in `server/leaderboard/` (see its
+README for deploying it on Cloudways); set its address in `src/config.js`. See
 [CONTRIBUTING.md](CONTRIBUTING.md) for development tips, the art workflow and
 how to test.
 
@@ -202,10 +213,12 @@ sw.js                   Service worker: app shell + every art file, network-firs
 src/
   main.js               Phaser config and scene list
   scenes/               Boot, Menu, Game, Shop, Journal, Controls, Overlay and the four editors
-  game/                 Game-scene systems in their own files: reservations, takeout
-  data/                 Rules and content: career, calendar, staff, restaurants,
+  game/                 Game-scene systems mixed into the Game scene: staff, HUD, co-op, events,
+                        cards, reservations, the phone, takeout, the buffet
+  data/                 Rules and content: career, calendar, story, franchise, staff, restaurants,
                         achievements, reviews, catalog, defaults, menu, art names
-  core/                 Services: GuestGen, Storage, Settings, Keys, Sfx, Gamepad,
+  config.js             Site settings (the daily leaderboard's address)
+  core/                 Services: GuestGen, Storage, Settings, Keys, Leaderboard, Sfx, Gamepad,
                         MobileControls, Tutorial, appearance compositor
   ui/                   Widgets (buttons, panels, focus) and the title Backdrop
 tools/
@@ -213,11 +226,12 @@ tools/
   build_original_art.py Packs art into sheets, the atlas and the editor index
   release_notes.py      A version's changelog section, for releases and devlogs
 tests/                  Browser smoke test (Playwright)
+server/leaderboard/     The optional Daily Challenge leaderboard (PHP)
 art-src/                Finished sprites waiting to be packed
 game-assets/
   art/                  Sheets, character atlas, effects and app icons
   fonts/                Pixelify Sans (OFL)
-  default-menu.json     The default menu (67 dishes and drinks across the restaurants)
+  default-menu.json     The default menu (83 dishes and drinks across the restaurants and seasons)
   asset-index.json      Editor sheet list (frame names in asset-index/)
 docs/                   Guides (below) and media
 ```

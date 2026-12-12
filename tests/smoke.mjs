@@ -215,6 +215,75 @@ await check('settings: rebind a key and export progress', async (keep) => {
   noErrors(g.errors);
 });
 
+await check('story: the week opens with a choice that shapes a day', async (keep) => {
+  const week = { n: 5, note: '', goals: [{ id: 'served', target: 100, progress: 0 }], story: 'catering' };
+  const g = await openGame({ storage: { 'waiting-game.career': CAREER({ day: 29, week }) } }); keep(g);
+  await start(g.page, 'Shop');
+  await g.page.waitForFunction(() => window.__game.scene.getScene('Overlay')?.scene.settings.data?.kind === 'story', null, { timeout: 10000 });
+  await g.page.evaluate(() => window.__game.scene.getScene('Overlay').choose('take'));
+  await g.page.waitForTimeout(400);
+  const r = await g.page.evaluate(async () => {
+    const career = await import('./src/data/career.js'); const story = await import('./src/data/story.js');
+    const c = career.loadCareer(); const at = (d) => career.dayConfig({ ...c, day: d }).parties;
+    return { choice: c.week.choice, thu: at(32), wed: at(31), pay: story.storyDay(c, 32).pay };
+  });
+  assert(r.choice === 'take' && r.pay === 200 && r.thu > r.wed, `choice ${r.choice}, Thursday ${r.thu} vs ${r.wed}, pay ${r.pay}`);
+  noErrors(g.errors);
+  return `Thursday ${r.thu} parties (Wednesday ${r.wed}), +$${r.pay}`;
+});
+
+await check('phone: answering books a party', async (keep) => {
+  const g = await openGame({ storage: { 'waiting-game.career': CAREER({ day: 15 }) } }); keep(g);
+  await start(g.page, 'Game', { mode: 'career' }); await waitReady(g.page);
+  await g.page.evaluate(() => { const s = window.__game.scene.getScene('Game'); s.phoneRings = [s.elapsed + 1]; });
+  await g.page.waitForFunction(() => !!window.__game.scene.getScene('Game').ringing, null, { timeout: 10000 });
+  const r = await g.page.evaluate(() => {
+    const s = window.__game.scene.getScene('Game'); const c = s.phoneCandidate(s.plan.host); c.run();
+    return { booked: s.phoneBooked, res: s.reservations.filter(x => x.phone).length, queued: s.schedule.some(e => e.party[0]?.reservation?.phone) };
+  });
+  assert(r.booked === 1 && r.res === 1 && r.queued, JSON.stringify(r));
+  noErrors(g.errors);
+});
+
+await check('hotel buffet: pans restocked and plates served', async (keep) => {
+  const g = await openGame({ storage: { 'waiting-game.career': CAREER({ restaurant: 'buffet', unlocked: ['bistro', 'buffet'], upgrades: { section: 2 } }) } }); keep(g);
+  await start(g.page, 'Game', { mode: 'career' }); await waitReady(g.page);
+  assert(await g.page.evaluate(() => window.__game.scene.getScene('Game').buffetStations.length) === 5, 'no buffet stations');
+  // Run one station low so a pan comes out early.
+  await g.page.evaluate(() => { window.__game.scene.getScene('Game').buffetStations[0].portions = 1; });
+  await bot(g.page);
+  await g.page.waitForFunction(() => { const s = window.__game.scene.getScene('Game'); return s.buffetServed > 0 && s.pansRestocked > 0; }, null, { timeout: 120000 });
+  const r = await g.page.evaluate(() => { const s = window.__game.scene.getScene('Game'); return `${s.buffetServed} plates, ${s.pansRestocked} pans`; });
+  noErrors(g.errors);
+  return r;
+});
+
+await check('franchise: managed restaurants earn on the day card', async (keep) => {
+  const all = ['bistro', 'diner', 'sushi', 'rooftop', 'truck', 'buffet'];
+  const franchise = { managers: { diner: { name: 'Alma', skill: 2, hiredDay: 20 } }, ledger: [] };
+  const g = await openGame({ storage: { 'waiting-game.career': CAREER({ unlocked: all, franchise, prestige: 2 }) } }); keep(g);
+  await start(g.page, 'Game', { mode: 'career' }); await waitReady(g.page);
+  await g.page.evaluate(() => { const s = window.__game.scene.getScene('Game'); s.served = 12; s.showDayResults(); });
+  await g.page.waitForFunction(() => window.__game.scene.getScene('Overlay')?.scene.settings.data?.kind === 'day', null, { timeout: 10000 });
+  const body = await g.page.evaluate(() => window.__game.scene.getScene('Overlay').scene.settings.data.body);
+  assert(/Franchise: [+−]\$\d+/.test(body) && /Prestige ★2/.test(body), 'no franchise line on the day card');
+  noErrors(g.errors);
+  return body.split('\n').find(l => l.startsWith('Franchise')).slice(0, 60);
+});
+
+await check('accessibility: larger text and reduced motion', async (keep) => {
+  const g = await openGame(); keep(g);
+  await g.page.evaluate(() => window.__game.scene.getScene('Menu').openSettings()); await g.page.waitForTimeout(400);
+  await g.page.evaluate(() => window.__game.scene.getScene('Overlay').choose('access'));
+  await g.page.waitForFunction(() => window.__game.scene.getScene('Overlay')?.scene.settings.data?.title === 'Accessibility', null, { timeout: 5000 });
+  await g.page.evaluate(() => window.__game.scene.getScene('Overlay').choose('largeText')); await g.page.waitForTimeout(400);
+  await g.page.evaluate(() => window.__game.scene.getScene('Overlay').choose('reducedMotion')); await g.page.waitForTimeout(400);
+  const st = await g.page.evaluate(() => JSON.parse(localStorage.getItem('waiting-game.settings')));
+  assert(st.largeText === true && typeof st.reducedMotion === 'boolean', JSON.stringify(st));
+  await start(g.page, 'Game', { mode: 'free' }); await waitReady(g.page);
+  noErrors(g.errors);
+});
+
 await check('touch: tap a title button', async (keep) => {
   const g = await openGame({ viewport: { width: 390, height: 780 }, touch: true }); keep(g);
   const pos = await g.page.evaluate(() => { const s = window.__game.scene.getScene('Menu'); const b = s.focusGroup.buttons.find(b => b.label.text === 'Free Shift'); const r = b.getBounds(); return { x: r.centerX, y: r.centerY }; });
