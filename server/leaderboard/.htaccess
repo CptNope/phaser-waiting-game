@@ -1,0 +1,5 @@
+# Only index.php is served; config and data files are not.
+<FilesMatch "^(config\.php|config\.example\.php|.*\.sqlite|README\.md)$">
+  Require all denied
+</FilesMatch>
+Options -Indexes
