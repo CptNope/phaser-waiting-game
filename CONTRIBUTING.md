@@ -129,8 +129,8 @@ Versions are milestones in `CHANGELOG.md`. To release one, move the
 **Unreleased** notes under a new `## [x.y.z] - date` heading, add it to
 `tools/releases.json` with its last commit, then push a `vx.y.z` tag or run
 **Actions → Release** by hand. The release notes are that changelog section
-(`python3 tools/release_notes.py x.y.z`), ready to paste into an itch.io
-devlog.
+(`python3 tools/release_notes.py x.y.z`). For itch.io, write a short
+player-facing devlog in `docs/devlogs/x.y.z.md`.
 
 ## Pull requests
 
