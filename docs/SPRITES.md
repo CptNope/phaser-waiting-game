@@ -4,7 +4,7 @@
 
 Every sprite the Waiting Game draws, and the new ones it is ready for. Each row says **where the PNG goes**, its **size**, and what to draw. Follow [ART_SPEC.md](ART_SPEC.md) for the style (16 px per tile, 3/4 view, chibi characters, 4-tone ramps, light from the top left).
 
-535 sprites: 221 replace art that is on screen now, 178 are new and used by the game as soon as they exist, 136 are extras.
+537 sprites: 221 replace art that is on screen now, 178 are new and used by the game as soon as they exist, 138 are extras.
 
 ## How to deliver
 
@@ -247,6 +247,8 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `service/chairs-stacked.png` | 48×48 | 3 | **Stacked chairs.** Two wooden chairs stacked upside down on a tabletop edge, legs up, seen from 3/4 above. | On a table once you stack its chairs at closing time. |
 | `service/floor-scuff.png` | 48×48 | 3 | **Scuffed floor.** A grey-brown scuff and a few crumbs on the floor, semi-transparent at the edges. | Spots to mop at closing time. |
 | `service/cash-drawer.png` | 48×48 | 3 | **Cash drawer.** An open register cash drawer with bills and coins in its slots. | Over the host stand at closing time (count the drawer). |
+| `service/delivery-bag.png` | 48×48 | 3 | **Delivery bag.** A brown paper takeout bag, folded and stapled at the top, with a small order slip. | Delivery bags on trays. |
+| `service/delivery-tablet.png` | 48×48 | 3 | **Delivery tablet.** A tablet on a stand showing a bright order card with a scooter icon. | On the pass at restaurants that take delivery orders. |
 
 ## Emotes
 
@@ -307,6 +309,7 @@ Each character has its own folder. Frames are 48×96 (two tiles tall). Strips pe
 | `manager` (npc) | floor manager: charcoal suit jacket over a white shirt, gold name tag, neat short hair, holding a tablet |
 | `truckcook` (staff) | food truck cook: bright teal T-shirt, red bandana on the head, black apron, short beard |
 | `concierge` (staff) | hotel concierge: navy tailcoat with gold buttons, crossed-keys pin, neat grey hair, white gloves |
+| `courier` (guest) | delivery courier: bright green jacket and cap, insulated backpack, cycling gloves |
 
 | Strip | Frames | Size | Priority | What |
 |---|---|---|---|---|
