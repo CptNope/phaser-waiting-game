@@ -12,7 +12,7 @@ export const HudMixin = {
   hudFontSize() {
     const w = this.scale.width;
     // Smooth linear interpolation: 11px at 320px → 16px at 1200px
-    return Math.round(Phaser.Math.Clamp(11 + (w - 320) * (5 / 880), 11, 16));
+    return Math.round(Phaser.Math.Clamp(11 + (w - 320) * (5 / 880), 11, 16) * Settings.textScale());
   },
 
   /** Responsive HUD bar height. */
@@ -256,7 +256,7 @@ export const HudMixin = {
           g.upsellRing = ring;
         }
         if (need === 'order' || need === 'check' || need === 'impatient' || need === 'dessert') {
-          this.tweens.add({ targets: c, scale: 1.18, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+          if (Settings.motion()) this.tweens.add({ targets: c, scale: 1.18, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
         }
         g.attn = c;
         g.attnKind = need;
@@ -379,7 +379,7 @@ export const HudMixin = {
     c.add([ring, ...parts]);
     this.worldOnly(c, ring, ...parts);
     // Things the waiter should act on pulse; waiting doesn't.
-    if (need !== 'waiting') this.tweens.add({ targets: c, scale: 1.12, duration: 460, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    if (need !== 'waiting' && Settings.motion()) this.tweens.add({ targets: c, scale: 1.12, duration: 460, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     if (!this._markerHinted?.has(need)) {
       (this._markerHinted ??= new Set()).add(need);
       const say = {

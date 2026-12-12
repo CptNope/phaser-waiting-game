@@ -49,7 +49,7 @@ export class OverlayScene extends Phaser.Scene {
     let y = pad;
     const text = (str, size, color, bold, left = false) => {
       const t = this.add.text(0, 0, str, {
-        fontFamily: bold ? FONT : 'system-ui', fontSize: `${size}px`, color, fontStyle: bold ? 'bold' : 'normal',
+        fontFamily: bold ? FONT : 'system-ui', fontSize: `${Math.round(size * Settings.textScale())}px`, color, fontStyle: bold ? 'bold' : 'normal',
         align: left ? 'left' : 'center', wordWrap: { width: pw - pad * 2 }, lineSpacing: 3
       }).setOrigin(left ? 0 : 0.5, 0).setDepth(2);   // created before the panel — keep them above it
       items.push({ obj: t, y, left }); y += t.height + 10;
@@ -64,7 +64,8 @@ export class OverlayScene extends Phaser.Scene {
         items.push({ settingsRow: { key, label }, y });
         y += 40;
       }
-      for (const [key, label] of [['vibrate', 'Vibration / rumble'], ['colorblind', 'Colour-blind friendly colours']]) {
+      // A card can list its own on/off rows (`toggles: [[key, label]…]`, or [] for none).
+      for (const [key, label] of (d.toggles ?? [['vibrate', 'Vibration / rumble'], ['colorblind', 'Colour-blind friendly colours']])) {
         items.push({ toggleRow: { key, label }, y });
         y += 40;
       }
