@@ -2,10 +2,12 @@
 // checks and tips, and upgrades bought between shifts. Pure data + rules —
 // the Game scene reads `modsFor(career)` and `dayConfig(career)`, the Shop
 // scene buys upgrades, Storage persists the whole object.
+import { prestigeMods } from './franchise.js';
+import { storyDay } from './story.js';
 import { Storage } from '../core/Storage.js';
 import { restaurantById } from './restaurants.js';
 import { ensureStaff } from './staff.js';
-import { THEMES, themeForDay, holidayFor, newWeek, weekOf } from './calendar.js';
+import { THEMES, themeForDay, holidayFor, newWeek, weekOf, seasonFor } from './calendar.js';
 
 /**
  * Upgrades. `costs[i]` buys level i+1. `effect(level)` describes the level
@@ -130,19 +132,21 @@ export function starString(v) {
 export function modsFor(c) {
   const u = c?.upgrades || {};
   const r = restaurantById(c?.restaurant).mods || {};
+  const st = c?.week ? storyDay(c).mods : {};
+  const pres = prestigeMods(c?.prestige || 0);
   return {
-    tipMult: r.tipMult ?? 1,
+    tipMult: (r.tipMult ?? 1) * (st.tipMult ?? 1) * pres.tipMult,
     runners: u.runners || 0,
     carryCap: 4 + (u.tray || 0),
     prepMult: Math.pow(0.8, u.kitchen || 0),
-    patienceMult: (1 + 0.1 * (u.comfort || 0)) * (r.patienceMult ?? 1),
+    patienceMult: (1 + 0.1 * (u.comfort || 0)) * (r.patienceMult ?? 1) * (st.patienceMult ?? 1),
     speedMult: 1 + 0.1 * (u.shoes || 0),
-    maxActiveTables: 3 + (u.section || 0),
+    maxActiveTables: 3 + (u.section || 0) + (r.tableBonus || 0),
     bussers: u.bussers || 0,
     manager: u.manager ? 1 : 0,
     upsellBonus: 0.1 * (u.dessertcase || 0),
     mistakeMult: Math.pow(0.5, u.training || 0),
-    eatMult: Math.pow(0.88, u.music || 0) * (r.eatMult ?? 1),
+    eatMult: Math.pow(0.88, u.music || 0) * (r.eatMult ?? 1) * (st.eatMult ?? 1),
   };
 }
 
@@ -176,6 +180,7 @@ export function dailyConfig(key) {
   const theme = (themeId && THEMES[themeId].cfg) || {};
   return {
     theme: themeId,
+    season: seasonFor(new Date(y, m - 1, d)),
     familyChance: theme.familyChance, dateChance: theme.dateChance, lunchShare: theme.lunchShare,
     day: 'daily', daily: key, tutorial: false,
     shiftLength: 200, parties: Math.round(15 * (theme.partyMult ?? 1)), patienceMult: 0.95,
@@ -197,23 +202,26 @@ export function dayConfig(c) {
   const rest = restaurantById(c.restaurant).cfg || {};
   const themeId = themeForDay(day);
   const theme = (themeId && THEMES[themeId].cfg) || {};
+  const story = storyDay(c, day).cfg;
+  const pres = prestigeMods(c.prestige || 0);
   return {
     theme: themeId,
+    season: seasonFor(),
     restaurant: c.restaurant || 'bistro',
-    lunchShare: theme.lunchShare ?? rest.lunchShare,
-    dateChance: theme.dateChance ?? rest.dateChance,
-    familyChance: theme.familyChance,
-    criticForce: !!theme.criticForce,
+    lunchShare: story.lunchShare ?? theme.lunchShare ?? rest.lunchShare,
+    dateChance: story.dateChance ?? theme.dateChance ?? rest.dateChance,
+    familyChance: story.familyChance ?? theme.familyChance ?? rest.familyChance,
+    criticForce: !!(story.criticForce || theme.criticForce),
     requestChance: rest.requestChance,
     takeoutShare: rest.takeoutShare,
     day,
     tutorial,
-    shiftLength: Math.min(240, 150 + 15 * (day - 1)),
-    parties: tutorial ? 5 : Math.round((5 + day * 1.4 + (r - 3) * 1.5) * (rest.partyMult ?? 1) * (theme.partyMult ?? 1)),
-    patienceMult: Math.max(0.75, 1.15 - 0.05 * (day - 1)),
+    shiftLength: Math.round(Math.min(240, 150 + 15 * (day - 1)) * (story.shiftMult ?? 1)),
+    parties: tutorial ? 5 : Math.round((5 + day * 1.4 + (r - 3) * 1.5) * (rest.partyMult ?? 1) * (theme.partyMult ?? 1) * (story.partyMult ?? 1) * pres.partyMult),
+    patienceMult: Math.max(0.75, 1.15 - 0.05 * (day - 1)) * pres.patienceMult,
     barShare: tutorial ? 0.15 : (rest.barShare ?? 0.25),
     allergyChance: tutorial ? 0.25 : 0.3 + (rest.allergyBoost || 0),
-    bigParties: (day >= 3 && rest.bigParties !== false) || !!theme.bigParties,
+    bigParties: (day >= 3 && rest.bigParties !== false) || !!theme.bigParties || !!story.bigParties,
     personalities: day >= 2,       // families, dates, regulars-to-be
     critic: day >= 3 || !!theme.criticForce,   // some days, a food critic comes in
     regulars: day >= 2 ? (c.regulars || []) : [],
@@ -285,6 +293,8 @@ export function addRegular(c, reg) {
 /** Records a finished day and advances the career. Returns the stars. */
 export function finishDay(c, result) {
   let stars = shiftStars(result);
+  // A story choice can lift one day's rating (a charity night).
+  if (result.bonusStars) stars = Math.min(5, stars + result.bonusStars);
   // A critic's review counts for a lot.
   if (result.review != null) stars = Math.max(1, Math.min(5, Math.round((0.6 * stars + 0.4 * result.review) * 2) / 2));
   c.ratings.push(stars);

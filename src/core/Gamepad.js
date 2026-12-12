@@ -3,7 +3,18 @@
 // B backs out, Start pauses, LB / RB zoom. `Pad.poll()` once per frame; `pressed(name, i)`
 // is true only on the frame a button goes down. Controllers are numbered in
 // the order they're connected: 0 is player one, 1 is player two (co-op).
-const BUTTONS = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, back: 8, start: 9, up: 12, down: 13, left: 14, right: 15 };
+const BUTTONS = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, back: 8, start: 9, ls: 10, rs: 11, up: 12, down: 13, left: 14, right: 15 };
+
+/**
+ * What each button is called on the common controllers, by position
+ * (the standard mapping puts A / ✕ / B at the bottom on all of them).
+ */
+const GLYPHS = {
+  xbox: { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', back: 'View', start: 'Menu', ls: 'LS', rs: 'RS' },
+  playstation: { a: '✕', b: '○', x: '□', y: '△', lb: 'L1', rb: 'R1', lt: 'L2', rt: 'R2', back: 'Share', start: 'Options', ls: 'L3', rs: 'R3' },
+  nintendo: { a: 'B', b: 'A', x: 'Y', y: 'X', lb: 'L', rb: 'R', lt: 'ZL', rt: 'ZR', back: '−', start: '+', ls: 'LS', rs: 'RS' },
+};
+const DPAD = { up: 'D-pad ↑', down: 'D-pad ↓', left: 'D-pad ←', right: 'D-pad →' };
 const DEAD = 0.22;
 
 let pads = [];               // connected gamepads, compacted
@@ -37,6 +48,20 @@ export const Pad = {
     });
   },
   connected(i = 0) { return !!pads[i]; },
+  /** 'xbox' | 'playstation' | 'nintendo', from the controller's id (Xbox-style when unsure). */
+  layout(i = 0) {
+    const id = (pads[i]?.id || '').toLowerCase();
+    if (/054c|playstation|dualshock|dualsense|wireless controller/.test(id)) return 'playstation';
+    if (/057e|nintendo|pro controller|joy-con/.test(id)) return 'nintendo';
+    return 'xbox';
+  },
+  /** A button's name as printed on controller i ("A", "✕", "B"…). */
+  glyph(name, i = 0) { return DPAD[name] || GLYPHS[this.layout(i)][name] || name.toUpperCase(); },
+  /** The first button newly pressed on any controller this frame: { name, index } or null. */
+  anyPressed() {
+    for (let k = 0; k < now.length; k++) for (const n of now[k]) if (!prev[k]?.has(n)) return { name: n, index: k };
+    return null;
+  },
   count() { return pads.length; },
   /** Left stick / d-pad of controller i, each axis in [-1, 1]. */
   move(i = 0) { return sticks[i] || { x: 0, y: 0 }; },

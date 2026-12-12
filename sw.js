@@ -1,6 +1,6 @@
 // Service worker for Waiting Game PWA.
 // Caches the app shell and game assets for offline play.
-const CACHE = 'waiting-game-v41';
+const CACHE = 'waiting-game-v46';
 const SHELL = [
   './',
   './index.html',
@@ -15,6 +15,18 @@ const SHELL = [
   './src/scenes/Game.js',
   './src/game/reservations.js',
   './src/game/takeout.js',
+  './src/game/shared.js',
+  './src/game/staff.js',
+  './src/game/hud.js',
+  './src/game/coop.js',
+  './src/game/events.js',
+  './src/game/cards.js',
+  './src/game/phone.js',
+  './src/game/buffet.js',
+  './src/data/story.js',
+  './src/data/franchise.js',
+  './src/config.js',
+  './src/core/Leaderboard.js',
   './src/scenes/Shop.js',
   './src/scenes/Overlay.js',
   './src/scenes/Journal.js',
@@ -82,6 +94,9 @@ self.addEventListener('fetch', (e) => {
   // sends If-None-Match, so unchanged files cost a 304), so a fix reaches
   // players on the next load instead of after the HTTP cache expires.
   const url = new URL(req.url);
+  // Other sites (the leaderboard) go straight to the network, never the cache;
+  // the one exception is the Phaser library from its CDN, needed offline.
+  if (url.origin !== self.location.origin && !url.hostname.endsWith('jsdelivr.net')) return;
   const code = url.origin === self.location.origin && (/\.(js|json|html)$/.test(url.pathname) || url.pathname.endsWith('/'));
   e.respondWith(
     fetch(code ? new Request(req, { cache: 'no-cache' }) : req)

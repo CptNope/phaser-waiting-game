@@ -1,6 +1,7 @@
 // Shared interface pieces: the pixel font, buttons, panels and keyboard /
 // controller focus. They use the drawn interface art (ui/* in
 // docs/SPRITES.md) once it exists and draw a matching pixel style until then.
+import { Settings } from '../core/Settings.js';
 import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
 import { ART_NAMES } from '../data/artNames.js';
 import { art } from '../data/art.js';
@@ -46,6 +47,7 @@ export function artImage(scene, name) {
 
 /** Text in the interface font, with a hard pixel shadow. */
 export function pixelText(scene, x, y, str, size, color = C.text, opts = {}) {
+  size = Math.round(size * (opts.noScale ? 1 : Settings.textScale()));
   const t = scene.add.text(x, y, str, {
     fontFamily: opts.body ? BODY_FONT : FONT, fontSize: `${size}px`, fontStyle: opts.bold === false ? 'normal' : 'bold',
     color, align: opts.align || 'center', wordWrap: opts.wrap ? { width: opts.wrap } : undefined,

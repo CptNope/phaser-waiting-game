@@ -10,7 +10,6 @@
 //
 // The host stand: with two or more parties waiting, the waiter can choose
 // who's seated next (and it calms the line a little).
-import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
 import { TILE } from '../data/catalog.js';
 import { art } from '../data/art.js';
 import { artImage } from '../ui/Widgets.js';

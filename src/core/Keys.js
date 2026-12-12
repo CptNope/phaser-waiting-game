@@ -55,4 +55,33 @@ export function bindKey(action, name) {
   return other ? `${label}: ${keyLabel(name)} (swapped with ${Object.fromEntries(ACTIONS)[other]}, now ${keyLabel(old)})` : `${label}: ${keyLabel(name)}`;
 }
 
-export function resetKeys() { Settings.set({ keys: { ...DEFAULT_KEYS } }); }
+export function resetKeys() { Settings.set({ keys: { ...DEFAULT_KEYS }, padKeys: { ...DEFAULT_PAD } }); }
+
+// ---------------------------------------------------------- controllers
+
+export const PAD_ACTIONS = [
+  ['interact', 'Serve / act'], ['pause', 'Pause'], ['legend', 'Marker legend'], ['zoomIn', 'Zoom in'], ['zoomOut', 'Zoom out'],
+];
+export const DEFAULT_PAD = { interact: 'a', pause: 'start', legend: 'y', zoomIn: 'rb', zoomOut: 'lb' };
+/** The d-pad moves the waiter and the menus' focus, so it can't be bound. */
+export const PAD_RESERVED = new Set(['up', 'down', 'left', 'right']);
+
+export function padBindings() {
+  const saved = Settings.get().padKeys || {};
+  const out = { ...DEFAULT_PAD };
+  for (const [k, v] of Object.entries(saved)) if (k in DEFAULT_PAD && typeof v === 'string') out[k] = v;
+  return out;
+}
+
+/** Bind a controller button; a button another action had swaps over, as with keys. */
+export function bindPad(action, button, glyph = (b) => b.toUpperCase()) {
+  if (!button || PAD_RESERVED.has(button)) return 'The d-pad moves; pick another button.';
+  const pads = padBindings();
+  const old = pads[action];
+  const other = Object.keys(pads).find(a => a !== action && pads[a] === button);
+  pads[action] = button;
+  if (other) pads[other] = old;
+  Settings.set({ padKeys: pads });
+  const label = Object.fromEntries(PAD_ACTIONS);
+  return other ? `${label[action]}: ${glyph(button)} (swapped with ${label[other]}, now ${glyph(old)})` : `${label[action]}: ${glyph(button)}`;
+}

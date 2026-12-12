@@ -279,6 +279,52 @@
   },
   {
    "kind": "tiles",
+   "id": "tiles/floor-hotel-carpet",
+   "title": "Hotel breakfast room, carpet",
+   "sheet": "room_floors",
+   "grid": [
+    [
+     36,
+     37,
+     38
+    ],
+    [
+     51,
+     52,
+     53
+    ]
+   ],
+   "describe": "A 3×2 block of seamless floor tiles: deep navy hotel carpet with a small gold diamond-and-dot pattern repeating evenly. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/floor-hotel-carpet.png",
+   "size": "144×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "tiles/floor-marble",
+   "title": "Hotel lobby, marble",
+   "sheet": "room_floors",
+   "grid": [
+    [
+     39,
+     40,
+     41
+    ],
+    [
+     54,
+     55,
+     56
+    ]
+   ],
+   "describe": "A 3×2 block of seamless floor tiles: polished cream marble tiles with faint grey veining and thin dark joints. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/floor-marble.png",
+   "size": "144×96"
+  },
+  {
+   "kind": "tiles",
    "id": "tiles/wall-ivory",
    "title": "Dining room wall, ivory wallpaper",
    "sheet": "room_walls",
@@ -446,6 +492,44 @@
    "priority": 1,
    "status": "replace",
    "file": "art-src/tiles/wall-truck-inside.png",
+   "size": "48×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "tiles/wall-damask",
+   "title": "Hotel breakfast room, damask wallpaper",
+   "sheet": "room_walls",
+   "grid": [
+    [
+     22
+    ],
+    [
+     54
+    ]
+   ],
+   "describe": "The face of an interior wall, two tiles tall: pale gold damask wallpaper above dark walnut wainscoting. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/wall-damask.png",
+   "size": "48×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "tiles/wall-hotel-bar",
+   "title": "Hotel coffee bar, walnut panelling",
+   "sheet": "room_walls",
+   "grid": [
+    [
+     25
+    ],
+    [
+     57
+    ]
+   ],
+   "describe": "The face of an interior wall, two tiles tall: warm walnut panelling with a thin brass rail along the cap. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/wall-hotel-bar.png",
    "size": "48×96"
   },
   {
@@ -7627,6 +7711,81 @@
    "size": "192×96"
   },
   {
+   "kind": "strip",
+   "id": "characters/concierge/idle",
+   "title": "Concierge: idle",
+   "character": "Concierge",
+   "key": "concierge",
+   "strip": "idle",
+   "frames": 4,
+   "describe": "hotel concierge: navy tailcoat with gold buttons, crossed-keys pin, neat grey hair, white gloves. Standing, one frame per direction: right, back (up), left, front (down).",
+   "priority": 1,
+   "status": "new",
+   "hook": "New cast member: appears once its idle and walk strips exist.",
+   "file": "art-src/characters/concierge/idle.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/concierge/walk",
+   "title": "Concierge: walk",
+   "character": "Concierge",
+   "key": "concierge",
+   "strip": "walk",
+   "frames": 24,
+   "describe": "hotel concierge: navy tailcoat with gold buttons, crossed-keys pin, neat grey hair, white gloves. Walk cycle, 6 frames per direction in the order right, back (up), left, front (down): contact, down, passing, contact (other leg), down, passing.",
+   "priority": 1,
+   "status": "new",
+   "hook": "New cast member: appears once its idle and walk strips exist.",
+   "file": "art-src/characters/concierge/walk.png",
+   "size": "1152×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/concierge/sit",
+   "title": "Concierge: sit",
+   "character": "Concierge",
+   "key": "concierge",
+   "strip": "sit",
+   "frames": 4,
+   "describe": "hotel concierge: navy tailcoat with gold buttons, crossed-keys pin, neat grey hair, white gloves. Seated on an invisible chair, one frame per direction: side view facing right, back view, side view facing left, front view. Forearms rest forward as if on a table.",
+   "priority": 1,
+   "status": "new",
+   "hook": "New cast member: appears once its idle and walk strips exist.",
+   "file": "art-src/characters/concierge/sit.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/concierge/carry",
+   "title": "Concierge: carry",
+   "character": "Concierge",
+   "key": "concierge",
+   "strip": "carry",
+   "frames": 24,
+   "describe": "hotel concierge: navy tailcoat with gold buttons, crossed-keys pin, neat grey hair, white gloves. Walk cycle holding a tray up at shoulder height with the right hand, 6 frames per direction (right, back (up), left, front (down)). The tray itself is drawn by the game; leave the hand empty.",
+   "priority": 2,
+   "status": "new",
+   "hook": "Used while carrying a tray.",
+   "file": "art-src/characters/concierge/carry.png",
+   "size": "1152×96"
+  },
+  {
+   "kind": "strip",
+   "id": "characters/concierge/carry-idle",
+   "title": "Concierge: carry-idle",
+   "character": "Concierge",
+   "key": "concierge",
+   "strip": "carry-idle",
+   "frames": 4,
+   "describe": "hotel concierge: navy tailcoat with gold buttons, crossed-keys pin, neat grey hair, white gloves. Standing with the hand raised for a tray, one frame per direction (right, back (up), left, front (down)).",
+   "priority": 2,
+   "status": "new",
+   "hook": "Used while carrying a tray.",
+   "file": "art-src/characters/concierge/carry-idle.png",
+   "size": "192×96"
+  },
+  {
    "kind": "fx",
    "id": "fx/food-pickup",
    "title": "Food pickup",
@@ -8221,6 +8380,763 @@
     ]
    ],
    "file": "art-src/ui/ach-street-food.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/shortcake",
+   "title": "Strawberry Shortcake",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: strawberry shortcake: split biscuit, whipped cream, sliced strawberries (spring). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu in its season or holiday only).",
+   "menu": {
+    "id": "shortcake",
+    "name": "Strawberry Shortcake",
+    "category": "food",
+    "price": 8,
+    "station": "dessert",
+    "allergens": [
+     "Dairy",
+     "Egg",
+     "Gluten"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     50
+    ]
+   ],
+   "file": "art-src/menu/shortcake.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/risotto",
+   "title": "Asparagus Risotto",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: creamy risotto in a shallow bowl with asparagus tips and a lemon twist (spring). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu in its season or holiday only).",
+   "menu": {
+    "id": "risotto",
+    "name": "Asparagus Risotto",
+    "category": "food",
+    "price": 15,
+    "station": "saute",
+    "allergens": [
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     51
+    ]
+   ],
+   "file": "art-src/menu/risotto.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/peachcobbler",
+   "title": "Peach Cobbler",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: peach cobbler in a small skillet with a scoop of vanilla ice cream (summer). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu in its season or holiday only).",
+   "menu": {
+    "id": "peachcobbler",
+    "name": "Peach Cobbler",
+    "category": "food",
+    "price": 8,
+    "station": "dessert",
+    "allergens": [
+     "Dairy",
+     "Gluten"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     52
+    ]
+   ],
+   "file": "art-src/menu/peachcobbler.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/gazpacho",
+   "title": "Gazpacho",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: chilled red gazpacho in a glass bowl with diced cucumber on top (summer). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu in its season or holiday only).",
+   "menu": {
+    "id": "gazpacho",
+    "name": "Gazpacho",
+    "category": "food",
+    "price": 9,
+    "station": "salad",
+    "allergens": [],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     53
+    ]
+   ],
+   "file": "art-src/menu/gazpacho.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/squashsoup",
+   "title": "Butternut Squash Soup",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: orange squash soup with a swirl of cream and toasted seeds (autumn). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu in its season or holiday only).",
+   "menu": {
+    "id": "squashsoup",
+    "name": "Butternut Squash Soup",
+    "category": "food",
+    "price": 9,
+    "station": "saute",
+    "allergens": [
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     54
+    ]
+   ],
+   "file": "art-src/menu/squashsoup.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/ciderdonuts",
+   "title": "Cider Donuts",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: three cinnamon-sugar apple cider donuts on a paper napkin (autumn). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu in its season or holiday only).",
+   "menu": {
+    "id": "ciderdonuts",
+    "name": "Cider Donuts",
+    "category": "food",
+    "price": 6,
+    "station": "fry",
+    "allergens": [
+     "Gluten",
+     "Egg",
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     55
+    ]
+   ],
+   "file": "art-src/menu/ciderdonuts.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/beefstew",
+   "title": "Beef Stew",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: hearty beef stew with carrots and potatoes in a crock, a slice of bread beside it (winter). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu in its season or holiday only).",
+   "menu": {
+    "id": "beefstew",
+    "name": "Beef Stew",
+    "category": "food",
+    "price": 16,
+    "station": "saute",
+    "allergens": [
+     "Gluten"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     56
+    ]
+   ],
+   "file": "art-src/menu/beefstew.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/mulledwine",
+   "title": "Mulled Wine",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: glass mug of dark red mulled wine with an orange slice and star anise (winter). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu in its season or holiday only).",
+   "menu": {
+    "id": "mulledwine",
+    "name": "Mulled Wine",
+    "category": "drink",
+    "price": 9,
+    "station": null,
+    "allergens": [],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     57
+    ]
+   ],
+   "file": "art-src/menu/mulledwine.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/dumplings",
+   "title": "Dumplings",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: six pleated dumplings in a bamboo steamer with a dish of soy sauce (Lunar New Year). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu in its season or holiday only).",
+   "menu": {
+    "id": "dumplings",
+    "name": "Dumplings",
+    "category": "food",
+    "price": 10,
+    "station": "saute",
+    "allergens": [
+     "Gluten",
+     "Soy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     58
+    ]
+   ],
+   "file": "art-src/menu/dumplings.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/longevitynoodles",
+   "title": "Longevity Noodles",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: long stir-fried noodles with scallions in a red-rimmed bowl (Lunar New Year). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu in its season or holiday only).",
+   "menu": {
+    "id": "longevitynoodles",
+    "name": "Longevity Noodles",
+    "category": "food",
+    "price": 13,
+    "station": "saute",
+    "allergens": [
+     "Gluten",
+     "Soy",
+     "Egg"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     59
+    ]
+   ],
+   "file": "art-src/menu/longevitynoodles.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/sesameballs",
+   "title": "Sesame Balls",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: three golden fried sesame balls on a small plate (Lunar New Year). Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (on the menu in its season or holiday only).",
+   "menu": {
+    "id": "sesameballs",
+    "name": "Sesame Balls",
+    "category": "food",
+    "price": 6,
+    "station": "dessert",
+    "allergens": [
+     "Gluten",
+     "Other"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     60
+    ]
+   ],
+   "file": "art-src/menu/sesameballs.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "service/red-lanterns",
+   "title": "Red lanterns",
+   "sheet": "service",
+   "w": 1,
+   "h": 1,
+   "describe": "Two round red paper lanterns with gold tassels hanging from a short string, for a wall.",
+   "priority": 3,
+   "hook": "On the walls for Lunar New Year.",
+   "status": "new",
+   "grid": [
+    [
+     41
+    ]
+   ],
+   "file": "art-src/service/red-lanterns.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "service/patio-planter",
+   "title": "Patio planter",
+   "sheet": "service",
+   "w": 1,
+   "h": 1,
+   "describe": "A terracotta planter with a small lemon tree and a string of warm lights wound through it.",
+   "priority": 3,
+   "hook": "Around the room on Patio Day.",
+   "status": "new",
+   "grid": [
+    [
+     42
+    ]
+   ],
+   "file": "art-src/service/patio-planter.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "service/restaurant-week-sign",
+   "title": "Restaurant Week sign",
+   "sheet": "service",
+   "w": 1,
+   "h": 1,
+   "describe": "A small A-frame chalkboard with a fork and knife and \"PRIX FIXE\" in chalk capitals.",
+   "priority": 3,
+   "hook": "By the door during Restaurant Week.",
+   "status": "new",
+   "grid": [
+    [
+     44
+    ]
+   ],
+   "file": "art-src/service/restaurant-week-sign.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "service/phone",
+   "title": "Host stand phone",
+   "sheet": "service",
+   "w": 1,
+   "h": 1,
+   "describe": "An old-fashioned cream desk telephone with a curly cord, the handset slightly lifted as if ringing, with two small motion lines.",
+   "priority": 2,
+   "hook": "Shakes above the host stand while the phone rings.",
+   "status": "new",
+   "grid": [
+    [
+     45
+    ]
+   ],
+   "file": "art-src/service/phone.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/pancakes",
+   "title": "Pancakes",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: stack of three pancakes with a pat of butter and syrup running down. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (the hotel buffet only).",
+   "menu": {
+    "id": "pancakes",
+    "name": "Pancakes",
+    "category": "food",
+    "price": 9,
+    "station": "grill",
+    "allergens": [
+     "Gluten",
+     "Egg",
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     61
+    ]
+   ],
+   "file": "art-src/menu/pancakes.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/scrambledeggs",
+   "title": "Scrambled Eggs",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: fluffy yellow scrambled eggs with chives on a white plate. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (the hotel buffet only).",
+   "menu": {
+    "id": "scrambledeggs",
+    "name": "Scrambled Eggs",
+    "category": "food",
+    "price": 8,
+    "station": "saute",
+    "allergens": [
+     "Egg",
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     62
+    ]
+   ],
+   "file": "art-src/menu/scrambledeggs.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/bacon",
+   "title": "Bacon",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: four crispy rashers of bacon side by side. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (the hotel buffet only).",
+   "menu": {
+    "id": "bacon",
+    "name": "Bacon",
+    "category": "food",
+    "price": 7,
+    "station": "grill",
+    "allergens": [],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     63
+    ]
+   ],
+   "file": "art-src/menu/bacon.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/fruitbowl",
+   "title": "Fruit Bowl",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: glass bowl of melon, berries, kiwi and orange segments. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (the hotel buffet only).",
+   "menu": {
+    "id": "fruitbowl",
+    "name": "Fruit Bowl",
+    "category": "food",
+    "price": 7,
+    "station": "salad",
+    "allergens": [],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     64
+    ]
+   ],
+   "file": "art-src/menu/fruitbowl.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/croissant",
+   "title": "Croissant",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: golden flaky croissant. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (the hotel buffet only).",
+   "menu": {
+    "id": "croissant",
+    "name": "Croissant",
+    "category": "food",
+    "price": 5,
+    "station": "dessert",
+    "allergens": [
+     "Gluten",
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     65
+    ]
+   ],
+   "file": "art-src/menu/croissant.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/buffet-counter",
+   "title": "Buffet station",
+   "sheet": "venue",
+   "w": 1,
+   "h": 1,
+   "describe": "A white-clothed counter seen from 3/4 above with a steel chafing dish on it, its lid open and empty; the game draws the dish icon on top, so leave the pan's middle plain.",
+   "priority": 1,
+   "hook": "Each of the five buffet stations.",
+   "notes": "The Grand Harbor Hotel: an old harbourside hotel, navy and gold, polished brass and white linen.",
+   "status": "new",
+   "grid": [
+    [
+     35
+    ]
+   ],
+   "file": "art-src/venue/buffet-counter.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/hotel-sign",
+   "title": "Hotel breakfast sign",
+   "sheet": "venue",
+   "w": 2,
+   "h": 1,
+   "describe": "A small brass plaque on the wall reading BREAKFAST in navy serif capitals with a sunrise motif.",
+   "priority": 3,
+   "hook": "On the wall above the buffet.",
+   "notes": "The Grand Harbor Hotel: an old harbourside hotel, navy and gold, polished brass and white linen.",
+   "status": "new",
+   "grid": [
+    [
+     36,
+     37
+    ]
+   ],
+   "file": "art-src/venue/hotel-sign.png",
+   "size": "96×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/luggage-cart",
+   "title": "Luggage cart",
+   "sheet": "venue",
+   "w": 1,
+   "h": 2,
+   "describe": "A brass hotel luggage cart with two suitcases and a hatbox on it.",
+   "priority": 3,
+   "hook": "In the lobby.",
+   "notes": "The Grand Harbor Hotel: an old harbourside hotel, navy and gold, polished brass and white linen.",
+   "status": "new",
+   "grid": [
+    [
+     39
+    ],
+    [
+     55
+    ]
+   ],
+   "file": "art-src/venue/luggage-cart.png",
+   "size": "48×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/potted-palm",
+   "title": "Potted palm",
+   "sheet": "venue",
+   "w": 1,
+   "h": 2,
+   "describe": "A tall potted palm in a white ceramic pot.",
+   "priority": 3,
+   "hook": "Corners of the breakfast room.",
+   "notes": "The Grand Harbor Hotel: an old harbourside hotel, navy and gold, polished brass and white linen.",
+   "status": "new",
+   "grid": [
+    [
+     40
+    ],
+    [
+     56
+    ]
+   ],
+   "file": "art-src/venue/potted-palm.png",
+   "size": "48×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/sign-buffet",
+   "title": "Restaurant sign: The Grand Harbor Hotel",
+   "sheet": "ui",
+   "w": 4,
+   "h": 2,
+   "describe": "Hanging sign reading GRAND HARBOR: navy board, gold serif lettering, a little anchor. Lettering must be readable at 64×32 art px.",
+   "priority": 2,
+   "hook": "The hotel's card in the Shop.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     135,
+     136,
+     137,
+     138
+    ],
+    [
+     151,
+     152,
+     153,
+     154
+    ]
+   ],
+   "file": "art-src/ui/sign-buffet.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-fully-stocked",
+   "title": "Achievement: Fully stocked",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a stack of pancakes on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     139
+    ]
+   ],
+   "file": "art-src/ui/ach-fully-stocked.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-on-the-line",
+   "title": "Achievement: On the line",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a old desk telephone on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     140
+    ]
+   ],
+   "file": "art-src/ui/ach-on-the-line.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-franchise",
+   "title": "Achievement: Franchise",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a row of three little shopfronts on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     141
+    ]
+   ],
+   "file": "art-src/ui/ach-franchise.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/ach-prestige",
+   "title": "Achievement: Prestige",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "Achievement medal: a round gold-rimmed badge with a gold star with a laurel on a teal centre, 14×14 art px.",
+   "priority": 3,
+   "hook": "The Journal's achievement cards (emoji until drawn).",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     142
+    ]
+   ],
+   "file": "art-src/ui/ach-prestige.png",
    "size": "48×48"
   },
   {

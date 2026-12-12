@@ -91,7 +91,7 @@ list order, and saved designs refer to frame numbers.
 
 ```bash
 cd tests && npm ci && npx playwright install chromium && cd ..
-node tests/smoke.mjs                 # all checks, about 4 minutes
+node tests/smoke.mjs                 # all checks, about 5 minutes
 ONLY='truck|reservations' node tests/smoke.mjs
 SHOTS=shots node tests/smoke.mjs     # a screenshot per check
 ```
@@ -99,8 +99,10 @@ SHOTS=shots node tests/smoke.mjs     # a screenshot per check
 It boots the title, serves guests in a Free Shift, plays career day 1 to
 its card, starts the Daily Challenge, buys in the Shop, opens every
 restaurant, seats a reservation, hands over takeout at the food truck,
-rebinds a key and exports progress, taps with touch, plays with a
-controller and opens the editors and Journal, failing on any page error.
+rebinds a key and exports progress, answers a story choice, takes a phone
+booking, restocks the hotel buffet, runs a franchise day, turns on the
+accessibility settings, taps with touch, plays with a controller and opens
+the editors and Journal (17 checks), failing on any page error.
 When you add a mode, restaurant or system, add a check.
 
 **By hand:** before opening a pull request, play through what you touched and check the
@@ -122,6 +124,14 @@ service workers in the browser context, wait for
 `window.__game.scene.isActive('Menu')`, then start a scene with
 `__game.scene.start('Game', { mode: 'free' })` and drive it with
 `scene.interactionCandidates()`.
+
+## The leaderboard server
+
+`server/leaderboard/index.php` is the optional Daily Challenge leaderboard.
+To work on it, run it with PHP's built-in server and SQLite (its README
+shows how) and point the game at it by setting `LEADERBOARD_URL` in
+`src/config.js` locally (don't commit a URL you only use for testing). Keep
+it to one dependency-free file, and keep `config.php` out of git.
 
 ## Releases
 

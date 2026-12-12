@@ -95,6 +95,11 @@ for slug, title, frames, look in [
      'light grey concrete sidewalk slabs with thin expansion joints'),
     ('floor-truck', 'Food truck interior, diamond plate', (33, 34, 35, 48, 49, 50),
      'brushed aluminium diamond-plate floor, the raised diamond pattern in rows'),
+    # The Grand Harbor Hotel breakfast room.
+    ('floor-hotel-carpet', 'Hotel breakfast room, carpet', (36, 37, 38, 51, 52, 53),
+     'deep navy hotel carpet with a small gold diamond-and-dot pattern repeating evenly'),
+    ('floor-marble', 'Hotel lobby, marble', (39, 40, 41, 54, 55, 56),
+     'polished cream marble tiles with faint grey veining and thin dark joints'),
 ]:
     obj(f'tiles/{slug}', title, 'room_floors', [list(frames[:3]), list(frames[3:])],
         f'A 3×2 block of seamless floor tiles: {look}. The six tiles are variants '
@@ -118,6 +123,10 @@ for slug, title, cap, base, look in [
      'warm red brick wall of a city building, a little weathered, darker mortar'),
     ('wall-truck-inside', 'Food truck, inside wall', 19, 51,
      'stainless-steel inner wall of a truck kitchen with a vent strip near the top'),
+    ('wall-damask', 'Hotel breakfast room, damask wallpaper', 22, 54,
+     'pale gold damask wallpaper above dark walnut wainscoting'),
+    ('wall-hotel-bar', 'Hotel coffee bar, walnut panelling', 25, 57,
+     'warm walnut panelling with a thin brass rail along the cap'),
 ]:
     obj(f'tiles/{slug}', title, 'room_walls', [[cap], [base]],
         f'The face of an interior wall, two tiles tall: {look}. Upper tile has a '
@@ -601,6 +610,7 @@ CAST = [
     ('Busser', 'staff', 'busser: grey T-shirt, long dark-green apron, rolled sleeves, a cloth over one shoulder'),
     ('Manager', 'npc', 'floor manager: charcoal suit jacket over a white shirt, gold name tag, neat short hair, holding a tablet'),
     ('TruckCook', 'staff', 'food truck cook: bright teal T-shirt, red bandana on the head, black apron, short beard'),
+    ('Concierge', 'staff', 'hotel concierge: navy tailcoat with gold buttons, crossed-keys pin, neat grey hair, white gloves'),
 ]
 DIRS = 'right, back (up), left, front (down)'
 STRIPS = {
@@ -631,7 +641,7 @@ def char_key(name):
 
 
 # Cast members the game doesn't draw yet: used once their strips exist.
-NEW_CAST = {'Inspector', 'DinerCook', 'SushiChef', 'SkyBartender', 'Busser', 'Manager', 'TruckCook'}
+NEW_CAST = {'Inspector', 'DinerCook', 'SushiChef', 'SkyBartender', 'Busser', 'Manager', 'TruckCook', 'Concierge'}
 
 for name, kind, look in CAST:
     for strip, (frames, kinds, how) in STRIPS.items():
@@ -786,6 +796,89 @@ for slug, name, look in [
     ('right-this-way', 'Right this way', 'open reservation book'),
     ('chefs-pick', "Chef's recommendation", 'chef\'s hat'),
     ('street-food', 'Street food', 'small food truck'),
+]:
+    new(f'ui/ach-{slug}', f'Achievement: {name}', 'ui', 1, 1,
+        f'Achievement medal: a round gold-rimmed badge with a {look} on a teal centre, 14×14 art px.',
+        priority=3, notes=UI_NOTE, hook='The Journal\'s achievement cards (emoji until drawn).')
+
+
+# --------------------------------------------------------------------------
+# Seasons, Lunar New Year, Restaurant Week and the phone. Appended.
+
+SEASON_MENU = [
+    ('shortcake', 'Strawberry Shortcake', 'food', 8, 'dessert', ['Dairy', 'Egg', 'Gluten'], 'strawberry shortcake: split biscuit, whipped cream, sliced strawberries (spring)'),
+    ('risotto', 'Asparagus Risotto', 'food', 15, 'saute', ['Dairy'], 'creamy risotto in a shallow bowl with asparagus tips and a lemon twist (spring)'),
+    ('peachcobbler', 'Peach Cobbler', 'food', 8, 'dessert', ['Dairy', 'Gluten'], 'peach cobbler in a small skillet with a scoop of vanilla ice cream (summer)'),
+    ('gazpacho', 'Gazpacho', 'food', 9, 'salad', [], 'chilled red gazpacho in a glass bowl with diced cucumber on top (summer)'),
+    ('squashsoup', 'Butternut Squash Soup', 'food', 9, 'saute', ['Dairy'], 'orange squash soup with a swirl of cream and toasted seeds (autumn)'),
+    ('ciderdonuts', 'Cider Donuts', 'food', 6, 'fry', ['Gluten', 'Egg', 'Dairy'], 'three cinnamon-sugar apple cider donuts on a paper napkin (autumn)'),
+    ('beefstew', 'Beef Stew', 'food', 16, 'saute', ['Gluten'], 'hearty beef stew with carrots and potatoes in a crock, a slice of bread beside it (winter)'),
+    ('mulledwine', 'Mulled Wine', 'drink', 9, None, [], 'glass mug of dark red mulled wine with an orange slice and star anise (winter)'),
+    ('dumplings', 'Dumplings', 'food', 10, 'saute', ['Gluten', 'Soy'], 'six pleated dumplings in a bamboo steamer with a dish of soy sauce (Lunar New Year)'),
+    ('longevitynoodles', 'Longevity Noodles', 'food', 13, 'saute', ['Gluten', 'Soy', 'Egg'], 'long stir-fried noodles with scallions in a red-rimmed bowl (Lunar New Year)'),
+    ('sesameballs', 'Sesame Balls', 'food', 6, 'dessert', ['Gluten', 'Other'], 'three golden fried sesame balls on a small plate (Lunar New Year)'),
+]
+MENU_NEW += SEASON_MENU
+for mid, name, cat, price, station, allergens, look in SEASON_MENU:
+    new(f'menu/{mid}', name, 'menu', 1, 1,
+        f'Menu icon: {look}. Fills most of the tile, bold silhouette, details at '
+        'least 2 art pixels thick.',
+        hook='Added to the default menu once the icon exists (on the menu in its season or holiday only).',
+        menu=dict(id=mid, name=name, category=cat, price=price, station=station,
+                  allergens=allergens, tint=None))
+new('service/red-lanterns', 'Red lanterns', 'service', 1, 1,
+    'Two round red paper lanterns with gold tassels hanging from a short string, for a wall.',
+    priority=3, hook='On the walls for Lunar New Year.')
+new('service/patio-planter', 'Patio planter', 'service', 1, 1,
+    'A terracotta planter with a small lemon tree and a string of warm lights wound through it.',
+    priority=3, hook='Around the room on Patio Day.')
+new('service/restaurant-week-sign', 'Restaurant Week sign', 'service', 1, 1,
+    'A small A-frame chalkboard with a fork and knife and "PRIX FIXE" in chalk capitals.',
+    priority=3, hook='By the door during Restaurant Week.')
+new('service/phone', 'Host stand phone', 'service', 1, 1,
+    'An old-fashioned cream desk telephone with a curly cord, the handset slightly lifted as if ringing, '
+    'with two small motion lines.', priority=2, hook='Shakes above the host stand while the phone rings.')
+
+
+# --------------------------------------------------------------------------
+# The Grand Harbor Hotel breakfast buffet. Appended.
+
+HOTEL_NOTE = 'The Grand Harbor Hotel: an old harbourside hotel, navy and gold, polished brass and white linen.'
+BUFFET_MENU = [
+    ('pancakes', 'Pancakes', 'food', 9, 'grill', ['Gluten', 'Egg', 'Dairy'], 'stack of three pancakes with a pat of butter and syrup running down'),
+    ('scrambledeggs', 'Scrambled Eggs', 'food', 8, 'saute', ['Egg', 'Dairy'], 'fluffy yellow scrambled eggs with chives on a white plate'),
+    ('bacon', 'Bacon', 'food', 7, 'grill', [], 'four crispy rashers of bacon side by side'),
+    ('fruitbowl', 'Fruit Bowl', 'food', 7, 'salad', [], 'glass bowl of melon, berries, kiwi and orange segments'),
+    ('croissant', 'Croissant', 'food', 5, 'dessert', ['Gluten', 'Dairy'], 'golden flaky croissant'),
+]
+MENU_NEW += BUFFET_MENU
+for mid, name, cat, price, station, allergens, look in BUFFET_MENU:
+    new(f'menu/{mid}', name, 'menu', 1, 1,
+        f'Menu icon: {look}. Fills most of the tile, bold silhouette, details at '
+        'least 2 art pixels thick.',
+        hook='Added to the default menu once the icon exists (the hotel buffet only).',
+        menu=dict(id=mid, name=name, category=cat, price=price, station=station,
+                  allergens=allergens, tint=None))
+new('venue/buffet-counter', 'Buffet station', 'venue', 1, 1,
+    'A white-clothed counter seen from 3/4 above with a steel chafing dish on it, its lid open and empty; '
+    'the game draws the dish icon on top, so leave the pan\'s middle plain.',
+    priority=1, notes=HOTEL_NOTE, hook='Each of the five buffet stations.')
+new('venue/hotel-sign', 'Hotel breakfast sign', 'venue', 2, 1,
+    'A small brass plaque on the wall reading BREAKFAST in navy serif capitals with a sunrise motif.',
+    priority=3, notes=HOTEL_NOTE, hook='On the wall above the buffet.')
+new('venue/luggage-cart', 'Luggage cart', 'venue', 1, 2,
+    'A brass hotel luggage cart with two suitcases and a hatbox on it.', priority=3, notes=HOTEL_NOTE, hook='In the lobby.')
+new('venue/potted-palm', 'Potted palm', 'venue', 1, 2,
+    'A tall potted palm in a white ceramic pot.', priority=3, notes=HOTEL_NOTE, hook='Corners of the breakfast room.')
+new('ui/sign-buffet', 'Restaurant sign: The Grand Harbor Hotel', 'ui', 4, 2,
+    'Hanging sign reading GRAND HARBOR: navy board, gold serif lettering, a little anchor. '
+    'Lettering must be readable at 64×32 art px.',
+    priority=2, notes=UI_NOTE, hook='The hotel\'s card in the Shop.')
+for slug, name, look in [
+    ('fully-stocked', 'Fully stocked', 'stack of pancakes'),
+    ('on-the-line', 'On the line', 'old desk telephone'),
+    ('franchise', 'Franchise', 'row of three little shopfronts'),
+    ('prestige', 'Prestige', 'gold star with a laurel'),
 ]:
     new(f'ui/ach-{slug}', f'Achievement: {name}', 'ui', 1, 1,
         f'Achievement medal: a round gold-rimmed badge with a {look} on a teal centre, 14×14 art px.',

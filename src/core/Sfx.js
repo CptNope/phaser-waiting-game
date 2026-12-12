@@ -80,6 +80,7 @@ const SOUNDS = {
   alert:  (t) => { tone(988, t, 0.1, { type: 'square', gain: 0.12 }); tone(988, t + 0.16, 0.1, { type: 'square', gain: 0.12 }); },
   thanks: (t) => { tone(523, t, 0.1, { gain: 0.15 }); tone(659, t + 0.08, 0.1, { gain: 0.15 }); tone(784, t + 0.16, 0.16, { gain: 0.15 }); },
   // shift
+  phone:  (t) => { for (let i = 0; i < 8; i++) tone(i % 2 ? 1180 : 940, t + i * 0.045, 0.045, { type: 'square', gain: 0.05 }); },
   bell:   (t) => { tone(1046, t, 0.8, { gain: 0.2 }); tone(1568, t, 0.6, { gain: 0.08 }); },
   fanfare:(t) => [523, 659, 784, 1046].forEach((f, i) => tone(f, t + i * 0.12, 0.3, { type: 'triangle', gain: 0.18 })),
 };
