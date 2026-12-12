@@ -1,4 +1,4 @@
-import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
+import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js';
 import { CHARACTERS, ALLERGENS, STATION_KEYS, charKeys, canonicalCharacter, IDLE_FRAME_DOWN, IDLE_FRAMES } from '../data/catalog.js';
 import { Storage } from '../core/Storage.js';
 import { DEFAULT_GUESTS, DEFAULT_NPCS } from '../data/defaults.js';

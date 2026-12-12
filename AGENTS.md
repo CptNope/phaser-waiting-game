@@ -14,7 +14,7 @@ Then open `http://127.0.0.1:8080`.
 
 ## Tech Stack
 
-- **Phaser 3.90.0** via ESM CDN import (`import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js'`)
+- **Phaser 3.90.0** via ESM CDN import (`import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js'`)
   - The ESM build has NO default export — always use `import * as Phaser`.
 - **No build step** — plain HTML + ES modules served statically.
 - **PWA** — `manifest.json` + `sw.js` for offline caching (network-first,

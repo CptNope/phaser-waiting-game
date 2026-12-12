@@ -1,4 +1,4 @@
-import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
+import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js';
 import { UPGRADES, loadCareer, newCareer, saveCareer, canBuy, buy, rating, starString, dayConfig, canUnlock, unlockRestaurant, moveTo } from '../data/career.js';
 import { RESTAURANTS, restaurantById, restaurantReady } from '../data/restaurants.js';
 import { loadDefaultMenuItems } from '../data/menu.js';

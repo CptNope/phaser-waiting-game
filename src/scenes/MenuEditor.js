@@ -1,4 +1,4 @@
-import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
+import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js';
 import { SHEETS, STATION_KEYS, ALLERGENS } from '../data/catalog.js';
 import { Storage } from '../core/Storage.js';
 import { loadMenuItems } from '../data/menu.js';

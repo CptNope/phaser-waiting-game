@@ -1,6 +1,6 @@
 // What the player reads: the HUD, table markers, attention bubbles, emotes and off-screen arrows.
 // Mixed into GameScene at the bottom of scenes/Game.js; `this` is the scene.
-import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
+import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js';
 import { TILE } from '../data/catalog.js';
 import { art } from '../data/art.js';
 import { rating, starString } from '../data/career.js';

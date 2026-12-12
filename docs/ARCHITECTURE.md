@@ -22,7 +22,7 @@ of play see [GAMEPLAY.md](GAMEPLAY.md); for detailed notes on every system
 
 | | |
 | --- | --- |
-| Engine | [Phaser 3.90.0](https://phaser.io), `import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js'` (the ESM build has no default export) |
+| Engine | [Phaser 3.90.0](https://phaser.io), `import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js'` (the ESM build has no default export) |
 | Language | Modern JavaScript, ES modules, no transpiler |
 | Rendering | `pixelArt: true`, `Scale.RESIZE` (fills the window), two cameras in the Game scene (world and UI) |
 | Size | ~15,200 lines in `src/`; Game.js is ~2,700, with eleven of its systems in `src/game/` |

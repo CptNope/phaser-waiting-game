@@ -15,8 +15,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT || 8765);
 const SHOTS = process.env.SHOTS || '';
 const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
-const PHASER_URL = 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
-const PHASER_LOCAL = path.join(ROOT, 'tests/node_modules/phaser/dist/phaser.esm.js');
+const PHASER_URL = 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js';
+const PHASER_LOCAL = path.join(ROOT, 'tests/node_modules/phaser/dist/phaser.esm.min.js');
 
 // ---- A tiny static server for the repo.
 const TYPES = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png',
@@ -316,7 +316,10 @@ await check('controller: pick from the title and act', async (keep) => {
 await check('editors open', async (keep) => {
   const g = await openGame(); keep(g);
   for (const key of ['FloorPlanEditor', 'ComponentEditor', 'GuestEditor', 'MenuEditor', 'Journal']) {
-    await start(g.page, key); await g.page.waitForTimeout(1500);
+    // Editors load on first use, through the title screen's buttons.
+    if (key !== 'Journal') { await start(g.page, 'Menu'); await g.page.waitForTimeout(300); await g.page.evaluate((k) => window.__game.scene.getScene('Menu').go(k), key); }
+    else await start(g.page, key);
+    await g.page.waitForTimeout(1500);
     assert((await scenes(g.page)).includes(key), `${key} did not open`);
   }
   noErrors(g.errors);

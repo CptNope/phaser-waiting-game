@@ -1,4 +1,4 @@
-import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
+import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js';
 import { TILE, IDLE_FRAMES, IDLE_FRAME_DOWN, SIT_FRAMES, RUN_FRAMES, tableSeats, SEAT_FACING, chairPieces, TABLE_EDGE, FX } from '../data/catalog.js';
 
 import { loadAssetIndex, ensureSheetTexture } from '../data/assetIndex.js';
