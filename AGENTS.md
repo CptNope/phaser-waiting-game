@@ -66,9 +66,18 @@ src/
     MenuEditor.js       Menu item editor: sprite picker (any sheet), category/station/tint/allergens,
                         scrollable list, responsive narrow-screen layout
     Game.js             Core gameplay: seat guests, take orders, deliver, checks, money (career or free mode)
+  config.js             Site settings: LEADERBOARD_URL (empty = no leaderboard)
   game/                 Game-scene systems mixed into GameScene (bottom of Game.js)
+    shared.js           Constants/helpers shared with Game.js (PREP_MS, EAT_MS, PATIENCE_STATES, charDepth…)
+    staff.js            StaffMixin: host, bartender, cooks, runners, bussers, manager, staffKeys()
+    hud.js              HudMixin: HUD, tray, pickup labels, table markers, attention, emotes, edge arrows, hint/popText
+    coop.js             CoopMixin: per-player state (usePlayer), joining, co-op camera
+    events.js           EventsMixin: shift events, inspector, combo, spills, specials, theme decor, announce
+    cards.js            CardsMixin: pause, legend, day / daily / free result cards, franchise day, daily board
     reservations.js     ReservationMixin: bookings, held tables, BOOKINGS panel, host-stand chooser
+    phone.js            PhoneMixin: the host-stand phone, phone bookings
     takeout.js          TakeoutMixin: the food truck's order window and takeout line
+    buffet.js           BuffetMixin: buffet stations, pans, used plates
   data/
     catalog.js          Spritesheet definitions, tile size, ALLERGENS, STATION_KEYS, cast names
     art.js              Which frames are painted; art(name) for sprites on the new sheets
@@ -79,10 +88,12 @@ src/
     menu.js             Loads game-assets/default-menu.json; Storage.loadMenu() takes priority
     career.js           Career rules: UPGRADES, dayConfig(), dailyConfig(), modsFor(), FREE_MODS/DAILY_MODS,
                         rating/stars, finishDay(), restaurants unlocks, regulars, saves
-    calendar.js         Weekdays, THEMES (themed days, holidays), weekly goals and rewards
+    calendar.js         Weekdays, THEMES (themed days, holidays), SEASONS, Restaurant Week, weekly goals and rewards
+    story.js            STORIES: weekly decisions (storyForWeek, makeChoice, storyDay)
+    franchise.js        General managers, the franchise day and ledger, prestige
     staff.js            Hired runners/bussers: candidates, wages, morale, training, runnerTuning(), endOfDay()
-    restaurants.js      RESTAURANTS (Bistro, Diner, Sushi Bar, Rooftop, food truck): rooms, menus, cfg/mods, planFor()
-    achievements.js     ACHIEVEMENTS (20) and lifetime counters, recordShift()
+    restaurants.js      RESTAURANTS (Bistro, Diner, Sushi Bar, Rooftop, food truck, hotel buffet): rooms, menus, cfg/mods, planFor()
+    achievements.js     ACHIEVEMENTS (24) and lifetime counters, recordShift()
     reviews.js          Guest review text, writeReview()
   core/
     Storage.js          localStorage + JSON export/import helpers (plan/guests/npcs/menu/components), pickImage(),
@@ -94,10 +105,13 @@ src/
                         shared by ComponentEditor.js, FloorPlanEditor.js, and Game.js
     GuestGen.js         Generates a career day's parties (arrival times, sizes, orders, allergies)
     Sfx.js              WebAudio-synthesised sound effects + generated music loop (no audio files)
-    Settings.js         Player settings (music/sfx volume, tutorialDone, keys) in localStorage
-    Keys.js             Rebindable keys: ACTIONS, DEFAULT_KEYS, keyBindings(), bindKey() (swaps), keyLabel()
+    Settings.js         Player settings (volumes, tutorialDone, keys, padKeys, largeText, reducedMotion, leaderboard)
+                        in localStorage; textScale(), motion()
+    Keys.js             Rebindable keys and controller buttons: keyBindings()/bindKey(), padBindings()/bindPad() (swaps)
+    Leaderboard.js      Daily leaderboard client: available(), enabled(), top(), submit(), cleanName()
     Tutorial.js         First-shift tips + arrow, driven by the Game scene's 'tut' events
-    Gamepad.js          Pad: per-controller polling, edge-triggered pressed(name, i), move(i), rumble()
+    Gamepad.js          Pad: per-controller polling, edge-triggered pressed(name, i), move(i), rumble(),
+                        layout(i) (xbox / playstation / nintendo), glyph(name, i), anyPressed()
   ui/
     Widgets.js          UIButton, panel(), pixelText(), FocusGroup, artImage()
     Backdrop.js         The career's restaurant drawn behind the title screen
@@ -106,8 +120,10 @@ tools/
                          the editor index and offline cache list
   sprites.py             The sprite list: writes game-assets/art/sprites.json, docs/SPRITES.md and
                          src/data/artNames.js; `check` reports what art-src/ has delivered
-  release_notes.py       Prints a version's CHANGELOG section (release notes, itch.io devlogs)
+  release_notes.py       Prints a version's CHANGELOG section (release notes)
   releases.json          Milestone version -> last commit, for the Release workflow's backfill
+server/leaderboard/      index.php (the Daily leaderboard API, PDO MySQL/SQLite), config.example.php,
+                         .htaccess, README (Cloudways deploy); config.php is git-ignored
 tests/
   smoke.mjs              Playwright smoke test (own static server; CHROME_PATH, SHOTS, ONLY env vars)
   package.json           phaser + playwright for the test (npm ci in tests/)
@@ -127,7 +143,7 @@ game-assets/
   art/                    Original tiles, props, cast, layers, effects and app icons
   asset-index.json        Editor sheet manifest
   asset-index/<key>.json  Frame labels and occupancy
-  default-menu.json       Default menu: 67 items; an item appears once its icon is painted, and
+  default-menu.json       Default menu: 83 items; an item appears once its icon is painted, and
                           restaurant-exclusive dishes (sushi) stay off the Bistro menu
 README.md, CHANGELOG.md, CONTRIBUTING.md  Player overview, milestone history, contributor guide
 ```
@@ -165,8 +181,8 @@ The game asks `art(name)` (`src/data/art.js`, which reads the painted-frame
 lists in the asset index) and uses a sprite only once it's drawn; for a
 multi-tile one, `artImage(scene, name)` (`src/ui/Widgets.js`) composites its
 tiles into one texture. New cast members (`NEW_CAST` in `tools/sprites.py`:
-Inspector, DinerCook, SushiChef, SkyBartender, Busser, Manager; all
-delivered) join the character atlas only
+Inspector, DinerCook, SushiChef, SkyBartender, Busser, Manager delivered;
+TruckCook and Concierge not yet) join the character atlas only
 once their idle strip is delivered; the game checks the texture exists.
 The `ui` sheet is kept out of the editors' palettes (`PLACEABLE_SHEETS`).
 
@@ -520,6 +536,64 @@ family (kid cast, 80% patience) and `regular` (`{ returning }`). In Game:
   interact / pause / legend / zoom from it; `this.wasd` maps W/A/S/D/E
   to the bound keys, so `moveInput()` is unchanged. `promptButton()` names
   the bound key.
+- Story (`data/story.js`): `newWeek(n)` sets `story: storyForWeek(n)`
+  (weeks 3, 5, 7, 9, 11, then odd weeks from `LATER`). The Shop asks
+  (`askStory()`, an Overlay with `kind: 'story'`, no Esc) when
+  `needsChoice(c)`; `makeChoice()` applies money / morale / `raise` (added
+  to `wageFor()`) and records `c.week.choice`. `storyDay(c, day)` merges the
+  option's `week` and `days[weekday]`: `cfg` into `dayConfig()`
+  (partyMult/shiftMult multiply, others replace), `mods` into `modsFor()`,
+  `pay` and `stars` in `showDayResults()` (`finishDay(…, { bonusStars })`),
+  `note` as a start-of-shift banner.
+- Phone (`src/game/phone.js`): `initPhone()` plans 2-3 `phoneRings` (career,
+  day ≥ 6, not `noReservations`, a host stand); `tickPhone()` rings
+  (`ringing`, ☎ or `service/phone`, `Sfx 'phone'`) for `RING_S` (12 s). While
+  ringing, `phoneCandidate()` replaces the host-stand candidate;
+  `answerPhone()` builds a party with `makePhoneParty()` (a small
+  `generateDay()`), books it 50-90 s ahead, pushes it into `schedule` and
+  `reservations`. Counts `phoneBooked` / `phoneMissed`.
+- Seasons: `seasonFor(date)` → `dayCfg.season`; `SEASONAL_ITEMS` maps dishes to
+  a theme id or a season id; Game adds painted ones matching either.
+  `pickSpecial()` prefers in-season mains. `holidayFor()` covers Lunar New
+  Year (`LUNAR_NEW_YEAR` table, first three days). `themeForDay()`:
+  `isRestaurantWeek(week)` (weeks 4, 10, 16…) takes Mon-Thu, summer
+  Thursdays are `patio`.
+- Buffet (`src/game/buffet.js`, restaurants with `buffet: true` and
+  `stations`): `initBuffet()` (right after `this.solids` is built) makes
+  stations solid and resolves each station's dish (`item`, else a
+  `fallbacks` entry on the menu); `drawBuffet()` draws them.
+  `deliverDrinkStage()` sends a dine-in guest to `goToBuffet()` (states
+  `buffet_trip` → `at_buffet` if the station is empty, in
+  `PATIENCE_STATES` → `eating`); `backFromBuffet()` eats, then seconds
+  (`SECONDS_CHANCE`, leaves the plate in `buffetPlates`) or `askForCheck()`.
+  `tickBuffet()` cooks a pan for any station at `STATION_LOW`
+  (`readyPans`); the kitchen candidate becomes `panCandidate()`;
+  `stationCandidates()` restock (`restockStation()`); runners use
+  `dispatchRunnerToPan()`. Plates: `clearTablePlates()` from
+  `handleTableInteraction()` and `plateCandidates()`; `PLATE_TIP` in
+  `payCheck()`; `g.buffet` bills `restaurant.buffetPrice`. Restaurant
+  `mods.tableBonus` adds to `maxActiveTables`.
+- Franchise (`data/franchise.js`): `franchiseOpen(c)` when every restaurant
+  is unlocked; `c.franchise = { managers: { id: { name, skill } }, ledger }`.
+  `hireGM()`, `trainGM()`; `runFranchiseDay(c, day)` in
+  `showDayResults()` (after `finishDay()`) pays each managed restaurant
+  you weren't in. `c.prestige` 0-5 → `prestigeMods()` in `dayConfig()`
+  (parties, patience) and `modsFor()` (tips).
+- Daily leaderboard: `Leaderboard.enabled()` needs `LEADERBOARD_URL` and
+  `Settings.leaderOptIn` with a `leaderName`. `startDailyBoard()` posts (or
+  only reads) when the daily card first shows, then redraws the card with
+  `dailyBoardLines()`. Settings → Daily leaderboard (`openLeaderboardSettings()`
+  in Menu) uses `window.prompt` for the name.
+- Accessibility: `Settings.textScale()` (Larger text: `pixelText()`, Overlay
+  text, `hudFontSize()`), `Settings.motion()` (Reduced motion: `playFx()`
+  keeps only `*Pickup` effects, no camera shake, no pulsing markers or
+  shaking phone, no logo bob / backdrop pan, fade-in title). Menu sub-cards
+  (`openAccessibility()`, `openLeaderboardSettings()`) are reopened through
+  `scene.restart({ open })`, since a restart drops the scene's timers.
+- Controller buttons: `padBindings()` (`interact`, `pause`, `legend`,
+  `zoomIn`, `zoomOut`; defaults a, start, y, rb, lb) read into
+  `this.padKeys`; `promptButton()` and the title footer use
+  `Pad.glyph()`. Controls rebinds them (`arm('pad', id)`, `Pad.anyPressed()`).
 - Bussers and manager: `spawnBussers()` / `updateBussers()` (clear dirty
   tables, mop spills if `mops`, wander `diningTiles()`); runners only bus
   when no busser is on shift. `spawnManager()` / `updateManager()`: comps a
@@ -1196,6 +1270,9 @@ would drop focus from the DOM `<input>` being typed into.
 - Player one's WASD, E, P, L, = and − are defaults: Settings → Controls
   rebinds them (`core/Keys.js`, saved in `Settings.keys`). Arrows, Space,
   Esc and Enter are fixed.
+- Controller: stick / d-pad move, A serve (X too while unbound), Start
+  pause, Y legend, LB / RB zoom; all but moving rebindable
+  (`Settings.padKeys`). Prompts name the controller's own buttons.
 
 ### On-Screen Controls (always visible in Game)
 
