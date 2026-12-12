@@ -1,6 +1,7 @@
 // Constants and helpers shared by scenes/Game.js and the mixins in src/game/.
 import { TILE, charKeys } from '../data/catalog.js';
 import { bakeAppearanceTextures } from '../core/AppearanceCompositor.js';
+import { artImage } from '../ui/Widgets.js';
 
 // All character sprites are 48×96 on a 48px grid. Origin Y=0.75 puts feet at tile bottom.
 export const CHAR_ORIGIN_Y = 0.75;
@@ -90,3 +91,31 @@ export const PATIENCE_STATES = new Set(['waiting', 'takeout_line', 'at_buffet', 
 // Guest states the waiter can face-interact with at their seat.
 // 'eating' counts so you can still check in on a table mid-meal.
 export const INTERACTABLE_STATES = new Set(['seated', 'ordered_drink', 'drink_served', 'ordered_food', 'eating', 'finished', 'wants_check']);
+
+/**
+ * A tile beside a station (the pass, the bar) for a second job there, such as
+ * packing delivery bags or mixing a cocktail, so both can be reached without
+ * one prompt hiding the other. Prefers the same row, left then right, and
+ * skips the other stations and the door. Null if there's no room.
+ */
+export function besideTile(scene, t, prefer = [-1, 1]) {
+  if (!t) return null;
+  const p = scene.plan;
+  const taken = [p.kitchen, p.bar, p.dish, p.host, p.door, p.takeout].filter(Boolean);
+  for (const [dx, dy] of [...prefer.map(d => [d, 0]), [-prefer[0] * 2, 0], [0, -1]]) {
+    const x = t.x + dx, y = t.y + dy;
+    if (x < 0 || y < 0 || x >= scene.cols || y >= scene.rows) continue;
+    if (taken.some(s => s.x === x && s.y === y)) continue;
+    return { x, y };
+  }
+  return null;
+}
+
+/** A world image of a drawn art sprite (data/art.js), or null while it isn't drawn yet. */
+export function artSprite(scene, name, x, y, size = null) {
+  const ref = artImage(scene, name);
+  if (!ref) return null;
+  const img = scene.add.image(x, y, ref.key, ref.frame);
+  if (size) img.setDisplaySize(size, size * img.height / img.width);
+  return img;
+}
