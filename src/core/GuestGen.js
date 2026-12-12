@@ -42,11 +42,13 @@ function weighted(r, table) {
  * bigger, nobody in the last stretch so the room can empty out. The first
  * party always arrives right away so the shift never opens on dead air.
  */
-function arrivalTimes(r, count, shiftLength, lunchShare = 0.4) {
+function arrivalTimes(r, count, shiftLength, lunchShare = 0.4, lateShare = 0) {
   const last = Math.max(20, shiftLength - 40);
   const times = [2];
   for (let i = 1; i < count; i++) {
-    const peak = r() < lunchShare ? 0.3 : 0.68;
+    // A late-night rush (some nights) after the lunch and dinner peaks.
+    const late = lateShare > 0 && r() < lateShare;
+    const peak = late ? 0.95 : r() < lunchShare ? 0.3 : 0.68;
     const t = peak * last + (r() + r() + r() - 1.5) * last * 0.25;
     times.push(Math.max(6, Math.min(last, t)));
   }
@@ -75,7 +77,9 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
     ? [[1, 12], [2, 38], [3, 15], [4, 25], [6, 10]]
     : [[1, 15], [2, 45], [3, 15], [4, 25]];
 
-  const times = arrivalTimes(r, cfg.parties, cfg.shiftLength, cfg.lunchShare ?? 0.4);
+  const times = arrivalTimes(r, cfg.parties, cfg.shiftLength, cfg.lunchShare ?? 0.4, cfg.lateShare || 0);
+  // Parties arriving in the late rush are the late-night crowd.
+  const lateFrom = cfg.lateShare ? Math.max(20, cfg.shiftLength - 40) * LATE_FROM : Infinity;
   // Today's special (Game picks it): about a third of guests go for it.
   const special = cfg.special ? menu.find(m => m.id === cfg.special) : null;
   // A food critic, some days: one solo diner somewhere in the middle.
@@ -97,7 +101,9 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
     const regular = regularAt.get(i);
     // Food truck: some parties order at the window and take it away.
     const takeout = !!cfg.takeoutShare && !cfg.forceSize && !critic && !regular && r() < cfg.takeoutShare;
-    const bar = !takeout && !(cfg.tutorial && i === 0) && !critic && !regular && r() < cfg.barShare;
+    // The late-night crowd: grown-ups, half of them at the bar, more dates.
+    const late = at >= lateFrom && !critic && !regular && !takeout;
+    const bar = !takeout && !(cfg.tutorial && i === 0) && !critic && !regular && r() < (late ? Math.max(cfg.barShare, 0.45) : cfg.barShare);
     const size = cfg.forceSize ? cfg.forceSize : critic ? 1
       : takeout ? weighted(r, [[1, 70], [2, 30]])
       : bar ? weighted(r, [[1, 60], [2, 40]])
@@ -105,8 +111,8 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
     // Who the party is: changes how they want to be served.
     let kind = critic ? 'critic' : null;
     if (!kind && !bar && !takeout && cfg.personalities) {
-      if (size === 2 && r() < (cfg.dateChance ?? 0.3)) kind = 'date';
-      else if (size >= 3 && r() < (cfg.familyChance ?? 0.45)) kind = 'family';
+      if (size === 2 && r() < (late ? 0.5 : (cfg.dateChance ?? 0.3))) kind = 'date';
+      else if (!late && size >= 3 && r() < (cfg.familyChance ?? 0.45)) kind = 'family';
     }
     const party = [];
     for (let k = 0; k < size; k++) {
@@ -130,7 +136,8 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
         appearance: persona?.appearance?.mode === 'custom' ? persona.appearance : { mode: 'preset', charName },
         kind,
         kid,
-        patience: Math.round((55 + r() * 35) * cfg.patienceMult * (kid ? 0.8 : 1) * (takeout ? 0.85 : 1)),
+        patience: Math.round((55 + r() * 35) * cfg.patienceMult * (kid ? 0.8 : 1) * (takeout ? 0.85 : 1) * (late ? LATE_PATIENCE : 1)),
+        late: late || undefined,
         drinkOrder: !takeout && drinks.length ? pick(r, drinks).id : null,
         foodOrder: bar ? null : food?.id || null,
         dessertOrder: !bar && !takeout && desserts.length ? pick(r, desserts).id : null,
@@ -164,6 +171,11 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
   bookReservations(r, days, cfg);
   return days.sort((a, b) => a.at - b.at);
 }
+
+/** The late rush starts this far into the arrivals; its guests wait less but tip more. */
+export const LATE_FROM = 0.84;
+export const LATE_PATIENCE = 0.9;
+export const LATE_TIP = 1.15;
 
 /** Family names for the reservation book. */
 export const SURNAMES = ['Patel', 'Kim', 'Okafor', 'Rossi', 'Nguyen', 'Silva', 'Novak', 'Haddad', 'Larsen', 'Mendes',

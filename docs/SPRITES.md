@@ -4,7 +4,7 @@
 
 Every sprite the Waiting Game draws, and the new ones it is ready for. Each row says **where the PNG goes**, its **size**, and what to draw. Follow [ART_SPEC.md](ART_SPEC.md) for the style (16 px per tile, 3/4 view, chibi characters, 4-tone ramps, light from the top left).
 
-532 sprites: 221 replace art that is on screen now, 178 are new and used by the game as soon as they exist, 133 are extras.
+535 sprites: 221 replace art that is on screen now, 178 are new and used by the game as soon as they exist, 136 are extras.
 
 ## How to deliver
 
@@ -244,6 +244,9 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `service/patio-planter.png` | 48×48 | 3 | **Patio planter.** A terracotta planter with a small lemon tree and a string of warm lights wound through it. | Around the room on Patio Day. |
 | `service/restaurant-week-sign.png` | 48×48 | 3 | **Restaurant Week sign.** A small A-frame chalkboard with a fork and knife and "PRIX FIXE" in chalk capitals. | By the door during Restaurant Week. |
 | `service/phone.png` | 48×48 | 2 | **Host stand phone.** An old-fashioned cream desk telephone with a curly cord, the handset slightly lifted as if ringing, with two small motion lines. | Shakes above the host stand while the phone rings. |
+| `service/chairs-stacked.png` | 48×48 | 3 | **Stacked chairs.** Two wooden chairs stacked upside down on a tabletop edge, legs up, seen from 3/4 above. | On a table once you stack its chairs at closing time. |
+| `service/floor-scuff.png` | 48×48 | 3 | **Scuffed floor.** A grey-brown scuff and a few crumbs on the floor, semi-transparent at the edges. | Spots to mop at closing time. |
+| `service/cash-drawer.png` | 48×48 | 3 | **Cash drawer.** An open register cash drawer with bills and coins in its slots. | Over the host stand at closing time (count the drawer). |
 
 ## Emotes
 

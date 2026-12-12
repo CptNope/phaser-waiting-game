@@ -3,6 +3,7 @@
 import { runFranchiseDay, restaurantName } from '../data/franchise.js';
 import { storyDay } from '../data/story.js';
 import { Leaderboard } from '../core/Leaderboard.js';
+import { CLOSE_MORALE } from './latenight.js';
 import { IDLE_FRAMES, IDLE_FRAME_DOWN } from '../data/catalog.js';
 import { saveCareer, rating, starString, finishDay } from '../data/career.js';
 import { endOfDay } from '../data/staff.js';
@@ -98,6 +99,8 @@ export const CardsMixin = {
     // The franchise: managed restaurants earn their day too.
     const fran = Object.keys(c.franchise?.managers || {}).length ? runFranchiseDay(c, day) : null;
     // Wages, morale and experience for the staff you employ.
+    // A spotless close lifts everyone's morale a little.
+    if (this.closingResult?.all) for (const s of c.staff || []) s.morale = Math.min(100, s.morale + CLOSE_MORALE);
     const payroll = endOfDay(c, stars, this.staffWork || {});
     saveCareer(c);
     const unlocked = this.shiftAchievements({ stars, day, restaurants: c.unlocked?.length || 1,
@@ -112,6 +115,9 @@ export const CardsMixin = {
     if (this.phoneBooked || this.phoneMissed) lines.push(`Phone: ${this.phoneBooked || 0} booked` + (this.phoneMissed ? ` · ${this.phoneMissed} missed` : ''));
     if (this.upsells) lines.push(`Desserts and extra rounds sold: ${this.upsells}`);
     if (this.special) lines.push(`Today's special, ${this.itemName(this.special)}: ${this.specialsSold} sold`);
+    if (this.lateServed) lines.push(`Late-night guests served: ${this.lateServed} (tips ×1.15)`);
+    const cr = this.closingResult;
+    if (cr) lines.push(`Closing: ${cr.done}/${cr.total} jobs, +$${cr.pay}` + (cr.all ? ' · a spotless close, staff morale +3' : ''));
     if (this.buffetServed) lines.push(`Buffet plates: ${this.buffetServed}  ·  Pans restocked: ${this.pansRestocked}`);
     if (this.takeoutServed) lines.push(`Takeout orders handed over: ${this.takeoutServed}`);
     if (this.takeoutLost) lines.push(`Walked past a full takeout line: ${this.takeoutLost}`);

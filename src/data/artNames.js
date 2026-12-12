@@ -199,7 +199,10 @@ export const ART_NAMES = {
   'ui/ach-fully-stocked': ['ui', 139],
   'ui/ach-on-the-line': ['ui', 140],
   'ui/ach-franchise': ['ui', 141],
-  'ui/ach-prestige': ['ui', 142]
+  'ui/ach-prestige': ['ui', 142],
+  'service/chairs-stacked': ['service', 46],
+  'service/floor-scuff': ['service', 47],
+  'service/cash-drawer': ['service', 48]
 };
 
 export const NEW_SHEETS = {

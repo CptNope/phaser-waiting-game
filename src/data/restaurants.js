@@ -56,12 +56,12 @@ export const EXCLUSIVE_ITEMS = new Set([...SUSHI_MENU, ...TRUCK_MENU, ...Object.
 
 export const RESTAURANTS = [
   {
-    id: 'bistro', name: 'The Corner Bistro', icon: '🍷',
+    id: 'bistro', lateNight: true, name: 'The Corner Bistro', icon: '🍷',
     blurb: 'Where it all started: a bit of everything, lunch and dinner rushes.',
     unlock: null,
   },
   {
-    id: 'diner', name: 'Route 9 Diner', icon: '🍔',
+    id: 'diner', lateNight: true, name: 'Route 9 Diner', icon: '🍔',
     blurb: 'Burgers, shakes and pie. A big lunch rush, lots of counter seats, quick eaters, smaller checks.',
     unlock: { day: 5, cost: 300 },
     theme: {
@@ -115,7 +115,7 @@ export const RESTAURANTS = [
     mods: { tipMult: 1.15 },
   },
   {
-    id: 'rooftop', name: 'Skyline Rooftop', icon: '🌆',
+    id: 'rooftop', lateNight: true, name: 'Skyline Rooftop', icon: '🌆',
     blurb: 'Cocktails and steak above the city. Mostly a dinner crowd, lots of date nights, the best tips in town.',
     unlock: { day: 13, cost: 1100 },
     theme: {
