@@ -239,6 +239,11 @@ export const EventsMixin = {
       'service/red-lanterns': [[2, 9], [8, 9], [13, 9]],
       'service/patio-planter': [[1, 10], [24, 10], [12, 20]],
       'service/restaurant-week-sign': [[1, 10]],
+      'service/shamrock-garland': [[8, 9], [2, 9], [13, 9]],
+      'service/papel-picado': [[2, 9], [8, 9], [13, 9]],
+      'service/bunting': [[2, 9], [8, 9], [13, 9]],
+      'service/autumn-garland': [[8, 9], [2, 9], [13, 9]],
+      'service/diyas': [[1, 10], [24, 10], [12, 20]],
     }[name] || [];
     for (const [x, y] of spots) {
       if (x >= this.cols || y >= this.rows) continue;

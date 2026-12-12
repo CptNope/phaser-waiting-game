@@ -1,4 +1,4 @@
-import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
+import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js';
 
 // Touch controls for mobile play: dynamic virtual joystick, action button, menu button,
 // and zoom +/− buttons. Rendered on a separate fixed UI camera (no zoom/follow)

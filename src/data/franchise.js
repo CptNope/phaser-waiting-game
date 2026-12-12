@@ -19,7 +19,8 @@ const BASE_EARN = { bistro: 420, diner: 360, sushi: 520, rooftop: 600, truck: 38
 const GM_NAMES = ['Alma', 'Bruno', 'Celeste', 'Desmond', 'Esme', 'Farid', 'Greta', 'Hugo', 'Imani', 'Jonas', 'Kira', 'Lorenzo'];
 
 /** All six restaurants owned. */
-export const franchiseOpen = (c) => RESTAURANTS.every(r => c?.unlocked?.includes(r.id));
+// Restaurants added after the franchise (`afterFranchise`) aren't needed to start it.
+export const franchiseOpen = (c) => RESTAURANTS.filter(r => !r.afterFranchise).every(r => c?.unlocked?.includes(r.id));
 
 export function ensureFranchise(c) {
   c.franchise ??= { managers: {}, ledger: [] };

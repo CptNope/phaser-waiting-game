@@ -78,6 +78,27 @@ leaves angry: no money, and they count as unhappy.
 - **Allergies:** if a guest orders something they're allergic to, the game
   stops and asks. Suggest a safe dish (+$3 on the tip) or send it as ordered
   (they react and leave unhappy: −$15).
+- **Mixing drinks (optional).** A drink with a recipe can be mixed by hand
+  at the shaker beside the bar (🍸 lights up while one waits) instead of
+  just picked up: pick its three ingredients, then shake, stir or blend.
+  It's ready 3 seconds later. Career from day 2, Free Shift and Daily.
+
+  | Drink | Recipe |
+  | --- | --- |
+  | House cocktail | Gin, lemon, syrup; shake |
+  | Mojito | Mint, lime, rum; stir |
+  | Sangria | Red wine, orange, apple; stir |
+  | Milkshake | Ice cream, milk, syrup; blend |
+  | Berry smoothie | Banana, berries, yogurt; blend |
+  | Lemonade | Lemon, sugar, ice; stir |
+  | Iced tea | Tea, lemon, ice; stir |
+  | Iced coffee | Espresso, milk, ice; shake |
+  | Hot chocolate | Cocoa, milk, whipped cream; stir |
+
+  All right: that guest tips ×1.25 (a craft drink). One slip (an ingredient
+  or the method): no change. More: ×0.85. The recipe card shows the first
+  two times you make a drink; after that you can peek, but then it can't be
+  a craft drink.
 - **Bussing:** when a party leaves, their table is dirty and can't be used.
   Clear it yourself (take the plates to the dish return, +2 score each), or
   let a busser or runner do it. Dirty tables still count toward your table
@@ -324,8 +345,11 @@ Day 1 is a Monday.
 
 Real dates override the weekday (career and Daily Challenge): **Valentine's
 Day** on 14 February, **Lunar New Year** (its first three days, by the lunar
-calendar; dates are listed through 2035), **Halloween** on 31 October, and
-**Holiday Party Season** from 18 December to the end of the year.
+calendar; dates are listed through 2035), **St Patrick's Day** on 17 March,
+**Cinco de Mayo** on 5 May, the **Fourth of July**, **Halloween** on 31
+October, **Diwali** (its main day and the day after; dates listed through
+2030), **Thanksgiving** (the fourth Thursday of November) and **Holiday
+Party Season** from 18 December to the end of the year.
 
 **Restaurant Week** (career weeks 4, 10, 16…) takes over Monday to
 Thursday; the weekend stays a weekend. The Shop's week panel says when it's
@@ -345,6 +369,11 @@ on.
 | 🎃 Halloween | 85% families, 10% more parties | Desserts +20% | Pumpkin |
 | 🎄 Holiday Party Season | Big parties, 60% families, 15% more parties, a walk-in party | Tips ×1.15 | Holiday wreath |
 | 🧧 Lunar New Year | 70% families, big parties, 15% more parties, one more booking | Tips ×1.1 | Red lanterns |
+| ☘️ St Patrick's Day | 20% more parties, 45% at the bar | Tips ×1.1 | Shamrock garland |
+| 🪅 Cinco de Mayo | 20% more parties, big parties, an evening crowd | Tips ×1.05 | Papel picado |
+| 🎆 Fourth of July | 65% families, big parties, 15% more parties, half at lunch | Meals 10% quicker | Bunting |
+| 🦃 Thanksgiving | 80% families, big parties, 15% fewer parties, two more bookings | Tips ×1.2, meals 25% longer | Autumn garland |
+| 🪔 Diwali | 70% families, big parties, 15% more parties, one more booking | Tips ×1.1, desserts +15% | Diyas |
 | ⛱️ Patio Day | 15% more parties, a lunch lean | Meals 20% slower, patience ×1.15 | Patio planters |
 | 🍽️ Restaurant Week | 20% more parties, one more booking | Dessert +30%, tips ×0.95 | Prix fixe sign |
 
@@ -366,6 +395,11 @@ shift name it.
 | Halloween | Pumpkin pie*, spiced cider*, apple pie |
 | Holiday Party Season | Gingerbread*, eggnog*, hot chocolate |
 | Lunar New Year | Dumplings*, longevity noodles*, sesame balls*, gyoza, ramen |
+| St Patrick's Day | Irish stew*, soda bread*, mint shake*, beer |
+| Cinco de Mayo | Enchiladas*, tres leches cake*, tacos, churros, agua fresca |
+| Fourth of July | BBQ ribs*, flag cake*, burger, apple pie |
+| Thanksgiving | Roast turkey plate*, pecan pie*, pumpkin pie* |
+| Diwali | Samosas*, gulab jamun*, masala chai* |
 | Patio Day | Lemonade, iced tea, sangria |
 
 \* Seasonal dishes: on the menu only on that day, once their art is drawn.
@@ -399,6 +433,31 @@ the week's first day (it needs an answer). The choice shapes that week:
 
 The day it matters starts with a banner, the day card shows any payout or
 extra star, and the Shop's week panel names your choice.
+
+**Recurring guests and follow-ups.** Some choices send a person from the
+story in as a guest: Mina the food blogger (and a friend) at her tasting,
+Priya and three of her team at the catering lunch, Jules and Sam at their
+wedding dinner. They're patient, the host seats them like anyone else, and
+the table prompt names them. How the visit goes is remembered: they leave
+**happy** with at least 35% of their patience left and no wrong dish.
+Next time they come in they say so, and the visit decides which story the
+owner brings a few weeks later:
+
+```mermaid
+flowchart LR
+    T[Week 3: host Mina's tasting] --> V1{Mina's visit}
+    V1 -->|happy| F[Week 6: Best of the City<br/>photoshoot Tuesday, +15% guests all week]
+    V1 -->|unhappy| H[Week 6: a harsh review<br/>-10% guests that week]
+    H -->|invite her back Friday, $30| V2{Mina's second visit}
+    V2 -->|happy| U[Week 10: an updated review<br/>+15% guests, tips ×1.05]
+    C[Week 5: take the catering job] --> P{Priya's team}
+    P -->|happy| S[Week 8: a standing order<br/>every Thursday for 4 weeks:<br/>+25% lunch rush, $120 each]
+    W[Book the wedding] --> J{Jules and Sam}
+    J -->|happy| A[4 weeks on: their anniversary<br/>corner table and flowers: tip ×2 if it goes well]
+```
+
+Follow-ups land on even weeks, after the regular stories; the day card
+says how the visit went.
 
 ## Weekly goals
 
@@ -467,6 +526,7 @@ Upgrades, money and staff move with you between restaurants.
 | 🌆 **Skyline Rooftop** | Day 13, $1,100 | 85% dinner crowd, 60% dates, 20% fewer parties, one more booking a day | Tips ×1.3, patience ×0.95 |
 | 🌮 **The Rolling Fork** (food truck) | Day 17, $1,500 | 30% more parties, 70% lunch crowd, 45% takeout, no reservations, few dates, no big parties | Meals 25% quicker, tips ×0.85 |
 | 🏨 **The Grand Harbor Hotel** (breakfast buffet) | Day 21, $2,000 | 95% morning crowd, families, big tables, few dates | Guests serve themselves; $16 a head plus drinks; two more tables at once; tips ×0.9, meals 10% longer |
+| ⚾ **Riverside Ballpark** | Day 25, $2,500 | Nine innings; 80% takeout at the concession window, mostly at the breaks; fans in the stands | Sell from the hawker tray; no reservations; tips ×0.85, meals 25% quicker |
 
 Each has its own floors, walls, tables, chairs, decor, menu and staff: a
 diner cook on the Diner's line, sushi chefs at Hana, a rooftop bartender at
@@ -507,9 +567,53 @@ flowchart LR
 | Used plates | Clear them at the table (they go on your tray as dirty dishes). A table with plates on it tips ×0.85 |
 | On screen | Portion bars, LOW / EMPTY flags, edge arrows to empty stations and waiting pans |
 
+**Riverside Ballpark.** The shift is nine innings (the scoreboard under
+the HUD keeps count and score). Between innings, for about 10 seconds, the
+concession window (the takeout line, as at the truck) gets its rush. While
+the game is on, the fans in the two bleacher rows put a hand up for a hot
+dog, peanuts, popcorn or a soda (a burger, fries, nachos and soda until
+those are drawn), more often in the seventh. Load the **hawker tray** at
+the vendor cart at the end of the aisles (it fills with what's being asked
+for, then one of each), walk the aisles and sell: the price plus up to 30%
+for getting there quickly. A fan who waits 18 seconds gives up. A home run
+makes the stands jump; the **seventh-inning stretch** stands everyone up.
+
+## Late nights, closing time and delivery
+
+**Late nights.** From day 8, Fridays, Saturdays and nights out (Date Night,
+Valentine's Day, the holidays) run 30 seconds longer at the Bistro, Diner
+and Rooftop, with a third rush after dinner: the room dims, and about a
+fifth of the day's parties come late. Late guests sit at the bar more often
+(45%), are more often dates, never bring kids, wait 10% less and tip ×1.15.
+
+**Closing time.** From day 3, once the last guest has left, you close up:
+45 seconds for six tables' chairs to stack, three marked spots to mop and
+the drawer to count at the host stand. Each job pays $4; all of them earns
+$20 more and a spotless close lifts every staff member's morale by 3. Or
+lock up at the door whenever you like.
+
+**Delivery.** From day 10, at the Bistro, Diner and Sushi Bar, a delivery
+app pings two to four times a shift (more with a good app rating). Each
+order is one to three dishes and a note asking for extras (napkins always,
+and ketchup, hot sauce, cutlery, dressing, or soy sauce and chopsticks at
+the sushi bar).
+
+1. The kitchen cooks the dishes; the DELIVERY panel shows each order.
+2. At the tablet beside the pass, pack the bag: tick the extras the note
+   asks for and seal it (the bag goes on your tray).
+3. Hand it to the courier at the door. Couriers wait 25 seconds.
+
+The app pays the dishes less its 15% cut and rates the order: 5 stars on
+time with the right extras; a missing extra costs 1 star plus ½ for each,
+an extra nobody asked for ½, and a courier who waited over 5 or 12
+seconds ½ or 1. A courier who gives up rates it 1 star. The career keeps a
+running app rating (it moves 30% of the way to each day's average), and
+4½ stars or more brings an extra order a day; under 3, one fewer.
+
 ## The franchise and prestige
 
-Once you own all six restaurants, the Shop's **Franchise** section opens.
+Once you own the first six restaurants, the Shop's **Franchise** section
+opens (the ballpark isn't needed for it).
 
 - **General managers.** Hire one for any restaurant ($400, then $60 a day
   from its takings) and train them (skill 1 → 2 for $300, 2 → 3 for $600).
@@ -551,6 +655,7 @@ Kept across careers, shown in the Journal with the date you earned them.
 | ☎️ | On the line | Book 10 parties over the phone |
 | 🏢 | Franchise | Have general managers running three restaurants |
 | 🌟 | Prestige | Earn 4½ stars or more on a day at prestige ★3 or higher |
+| 🥜 | Get your peanuts! | Sell 40 snacks in the stands at the ballpark |
 
 The Journal also keeps **guest reviews** from your career (the newest 30):
 every memorable guest writes one (critics, dates, remembered usuals, wrong
@@ -601,6 +706,7 @@ menu has the volumes, vibration and colour-blind colours.
 
 | Setting | |
 | --- | --- |
+| Language / Idioma | English or Español. A browser set to Spanish starts in Spanish. The editors are English for now |
 | Music and effects volume | All sound is synthesised in the browser; the music speeds up (96 → 120 BPM) and adds layers as the room fills |
 | Controls | Rebind the keyboard and the controller (above) |
 | Accessibility → Larger text | Interface, card and HUD text at 120% |

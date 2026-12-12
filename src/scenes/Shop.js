@@ -1,4 +1,4 @@
-import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
+import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js';
 import { UPGRADES, loadCareer, newCareer, saveCareer, canBuy, buy, rating, starString, dayConfig, canUnlock, unlockRestaurant, moveTo } from '../data/career.js';
 import { RESTAURANTS, restaurantById, restaurantReady } from '../data/restaurants.js';
 import { loadDefaultMenuItems } from '../data/menu.js';
@@ -167,7 +167,7 @@ export class ShopScene extends Phaser.Scene {
 
     // Start / menu.
     const bw = Math.min(260, (w - 36) / 2);
-    this.button(w / 2 - bw / 2 - 6, y + 24, bw, 46, `Start Day ${c.day}  ▶`, () => this.startDay(), true);
+    this.button(w / 2 - bw / 2 - 6, y + 24, bw, 46, `Start Day ${c.day}  ▶`, () => this.startDay(), true).startDay = true;
     this.button(w / 2 + bw / 2 + 6, y + 24, bw, 46, 'Menu', () => this.scene.start('Menu'));
     y += 60;
     this.button(w / 2, y + 16, Math.min(260, w - 36), 36, 'Journal: reviews & achievements', () => this.scene.start('Journal', { back: 'Shop' }));
@@ -328,8 +328,9 @@ export class ShopScene extends Phaser.Scene {
       fontStyle: extra.bold ? 'bold' : 'normal', wordWrap: extra.wrap ? { width: extra.wrap } : undefined });
     this.add.text(x0, y, 'FRANCHISE', { fontFamily: 'system-ui', fontSize: '12px', color: '#9a9aae', fontStyle: 'bold' }); y += 20;
     if (!franchiseOpen(c)) {
-      const have = RESTAURANTS.filter(r => c.unlocked.includes(r.id)).length;
-      txt(x0, y, `Own all ${RESTAURANTS.length} restaurants to start a franchise (${have}/${RESTAURANTS.length}): hire general managers to run the others and earn every day.`,
+      const need = RESTAURANTS.filter(r => !r.afterFranchise);
+      const have = need.filter(r => c.unlocked.includes(r.id)).length;
+      txt(x0, y, `Own all ${need.length} restaurants to start a franchise (${have}/${need.length}): hire general managers to run the others and earn every day.`,
         12, '#8fb6ff', { wrap: fullW });
       return y + 44;
     }
@@ -401,7 +402,7 @@ export class ShopScene extends Phaser.Scene {
     if (this._focusPt) this.focusGroup.focusNearest(this._focusPt);
     else {
       // First visit: Start Day, so A / Enter still starts the day straight away.
-      const i = this._uiButtons.findIndex(b => /^Start Day/.test(b.label.text));
+      const i = this._uiButtons.findIndex(b => b.startDay);
       if (i >= 0) { this.focusGroup.index = -1; this.focusGroup.focus(i, false); }
     }
     this._quietFocus = false;

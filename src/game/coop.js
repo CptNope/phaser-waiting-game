@@ -1,6 +1,6 @@
 // Two waiters: per-player state swapping, joining, and the shared camera.
 // Mixed into GameScene at the bottom of scenes/Game.js; `this` is the scene.
-import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
+import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js';
 import { TILE, charKeys, IDLE_FRAME_DOWN, RUN_FRAMES } from '../data/catalog.js';
 import { Pad } from '../core/Gamepad.js';
 import { isTouchDevice } from '../core/MobileControls.js';

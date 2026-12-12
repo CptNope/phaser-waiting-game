@@ -1,10 +1,8 @@
-import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
+import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js';
+// Translations hook into Phaser's Text before any scene makes one.
+import { lang } from './core/i18n.js';
 import { BootScene } from './scenes/Boot.js';
 import { MenuScene } from './scenes/Menu.js';
-import { FloorPlanEditorScene } from './scenes/FloorPlanEditor.js';
-import { ComponentEditorScene } from './scenes/ComponentEditor.js';
-import { GuestEditorScene } from './scenes/GuestEditor.js';
-import { MenuEditorScene } from './scenes/MenuEditor.js';
 import { GameScene } from './scenes/Game.js';
 import { ShopScene } from './scenes/Shop.js';
 import { OverlayScene } from './scenes/Overlay.js';
@@ -22,11 +20,13 @@ const config = {
     height: '100%'
   },
   // Overlay last: launched scenes draw in this order, so it sits on top.
-  scene: [BootScene, MenuScene, FloorPlanEditorScene, ComponentEditorScene, GuestEditorScene, MenuEditorScene, GameScene, ShopScene, JournalScene, ControlsScene, OverlayScene],
+  // The four editors are added when first opened (scenes/editors.js).
+  scene: [BootScene, MenuScene, GameScene, ShopScene, JournalScene, ControlsScene, OverlayScene],
   dom: { createContainer: true },
   input: { activePointers: 3 }
 };
 
+document.documentElement.lang = lang();
 const game = new Phaser.Game(config);
 
 // Register service worker for PWA offline support.

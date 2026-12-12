@@ -1,9 +1,10 @@
-import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
+import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js';
 import { loadCareer, newCareer, saveCareer, rating, starString, todayKey } from '../data/career.js';
 import { Settings } from '../core/Settings.js';
 import { Sfx } from '../core/Sfx.js';
 import { Pad } from '../core/Gamepad.js';
 import { Storage } from '../core/Storage.js';
+import { ensureEditor, isEditor } from './editors.js';
 import { Leaderboard, cleanName } from '../core/Leaderboard.js';
 import { keyBindings, keyLabel, padBindings } from '../core/Keys.js';
 import { DEFAULT_FLOOR_PLAN } from '../data/defaults.js';
@@ -11,6 +12,7 @@ import { restaurantById, planFor } from '../data/restaurants.js';
 import { ACHIEVEMENTS, loadAchievements } from '../data/achievements.js';
 import { UIButton, FocusGroup, pixelText, artImage, onRelayout, C, BODY_FONT } from '../ui/Widgets.js';
 import { drawRestaurant, walkLoop } from '../ui/Backdrop.js';
+import { LANGUAGES, lang } from '../core/i18n.js';
 
 /**
  * Title screen: the player's restaurant going about its day behind the
@@ -186,7 +188,11 @@ export class MenuScene extends Phaser.Scene {
 
   go(key, data) {
     Sfx.play('click');
-    this.scene.start(key, data);
+    if (!isEditor(key)) { this.scene.start(key, data); return; }
+    // Editors load on first use.
+    this.hintText?.setText('Opening the editor…');
+    ensureEditor(this.game, key).then(() => this.scene.start(key, data))
+      .catch(() => this.hintText?.setText('Couldn\'t load the editor. Check your connection and try again.'));
   }
 
   confirmNewCareer() {
@@ -215,6 +221,7 @@ export class MenuScene extends Phaser.Scene {
       toggles: [],
       buttons: [
         { label: 'Done', value: 'done', primary: true },
+        { label: `🌐 Language / Idioma: ${LANGUAGES.find(l => l.id === lang())?.name}`, value: 'lang' },
         { label: 'Controls: keyboard & controller', value: 'controls' },
         { label: 'Accessibility', value: 'access' },
         ...(lb ? [{ label: `Daily leaderboard: ${Leaderboard.enabled() ? `on, as ${Leaderboard.name()}` : 'off'}`, value: 'board' }] : []),
@@ -225,6 +232,13 @@ export class MenuScene extends Phaser.Scene {
       escValue: 'done',
       onChoose: (v) => {
         if (v === 'tutorial') Settings.set({ tutorialDone: false });
+        if (v === 'lang') {
+          const i = LANGUAGES.findIndex(l => l.id === lang());
+          Settings.set({ lang: LANGUAGES[(i + 1) % LANGUAGES.length].id });
+          document.documentElement.lang = lang();
+          this.scene.restart({ relayout: true, open: 'settings' });
+          return;
+        }
         if (v === 'controls') { this.scene.stop('Overlay'); this.scene.start('Controls', { back: 'Menu' }); return; }
         if (v === 'access') { this.scene.restart({ relayout: true, open: 'access' }); return; }
         if (v === 'board') { this.scene.restart({ relayout: true, open: 'board' }); return; }

@@ -14,7 +14,7 @@ Then open `http://127.0.0.1:8080`.
 
 ## Tech Stack
 
-- **Phaser 3.90.0** via ESM CDN import (`import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js'`)
+- **Phaser 3.90.0** via ESM CDN import (`import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js'`)
   - The ESM build has NO default export — always use `import * as Phaser`.
 - **No build step** — plain HTML + ES modules served statically.
 - **PWA** — `manifest.json` + `sw.js` for offline caching (network-first,
@@ -25,9 +25,20 @@ Then open `http://127.0.0.1:8080`.
 
 `cd tests && npm ci && cd .. && node tests/smoke.mjs` (set `CHROME_PATH`
 to use an installed Chromium, `ONLY=regex` for some checks, `SHOTS=dir` for
-screenshots). It serves the repo itself and routes the Phaser CDN to
-`tests/node_modules`. CI runs it on every PR. Add a check for any new mode,
-restaurant or system.
+screenshots, `SMOKE_LANG=es` to run in Spanish and list untranslated text
+in `tests/i18n-missing-es.txt`). It serves the repo itself and routes the
+Phaser CDN to `tests/node_modules`. CI runs it on every PR. Add a check for
+any new mode, restaurant or system. `tests/boot-time.mjs` measures the
+first load on a throttled link.
+
+## Text and translations
+
+Write UI text in English; `src/core/i18n.js` translates every Phaser Text
+as it's set (it wraps `Text.prototype.setText`), from `src/i18n/es.js`
+(`exact`, `patterns`, `fallback`). New player-facing text needs a Spanish
+entry (plain text in `exact`, text with numbers or names as a pattern).
+Never compare displayed text in code: buttons keep `labelEn`. A Text that
+shows something a player typed can set `noTranslate = true`.
 
 ## Docs to keep in sync
 
@@ -49,7 +60,10 @@ src/
   scenes/
     Boot.js             Asset loading with progress bar, creates __pixel texture, warms default-menu cache
     Menu.js             Title screen over a live Backdrop: Continue/Start Career, Daily Challenge, Free Shift,
-                        Journal, Settings; Workshop row for the four editors below, New Career
+                        Journal, Settings (Language / Idioma first); Workshop row for the four editors below,
+                        New Career
+    editors.js          The four editors load on first use: ensureEditor(game, key) imports, adds the scene
+                        and moves it below Overlay; Menu.go() waits for it
     Shop.js             Between career days: report, week goals, upgrades, staff hiring, restaurants, Start Day N
     Journal.js          Achievements, lifetime totals, guest reviews (back to Menu or Shop)
     Controls.js         Settings → Controls: rebind player one's keys (core/Keys.js)
@@ -78,6 +92,11 @@ src/
     phone.js            PhoneMixin: the host-stand phone, phone bookings
     takeout.js          TakeoutMixin: the food truck's order window and takeout line
     buffet.js           BuffetMixin: buffet stations, pans, used plates
+    latenight.js        LateNightMixin: the late rush and night shade, closing duties (shouldClose/startClosing)
+    delivery.js         DeliveryMixin: app orders, packing at the tablet beside the pass, couriers, app rating
+    mixing.js           MixingMixin: mixing drinks by hand at the shaker beside the bar (data/drinks.js)
+    ballpark.js         BallparkMixin: innings, scoreboard, fans in the stands, the hawker tray and cart
+    storyguests.js      StoryGuestMixin: recurring story guests (arrival lines, table tag, how the visit went)
   data/
     catalog.js          Spritesheet definitions, tile size, ALLERGENS, STATION_KEYS, cast names
     art.js              Which frames are painted; art(name) for sprites on the new sheets
@@ -89,11 +108,14 @@ src/
     career.js           Career rules: UPGRADES, dayConfig(), dailyConfig(), modsFor(), FREE_MODS/DAILY_MODS,
                         rating/stars, finishDay(), restaurants unlocks, regulars, saves
     calendar.js         Weekdays, THEMES (themed days, holidays), SEASONS, Restaurant Week, weekly goals and rewards
-    story.js            STORIES: weekly decisions (storyForWeek, makeChoice, storyDay)
+    story.js            STORIES and STORY_GUESTS: weekly decisions and follow-ups (storyForWeek(n, c),
+                        makeChoice, storyDay, rememberGuest, guestLine)
+    drinks.js           RECIPES, INGREDIENTS, METHODS for mixing; judgeMix()
     franchise.js        General managers, the franchise day and ledger, prestige
     staff.js            Hired runners/bussers: candidates, wages, morale, training, runnerTuning(), endOfDay()
-    restaurants.js      RESTAURANTS (Bistro, Diner, Sushi Bar, Rooftop, food truck, hotel buffet): rooms, menus, cfg/mods, planFor()
-    achievements.js     ACHIEVEMENTS (24) and lifetime counters, recordShift()
+    restaurants.js      RESTAURANTS (Bistro, Diner, Sushi Bar, Rooftop, food truck, hotel buffet, ballpark): rooms,
+                        menus, cfg/mods, flags (lateNight, delivery, takeout, buffet, stands), planFor()
+    achievements.js     ACHIEVEMENTS (25) and lifetime counters, recordShift()
     reviews.js          Guest review text, writeReview()
   core/
     Storage.js          localStorage + JSON export/import helpers (plan/guests/npcs/menu/components), pickImage(),
@@ -110,6 +132,9 @@ src/
     Keys.js             Rebindable keys and controller buttons: keyBindings()/bindKey(), padBindings()/bindPad() (swaps)
     Leaderboard.js      Daily leaderboard client: available(), enabled(), top(), submit(), cleanName()
     Tutorial.js         First-shift tips + arrow, driven by the Game scene's 'tut' events
+    i18n.js             Translations: translate()/t(), lang(), LANGUAGES; patches Phaser Text.setText
+  i18n/
+    es.js               The Spanish dictionary (keyed by the English text)
     Gamepad.js          Pad: per-controller polling, edge-triggered pressed(name, i), move(i), rumble(),
                         layout(i) (xbox / playstation / nintendo), glyph(name, i), anyPressed()
   ui/
@@ -125,7 +150,8 @@ tools/
 server/leaderboard/      index.php (the Daily leaderboard API, PDO MySQL/SQLite), config.example.php,
                          .htaccess, README (Cloudways deploy); config.php is git-ignored
 tests/
-  smoke.mjs              Playwright smoke test (own static server; CHROME_PATH, SHOTS, ONLY env vars)
+  smoke.mjs              Playwright smoke test (own static server; CHROME_PATH, SHOTS, ONLY, SMOKE_LANG env vars)
+  boot-time.mjs          First-load size, requests and time on a throttled 10 Mbps link (3 runs)
   package.json           phaser + playwright for the test (npm ci in tests/)
 .github/workflows/
   deploy-pages.yml       Push to main -> GitHub Pages
@@ -574,11 +600,65 @@ family (kid cast, 80% patience) and `regular` (`{ returning }`). In Game:
   `payCheck()`; `g.buffet` bills `restaurant.buffetPrice`. Restaurant
   `mods.tableBonus` adds to `maxActiveTables`.
 - Franchise (`data/franchise.js`): `franchiseOpen(c)` when every restaurant
-  is unlocked; `c.franchise = { managers: { id: { name, skill } }, ledger }`.
+  without `afterFranchise` (the ballpark) is unlocked; `c.franchise = { managers: { id: { name, skill } }, ledger }`.
   `hireGM()`, `trainGM()`; `runFranchiseDay(c, day)` in
   `showDayResults()` (after `finishDay()`) pays each managed restaurant
   you weren't in. `c.prestige` 0-5 → `prestigeMods()` in `dayConfig()`
   (parties, patience) and `modsFor()` (tips).
+- Late night (`src/game/latenight.js`): `dayConfig()` sets `lateNight` (day ≥
+  8, restaurants with `lateNight: true`, Fri/Sat or date / valentine /
+  holidays themes; +`LATE_EXTRA_S` 30 s) and `lateShare` (`LATE_SHARE`
+  0.22). `arrivalTimes()` adds a third peak; parties from `LATE_FROM`
+  (0.84 of the arrivals) get `def.late` (bar ≥ 45%, dates 50%, no families,
+  patience × `LATE_PATIENCE`, tips × `LATE_TIP` in `payCheck()`).
+  `tickLateNight()` announces it and fades in `nightShade`. Closing:
+  `checkShiftEnd()` calls `startClosing()` when `shouldClose()` (career, day
+  ≥ 3): `closing.tasks` (chairs on six tables via `tableChairs`, three mop
+  spots, the drawer at the host stand) as `closingCandidates()` plus
+  `lockup` at the door; `CLOSE_TASK_PAY` 4, `CLOSE_ALL_BONUS` 20,
+  `CLOSE_S` 45, `CLOSE_MORALE` 3 (applied in `showDayResults()`).
+- Delivery (`src/game/delivery.js`, restaurants with `delivery: true`, career
+  day ≥ 10): `initDelivery()` plans 2-4 `deliveryPlan` times (by day and
+  `career.deliveryRating`); `newDelivery()` makes `{ no, items, want, ready,
+  status, eta }` and cooks each dish after `PREP_MS`. Packing happens at
+  `deliveryTile` (`besideTile()` of the pass, so it never shares the food
+  pickup's tile): `openPacking()` (Overlay `kind: 'packing'`) →
+  `sealBag()` puts `{ type: 'bag', order }` on the tray. `sendCourier()`
+  walks a courier (`makeStaffActor`, kept in `this.couriers`, which
+  `updateActors()` steps) to `courierSpot()`; `handOverBag()` pays
+  `APP_CUT` 0.85 of the dishes and rates; `COURIER_WAIT_S` 25 then
+  `courierGivesUp()`. `deliveryDay()` moves the rating before the save.
+- Mixing (`src/game/mixing.js`, `data/drinks.js`): `mixTile` =
+  `besideTile(plan.bar)`; `mixCandidates()` offers the first
+  `readyDrinks` entry with a recipe; `openMix()` (Overlay `kind: 'mix'`:
+  six ingredients, three methods, peek) → `finishMix()` takes it out of
+  `readyDrinks` for `MIX_MS` (3 s), then puts it back with
+  `guest.mixQuality`; `mixTip(g)` in `payCheck()`. Times made per drink in
+  `localStorage['waiting-game.recipes']` (`RECIPE_SHOWN` 2).
+- Ballpark (`src/game/ballpark.js`, restaurants with `stands`): `cfg.innings`
+  makes `arrivalTimes()` cluster at the breaks; `initBallpark()` resolves
+  `hawkItems` (with fallbacks), draws bleachers and fans (`drawStands()`,
+  static sit sprites), the hawker cart at `hawkCart` and the scoreboard.
+  `tickBallpark()`: inning changes (`BREAK_S` 10, the 7th's `stretch()`),
+  random runs, `fanWants()` every 3-6 s while play is on, `WANT_S` 18.
+  `ballparkCandidates()`: `hawk` (`loadHawkTray()`, `{ type: 'hawk' }`
+  entries) and one `fan` per raised hand (`sellToFan()`: price ×
+  (1 + `HAWK_TIP` × time left)). `closeBallpark()` at last call.
+- Story follow-ups (`data/story.js`, `src/game/storyguests.js`): options can
+  have `visit` ({ guest, day, vip }), `next` ({ weeks, story, if, else }),
+  `flag`, `standing` ({ day, weeks, pay, cfg, visit, note }). `storyDay()`
+  returns `visit` (also from `c.standing`); `dayConfig()` passes it as
+  `storyGuest`; `GuestGen` adds `storyParty()`. In Game:
+  `storyGuestArrives()` (announce), `storyGuestTag()` (table prompt),
+  `storyGuestLeaves()` in `payCheck()` / `guestLeavesAngry()` →
+  `rememberGuest()` (`c.guestMemory`), `VIP_TIP` 2. `makeChoice()` queues
+  `next` in `c.storyQueue` (never two in one week); `newWeek(n, c)` →
+  `storyForWeek(n, c)` resolves `if` with `storyCondition()`.
+- Holidays: `holidayFor()` also returns `stpatricks`, `cincodemayo`,
+  `fourth`, `thanksgiving` (`thanksgivingDay(year)`) and `diwali` (`DIWALI`
+  table, main day + 1). Themes can set `barShare`.
+- Overlay: a card with more buttons than fit shrinks them, then uses two
+  columns (spatial focus).
 - Daily leaderboard: `Leaderboard.enabled()` needs `LEADERBOARD_URL` and
   `Settings.leaderOptIn` with a `leaderName`. `startDailyBoard()` posts (or
   only reads) when the daily card first shows, then redraws the card with

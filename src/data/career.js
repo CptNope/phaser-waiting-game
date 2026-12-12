@@ -109,7 +109,7 @@ export function loadCareer() {
   c.reviews ??= [];
   c.restaurant ??= 'bistro';
   c.unlocked ??= ['bistro'];
-  c.week ??= newWeek(weekOf(c.day));
+  c.week ??= newWeek(weekOf(c.day), c);
   ensureStaff(c);
   return c;
 }
@@ -184,7 +184,7 @@ export function dailyConfig(key) {
     familyChance: theme.familyChance, dateChance: theme.dateChance, lunchShare: theme.lunchShare,
     day: 'daily', daily: key, tutorial: false,
     shiftLength: 200, parties: Math.round(15 * (theme.partyMult ?? 1)), patienceMult: 0.95,
-    barShare: 0.2, allergyChance: 0.3, bigParties: true,
+    barShare: theme.barShare ?? 0.2, allergyChance: 0.3, bigParties: true,
     personalities: true, critic: true, regulars: [],
     requests: true, events: 2, staffTraits: true,
     reservations: 2 + (theme.reservationBonus || 0),
@@ -195,6 +195,10 @@ export function dailyConfig(key) {
  * How day N plays. Busier each day, a little busier still for a well-rated
  * restaurant (word gets round), and patience slowly tightens.
  */
+/** Late-night nights: the share of parties in the third rush, and how much longer the shift runs. */
+export const LATE_SHARE = 0.22;
+export const LATE_EXTRA_S = 30;
+
 export function dayConfig(c) {
   const day = c.day;
   const r = rating(c);
@@ -204,9 +208,16 @@ export function dayConfig(c) {
   const theme = (themeId && THEMES[themeId].cfg) || {};
   const story = storyDay(c, day).cfg;
   const pres = prestigeMods(c.prestige || 0);
+  // Late night: a third rush after dinner, at restaurants that stay open late,
+  // on Fridays, Saturdays and nights out, from day 8.
+  const wd = (day - 1) % 7;
+  const lateNight = day >= 8 && !!restaurantById(c.restaurant).lateNight &&
+    (wd === 4 || wd === 5 || ['date', 'valentine', 'holidays'].includes(themeId));
   return {
     theme: themeId,
     season: seasonFor(),
+    lateNight,
+    lateShare: lateNight ? LATE_SHARE : 0,
     restaurant: c.restaurant || 'bistro',
     lunchShare: story.lunchShare ?? theme.lunchShare ?? rest.lunchShare,
     dateChance: story.dateChance ?? theme.dateChance ?? rest.dateChance,
@@ -214,12 +225,15 @@ export function dayConfig(c) {
     criticForce: !!(story.criticForce || theme.criticForce),
     requestChance: rest.requestChance,
     takeoutShare: rest.takeoutShare,
+    innings: rest.innings,
+    // A recurring guest from the story comes in today (data/story.js STORY_GUESTS).
+    storyGuest: storyDay(c, day).visit,
     day,
     tutorial,
-    shiftLength: Math.round(Math.min(240, 150 + 15 * (day - 1)) * (story.shiftMult ?? 1)),
+    shiftLength: Math.round((Math.min(240, 150 + 15 * (day - 1)) + (lateNight ? LATE_EXTRA_S : 0)) * (story.shiftMult ?? 1)),
     parties: tutorial ? 5 : Math.round((5 + day * 1.4 + (r - 3) * 1.5) * (rest.partyMult ?? 1) * (theme.partyMult ?? 1) * (story.partyMult ?? 1) * pres.partyMult),
     patienceMult: Math.max(0.75, 1.15 - 0.05 * (day - 1)) * pres.patienceMult,
-    barShare: tutorial ? 0.15 : (rest.barShare ?? 0.25),
+    barShare: tutorial ? 0.15 : (theme.barShare ?? rest.barShare ?? 0.25),
     allergyChance: tutorial ? 0.25 : 0.3 + (rest.allergyBoost || 0),
     bigParties: (day >= 3 && rest.bigParties !== false) || !!theme.bigParties || !!story.bigParties,
     personalities: day >= 2,       // families, dates, regulars-to-be
