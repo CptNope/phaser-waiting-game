@@ -46,14 +46,59 @@ requests it came from.
   all). 38 more sprite specs.
 - The smoke test covers story choices, the phone, the buffet, the
   franchise and accessibility (17 checks).
+- **Late nights and closing time.** From day 8, Fridays, Saturdays and
+  nights out run 30 s longer at the Bistro, Diner and Rooftop with a third,
+  late rush: the room dims, and the late crowd sits at the bar more, waits
+  less and tips ×1.15. From day 3 the day ends with closing duties (stack
+  chairs, mop, count the drawer: $4 each, $20 more and staff morale +3 for
+  all of them), or lock up at the door.
+- **Delivery orders.** From day 10 at the Bistro, Diner and Sushi Bar: the
+  kitchen cooks the order, you pack the bag at the tablet beside the pass
+  with the extras the note asks for, and hand it to the courier before
+  they give up. The app keeps 15% and rates each order; a good running
+  rating brings more orders.
+- **Mix drinks at the bar** (optional): nine drinks with recipes. Pick the
+  three ingredients and shake, stir or blend: a perfect drink tips ×1.25,
+  a bad one ×0.85. The recipe card shows the first two times.
+- **Seventh restaurant: Riverside Ballpark** (day 25, $2,500). Nine
+  innings: the concession window rushes at the breaks, and between them
+  fans in the stands put a hand up; load the hawker tray at the vendor cart
+  and sell. A scoreboard, home runs and the seventh-inning stretch. The
+  franchise doesn't need it.
+- **Branching story and recurring guests.** Mina the food blogger, Priya's
+  office and Jules and Sam come in on their story's day, remember how
+  their last visit went, and decide the follow-up: Mina's Best of the City
+  list or a harsh review (and a second chance), a standing Thursday lunch
+  order, an anniversary dinner.
+- **More holidays:** St Patrick's Day, Cinco de Mayo, the Fourth of July,
+  Thanksgiving and Diwali, each with its crowd, specials and decor.
+- **Spanish.** Settings → Language / Idioma; a Spanish-speaking browser
+  starts in Spanish. Everything but the editors is translated.
+- Achievement: Get your peanuts! (25 in all). 37 more sprite specs (569).
+- Seven more smoke checks (24): late night and closing, delivery, mixing,
+  the ballpark, a story branch, holiday dates, a shift in Spanish.
+  `SMOKE_LANG=es` runs them all in Spanish and lists untranslated text;
+  `tests/boot-time.mjs` measures the first load.
 
 ### Changed
+- **Faster first load:** Phaser's minified build and the four editors
+  loaded on first use. On a 10 Mbps link the first load went from 1.8 MB
+  (86 requests, 3.1 s) to 850 KB (82 requests, 1.8-2.0 s).
+- Overlay cards with many buttons shrink them, then use two columns, so
+  they fit a phone held sideways.
 - Settings is split into cards: Controls, Accessibility and the Daily
   leaderboard each have their own, so the main card fits on phones.
 - Game.js is down from ~4,500 to ~2,700 lines: staff, the HUD and markers,
   co-op, shift events and the result cards moved into `src/game/` beside
   the new phone and buffet systems.
 - The service worker no longer caches other sites' answers.
+
+### Fixed
+- Closing-time markers would have crashed once their art was drawn
+  (`artImage()` returns a texture reference; the new `artSprite()` makes the
+  image).
+- The host's escort could throw if its party was cleared mid-walk.
+- The Shop found its Start button by its English label.
 
 ## [0.10.0] - 2026-12-11
 
