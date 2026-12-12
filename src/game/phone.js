@@ -6,8 +6,7 @@
 //
 // Mixed into GameScene at the bottom of scenes/Game.js; `this` is the scene.
 import { TILE } from '../data/catalog.js';
-import { art } from '../data/art.js';
-import { artImage } from '../ui/Widgets.js';
+import { artSprite } from './shared.js';
 import { generateDay, SURNAMES } from '../core/GuestGen.js';
 import { Sfx } from '../core/Sfx.js';
 import { Settings } from '../core/Settings.js';
@@ -54,9 +53,8 @@ export const PhoneMixin = {
     const hs = this.plan.host;
     this.ringing = { at: this.elapsed };
     const x = (hs.x + 0.5) * TILE, y = hs.y * TILE - 6;
-    let icon;
-    if (art('service/phone')) icon = artImage(this, 'service/phone').setPosition(x, y).setScale(0.8);
-    else icon = this.add.text(x, y, '☎', { fontFamily: 'system-ui', fontSize: '26px', color: '#ffe9a8', stroke: '#2a2018', strokeThickness: 4 }).setOrigin(0.5);
+    const icon = artSprite(this, 'service/phone', x, y)?.setScale(0.8)
+      ?? this.add.text(x, y, '☎', { fontFamily: 'system-ui', fontSize: '26px', color: '#ffe9a8', stroke: '#2a2018', strokeThickness: 4 }).setOrigin(0.5);
     icon.setDepth(60);
     this.worldOnly(icon);
     if (Settings.motion()) this.tweens.add({ targets: icon, angle: { from: -14, to: 14 }, duration: 70, yoyo: true, repeat: -1 });
