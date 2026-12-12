@@ -117,6 +117,8 @@ export const CardsMixin = {
     if (this.upsells) lines.push(`Desserts and extra rounds sold: ${this.upsells}`);
     if (this.special) lines.push(`Today's special, ${this.itemName(this.special)}: ${this.specialsSold} sold`);
     if (this.lateServed) lines.push(`Late-night guests served: ${this.lateServed} (tips ×1.15)`);
+    const mx = this.mixStats;
+    if (mx?.mixed) lines.push(`Drinks mixed by hand: ${mx.mixed} · ${mx.craft} perfect` + (mx.off ? ` · ${mx.off} off` : ''));
     if (dl) lines.push(`Delivery: ${dl.done}/${dl.total} orders, $${dl.paid} after the app's cut, today ${dl.avg.toFixed(1)}★ · app rating ${dl.rating}★`);
     const cr = this.closingResult;
     if (cr) lines.push(`Closing: ${cr.done}/${cr.total} jobs, +$${cr.pay}` + (cr.all ? ' · a spotless close, staff morale +3' : ''));

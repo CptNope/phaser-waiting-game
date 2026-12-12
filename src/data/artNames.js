@@ -204,7 +204,8 @@ export const ART_NAMES = {
   'service/floor-scuff': ['service', 47],
   'service/cash-drawer': ['service', 48],
   'service/delivery-bag': ['service', 49],
-  'service/delivery-tablet': ['service', 50]
+  'service/delivery-tablet': ['service', 50],
+  'service/cocktail-shaker': ['service', 51]
 };
 
 export const NEW_SHEETS = {

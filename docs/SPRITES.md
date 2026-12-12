@@ -4,7 +4,7 @@
 
 Every sprite the Waiting Game draws, and the new ones it is ready for. Each row says **where the PNG goes**, its **size**, and what to draw. Follow [ART_SPEC.md](ART_SPEC.md) for the style (16 px per tile, 3/4 view, chibi characters, 4-tone ramps, light from the top left).
 
-537 sprites: 221 replace art that is on screen now, 178 are new and used by the game as soon as they exist, 138 are extras.
+538 sprites: 221 replace art that is on screen now, 178 are new and used by the game as soon as they exist, 139 are extras.
 
 ## How to deliver
 
@@ -249,6 +249,7 @@ Every sprite the Waiting Game draws, and the new ones it is ready for. Each row 
 | `service/cash-drawer.png` | 48×48 | 3 | **Cash drawer.** An open register cash drawer with bills and coins in its slots. | Over the host stand at closing time (count the drawer). |
 | `service/delivery-bag.png` | 48×48 | 3 | **Delivery bag.** A brown paper takeout bag, folded and stapled at the top, with a small order slip. | Delivery bags on trays. |
 | `service/delivery-tablet.png` | 48×48 | 3 | **Delivery tablet.** A tablet on a stand showing a bright order card with a scooter icon. | On the pass at restaurants that take delivery orders. |
+| `service/cocktail-shaker.png` | 48×48 | 3 | **Cocktail shaker.** A steel cocktail shaker on a small bar mat, with a jigger and a sprig of mint beside it. | Beside the bar where drinks are mixed by hand. |
 
 ## Emotes
 

@@ -913,6 +913,14 @@ NEW_CAST.add('Courier')
 
 
 # --------------------------------------------------------------------------
+# Mixing drinks at the bar. Appended.
+
+new('service/cocktail-shaker', 'Cocktail shaker', 'service', 1, 1,
+    'A steel cocktail shaker on a small bar mat, with a jigger and a sprig of mint beside it.',
+    priority=3, hook='Beside the bar where drinks are mixed by hand.')
+
+
+# --------------------------------------------------------------------------
 # Packing new sprites and building outputs
 
 def pack():
