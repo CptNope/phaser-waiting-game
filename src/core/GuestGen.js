@@ -3,6 +3,7 @@
 // the Game scene turns the schedule into sprites as the clock reaches each
 // `at`.
 import { GUEST_CHARACTERS } from '../data/catalog.js';
+import { STORY_GUESTS } from '../data/story.js';
 
 const FIRST_NAMES = ['Ava', 'Ben', 'Cleo', 'Dev', 'Eli', 'Fay', 'Gus', 'Hana', 'Ivo', 'June',
   'Kai', 'Lena', 'Milo', 'Nia', 'Omar', 'Pia', 'Quin', 'Rosa', 'Sol', 'Tess', 'Uma', 'Vic',
@@ -178,7 +179,38 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
     return { at, party };
   });
   bookReservations(r, days, cfg);
+  if (cfg.storyGuest) days.push(storyParty(r, cfg, drinks, foods, desserts));
   return days.sort((a, b) => a.at - b.at);
+}
+
+/**
+ * A recurring guest from the story (data/story.js STORY_GUESTS) and their
+ * party: dine-in, patient, at lunch for the office, at dinner otherwise.
+ */
+function storyParty(r, cfg, drinks, foods, desserts) {
+  const v = cfg.storyGuest;
+  const sg = STORY_GUESTS[v.guest];
+  const last = Math.max(20, cfg.shiftLength - 40);
+  const at = Math.round(last * (v.guest === 'priya' ? 0.3 : 0.62));
+  const party = [];
+  for (let k = 0; k < sg.size; k++) {
+    const charName = k === 0 ? sg.charName : k === 1 && sg.partner ? sg.partner : pick(r, ADULTS);
+    party.push({
+      id: `d${cfg.day}_story_${k}`,
+      name: k === 0 ? sg.name : k === 1 && sg.partner && sg.size === 2 ? sg.partner.replace(/_/g, ' ') : pick(r, FIRST_NAMES),
+      charName, appearance: { mode: 'preset', charName },
+      kind: sg.kind || null, kid: false,
+      patience: Math.round(90 * cfg.patienceMult),
+      drinkOrder: drinks.length ? pick(r, drinks).id : null,
+      foodOrder: foods.length ? pick(r, foods).id : null,
+      dessertOrder: desserts.length ? pick(r, desserts).id : null,
+      allergies: [], prefersBar: false,
+      groupSize: k === 0 ? sg.size : undefined,
+      storyGuest: k === 0 ? v.guest : undefined,
+      vip: k === 0 && v.vip ? true : undefined,
+    });
+  }
+  return { at, party };
 }
 
 /** The late rush starts this far into the arrivals; its guests wait less but tip more. */

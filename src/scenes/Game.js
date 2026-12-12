@@ -28,6 +28,7 @@ import { LateNightMixin } from '../game/latenight.js';
 import { DeliveryMixin } from '../game/delivery.js';
 import { MixingMixin } from '../game/mixing.js';
 import { BallparkMixin } from '../game/ballpark.js';
+import { StoryGuestMixin } from '../game/storyguests.js';
 import { LATE_TIP } from '../core/GuestGen.js';
 import { storyDay } from '../data/story.js';
 import { StaffMixin } from '../game/staff.js';
@@ -184,6 +185,7 @@ export class GameScene extends Phaser.Scene {
     this.usuals = 0;           // regulars' usual orders remembered
     this.inspection = null;    // the health inspector's grade today
     this.reviews = [];         // guest reviews written this shift (career)
+    this.storyVisit = null;    // a recurring story guest's visit today (src/game/storyguests.js)
     this.satisfaction = [];    // patience ratio of each guest who paid
     this.elapsed = 0;
     this.doorsClosed = false;
@@ -1088,6 +1090,7 @@ export class GameScene extends Phaser.Scene {
     const leaderDef = defs[0];
     const group = [];
     Sfx.play('door');
+    if (leaderDef.storyGuest) this.storyGuestArrives(leaderDef);
 
     for (const def of defs) {
       const keys = resolveCharacterKeys(this, def);
@@ -1815,9 +1818,9 @@ export class GameScene extends Phaser.Scene {
       const plates = this.buffetPlates?.get(t)?.length;
       if (plates && room > 0) parts.push(`Clear ${plural(plates, 'plate')}`);
       const reg = gs.find(g => g.regular?.returning);
-      const tag = gs.some(g => g.kind === 'date') ? 'Date night'
+      const tag = this.storyGuestTag(gs) || (gs.some(g => g.kind === 'date') ? 'Date night'
         : gs.some(g => g.kind === 'family') ? 'Family'
-        : reg ? `Regular: ${reg.def.name}` : null;
+        : reg ? `Regular: ${reg.def.name}` : null);
       out.push({
         key: 'table', table: t, tiles: [...this.tableCells(t), ...gs.map(g => g.seat)],
         actionable: parts.length > 0,
@@ -2353,6 +2356,7 @@ export class GameScene extends Phaser.Scene {
     if (g.table && this.buffetPlates?.get(g.table)?.length) tipMult *= PLATE_TIP;   // used plates still on the table
     if (g.def.late) { tipMult *= LATE_TIP; this.lateServed++; }   // the late-night crowd
     tipMult *= this.mixTip(g);   // a drink mixed by hand
+    tipMult *= this.storyGuestLeaves(g, ratio);   // a recurring guest from the story
     if (!g.table?.isBar) tipMult *= 1 + COMBO_STEP * Math.min(this.combo, COMBO_MAX);
     if (g.wrongDish) tipMult = g.comped ? 0.5 : 0;   // the manager's comp wins some of it back
     const requestBonus = g.request && !g.wrongDish ? 2 : 0;
@@ -2649,6 +2653,7 @@ export class GameScene extends Phaser.Scene {
       this.time.delayedCall(600, () => this.hint(`That was the food critic! Their review: ${starString(1)}`));
     }
     this.angry += 1;
+    this.storyGuestLeaves(g, 0, true);
     this.maybeReview(g, 0, true);
     this.addMoney(-penalty);
     Sfx.play('angry');
@@ -2752,4 +2757,4 @@ export class GameScene extends Phaser.Scene {
 }
 
 // Systems kept in their own files, mixed into the scene.
-Object.assign(GameScene.prototype, StaffMixin, HudMixin, CoopMixin, EventsMixin, CardsMixin, ReservationMixin, TakeoutMixin, PhoneMixin, BuffetMixin, LateNightMixin, DeliveryMixin, MixingMixin, BallparkMixin);
+Object.assign(GameScene.prototype, StaffMixin, HudMixin, CoopMixin, EventsMixin, CardsMixin, ReservationMixin, TakeoutMixin, PhoneMixin, BuffetMixin, LateNightMixin, DeliveryMixin, MixingMixin, BallparkMixin, StoryGuestMixin);
