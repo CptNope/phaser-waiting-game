@@ -2,6 +2,7 @@
 // checks and tips, and upgrades bought between shifts. Pure data + rules —
 // the Game scene reads `modsFor(career)` and `dayConfig(career)`, the Shop
 // scene buys upgrades, Storage persists the whole object.
+import { prestigeMods } from './franchise.js';
 import { storyDay } from './story.js';
 import { Storage } from '../core/Storage.js';
 import { restaurantById } from './restaurants.js';
@@ -132,8 +133,9 @@ export function modsFor(c) {
   const u = c?.upgrades || {};
   const r = restaurantById(c?.restaurant).mods || {};
   const st = c?.week ? storyDay(c).mods : {};
+  const pres = prestigeMods(c?.prestige || 0);
   return {
-    tipMult: (r.tipMult ?? 1) * (st.tipMult ?? 1),
+    tipMult: (r.tipMult ?? 1) * (st.tipMult ?? 1) * pres.tipMult,
     runners: u.runners || 0,
     carryCap: 4 + (u.tray || 0),
     prepMult: Math.pow(0.8, u.kitchen || 0),
@@ -201,6 +203,7 @@ export function dayConfig(c) {
   const themeId = themeForDay(day);
   const theme = (themeId && THEMES[themeId].cfg) || {};
   const story = storyDay(c, day).cfg;
+  const pres = prestigeMods(c.prestige || 0);
   return {
     theme: themeId,
     season: seasonFor(),
@@ -214,8 +217,8 @@ export function dayConfig(c) {
     day,
     tutorial,
     shiftLength: Math.round(Math.min(240, 150 + 15 * (day - 1)) * (story.shiftMult ?? 1)),
-    parties: tutorial ? 5 : Math.round((5 + day * 1.4 + (r - 3) * 1.5) * (rest.partyMult ?? 1) * (theme.partyMult ?? 1) * (story.partyMult ?? 1)),
-    patienceMult: Math.max(0.75, 1.15 - 0.05 * (day - 1)),
+    parties: tutorial ? 5 : Math.round((5 + day * 1.4 + (r - 3) * 1.5) * (rest.partyMult ?? 1) * (theme.partyMult ?? 1) * (story.partyMult ?? 1) * pres.partyMult),
+    patienceMult: Math.max(0.75, 1.15 - 0.05 * (day - 1)) * pres.patienceMult,
     barShare: tutorial ? 0.15 : (rest.barShare ?? 0.25),
     allergyChance: tutorial ? 0.25 : 0.3 + (rest.allergyBoost || 0),
     bigParties: (day >= 3 && rest.bigParties !== false) || !!theme.bigParties || !!story.bigParties,

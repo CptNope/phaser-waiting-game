@@ -3,6 +3,7 @@ import { UPGRADES, loadCareer, newCareer, saveCareer, canBuy, buy, rating, starS
 import { RESTAURANTS, restaurantById, restaurantReady } from '../data/restaurants.js';
 import { loadDefaultMenuItems } from '../data/menu.js';
 import { STORIES, needsChoice, makeChoice, chosenOption } from '../data/story.js';
+import { franchiseOpen, ensureFranchise, prestigeMods, canHireGM, hireGM, trainGM, trainCostGM, GM_HIRE, GM_WAGE, PRESTIGE_MAX } from '../data/franchise.js';
 import { STAT_LABEL, wageFor, hireFee, trainCost, positions, staffIn, ROLES, canHire, hire, letGo, train, staffMeal, STAFF_MEAL_COST, QUIRKS } from '../data/staff.js';
 import { THEMES, weekdayOf, goalText, goalProgress, goalMet, goalReward, perfectBonus, isRestaurantWeek } from '../data/calendar.js';
 import { Sfx } from '../core/Sfx.js';
@@ -162,6 +163,8 @@ export class ShopScene extends Phaser.Scene {
     });
     y += Math.ceil(RESTAURANTS.length / cols) * (restH + gap) + 8;
 
+    y = this.franchiseSection(x0, y, w - 2 * x0, cols, cardW, gap);
+
     // Start / menu.
     const bw = Math.min(260, (w - 36) / 2);
     this.button(w / 2 - bw / 2 - 6, y + 24, bw, 46, `Start Day ${c.day}  ▶`, () => this.startDay(), true);
@@ -312,6 +315,71 @@ export class ShopScene extends Phaser.Scene {
         else Sfx.play('error');
       }, ok, !ok);
     }
+  }
+
+  /**
+   * The franchise (data/franchise.js): once all six restaurants are yours,
+   * hire general managers for the ones you're not working, and pick a
+   * prestige level. Returns the y below it.
+   */
+  franchiseSection(x0, y, fullW, cols, cardW, gap) {
+    const c = this.career;
+    const txt = (x, yy, s, size, color, extra = {}) => this.add.text(x, yy, s, { fontFamily: 'system-ui', fontSize: `${size}px`, color,
+      fontStyle: extra.bold ? 'bold' : 'normal', wordWrap: extra.wrap ? { width: extra.wrap } : undefined });
+    this.add.text(x0, y, 'FRANCHISE', { fontFamily: 'system-ui', fontSize: '12px', color: '#9a9aae', fontStyle: 'bold' }); y += 20;
+    if (!franchiseOpen(c)) {
+      const have = RESTAURANTS.filter(r => c.unlocked.includes(r.id)).length;
+      txt(x0, y, `Own all ${RESTAURANTS.length} restaurants to start a franchise (${have}/${RESTAURANTS.length}): hire general managers to run the others and earn every day.`,
+        12, '#8fb6ff', { wrap: fullW });
+      return y + 44;
+    }
+    const f = ensureFranchise(c);
+    // Prestige.
+    panel(this, x0, y, fullW, 64, { accent: C.wood, accentHi: C.woodHi, fill: 0x2b2b39 });
+    const pm = prestigeMods(c.prestige);
+    txt(x0 + 12, y + 10, `Prestige ★${c.prestige}`, 15, '#ffe9a8', { bold: true });
+    txt(x0 + 12, y + 32, c.prestige
+      ? `Guests +${Math.round((pm.partyMult - 1) * 100)}%, patience −${Math.round((1 - pm.patienceMult) * 100)}%, tips and franchise takings +${Math.round((pm.tipMult - 1) * 100)}%.`
+      : 'Raise it for harder days that pay more: +8% guests, −6% patience, +10% tips and takings a level.', 12, '#c9c9d6', { wrap: fullW - 250 });
+    this.button(x0 + fullW - 170, y + 32, 70, 34, '−', () => { c.prestige = Math.max(0, c.prestige - 1); saveCareer(c); Sfx.play('click'); this.build(); }, false, c.prestige === 0);
+    this.button(x0 + fullW - 90, y + 32, 70, 34, '+', () => { c.prestige = Math.min(PRESTIGE_MAX, c.prestige + 1); saveCareer(c); Sfx.play('click'); this.build(); }, true, c.prestige >= PRESTIGE_MAX);
+    y += 64 + gap;
+    // A card per restaurant: its manager, or hiring one.
+    const cardH = 86;
+    const ids = RESTAURANTS.map(r => r.id);
+    ids.forEach((id, i) => {
+      const r = restaurantById(id);
+      const cx = x0 + (i % cols) * (cardW + gap), cy = y + Math.floor(i / cols) * (cardH + gap);
+      const m = f.managers[id];
+      const last = f.ledger?.[0]?.lines.find(l => l.id === id);
+      panel(this, cx, cy, cardW, cardH, { accent: m ? C.teal : C.plumHi, accentHi: m ? C.tealHi : C.plumHi, fill: 0x2b2b39 });
+      txt(cx + 12, cy + 10, `${r.icon}  ${r.name}`, 14, '#ffe9a8', { bold: true });
+      const here = c.restaurant === id;
+      let line = m ? `GM ${m.name} · skill ${'★'.repeat(m.skill)}${'☆'.repeat(3 - m.skill)}` : here ? "You're running it" : 'No manager: it stays closed';
+      if (m && last) line += last.stars == null ? ' · day off (you were here)' : ` · last day $${last.earned}, ${last.stars}★`;
+      txt(cx + 12, cy + 32, line, 12, '#c9c9d6', { wrap: cardW - 130 });
+      txt(cx + 12, cy + cardH - 22, m ? `Wage $${GM_WAGE}/day from the takings` : `Hire for $${GM_HIRE}, then $${GM_WAGE}/day`, 11, '#8fb6ff');
+      if (!m) {
+        const ok = canHireGM(c, id);
+        this.button(cx + cardW - 62, cy + cardH - 30, 100, 34, `Hire $${GM_HIRE}`, () => {
+          const gm = hireGM(c, id);
+          if (gm) { saveCareer(c); Sfx.play('cash'); this.build(); } else Sfx.play('error');
+        }, ok, !ok);
+      } else if (trainCostGM(m)) {
+        const cost = trainCostGM(m), ok = c.money >= cost;
+        this.button(cx + cardW - 62, cy + cardH - 30, 100, 34, `Train $${cost}`, () => {
+          if (trainGM(c, id)) { saveCareer(c); Sfx.play('cash'); this.build(); } else Sfx.play('error');
+        }, ok, !ok);
+      }
+    });
+    y += Math.ceil(ids.length / cols) * (cardH + gap);
+    // The ledger: the last few days.
+    const led = (f.ledger || []).slice(0, 5);
+    if (led.length) {
+      txt(x0, y + 4, 'Ledger: ' + led.map(d => `day ${d.day} ${d.total >= 0 ? '+' : '−'}$${Math.abs(d.total)}`).join('  ·  '), 12, '#9a9aae', { wrap: fullW });
+      y += 30;
+    }
+    return y + 8;
   }
 
   button(cx, cy, w, h, label, fn, primary = false, dim = false) {

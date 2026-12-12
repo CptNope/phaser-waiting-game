@@ -197,7 +197,9 @@ export const ART_NAMES = {
   'venue/potted-palm': ['venue', 40, 1, 2],
   'ui/sign-buffet': ['ui', 135, 4, 2],
   'ui/ach-fully-stocked': ['ui', 139],
-  'ui/ach-on-the-line': ['ui', 140]
+  'ui/ach-on-the-line': ['ui', 140],
+  'ui/ach-franchise': ['ui', 141],
+  'ui/ach-prestige': ['ui', 142]
 };
 
 export const NEW_SHEETS = {
