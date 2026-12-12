@@ -1,9 +1,10 @@
-import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
+import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js';
 import { loadCareer, newCareer, saveCareer, rating, starString, todayKey } from '../data/career.js';
 import { Settings } from '../core/Settings.js';
 import { Sfx } from '../core/Sfx.js';
 import { Pad } from '../core/Gamepad.js';
 import { Storage } from '../core/Storage.js';
+import { ensureEditor, isEditor } from './editors.js';
 import { Leaderboard, cleanName } from '../core/Leaderboard.js';
 import { keyBindings, keyLabel, padBindings } from '../core/Keys.js';
 import { DEFAULT_FLOOR_PLAN } from '../data/defaults.js';
@@ -186,7 +187,11 @@ export class MenuScene extends Phaser.Scene {
 
   go(key, data) {
     Sfx.play('click');
-    this.scene.start(key, data);
+    if (!isEditor(key)) { this.scene.start(key, data); return; }
+    // Editors load on first use.
+    this.hintText?.setText('Opening the editor…');
+    ensureEditor(this.game, key).then(() => this.scene.start(key, data))
+      .catch(() => this.hintText?.setText('Couldn\'t load the editor. Check your connection and try again.'));
   }
 
   confirmNewCareer() {

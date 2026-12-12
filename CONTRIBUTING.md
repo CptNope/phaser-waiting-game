@@ -40,7 +40,7 @@ Useful in the browser console: `window.__game` is the Phaser game, so
 ## Code conventions
 
 - **Plain ES modules.** Import Phaser as
-  `import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js'`.
+  `import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js'`.
   The ESM build has no default export.
 - **Rules in `data/`, rendering in scenes.** Data modules don't import
   Phaser, so they stay easy to reason about.

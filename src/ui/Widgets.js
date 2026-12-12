@@ -2,7 +2,7 @@
 // controller focus. They use the drawn interface art (ui/* in
 // docs/SPRITES.md) once it exists and draw a matching pixel style until then.
 import { Settings } from '../core/Settings.js';
-import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
+import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js';
 import { ART_NAMES } from '../data/artNames.js';
 import { art } from '../data/art.js';
 import { Sfx } from '../core/Sfx.js';

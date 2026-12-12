@@ -1,4 +1,4 @@
-import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.js';
+import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js';
 import { TILE, PLACEABLE_SHEETS as SHEETS, STATION_KEYS, tableSeats, SEAT_FACING, SEAT_MODES, SEAT_MODE_LABELS, chairPieces, TABLE_STYLES, tableTiles } from '../data/catalog.js';
 import { Storage } from '../core/Storage.js';
 import { Palette } from '../core/Palette.js';
