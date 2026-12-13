@@ -10,6 +10,13 @@ requests it came from.
 
 ## [Unreleased]
 
+### Changed
+- The git history was rewritten to remove the third-party (LimeZu Modern
+  Interiors) art that early versions shipped with. Every commit hash
+  changed; the compare links below and `tools/releases.json` point at the
+  new ones. Old clones need a fresh clone (or `git fetch` and
+  `git reset --hard origin/main`).
+
 ### Added
 - **Four more restaurants** after the franchise, each with one twist:
   - **The Daily Grind** (coffee shop, day 7, $450): half the orders are
@@ -425,18 +432,18 @@ First playable.
 - A host who seats parties from a waiting queue; multi-tile tables.
 - Responsive rendering, a separate UI camera and GitHub Pages deployment.
 
-[Unreleased]: https://github.com/CptNope/phaser-waiting-game/compare/8d3b4b1...HEAD
-[0.11.0]: https://github.com/CptNope/phaser-waiting-game/compare/33e8789...8d3b4b1
-[0.10.0]: https://github.com/CptNope/phaser-waiting-game/compare/5129858...33e8789
-[0.9.0]: https://github.com/CptNope/phaser-waiting-game/compare/b2f3b8b...5129858
-[0.8.0]: https://github.com/CptNope/phaser-waiting-game/compare/31875a6...b2f3b8b
-[0.7.0]: https://github.com/CptNope/phaser-waiting-game/compare/0ba4d3e...31875a6
-[0.6.0]: https://github.com/CptNope/phaser-waiting-game/compare/f3d4a77...0ba4d3e
-[0.5.0]: https://github.com/CptNope/phaser-waiting-game/compare/e38b2d2...f3d4a77
-[0.4.0]: https://github.com/CptNope/phaser-waiting-game/compare/be4e95a...e38b2d2
-[0.3.0]: https://github.com/CptNope/phaser-waiting-game/compare/fe6807e...be4e95a
-[0.2.0]: https://github.com/CptNope/phaser-waiting-game/compare/63feb62...fe6807e
-[0.1.0]: https://github.com/CptNope/phaser-waiting-game/commits/63feb62
+[Unreleased]: https://github.com/CptNope/phaser-waiting-game/compare/1d1cbd1...HEAD
+[0.11.0]: https://github.com/CptNope/phaser-waiting-game/compare/eebfa07...1d1cbd1
+[0.10.0]: https://github.com/CptNope/phaser-waiting-game/compare/4eb6d8a...eebfa07
+[0.9.0]: https://github.com/CptNope/phaser-waiting-game/compare/d4eab55...4eb6d8a
+[0.8.0]: https://github.com/CptNope/phaser-waiting-game/compare/27d947c...d4eab55
+[0.7.0]: https://github.com/CptNope/phaser-waiting-game/compare/aaa7184...27d947c
+[0.6.0]: https://github.com/CptNope/phaser-waiting-game/compare/032e9e9...aaa7184
+[0.5.0]: https://github.com/CptNope/phaser-waiting-game/compare/90a6307...032e9e9
+[0.4.0]: https://github.com/CptNope/phaser-waiting-game/compare/0698218...90a6307
+[0.3.0]: https://github.com/CptNope/phaser-waiting-game/compare/076d8d0...0698218
+[0.2.0]: https://github.com/CptNope/phaser-waiting-game/compare/54aeafb...076d8d0
+[0.1.0]: https://github.com/CptNope/phaser-waiting-game/commits/54aeafb
 [#1]: https://github.com/CptNope/phaser-waiting-game/pull/1
 [#2]: https://github.com/CptNope/phaser-waiting-game/pull/2
 [#3]: https://github.com/CptNope/phaser-waiting-game/pull/3
