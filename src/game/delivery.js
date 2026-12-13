@@ -15,6 +15,7 @@
 import { TILE } from '../data/catalog.js';
 import { Sfx } from '../core/Sfx.js';
 import { PREP_MS, besideTile, charDepth, artSprite } from './shared.js';
+import { WEATHER } from '../data/weather.js';
 
 export const APP_CUT = 0.85;          // the app keeps 15%
 export const COURIER_WAIT_S = 25;     // how long a courier waits at the door
@@ -38,7 +39,8 @@ export const DeliveryMixin = {
     const c = this.career;
     if (this.mode !== 'career' || !c || c.day < 10 || !this.restaurant?.delivery || !this.plan.door || !this.plan.kitchen) return;
     const rating = c.deliveryRating ?? 4;
-    const n = 2 + (c.day >= 16 ? 1 : 0) + (rating >= 4.5 ? 1 : 0) - (rating < 3 ? 1 : 0);
+    // Bad weather keeps people in: more orders.
+    const n = 2 + (c.day >= 16 ? 1 : 0) + (rating >= 4.5 ? 1 : 0) - (rating < 3 ? 1 : 0) + (WEATHER[this.weatherId]?.deliveryBonus || 0);
     const span = this.shiftTime;
     for (let i = 0; i < n; i++) this.deliveryPlan.push(span * (0.12 + 0.6 * (i + this.rand()) / n));
     this.deliveryPlan.sort((a, b) => a - b);

@@ -116,7 +116,7 @@ export const RESTAURANTS = [
     mods: { tipMult: 1.15 },
   },
   {
-    id: 'rooftop', lateNight: true, name: 'Skyline Rooftop', icon: '🌆',
+    id: 'rooftop', outdoor: true, lateNight: true, name: 'Skyline Rooftop', icon: '🌆',
     blurb: 'Cocktails and steak above the city. Mostly a dinner crowd, lots of date nights, the best tips in town.',
     unlock: { day: 13, cost: 1100 },
     theme: {
@@ -144,7 +144,7 @@ export const RESTAURANTS = [
     mods: { tipMult: 1.3, patienceMult: 0.95 },
   },
   {
-    id: 'truck', name: 'The Rolling Fork', icon: '🚚',
+    id: 'truck', outdoor: true, name: 'The Rolling Fork', icon: '🚚',
     blurb: 'A food truck in the park. Half the crowd orders at the window and walks off; the rest grab a picnic table. Busy, quick and cheap.',
     unlock: { day: 17, cost: 1500 },
     takeout: true,           // takeout guests line up at the serving window (src/game/takeout.js)
@@ -227,7 +227,7 @@ RESTAURANTS.push({
 /** Riverside Ballpark: what the vendors sell in the stands, with stand-ins until drawn. */
 const BALLPARK_MENU = ['hotdog', 'pretzel', 'popcorn', 'peanuts', 'cottoncandy'];
 RESTAURANTS.push({
-  id: 'ballpark', name: 'Riverside Ballpark', icon: '⚾',
+  id: 'ballpark', outdoor: true, name: 'Riverside Ballpark', icon: '⚾',
   blurb: 'The minor-league park by the river. A rush at the concession window between innings, and selling up and down the stands while the game is on.',
   unlock: { day: 25, cost: 2500 },
   afterFranchise: true,    // opened after the franchise; not needed to start it

@@ -119,6 +119,7 @@ export const CardsMixin = {
     if (this.upsells) lines.push(`Desserts and extra rounds sold: ${this.upsells}`);
     if (this.special) lines.push(`Today's special, ${this.itemName(this.special)}: ${this.specialsSold} sold`);
     if (this.lateServed) lines.push(`Late-night guests served: ${this.lateServed} (tips ×1.15)`);
+    if (this.puddlesMopped) lines.push(`Wet floor mopped: ${this.puddlesMopped} times, +$${this.puddlesMopped * 2}`);
     const pr = this.pairStats;
     if (pr && pr.right + pr.wrong) lines.push(`Wine pairings: ${pr.right} right, ${pr.wrong} not quite`);
     const ov = this.ovenStats;
