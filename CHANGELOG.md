@@ -10,7 +10,16 @@ requests it came from.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-13
+
+Seven restaurants, a franchise, late nights, delivery, a branching story,
+Spanish, and every sprite drawn. ([#42], [#43], [#44])
+
 ### Added
+- **Every sprite drawn.** All 569 sprites on the list are original art now,
+  including the food truck, the hotel buffet, the ballpark, the holiday
+  dishes and decor, the delivery, mixing and closing-time props, the
+  Courier, TruckCook and Concierge, and every medal. ([#44])
 - **Story choices.** Weeks 3, 5, 7, 9 and 11 (then every other week) open
   with a decision from the owner in the Shop: host a food blogger's
   tasting, take a catering lunch, rent a festival booth, give the team a
@@ -381,7 +390,8 @@ First playable.
 - A host who seats parties from a waiting queue; multi-tile tables.
 - Responsive rendering, a separate UI camera and GitHub Pages deployment.
 
-[Unreleased]: https://github.com/CptNope/phaser-waiting-game/compare/33e8789...HEAD
+[Unreleased]: https://github.com/CptNope/phaser-waiting-game/compare/8d3b4b1...HEAD
+[0.11.0]: https://github.com/CptNope/phaser-waiting-game/compare/33e8789...8d3b4b1
 [0.10.0]: https://github.com/CptNope/phaser-waiting-game/compare/5129858...33e8789
 [0.9.0]: https://github.com/CptNope/phaser-waiting-game/compare/b2f3b8b...5129858
 [0.8.0]: https://github.com/CptNope/phaser-waiting-game/compare/31875a6...b2f3b8b
@@ -432,3 +442,6 @@ First playable.
 [#38]: https://github.com/CptNope/phaser-waiting-game/pull/38
 [#39]: https://github.com/CptNope/phaser-waiting-game/pull/39
 [#40]: https://github.com/CptNope/phaser-waiting-game/pull/40
+[#42]: https://github.com/CptNope/phaser-waiting-game/pull/42
+[#43]: https://github.com/CptNope/phaser-waiting-game/pull/43
+[#44]: https://github.com/CptNope/phaser-waiting-game/pull/44

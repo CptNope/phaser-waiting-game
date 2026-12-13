@@ -28,7 +28,7 @@ timeline
         0.8 Weeks and staff : themed days : weekly goals : hiring : bussers and manager : co-op : table markers
         0.9 Every sprite drawn : interface art : six staff characters : upgrade icons : medals : docs
         0.10 Reservations : food truck and takeout : specials and seasonal dishes : staff quirks : owner's story : rebindable keys : progress export : smoke test : release workflow
-        Unreleased : story choices and the phone : hotel buffet : franchise and prestige : daily leaderboard : late nights and closing : delivery : drink mixing : the ballpark : branching story : more holidays : Spanish
+        0.11 Seven restaurants : story choices and the phone : hotel buffet : franchise and prestige : daily leaderboard : late nights and closing : delivery : drink mixing : the ballpark : branching story : more holidays : Spanish : every sprite drawn
         Next Story choices : the phone : seasons and Restaurant Week : hotel buffet : franchise and prestige : daily leaderboard : controller remap : accessibility : Game.js split
 ```
 
@@ -41,7 +41,7 @@ timeline
 | Late nights, closing time, delivery, mixing drinks | ✅ Done |
 | Story choices | ✅ Done (weeks 3, 5, 7, 9, 11, then every other week), with follow-ups and recurring guests who remember |
 | Reservations, the host stand and the phone | ✅ Done |
-| Seven restaurants | ✅ Four with their own art; the food truck, the hotel buffet and the ballpark play on stand-ins until their art is drawn |
+| Seven restaurants | ✅ Done, each with its own art |
 | Franchise and prestige (endgame) | ✅ Done |
 | Staff management (runners, bussers, manager, quirks) | ✅ Done, with original Busser and Manager sprites |
 | Daily Challenge, achievements, Journal, reviews | ✅ Done, with an optional shared daily leaderboard (needs its PHP endpoint deployed) |
@@ -52,31 +52,14 @@ timeline
 | Local co-op (two waiters) | ✅ Done |
 | Editors (floor plan, components, guests and staff, menu) | ✅ Done |
 | Translations | ✅ Spanish (everything but the editors) |
-| Original art | 🎨 458 of 569 sprites delivered (111 new specs below) |
+| Original art | ✅ All 569 sprites delivered |
 | Interface art (logo, buttons, panel, icons, signs, medals) | ✅ Original title, controls, signs, medals and Shop upgrade icons |
 
 ## Sprite art status
 
-458 of 569 sprites are delivered. The 111 still to draw came with the food
-truck, the hotel buffet, the ballpark, seasonal and holiday menus,
-reservations, the phone, delivery, the bar shaker, closing time and new
-achievements; everything they're for already works with
-stand-ins. See [SPRITES.md](SPRITES.md) for paths and sizes and
-[ART_SPEC.md](ART_SPEC.md) for the drawing guide. Check delivery with
-`python3 tools/sprites.py check`.
-
-| Priority | Sprites | What waits on them |
-| --- | --- | --- |
-| 1 | Truck floors (grass, sidewalk, truck), walls (truck side, brick, truck inside), TruckCook | The truck borrows the Bistro's floors and walls and a preset cook |
-| 1 | Hotel carpet and marble floors, damask and walnut walls, the buffet counter, Concierge | The hotel borrows the Bistro's floors and walls; stations are drawn boxes |
-| 1 | Ballpark stands floor, outfield wall, bleacher seat | The ballpark borrows the Bistro's floor and walls; bleachers are drawn planks |
-| 2 | Hot dog, soft pretzel, popcorn, peanuts, cotton candy; hawker box | Vendors sell a burger, fries, nachos and soda; the cart is 🌭 |
-| 2 | Delivery bag and tablet, cocktail shaker, stacked chairs, floor scuff, cash drawer; the Courier | Emoji markers (🛵, 🍸, 🪑, 🧹, 💵); couriers wear a preset look |
-| 2 | Pancakes, scrambled eggs, bacon, fruit bowl, croissant | The buffet serves cake, club sandwiches, fries, salad and bread |
-| 2 | Burrito, quesadilla, elote, churros, horchata, agua fresca | The truck's own menu |
-| 2 | Holiday dishes (heart cake, chocolate strawberries, pumpkin pie, spiced cider, gingerbread, eggnog, dumplings, longevity noodles, sesame balls, and twelve for St Patrick's, Cinco de Mayo, the Fourth, Thanksgiving and Diwali) and the eight seasonal dishes | Seasonal menus and specials |
-| 2 | `service/reserved-sign`, `service/phone`, truck awning, menu board, picnic benches, `ui/sign-truck`, `ui/sign-buffet` | Drawn stand-ins (tent card, ☎, plain chairs, text signs) |
-| 3 | Truck, hotel and ballpark decor (scoreboard, pennants, foam finger), red lanterns, patio planter, prix fixe sign, the five new holidays' decor; `ui/sign-ballpark`; eight medals | Decor is left out; the Journal shows emoji |
+All 569 sprites on the list are delivered (`python3 tools/sprites.py check`).
+See [SPRITES.md](SPRITES.md) for paths and sizes and
+[ART_SPEC.md](ART_SPEC.md) for the drawing guide.
 
 The game still draws a stand-in for any sprite that isn't delivered, so new
 features can be specced and shipped before their art. Art ideas for later:
@@ -94,10 +77,8 @@ Small, concrete jobs that are ready to pick up.
 - **Community links.** A Community button on the title screen and links in
   the README to the Discord server and the itch.io page, once their URLs are
   settled.
-- **Draw the truck, the hotel and the ballpark.** The 111 sprites above,
-  starting with priority 1 (the ComfyUI sprite pipeline can do a first pass).
 - **Publish the releases.** Run **Actions → Release** once with "all" to
-  tag v0.1.0 to v0.10.0 and create their GitHub releases. Devlog text for
+  tag v0.1.0 to v0.11.0 and create their GitHub releases. Devlog text for
   itch.io is in [devlogs/](devlogs/).
 - **Deploy the leaderboard.** Put `server/leaderboard/` on the Cloudways
   server (its README has the steps) and set `LEADERBOARD_URL` in
