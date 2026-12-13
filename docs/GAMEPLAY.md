@@ -20,6 +20,8 @@ see the [README](../README.md).
 - [Weekly goals](#weekly-goals)
 - [Upgrades](#upgrades)
 - [Restaurants](#restaurants)
+- [Weather](#weather)
+- [Scenarios](#scenarios)
 - [The franchise and prestige](#the-franchise-and-prestige)
 - [Achievements](#achievements)
 - [Local co-op](#local-co-op)
@@ -33,6 +35,7 @@ see the [README](../README.md).
 | **Career** | Generated each day; busier every day | What you've bought and hired | 150 s on day 1, +15 s a day, up to 240 s | Yes: money, upgrades, staff, regulars, reviews, week |
 | **Daily Challenge** | The same for everyone on a given date (seeded from the date) | Fixed mid-career setup: 1 runner, 1 busser, a manager, tray 5, 4 tables | 200 s, 15 parties | Best score per date, and the shared daily leaderboard if you join it |
 | **Free Shift** | Your own roster from the Guests & Staff editor, a party every 8 s | Full staff: 2 runners, 1 busser, a manager, tray 4, 3 tables | 180 s | Best score |
+| **Scenarios** | Set for each scenario and seeded, so the same every try | The Daily Challenge's setup, changed by some scenarios (Short-Handed has no busser or runner) | 180-240 s, 10-20 parties | Best medal and best result per scenario |
 
 When the clock runs out the doors close: no more arrivals, parties still
 waiting for a table go home (no penalty), and the shift ends when the last
@@ -527,6 +530,12 @@ Upgrades, money and staff move with you between restaurants.
 | 🌮 **The Rolling Fork** (food truck) | Day 17, $1,500 | 30% more parties, 70% lunch crowd, 45% takeout, no reservations, few dates, no big parties | Meals 25% quicker, tips ×0.85 |
 | 🏨 **The Grand Harbor Hotel** (breakfast buffet) | Day 21, $2,000 | 95% morning crowd, families, big tables, few dates | Guests serve themselves; $16 a head plus drinks; two more tables at once; tips ×0.9, meals 10% longer |
 | ⚾ **Riverside Ballpark** | Day 25, $2,500 | Nine innings; 80% takeout at the concession window, mostly at the breaks; fans in the stands | Sell from the hawker tray; no reservations; tips ×0.85, meals 25% quicker |
+| ☕ **The Daily Grind** (coffee shop) | Day 7, $450, after the franchise | 90% morning crowd, half order at the counter, 30% of table guests are laptop campers, no reservations, no big parties | Tips ×0.85, meals 15% quicker; drinks without a station are made at the pastry counter |
+| 🍕 **Nonna's Pizzeria** | Day 11, $850, after the franchise | 60% families, big tables, 20% slices to go, 5% more parties | The pizza oven; meals 5% quicker |
+| 🥩 **The Prime Cut** (steakhouse) | Day 15, $1,300, after the franchise | 85% dinner crowd, 50% dates, 25% fewer parties, two more bookings, 50% special requests, late nights | Wine pairings; tips ×1.35, meals 30% longer, patience ×1.05 |
+| 🌺 **Driftwood Tiki Bar** | Day 19, $1,700, after the franchise | 85% evening crowd, half at the bar, picnic seating, no reservations, no big parties; 40% fewer guests in winter, 15% fewer in autumn | Blended cocktails, the sunset rush; a storm closes it at half time with 70% fewer guests; tips ×1.1, patience ×0.9, meals 15% quicker |
+
+None of the last four is needed to start the franchise.
 
 Each has its own floors, walls, tables, chairs, decor, menu and staff: a
 diner cook on the Diner's line, sushi chefs at Hana, a rooftop bartender at
@@ -625,6 +634,97 @@ opens (the ballpark isn't needed for it).
 - **Prestige ★0-5.** Set it in the Shop. Each level means 8% more guests,
   6% less patience, and 10% more tips and franchise takings.
 
+**The Daily Grind.** Half the guests order at the **counter** (the takeout
+window, labelled COUNTER): lattes, cappuccinos, coffee, espresso, iced
+coffee, croissants, muffins and bagels. Of the rest, 30% are **laptop
+campers**: always alone, a drink and a dish, and once their food arrives
+they stay four times as long as anyone else, holding the table while the
+queue grows (a 💻 on the table). After 10 seconds of camping you can
+**ask them to wrap up**: they ask for the check at once and tip ×0.85.
+
+**Nonna's Pizzeria.** Pizzas, pepperoni, calzones and garlic knots don't
+come to the pass: they go into the **oven** beside it (four at a time,
+6 seconds to bake). Once baked a pizza is ready for 8 seconds. Pull it in
+the first half for a **golden** one (tip ×1.1), in the second half and it's
+just done; leave it and it **burns**: the guest loses 15% patience and the
+kitchen makes another, which the chef pulls a little dark (tip ×0.9). The
+OVEN label counts what's baking and ready; the day card counts pulled,
+golden and burnt.
+
+**The Prime Cut.** When you take a table's food orders, a card asks which
+wine goes with each main (one card per dish; the first three cards of a
+shift show the rule of thumb). The right style adds the glass to their
+check and tips ×1.15; another wine still sells the glass but tips ×0.95;
+"No wine, thanks" sells nothing.
+
+| Wine | Price | Goes with |
+| --- | --- | --- |
+| 🍷 Red | $10 | Steaks (ribeye, filet), burgers, spaghetti, pizza |
+| 🥂 White | $10 | Salmon, lobster tail, calamari, tacos, stir fry, soup |
+| 🌸 Rosé | $11 | Salads (wedge, Caesar), club sandwich |
+| 🍾 Sparkling | $14 | Anything fried: wings, fries, onion rings, bread basket |
+
+**Driftwood Tiki Bar.** Three blended or shaken cocktails at the mixing
+station: piña colada (pineapple, coconut cream, rum; blend), mai tai (rum,
+lime, orange; shake) and margarita (tequila, lime, orange; shake). At 55%
+of the shift the **sunset** starts: the sky turns orange, then purple, and
+every check paid until it's dark (85%) tips ×1.1. No sunset in rain or a
+storm.
+
+The new dishes and drinks (lattes to poke bowls) join the menus once their
+icons are drawn; until then each place serves from the shared menu.
+
+## Weather
+
+Every career day has weather, picked from the real season by the day
+number, so the Shop can show tomorrow's forecast. Day 1 is always clear.
+The Daily Challenge's weather comes from its date; Free Shift is clear.
+
+| Season | Clear | Rain | Storm | Snow | Heatwave |
+| --- | --- | --- | --- | --- | --- |
+| Winter | 45% | 15% | 10% | 30% | |
+| Spring | 50% | 35% | 15% | | |
+| Summer | 55% | 10% | 10% | | 25% |
+| Autumn | 50% | 35% | 15% | | |
+
+| Weather | Parties (indoors / outdoors) | Patience | Other |
+| --- | --- | --- | --- |
+| 🌧️ Rain | −12% / −40% | ×1.05 | One more delivery order; wet floors |
+| ⛈️ Storm | −25% / −55% | ×1.05 | Two more delivery orders; wet floors; lightning; outdoor places close 30% early (the tiki bar at half time, with 70% fewer guests) |
+| ❄️ Snow | −20% / −45% | ×1.15 | Meals 10% longer; one more delivery order; wet floors |
+| 🔥 Heatwave | +8% / +20% | ×0.95 (×0.9 outdoors) | |
+
+Outdoor places are the Rooftop, the food truck, the ballpark and the tiki
+bar. Rain and snow fall across the screen (heavier outdoors) with a tint;
+Reduced motion keeps only the tint.
+
+**Wet floors.** Indoors, in rain, storms and snow, a wet patch appears
+inside the door every 35 seconds (at most two). While there's one, people
+waiting to be seated lose patience 1.2× as fast. Mop it for $2; the day
+card counts them.
+
+## Scenarios
+
+Ten set shifts from **Scenarios** on the title screen. Each is seeded, so
+the guests and surprises are the same on every try. Settings are the Daily
+Challenge's (a runner, a busser, a manager, tray 5, four tables) unless the
+scenario says otherwise. Reach a tier for its medal; some tiers also cap
+how many guests may leave unhappy. Your best medal and best result are
+kept.
+
+| Scenario | Where | Twist | Goal | 🥉 | 🥈 | 🥇 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 🎬 Opening Night | Bistro | 10 parties, gentle | Parties served | 6 | 8 | 10, nobody unhappy |
+| 📝 The Critic's Table | Bistro | A critic for sure, 2 bookings | Parties served | 8 | 10, ≤3 unhappy | 12, ≤1 unhappy |
+| 🧹 Short-Handed | Diner | No busser or runner | Parties served | 6 | 9 | 11, ≤1 unhappy |
+| ⛈️ Storm Night | Bistro | A storm, wet floors | Money earned | $250 | $400 | $550 |
+| 🔥 On a Roll | Diner | Weekend rush | Best combo | 4 | 6 | 9 |
+| ☕ Morning Queue | Coffee shop | 60% at the counter, 40% campers | Counter orders handed over | 5 | 8 | 10 |
+| 🍕 Pizza Night | Pizzeria | 80% families | Golden pizzas | 4 | 7 | 10 |
+| 🍷 The Wine Dinner | Steakhouse | 80% dates | Right pairings | 4 | 7 | 10 |
+| 🌅 Sunset Session | Tiki bar | A clear summer evening | Checks paid at sunset | 3 | 5 | 8 |
+| 🎄 Holiday Rush | Bistro | Holiday party season, snow, 20 parties | Parties served | 10 | 14 | 18, ≤2 unhappy |
+
 ## Achievements
 
 Kept across careers, shown in the Journal with the date you earned them.
@@ -656,6 +756,8 @@ Kept across careers, shown in the Journal with the date you earned them.
 | 🏢 | Franchise | Have general managers running three restaurants |
 | 🌟 | Prestige | Earn 4½ stars or more on a day at prestige ★3 or higher |
 | 🥜 | Get your peanuts! | Sell 40 snacks in the stands at the ballpark |
+| 🥇 | Gold standard | Win a gold medal in a scenario |
+| 🏅 | Medal cabinet | Win a medal in every scenario |
 
 The Journal also keeps **guest reviews** from your career (the newest 30):
 every memorable guest writes one (critics, dates, remembered usuals, wrong

@@ -29,7 +29,7 @@ timeline
         0.9 Every sprite drawn : interface art : six staff characters : upgrade icons : medals : docs
         0.10 Reservations : food truck and takeout : specials and seasonal dishes : staff quirks : owner's story : rebindable keys : progress export : smoke test : release workflow
         0.11 Seven restaurants : story choices and the phone : hotel buffet : franchise and prestige : daily leaderboard : late nights and closing : delivery : drink mixing : the ballpark : branching story : more holidays : Spanish : every sprite drawn
-        Next Story choices : the phone : seasons and Restaurant Week : hotel buffet : franchise and prestige : daily leaderboard : controller remap : accessibility : Game.js split
+        Next Four more restaurants (coffee shop, pizzeria, steakhouse, tiki bar) : weather you can see : scenario challenges with medals : 55 sprites to draw
 ```
 
 | Area | Status |
@@ -42,6 +42,9 @@ timeline
 | Story choices | ✅ Done (weeks 3, 5, 7, 9, 11, then every other week), with follow-ups and recurring guests who remember |
 | Reservations, the host stand and the phone | ✅ Done |
 | Seven restaurants | ✅ Done, each with its own art |
+| Four more restaurants (coffee shop, pizzeria, steakhouse, tiki bar) | ✅ Playable; 55 sprites to draw (their floors, walls, dishes, decor, staff, signs) |
+| Weather | ✅ Done: rain, storms, snow, heatwaves, wet floors, forecast |
+| Scenario challenges | ✅ Ten, with medals; medal art to draw |
 | Franchise and prestige (endgame) | ✅ Done |
 | Staff management (runners, bussers, manager, quirks) | ✅ Done, with original Busser and Manager sprites |
 | Daily Challenge, achievements, Journal, reviews | ✅ Done, with an optional shared daily leaderboard (needs its PHP endpoint deployed) |
@@ -52,12 +55,16 @@ timeline
 | Local co-op (two waiters) | ✅ Done |
 | Editors (floor plan, components, guests and staff, menu) | ✅ Done |
 | Translations | ✅ Spanish (everything but the editors) |
-| Original art | ✅ All 569 sprites delivered |
+| Original art | 569 of 624 sprites delivered; the 55 new ones are listed in SPRITES.md |
 | Interface art (logo, buttons, panel, icons, signs, medals) | ✅ Original title, controls, signs, medals and Shop upgrade icons |
 
 ## Sprite art status
 
-All 569 sprites on the list are delivered (`python3 tools/sprites.py check`).
+569 of the 624 sprites on the list are delivered (`python3 tools/sprites.py check`). The
+55 missing are for the four new restaurants (four floors, four walls, 22 dishes
+and drinks, 13 decor pieces, three service props, four staff, four signs) and
+the scenarios (an icon and four medals). Until then each new restaurant
+borrows the Bistro's floors and walls and the shared menu.
 See [SPRITES.md](SPRITES.md) for paths and sizes and
 [ART_SPEC.md](ART_SPEC.md) for the drawing guide.
 
@@ -83,7 +90,10 @@ Small, concrete jobs that are ready to pick up.
 - **Deploy the leaderboard.** Put `server/leaderboard/` on the Cloudways
   server (its README has the steps) and set `LEADERBOARD_URL` in
   `src/config.js`.
-- **Keep splitting `Game.js`.** At ~2,700 lines, the next seams are the
+- **Draw the 55 new sprites** (the comfyui-sprites pipeline can batch them
+  against each restaurant's art direction). The new dishes appear on menus
+  as soon as their icons exist.
+- **Keep splitting `Game.js`.** At ~2,800 lines, the next seams are the
   guests' state machine (seating, eating, paying) and the camera and input
   setup.
 - **Translate the editors** and have a native speaker review the Spanish
@@ -97,6 +107,8 @@ Unscheduled. Grouped by what they'd add.
 - **Takeout elsewhere:** a small takeout window at the Diner.
 - **Delivery drivers on staff:** hire your own courier instead of the app.
 - **Ballpark extras:** a rain delay, extra innings, a bobblehead night.
+- **More scenarios**, and a weekly scenario on the leaderboard.
+- **Weather extras:** umbrellas at the door, a power cut in a storm, snow days.
 
 ### Content
 - **More recurring guests:** the festival organiser, the critic who comes
