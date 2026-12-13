@@ -26,7 +26,8 @@ Useful in the browser console: `window.__game` is the Phaser game, so
 
 | You want to change… | Look in |
 | --- | --- |
-| A rule or a number (upgrades, stars, day size, wages, themes, goals) | `src/data/` (`career.js`, `staff.js`, `calendar.js`, `restaurants.js`) |
+| A rule or a number (upgrades, stars, day size, wages, themes, goals) | `src/data/` (`career.js`, `staff.js`, `calendar.js`, `restaurants.js`, `weather.js`) |
+| A scenario challenge (its restaurant, twist, goal and medal targets) | `src/data/scenarios.js` (`SCENARIOS`); add Spanish for its name and blurb |
 | Who arrives and what they order | `src/core/GuestGen.js` |
 | What happens during a shift | `src/scenes/Game.js` |
 | Between-day screens | `src/scenes/Shop.js`, `src/scenes/Journal.js` |
@@ -119,7 +120,10 @@ booking, restocks the hotel buffet, runs a franchise day, turns on the
 accessibility settings, taps with touch, plays with a controller, runs a
 late night into closing time, delivers an order, mixes a perfect drink,
 sells in the ballpark's stands, follows a story branch, checks the holiday
-dates, plays in Spanish and opens the editors and Journal (24 checks),
+dates, nudges a coffee-shop camper, pulls golden pizzas, pairs wine with
+steaks, catches the tiki bar's sunset, mops a storm's wet floor, plays a
+scenario to a medal, plays in Spanish and opens the editors and Journal
+(30 checks),
 failing on any page error.
 When you add a mode, restaurant or system, add a check.
 

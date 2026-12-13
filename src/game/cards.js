@@ -221,7 +221,8 @@ export const CardsMixin = {
     const st = STATS[sc.goal.stat];
     const lines = [
       medal ? `${MEDAL_ICON[medal]}  ${medal[0].toUpperCase() + medal.slice(1)} medal!` : 'No medal this time.',
-      `${st.money ? `$${value}` : value} ${st.label}  ·  Served ${this.served}  ·  Left unhappy ${this.angry}`,
+      sc.goal.stat === 'served' ? `Served ${this.served}  ·  Left unhappy ${this.angry}`
+        : `${st.money ? `$${value}` : value} ${st.label}  ·  Served ${this.served}  ·  Left unhappy ${this.angry}`,
       ...sc.tiers.map(t => `${MEDAL_ICON[t.medal]}  ${tierText(sc, t)}${medalFor({ ...sc, tiers: [t] }, value, this.angry) ? '  ✓' : ''}`),
     ];
     if (prev.medal || prev.best) lines.push(`Before: ${prev.medal ? MEDAL_ICON[prev.medal] + ' ' : ''}best ${st.money ? '$' : ''}${prev.best}`);

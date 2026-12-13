@@ -25,7 +25,7 @@ of play see [GAMEPLAY.md](GAMEPLAY.md); for detailed notes on every system
 | Engine | [Phaser 3.90.0](https://phaser.io), `import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js'` (the ESM build has no default export) |
 | Language | Modern JavaScript, ES modules, no transpiler |
 | Rendering | `pixelArt: true`, `Scale.RESIZE` (fills the window), two cameras in the Game scene (world and UI) |
-| Size | ~15,200 lines in `src/`; Game.js is ~2,700, with eleven of its systems in `src/game/` |
+| Size | ~18,800 lines in `src/`; Game.js is ~2,800, with nineteen of its systems in `src/game/` |
 | Art | Original 16 px pixel art exported at 3× (48 px tiles), packed by Python tools into sheets and a character atlas |
 | Sound | Synthesised with WebAudio at runtime: no audio files |
 | Storage | `localStorage` plus JSON export / import |
@@ -44,6 +44,9 @@ flowchart TD
     Menu[Menu<br/>title screen] -->|Continue / New Career| Game
     Menu -->|Continue, day 2+| Shop
     Menu -->|Daily Challenge, Free Shift| Game
+    Menu --> Scenarios[Scenarios<br/>set shifts with medals]
+    Scenarios -->|pick one| Game
+    Game -->|More scenarios| Scenarios
     Menu --> Journal
     Menu -->|Settings → Controls| Controls[Controls<br/>rebind keys]
     Controls -->|back| Menu
@@ -70,6 +73,7 @@ flowchart TD
 | Game | `scenes/Game.js` | The shift: map, waiter(s), guests, staff, kitchen, money, markers, HUD, end-of-shift cards |
 | Shop | `scenes/Shop.js` | Between career days: report, week goals, upgrades, staff hiring, restaurants |
 | Journal | `scenes/Journal.js` | Achievements, lifetime totals, guest reviews |
+| Scenarios | `scenes/Scenarios.js` | The scenario challenges with their goals and your best medals; starts `Game` with `{ mode: 'scenario', scenario }` |
 | Controls | `scenes/Controls.js` | Rebind player one's keys (`core/Keys.js`) |
 | Overlay | `scenes/Overlay.js` | Modal cards: pause menu, settings, choices; keyboard, pad and touch focus via `FocusGroup` |
 | Floor Plan Editor | `scenes/FloorPlanEditor.js` | Paint tiles and place tables and markers on a zoomable grid |
@@ -81,10 +85,10 @@ flowchart TD
 
 ```mermaid
 flowchart TB
-    S["<b>scenes/</b><br/>Menu · Game · Shop · Journal · Controls · Overlay · four editors"]
-    G["<b>game/</b> — Game-scene mixins<br/>staff · hud · coop · events · cards<br/>reservations · phone · takeout · buffet<br/>latenight · delivery · mixing · ballpark · storyguests · shared"]
+    S["<b>scenes/</b><br/>Menu · Game · Shop · Journal · Scenarios · Controls · Overlay · four editors"]
+    G["<b>game/</b> — Game-scene mixins<br/>staff · hud · coop · events · cards<br/>reservations · phone · takeout · buffet<br/>latenight · delivery · mixing · ballpark · storyguests<br/>campers · oven · pairing · weather · sunset · shared"]
     U["<b>ui/</b><br/>Widgets (UIButton, panel, FocusGroup) · Backdrop"]
-    D["<b>data/</b> — rules and content, no Phaser<br/>career · calendar · story · franchise · staff · restaurants · drinks<br/>achievements · reviews · catalog · defaults · menu · art / artNames"]
+    D["<b>data/</b> — rules and content, no Phaser<br/>career · calendar · story · franchise · staff · restaurants · drinks<br/>weather · scenarios · achievements · reviews · catalog · defaults · menu · art / artNames"]
     C["<b>core/</b> — services with browser state<br/>GuestGen · Storage · Settings · Keys · Leaderboard · Sfx · Gamepad<br/>MobileControls · Tutorial · AppearanceCompositor · i18n"]
     I["<b>i18n/</b><br/>es (Spanish dictionary)"]
     C --> I
@@ -103,7 +107,9 @@ flowchart TB
 | `data/career.js` | Game, Shop, Menu, Journal | calendar, staff, restaurants, Storage |
 | `data/calendar.js` | career, Game, Shop | story (week stories) |
 | `data/story.js` | calendar, career, Shop, GuestGen, Game (cards, story guests) | — |
-| `data/drinks.js` | Game (mixing) | — |
+| `data/drinks.js` | Game (mixing, wine pairing) | — |
+| `data/weather.js` | career (`dayConfig`, `dailyConfig`), Game, Shop (forecast), delivery | — |
+| `data/scenarios.js` | Game, Scenarios, Menu, cards | career (`DAILY_MODS`), weather, calendar, restaurants |
 | `data/franchise.js` | career (prestige), Shop, Game (cards) | restaurants, calendar |
 | `data/staff.js` | career, Game, Shop | — |
 | `data/restaurants.js` | career, Game, Shop, Menu | defaults, art |
@@ -141,6 +147,11 @@ constants and helpers they share with Game.js (`PREP_MS`, `EAT_MS`,
 | `MixingMixin` | `mixing.js` | Mixing drinks by hand at the bar |
 | `BallparkMixin` | `ballpark.js` | Innings, the scoreboard, fans in the stands, the hawker tray |
 | `StoryGuestMixin` | `storyguests.js` | Recurring story guests: arrival lines, table tags, how the visit went |
+| `CamperMixin` | `campers.js` | The coffee shop's laptop campers: the 💻, asking them to wrap up |
+| `OvenMixin` | `oven.js` | The pizzeria's oven: baking, golden and burnt pizzas, pulling them out |
+| `PairingMixin` | `pairing.js` | The steakhouse's wine pairing cards, the glass on the bill |
+| `WeatherMixin` | `weather.js` | Rain, snow and lightning on screen, the tint, wet floors at the door |
+| `SunsetMixin` | `sunset.js` | The tiki bar's sunset sky and sunset tips |
 
 Put the next big Game feature there too.
 
@@ -361,6 +372,7 @@ date, their chosen name and four numbers).
 | `waiting-game.recipes` | How many times each drink has been mixed (the recipe card shows the first two) | `game/mixing.js` |
 | `waiting-game.best-score` | Free Shift best | Game |
 | `waiting-game.daily.<YYYY-MM-DD>` | Daily Challenge best for that date | Game |
+| `waiting-game.scenarios` | Best medal and best result per scenario (`{ id: { medal, best } }`) | `data/scenarios.js` |
 | `waiting-game.floorplan` | Custom floor plan | Floor Plan Editor |
 | `waiting-game.guests` | Free Shift guest roster | Guests & Staff Editor |
 | `waiting-game.npcs` | Staff looks and badges | Guests & Staff Editor |
@@ -434,7 +446,10 @@ flowchart LR
   card, the Daily Challenge, the Shop, every restaurant, reservations, the
   food truck's window, rebinding and export, a story choice, the phone, the
   buffet's pans and plates, the franchise day, accessibility settings, a
-  touch tap, a controller, the editors and the Journal (17 checks). Screenshots are uploaded as an artifact.
+  touch tap, a controller, late nights, delivery, mixing, the ballpark, story
+  branches, holidays, Spanish, the coffee shop's campers, the pizza oven, wine
+  pairing, the tiki bar's sunset and storms, wet floors, the scenarios, the
+  editors and the Journal (30 checks). Screenshots are uploaded as an artifact.
 - `release.yml` makes GitHub releases from `CHANGELOG.md`
   (`tools/release_notes.py`): on a pushed `vX.Y.Z` tag, or by hand for one
   version or every version in `tools/releases.json`.

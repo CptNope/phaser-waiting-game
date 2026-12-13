@@ -137,6 +137,7 @@ export const WeatherMixin = {
   weatherHint() {
     const w = WEATHER[this.weatherId || 'clear'];
     if (!w || this.weatherId === 'clear') return '';
-    return ` ${w.icon} ${(this.dayCfg?.exposed && w.exposedNote) || (this.dayCfg?.outdoor && w.outdoorNote) || w.note}`;
+    // Its own line, so it translates apart from the sentence before it.
+    return `\n${w.icon} ${(this.dayCfg?.exposed && w.exposedNote) || (this.dayCfg?.outdoor && w.outdoorNote) || w.note}`;
   },
 };
