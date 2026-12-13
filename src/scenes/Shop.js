@@ -78,7 +78,7 @@ export class ShopScene extends Phaser.Scene {
     // The forecast (data/weather.js): what today's weather does here.
     if (cfg.weather && cfg.weather !== 'clear') {
       const wx = WEATHER[cfg.weather];
-      txt(w / 2, y, `Forecast: ${wx.icon}  ${(cfg.outdoor && wx.outdoorNote) || wx.note}`, 13, '#9fd3ff', { ox: 0.5, align: 'center', wrap: w - 32 });
+      txt(w / 2, y, `Forecast: ${wx.icon}  ${(cfg.exposed && wx.exposedNote) || (cfg.outdoor && wx.outdoorNote) || wx.note}`, 13, '#9fd3ff', { ox: 0.5, align: 'center', wrap: w - 32 });
       y += w < 560 ? 34 : 22;
     }
     if (cfg.theme) {

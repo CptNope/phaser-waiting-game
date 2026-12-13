@@ -34,6 +34,7 @@ import { CamperMixin, CAMPER_STAY } from '../game/campers.js';
 import { OvenMixin } from '../game/oven.js';
 import { PairingMixin } from '../game/pairing.js';
 import { WeatherMixin } from '../game/weather.js';
+import { SunsetMixin } from '../game/sunset.js';
 import { LATE_TIP } from '../core/GuestGen.js';
 import { storyDay } from '../data/story.js';
 import { StaffMixin } from '../game/staff.js';
@@ -228,6 +229,7 @@ export class GameScene extends Phaser.Scene {
     this.initOven();
     this.pairStats = { right: 0, wrong: 0, none: 0 };
     this.initWeather();
+    this.initSunset();
     this.campersNudged = 0;
     this.shiftActive = true;
     this.carrying = [];        // tray: { type: 'drink'|'food'|'dirty_dish', item, guest }
@@ -2389,6 +2391,7 @@ export class GameScene extends Phaser.Scene {
     tipMult *= this.camperTip(g);   // a laptop camper asked to wrap up
     tipMult *= this.ovenTip(g);   // a golden (or dark) pizza
     tipMult *= this.pairingTip(g);   // the wine pairing
+    tipMult *= this.sunsetTip();   // paying as the sun goes down
     tipMult *= this.storyGuestLeaves(g, ratio);   // a recurring guest from the story
     if (!g.table?.isBar) tipMult *= 1 + COMBO_STEP * Math.min(this.combo, COMBO_MAX);
     if (g.wrongDish) tipMult = g.comped ? 0.5 : 0;   // the manager's comp wins some of it back
@@ -2743,6 +2746,7 @@ export class GameScene extends Phaser.Scene {
     this.tickCampers();
     this.tickOven();
     this.tickWeather();
+    this.tickSunset();
     this.shiftTime -= 1;
     if (this.shiftTime > 0) return;
     if (this.mode === 'free') { this.endShift(); return; }
@@ -2793,4 +2797,4 @@ export class GameScene extends Phaser.Scene {
 }
 
 // Systems kept in their own files, mixed into the scene.
-Object.assign(GameScene.prototype, StaffMixin, HudMixin, CoopMixin, EventsMixin, CardsMixin, ReservationMixin, TakeoutMixin, PhoneMixin, BuffetMixin, LateNightMixin, DeliveryMixin, MixingMixin, BallparkMixin, StoryGuestMixin, CamperMixin, OvenMixin, PairingMixin, WeatherMixin);
+Object.assign(GameScene.prototype, StaffMixin, HudMixin, CoopMixin, EventsMixin, CardsMixin, ReservationMixin, TakeoutMixin, PhoneMixin, BuffetMixin, LateNightMixin, DeliveryMixin, MixingMixin, BallparkMixin, StoryGuestMixin, CamperMixin, OvenMixin, PairingMixin, WeatherMixin, SunsetMixin);

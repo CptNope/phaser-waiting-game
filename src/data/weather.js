@@ -19,6 +19,7 @@ export const WEATHER = {
     name: 'Storm', icon: '⛈️',
     note: 'A storm: a quiet day, lots of delivery orders, and wet floors at the door.',
     outdoorNote: 'A storm is coming in off the water: the place is half empty and you\'ll close early.',
+    exposedNote: 'A storm on the beach: hardly anyone comes, and you close at half time.',
     cfg: { partyMult: 0.75 }, outdoor: { partyMult: 0.45, shiftMult: 0.7 }, mods: { patienceMult: 1.05 },
     deliveryBonus: 2, puddles: true, lightning: true,
   },
