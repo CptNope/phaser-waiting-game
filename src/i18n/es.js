@@ -813,4 +813,115 @@ patterns.push(
   [/^Mopped the spill\.$/, () => 'Trapeaste el derrame.'],
 );
 
+// ------------------------------------------------------------ coffee shop, pizzeria, steakhouse, tiki bar
+Object.assign(exact, {
+  'The Daily Grind': 'The Daily Grind', "Nonna's Pizzeria": "Nonna's Pizzeria", 'The Prime Cut': 'The Prime Cut', 'Driftwood Tiki Bar': 'Driftwood Tiki Bar',
+  'A neighbourhood coffee shop. A morning queue at the counter, pastries, and laptop campers who make one latte last all morning.':
+    'Una cafetería de barrio. Fila en el mostrador por la mañana, pan dulce y gente con laptop que hace durar un latte toda la mañana.',
+  "A family pizzeria with a wood-fired oven. Pull each pizza out while it's golden, before it burns. Big family tables and slices to go.":
+    'Una pizzería familiar con horno de leña. Saca cada pizza cuando esté dorada, antes de que se queme. Mesas grandes para familias y rebanadas para llevar.',
+  'An old-school steakhouse. Steaks cooked to order, a wine for every main, slow dinners and the biggest checks in town.':
+    'Un asador clásico. Cortes al punto que pidan, un vino para cada plato, cenas sin prisa y las cuentas más grandes de la ciudad.',
+  'A bar on the beach. Blended drinks, sunburnt tourists and a rush at sunset. Quiet out of season, and it shuts early in a storm.':
+    'Un bar en la playa. Bebidas frappé, turistas quemados por el sol y mucha gente al atardecer. Tranquilo fuera de temporada, y cierra temprano si hay tormenta.',
+  // Menu
+  'Latte': 'Latte', 'Cappuccino': 'Capuchino', 'Blueberry Muffin': 'Muffin de arándanos', 'Bagel and Cream Cheese': 'Bagel con queso crema',
+  'Avocado Toast': 'Pan tostado con aguacate', 'Pepperoni Pizza': 'Pizza de pepperoni', 'Calzone': 'Calzone', 'Garlic Knots': 'Nudos de ajo',
+  'Caesar Salad': 'Ensalada César', 'Cannoli': 'Cannoli', 'Gelato': 'Gelato', 'Ribeye': 'Rib eye', 'Filet Mignon': 'Filete mignon',
+  'Lobster Tail': 'Cola de langosta', 'Wedge Salad': 'Ensalada de lechuga iceberg', 'Rosé': 'Rosado', 'Champagne': 'Champaña',
+  'Piña Colada': 'Piña colada', 'Mai Tai': 'Mai tai', 'Margarita': 'Margarita', 'Coconut Shrimp': 'Camarones al coco', 'Poke Bowl': 'Poke bowl',
+  // Mixing ingredients
+  '🍍 Pineapple': '🍍 Piña', '🥥 Coconut cream': '🥥 Crema de coco', '🌵 Tequila': '🌵 Tequila',
+  // Counter and laptop campers
+  'COUNTER': 'MOSTRADOR', 'Counter': 'Mostrador', 'Ask the laptop to wrap up': 'Pedirle al de la laptop que vaya terminando',
+  'Working on a laptop': 'Trabajando en su laptop', 'Oh! Sure, the check please.': '¡Ah! Claro, la cuenta, por favor.',
+  // Oven
+  'OVEN': 'HORNO', 'Oven': 'Horno', 'Out of the oven': 'Fuera del horno', 'Golden!': '¡Dorada!', 'Burnt! Making another': '¡Se quemó! Hacen otra',
+  'Nothing is ready in the oven yet.': 'Todavía no hay nada listo en el horno.', 'Tray is full.': 'La bandeja está llena.', 'Tray full': 'Bandeja llena',
+  // Wine pairing
+  '🍷 Red': '🍷 Tinto', '🥂 White': '🥂 Blanco', '🌸 Rosé': '🌸 Rosado', '🍾 Sparkling': '🍾 Espumoso', 'No wine, thanks': 'Sin vino, gracias',
+  'Perfect pairing': 'Maridaje perfecto', 'Hm, red?': '¿Mmm, tinto?', 'Hm, white?': '¿Mmm, blanco?', 'Hm, rosé?': '¿Mmm, rosado?', 'Hm, sparkling?': '¿Mmm, espumoso?',
+  'Rule of thumb: red with red meat and pasta, white with fish and seafood, rosé with salads, sparkling with anything fried.':
+    'Regla general: tinto con carne roja y pasta, blanco con pescado y mariscos, rosado con ensaladas, espumoso con cualquier frito.',
+  // Sunset and off season
+  "🌅 Sunset! Everyone wants a drink with a view: tips are better until it's dark.": '🌅 ¡Atardecer! Todos quieren una copa con vista: las propinas son mejores hasta que oscurezca.',
+  '🌺 Off season: a quiet day on the beach.': '🌺 Fuera de temporada: un día tranquilo en la playa.',
+  // Weather
+  'Clear': 'Despejado', 'Rain': 'Lluvia', 'Storm': 'Tormenta', 'Snow': 'Nieve', 'Heatwave': 'Ola de calor',
+  'Rain today: fewer people out, more delivery orders, and wet floors at the door.': 'Hoy llueve: sale menos gente, hay más pedidos a domicilio y el piso se moja en la entrada.',
+  'A storm: a quiet day, lots of delivery orders, and wet floors at the door.': 'Tormenta: un día tranquilo, muchos pedidos a domicilio y el piso mojado en la entrada.',
+  "A storm is coming in off the water: the place is half empty and you'll close early.": 'Se acerca una tormenta desde el agua: el lugar está medio vacío y cerrarás temprano.',
+  'A storm on the beach: hardly anyone comes, and you close at half time.': 'Tormenta en la playa: casi no viene nadie y cierras a la mitad del turno.',
+  "Snow: fewer people out, but they're in no hurry. Snow gets tracked in at the door.": 'Nieve: sale menos gente, pero no tienen prisa. Entra nieve por la puerta.',
+  "A heatwave: people come in to cool off, and they're a little short-tempered.": 'Ola de calor: la gente entra a refrescarse y anda un poco irritable.',
+  "A heatwave: the beach and the park are packed, and everyone's a little short-tempered.": 'Ola de calor: la playa y el parque están llenos, y todos andan un poco irritables.',
+  'Rain is being tracked in at the door: mop the wet floor before people waiting get fed up.': 'Entra agua por la puerta: trapea el piso mojado antes de que se harte la gente que espera.',
+  'Snow is being tracked in at the door: mop it before people waiting get fed up.': 'Entra nieve por la puerta: trapéala antes de que se harte la gente que espera.',
+  'Mop the wet floor': 'Trapear el piso mojado',
+  'fast': 'rápido', 'careful': 'cuidadoso',
+  // Scenarios
+  'Scenarios': 'Escenarios', 'SCENARIOS': 'ESCENARIOS', 'More scenarios': 'Más escenarios', 'No medal this time.': 'Esta vez no hay medalla.',
+  'Bronze medal!': '¡Medalla de bronce!', 'Silver medal!': '¡Medalla de plata!', 'Gold medal!': '¡Medalla de oro!', 'Back': 'Volver',
+  'Opening Night': 'Noche de estreno', "The Critic's Table": 'La mesa del crítico', 'Short-Handed': 'Sin personal', 'Storm Night': 'Noche de tormenta',
+  'On a Roll': 'En racha', 'Morning Queue': 'La fila de la mañana', 'Pizza Night': 'Noche de pizza', 'The Wine Dinner': 'La cena del vino',
+  'Sunset Session': 'Sesión al atardecer', 'Holiday Rush': 'Locura navideña',
+  "The Corner Bistro's first night. Ten parties, a full crew: serve everyone.": 'La primera noche de The Corner Bistro. Diez grupos y el equipo completo: atiende a todos.',
+  'A food critic is booked in tonight, and the room is full. Keep everyone happy.': 'Esta noche viene un crítico gastronómico con reserva y el salón está lleno. Mantén a todos contentos.',
+  'The busser and the runner both called in sick at the diner. You clear and run everything yourself.': 'El ayudante de mesero y el corredor se reportaron enfermos en el diner. Tú recoges y llevas todo.',
+  'A storm all evening. Fewer guests, but they track water in: keep the floor dry and the money coming.': 'Tormenta toda la noche. Menos clientes, pero meten agua: mantén el piso seco y el dinero entrando.',
+  'A steady weekend night at the diner. Chain quick, clean services into the longest combo you can.': 'Una noche de fin de semana constante en el diner. Encadena servicios rápidos y limpios en el combo más largo que puedas.',
+  "Eight o'clock at The Daily Grind: a queue out the door, and the laptop campers have taken the tables.": 'Las ocho en The Daily Grind: la fila llega a la calle y la gente con laptop ocupó las mesas.',
+  "Big families at Nonna's and the oven never stops. Pull them golden, not burnt.": "Familias grandes en Nonna's y el horno no para. Sácalas doradas, no quemadas.",
+  'Date night at The Prime Cut. Every table wants a glass with dinner: pick the right one.': 'Noche de citas en The Prime Cut. Cada mesa quiere una copa con la cena: elige la correcta.',
+  'A perfect summer evening at the tiki bar. Get as many checks paid as you can while the sun goes down.': 'Una tarde de verano perfecta en el bar tiki. Cobra todas las cuentas que puedas mientras se pone el sol.',
+  'The busiest night of December at the Bistro, snow outside. Twenty parties: how many can you serve?': 'La noche más movida de diciembre en el Bistro, con nieve afuera. Veinte grupos: ¿a cuántos puedes atender?',
+  // Achievements
+  'Gold standard': 'Estándar de oro', 'Win a gold medal in a scenario.': 'Gana una medalla de oro en un escenario.',
+  'Medal cabinet': 'Vitrina de medallas', 'Win a medal in every scenario.': 'Gana una medalla en todos los escenarios.',
+});
+
+// What a scenario goal counts, with its number: "10 parties served", "$550 earned".
+const SCEN_STAT = {
+  'parties served': (a) => `${a} ${n(a, 'grupo atendido', 'grupos atendidos')}`,
+  'earned': (a) => `${a} ganados`,
+  'best combo': (a) => `combo máximo de ${a}`,
+  'golden pizzas': (a) => `${a} ${n(a, 'pizza dorada', 'pizzas doradas')}`,
+  'right wine pairings': (a) => `${a} ${n(a, 'maridaje correcto', 'maridajes correctos')}`,
+  'checks paid at sunset': (a) => `${a} ${n(a, 'cuenta cobrada', 'cuentas cobradas')} al atardecer`,
+  'wet floors mopped': (a) => `${a} ${n(a, 'charco trapeado', 'charcos trapeados')}`,
+  'counter orders handed over': (a) => `${a} ${n(a, 'pedido entregado', 'pedidos entregados')} en el mostrador`,
+};
+const statRe = Object.keys(SCEN_STAT).map(k => k.replace(/ /g, ' ')).join('|');
+const statText = (num, label) => SCEN_STAT[label](num);
+const unhappy = (x) => x === 'nobody unhappy' ? 'nadie molesto' : x.replace(/^at most (\d+) unhappy$/, (_m, k) => `${k} molestos como mucho`);
+patterns.push(
+  [new RegExp(`^(\\$?\\d+) (${statRe})$`), (m) => statText(m[1], m[2])],
+  [new RegExp(`^(\\$?\\d+) (${statRe}), (nobody unhappy|at most \\d+ unhappy)$`), (m) => `${statText(m[1], m[2])}, ${unhappy(m[3])}`],
+  [new RegExp(`^(\\$?\\d+) (${statRe})  ✓$`), (m) => `${statText(m[1], m[2])}  ✓`],
+  [new RegExp(`^(\\$?\\d+) (${statRe}), (nobody unhappy|at most \\d+ unhappy)  ✓$`), (m) => `${statText(m[1], m[2])}, ${unhappy(m[3])}  ✓`],
+  [new RegExp(`^(\\$?\\d+) (${statRe}) \\(gold: (\\$?\\d+)\\)$`), (m) => `${statText(m[1], m[2])} (oro: ${m[3]})`],
+  [new RegExp(`^(\\$?\\d+) (${statRe})  ·  Served (\\d+)  ·  Left unhappy (\\d+)$`), (m) => `${statText(m[1], m[2])}  ·  Atendidos ${m[3]}  ·  Se fueron molestos ${m[4]}`],
+  [/^gold: (.+)$/, (m, tr) => `oro: ${tr(m[1])}`],
+  [/^best (\$?\d+)$/, 'mejor: $1'],
+  [/^Before: (.*)best (\$?\d+)$/, 'Antes: $1mejor: $2'],
+  [/^(\d+) challenges with medals$/, '$1 retos con medallas'],
+  [/^(.+) of (\d+)$/, (m) => /\d/.test(m[1]) && /[🥇🥈🥉]/u.test(m[1]) ? `${m[1]} de ${m[2]}` : null],
+  [/^Gold: (.+)\.$/, (m, tr) => `Oro: ${tr(m[1])}.`],
+  [/^Wine with the (.+)\?$/, (m, tr) => `¿Qué vino con ${tr(m[1])}?`],
+  [/^(\d+) guests ordered it\.$/, '$1 clientes lo pidieron.'],
+  [/^(.+) ordered it\.$/, '$1 lo pidió.'],
+  [/^Wine pairings: (\d+) right, (\d+) not quite$/, (m) => `Maridajes: ${m[1]} ${n(m[1], 'correcto', 'correctos')}, ${m[2]} no del todo`],
+  [/^Oven: (\d+) pulled, (\d+) golden$/, (m) => `Horno: ${m[1]} ${n(m[1], 'sacada', 'sacadas')}, ${m[2]} ${n(m[2], 'dorada', 'doradas')}`],
+  [/^(\d+) burnt$/, (m) => `${m[1]} ${n(m[1], 'quemada', 'quemadas')}`],
+  [/^Oven: (\d+) baking$/, 'Horno: $1 en el horno'],
+  [/^(\d+) BAKING$/, '$1 HORNEANDO'],
+  [/^Pull (\d+) from the oven$/, (m) => `Sacar ${m[1]} del horno`],
+  [/^(\d+) golden$/, (m) => `${m[1]} ${n(m[1], 'dorada', 'doradas')}`],
+  [/^Sunset checks: (\d+) \(tips ×1\.1\)$/, 'Cuentas al atardecer: $1 (propinas ×1,1)'],
+  [/^Wet floor mopped: (\d+) times, \+\$(\d+)$/, (m) => `Piso mojado trapeado: ${m[1]} ${n(m[1], 'vez', 'veces')}, +$${m[2]}`],
+  [/^\+?\$(\d+)  Mopped!$/, '+$$$1  ¡Trapeado!'],
+  [/^of (\d+)$/, 'de $1'],
+  [/^Forecast: (\S+)  (.+)$/, (m, tr) => `Pronóstico: ${m[1]}  ${tr(m[2])}`],
+);
+
 export const ES = { exact, patterns, fallback };

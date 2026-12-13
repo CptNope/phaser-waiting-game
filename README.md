@@ -48,9 +48,10 @@ friend can join as a second waiter.
 | 🎲 **Surprises** | The kitchen runs out of a dish, a cook drops a tray, a big party walks in, or the health inspector visits. |
 | 📅 **Weeks, seasons and stories** | Weekend rushes, Date Night, Rainy Day, Banquet Night, Family Sunday, Brunch, summer Patio Days, Restaurant Week and real holidays (Lunar New Year, St Patrick's Day, Cinco de Mayo, the Fourth of July, Thanksgiving and Diwali among them), each with its specials, plus a menu for each season. Three goals a week with a bonus, an owner's story told week by week, and choices that shape the weeks after: Mina the food blogger, Priya's office and a wedding couple come back, remember how it went, and lead to new stories. |
 | 👥 **Your staff** | Hire food runners and bussers with their own stats, quirks, wages and morale; train them, feed them, keep them happy. Add a floor manager. |
-| 🏙️ **Seven restaurants and a franchise** | The Corner Bistro, Route 9 Diner, Hana Sushi Bar, Skyline Rooftop, The Rolling Fork food truck (with a takeout window), The Grand Harbor Hotel's breakfast buffet and Riverside Ballpark (innings, a concession window and selling in the stands), each with its own room, menu, crowd and rules. Own the first six and hire general managers to run the rest, then raise the prestige. |
+| 🏙️ **Eleven restaurants and a franchise** | The Corner Bistro, Route 9 Diner, Hana Sushi Bar, Skyline Rooftop, The Rolling Fork food truck (with a takeout window), The Grand Harbor Hotel's breakfast buffet and Riverside Ballpark (innings, a concession window and selling in the stands), each with its own room, menu, crowd and rules. Own the first six and hire general managers to run the rest, then raise the prestige. After that: The Daily Grind coffee shop (a counter queue and laptop campers), Nonna's Pizzeria (pull pizzas from the oven while they're golden), The Prime Cut steakhouse (pick the wine for every main) and Driftwood Tiki Bar (blended drinks, a sunset rush, quiet out of season). |
+| 🌦️ **Weather you can see** | Rain, storms, snow and heatwaves by the season: fewer or more guests, patience and meal times nudged, more delivery orders, rain or snow falling across the room, lightning, and wet floors at the door to mop. Outdoor places feel it most; the Shop shows tomorrow's forecast. |
 | 🛒 **Upgrades** | Eleven upgrades between days: bigger tray, faster kitchen, cosier room, running shoes, a bigger section, a dessert case and more. |
-| 🏆 **Reasons to come back** | A Daily Challenge (the same day for everyone, with an optional shared leaderboard), 25 achievements and a Journal of guest reviews. |
+| 🏆 **Reasons to come back** | A Daily Challenge (the same day for everyone, with an optional shared leaderboard), ten Scenario challenges with bronze, silver and gold medals, 27 achievements and a Journal of guest reviews. |
 | 🌐 **English or Spanish** | Settings → Language / Idioma. A Spanish-speaking browser starts in Spanish. |
 | 🎮 **Play your way** | Keyboard or controller (both rebindable, with your controller's own button names) or touch; local co-op for two; larger text, reduced motion, vibration, a colour-blind palette, and music that speeds up as the room fills. |
 | 🛠️ **Make it yours** | Editors for the floor plan, components, guests and staff, and the menu. Share designs as JSON. |
@@ -105,6 +106,7 @@ The [gameplay guide](docs/GAMEPLAY.md) has every rule and number.
 | --- | --- |
 | **Career** | Days that get busier, a star rating, money, upgrades, staff, weeks with goals and story choices, six more restaurants to unlock, then a franchise. Saves automatically. |
 | **Daily Challenge** | The same guests and surprises for everyone on a given date, with a fixed mid-career setup. Keep your best score, copy a result line to share, and (if you join) see today's board. |
+| **Scenarios** | Ten set shifts, each at one restaurant with a twist (a critic booked in, no busser or runner, a storm, a morning queue, pizza night, a wine dinner, a sunset session…) and one goal. Bronze, silver or gold; your best medal is kept. |
 | **Free Shift** | Your own guest roster from the editors, with a full staff and no stakes. |
 
 ## Career at a glance
@@ -123,6 +125,7 @@ flowchart LR
     D17 --> D21[Day 21<br/>hotel buffet opens]
     D21 --> F[First six owned<br/>franchise, prestige]
     D21 --> D25[Day 25<br/>ballpark opens]
+    F --> W2[After the franchise:<br/>coffee shop day 7, pizzeria day 11,<br/>steakhouse day 15, tiki bar day 19]
 ```
 
 | Restaurant | Opens | Crowd | Tips |
@@ -134,6 +137,10 @@ flowchart LR
 | 🌮 The Rolling Fork | Day 17, $1,500 | Lunch crowds, nearly half takeout at the window | ×0.85 |
 | 🏨 The Grand Harbor Hotel | Day 21, $2,000 | Breakfast buffet: guests help themselves, you keep the stations stocked | ×0.9 |
 | ⚾ Riverside Ballpark | Day 25, $2,500 | Nine innings: a window rush at each break, fans in the stands buying from your hawker tray | ×0.85 |
+| ☕ The Daily Grind | Day 7, $450, after the franchise | Morning queue at the counter (half the orders), laptop campers who stay all morning | ×0.85 |
+| 🍕 Nonna's Pizzeria | Day 11, $850, after the franchise | Big families; pizzas come out of the oven and must be pulled while they're golden | ×1 |
+| 🥩 The Prime Cut | Day 15, $1,300, after the franchise | Dinner and late nights, date nights; pick the wine for each main | ×1.35 |
+| 🌺 Driftwood Tiki Bar | Day 19, $1,700, after the franchise | Half at the bar, blended drinks, a sunset rush; quiet in winter, shuts early in a storm | ×1.1 |
 
 | Weekday | Theme |
 | --- | --- |

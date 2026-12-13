@@ -81,6 +81,8 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
   const desserts = allFoods.filter(m => m.station === 'dessert');
   const mains = allFoods.filter(m => m.station !== 'dessert');
   const foods = mains.length ? mains : allFoods;
+  // What people order at a counter (the coffee shop), if the restaurant says.
+  const counter = cfg.takeoutItems ? menu.filter(m => cfg.takeoutItems.includes(m.id)) : [];
   // Only allergens something on the menu actually contains can matter.
   const menuAllergens = [...new Set(menu.flatMap(m => m.allergens || []))];
   const sizes = cfg.bigParties
@@ -114,7 +116,9 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
     // The late-night crowd: grown-ups, half of them at the bar, more dates.
     const late = at >= lateFrom && !critic && !regular && !takeout;
     const bar = !takeout && !(cfg.tutorial && i === 0) && !critic && !regular && r() < (late ? Math.max(cfg.barShare, 0.45) : cfg.barShare);
-    const size = cfg.forceSize ? cfg.forceSize : critic ? 1
+    // Coffee shop: someone with a laptop, here for the morning.
+    const camper = !!cfg.camperShare && !takeout && !bar && !critic && !regular && !cfg.forceSize && r() < cfg.camperShare;
+    const size = cfg.forceSize ? cfg.forceSize : critic || camper ? 1
       : takeout ? weighted(r, [[1, 70], [2, 30]])
       : bar ? weighted(r, [[1, 60], [2, 40]])
       : (cfg.tutorial && i === 0) ? 2 : weighted(r, sizes);
@@ -134,7 +138,7 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
       const allergies = allergic ? [pick(r, menuAllergens)] : [];
       // About half the allergic guests "want" something they can't have —
       // that's the order the waiter has to catch.
-      let food = foods.length ? pick(r, foods) : null;
+      let food = takeout && counter.length ? pick(r, counter) : foods.length ? pick(r, camper ? allFoods : foods) : null;
       if (allergic && foods.length && r() < 0.55) {
         const risky = foods.filter(f => (f.allergens || []).includes(allergies[0]));
         if (risky.length) food = pick(r, risky);
@@ -152,6 +156,7 @@ export function generateDay(cfg, menu, personas = [], seed = Date.now()) {
         foodOrder: bar ? null : food?.id || null,
         dessertOrder: !bar && !takeout && desserts.length ? pick(r, desserts).id : null,
         takeout: takeout || undefined,
+        camper: camper || undefined,
         allergies,
         prefersBar: bar,
         groupSize: k === 0 ? size : undefined,

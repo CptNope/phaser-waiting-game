@@ -8,6 +8,7 @@ import { Storage } from '../core/Storage.js';
 import { restaurantById } from './restaurants.js';
 import { ensureStaff } from './staff.js';
 import { THEMES, themeForDay, holidayFor, newWeek, weekOf, seasonFor } from './calendar.js';
+import { WEATHER, weatherFor, careerWeather } from './weather.js';
 
 /**
  * Upgrades. `costs[i]` buys level i+1. `effect(level)` describes the level
@@ -178,12 +179,15 @@ export function dailyConfig(key) {
   const [y, m, d] = key.split('-').map(Number);
   const themeId = holidayFor(new Date(y, m - 1, d));
   const theme = (themeId && THEMES[themeId].cfg) || {};
+  const season = seasonFor(new Date(y, m - 1, d));
+  const weather = weatherFor(y * 10000 + m * 100 + d, season);
   return {
     theme: themeId,
-    season: seasonFor(new Date(y, m - 1, d)),
+    season,
+    weather,
     familyChance: theme.familyChance, dateChance: theme.dateChance, lunchShare: theme.lunchShare,
     day: 'daily', daily: key, tutorial: false,
-    shiftLength: 200, parties: Math.round(15 * (theme.partyMult ?? 1)), patienceMult: 0.95,
+    shiftLength: 200, parties: Math.round(15 * (theme.partyMult ?? 1) * (WEATHER[weather].cfg?.partyMult ?? 1)), patienceMult: 0.95,
     barShare: theme.barShare ?? 0.2, allergyChance: 0.3, bigParties: true,
     personalities: true, critic: true, regulars: [],
     requests: true, events: 2, staffTraits: true,
@@ -213,9 +217,22 @@ export function dayConfig(c) {
   const wd = (day - 1) % 7;
   const lateNight = day >= 8 && !!restaurantById(c.restaurant).lateNight &&
     (wd === 4 || wd === 5 || ['date', 'valentine', 'holidays'].includes(themeId));
+  // The weather (data/weather.js): outdoor places feel it more.
+  const season = seasonFor();
+  const weather = careerWeather(day, season);
+  const place = restaurantById(c.restaurant);
+  const outdoor = !!place.outdoor;
+  const wx = { ...((outdoor && WEATHER[weather].outdoor) || WEATHER[weather].cfg || {}) };
+  // A beach bar in a storm shuts early; out of season it's quiet.
+  if (place.exposed && weather === 'storm') { wx.partyMult = 0.3; wx.shiftMult = 0.5; }
+  wx.partyMult = (wx.partyMult ?? 1) * (place.offSeason?.[season] ?? 1);
   return {
     theme: themeId,
-    season: seasonFor(),
+    season,
+    weather,
+    outdoor,
+    exposed: !!place.exposed,
+    offSeason: (place.offSeason?.[season] ?? 1) < 1,
     lateNight,
     lateShare: lateNight ? LATE_SHARE : 0,
     restaurant: c.restaurant || 'bistro',
@@ -225,13 +242,15 @@ export function dayConfig(c) {
     criticForce: !!(story.criticForce || theme.criticForce),
     requestChance: rest.requestChance,
     takeoutShare: rest.takeoutShare,
+    takeoutItems: restaurantById(c.restaurant).takeoutItems,
+    camperShare: rest.camperShare,
     innings: rest.innings,
     // A recurring guest from the story comes in today (data/story.js STORY_GUESTS).
     storyGuest: storyDay(c, day).visit,
     day,
     tutorial,
-    shiftLength: Math.round((Math.min(240, 150 + 15 * (day - 1)) + (lateNight ? LATE_EXTRA_S : 0)) * (story.shiftMult ?? 1)),
-    parties: tutorial ? 5 : Math.round((5 + day * 1.4 + (r - 3) * 1.5) * (rest.partyMult ?? 1) * (theme.partyMult ?? 1) * (story.partyMult ?? 1) * pres.partyMult),
+    shiftLength: Math.round((Math.min(240, 150 + 15 * (day - 1)) + (lateNight ? LATE_EXTRA_S : 0)) * (story.shiftMult ?? 1) * (wx.shiftMult ?? 1)),
+    parties: tutorial ? 5 : Math.round((5 + day * 1.4 + (r - 3) * 1.5) * (rest.partyMult ?? 1) * (theme.partyMult ?? 1) * (story.partyMult ?? 1) * pres.partyMult * (wx.partyMult ?? 1)),
     patienceMult: Math.max(0.75, 1.15 - 0.05 * (day - 1)) * pres.patienceMult,
     barShare: tutorial ? 0.15 : (theme.barShare ?? rest.barShare ?? 0.25),
     allergyChance: tutorial ? 0.25 : 0.3 + (rest.allergyBoost || 0),

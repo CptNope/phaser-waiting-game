@@ -116,7 +116,7 @@ export const RESTAURANTS = [
     mods: { tipMult: 1.15 },
   },
   {
-    id: 'rooftop', lateNight: true, name: 'Skyline Rooftop', icon: '🌆',
+    id: 'rooftop', outdoor: true, lateNight: true, name: 'Skyline Rooftop', icon: '🌆',
     blurb: 'Cocktails and steak above the city. Mostly a dinner crowd, lots of date nights, the best tips in town.',
     unlock: { day: 13, cost: 1100 },
     theme: {
@@ -144,7 +144,7 @@ export const RESTAURANTS = [
     mods: { tipMult: 1.3, patienceMult: 0.95 },
   },
   {
-    id: 'truck', name: 'The Rolling Fork', icon: '🚚',
+    id: 'truck', outdoor: true, name: 'The Rolling Fork', icon: '🚚',
     blurb: 'A food truck in the park. Half the crowd orders at the window and walks off; the rest grab a picnic table. Busy, quick and cheap.',
     unlock: { day: 17, cost: 1500 },
     takeout: true,           // takeout guests line up at the serving window (src/game/takeout.js)
@@ -227,7 +227,7 @@ RESTAURANTS.push({
 /** Riverside Ballpark: what the vendors sell in the stands, with stand-ins until drawn. */
 const BALLPARK_MENU = ['hotdog', 'pretzel', 'popcorn', 'peanuts', 'cottoncandy'];
 RESTAURANTS.push({
-  id: 'ballpark', name: 'Riverside Ballpark', icon: '⚾',
+  id: 'ballpark', outdoor: true, name: 'Riverside Ballpark', icon: '⚾',
   blurb: 'The minor-league park by the river. A rush at the concession window between innings, and selling up and down the stands while the game is on.',
   unlock: { day: 25, cost: 2500 },
   afterFranchise: true,    // opened after the franchise; not needed to start it
@@ -263,6 +263,153 @@ RESTAURANTS.push({
   mods: { tipMult: 0.85, eatMult: 0.75 },
 });
 EXCLUSIVE_ITEMS_ADD(BALLPARK_MENU);
+
+// ------------------------------------------------------------------------
+// The second wave of restaurants: four more places, each with one twist of
+// its own. None is needed to start the franchise (afterFranchise).
+
+/** The Daily Grind: a coffee shop. Most people order at the counter (takeout). */
+const COFFEE_MENU = ['latte', 'cappuccino', 'muffin', 'bagel', 'avocadotoast'];
+RESTAURANTS.push({
+  id: 'coffee', name: 'The Daily Grind', icon: '☕',
+  blurb: 'A neighbourhood coffee shop. A morning queue at the counter, pastries, and laptop campers who make one latte last all morning.',
+  unlock: { day: 7, cost: 450 },
+  afterFranchise: true,
+  takeout: true,           // the counter: order, wait beside it, go (src/game/takeout.js)
+  // What people order at the counter (drinks are made by the barista, at the pastry station).
+  takeoutItems: ['latte', 'cappuccino', 'coffee', 'espresso', 'icedcoffee', 'croissant', 'muffin', 'bagel'],
+  campers: true,           // laptop campers (src/game/campers.js)
+  theme: {
+    // Warm terrazzo, exposed brick. Two-tops and a long shared table,
+    // the strip below the counter kept clear for the queue.
+    floors: { dining: [60, 180], lobby: [60, 428] },
+    walls: { dining: [[66, 98], [193, 225]] },
+    tables: [
+      [2, 12, 1, 2, 'honey', 'sides'], [12, 12, 1, 2, 'honey', 'sides'], [16, 12, 1, 2, 'honey', 'sides'],
+      [20, 12, 1, 2, 'honey', 'sides'], [23, 12, 1, 2, 'honey', 'sides'],
+      [3, 17, 1, 2, 'honey', 'sides'], [7, 17, 1, 2, 'honey', 'sides'], [11, 17, 2, 2, 'dark', 'all'],
+      [16, 17, 2, 2, 'dark', 'all'], [21, 17, 1, 2, 'honey', 'sides'],
+    ],
+  },
+  decor: [
+    { name: 'venue/chalkboard-menu', x: 12, y: 9, solid: false },
+    { name: 'venue/coffee-sacks', x: 1, y: 19 },
+    { name: 'venue/bookshelf', x: 24, y: 19 },
+  ],
+  staffLooks: { Bartender: 'Barista' },
+  menu: [...COFFEE_MENU, 'coffee', 'espresso', 'icedcoffee', 'hotchocolate', 'tea', 'oj', 'smoothie', 'water',
+    'croissant', 'cake', 'brownie', 'cheesecake', 'clubsandwich', 'soup', 'salad'],
+  cfg: { lunchShare: 0.9, barShare: 0.12, takeoutShare: 0.5, dateChance: 0.15, familyChance: 0.2, bigParties: false,
+    noReservations: true, camperShare: 0.3 },
+  mods: { tipMult: 0.85, eatMult: 0.85 },
+});
+EXCLUSIVE_ITEMS_ADD(COFFEE_MENU);
+
+/** Nonna's Pizzeria: pizzas bake in a wood-fired oven you pull them from (src/game/oven.js). */
+const PIZZA_MENU = ['pepperoni', 'calzone', 'garlicknots', 'caesar', 'cannoli', 'gelato'];
+RESTAURANTS.push({
+  id: 'pizzeria', name: "Nonna's Pizzeria", icon: '🍕',
+  blurb: 'A family pizzeria with a wood-fired oven. Pull each pizza out while it\'s golden, before it burns. Big family tables and slices to go.',
+  unlock: { day: 11, cost: 850 },
+  afterFranchise: true,
+  oven: true,
+  ovenItems: ['pizza', 'pepperoni', 'calzone', 'garlicknots'],
+  takeout: true,           // slices to go at the window
+  takeoutItems: ['pizza', 'pepperoni', 'calzone', 'garlicknots'],
+  theme: {
+    floors: { dining: [63, 180] },
+    walls: { dining: [[69, 101], [193, 225]] },
+    tables: [
+      [2, 12, 1, 2, 'checker', 'sides'], [11, 12, 2, 2, 'checker', 'all'], [16, 12, 2, 2, 'red', 'all'],
+      [21, 12, 2, 2, 'checker', 'all'],
+      [3, 17, 2, 2, 'red', 'all'], [8, 17, 2, 2, 'checker', 'all'], [13, 17, 2, 2, 'red', 'all'],
+      [18, 17, 2, 2, 'checker', 'all'], [23, 17, 1, 2, 'red', 'sides'],
+    ],
+  },
+  decor: [
+    { name: 'venue/chianti-shelf', x: 12, y: 9, solid: false },
+    { name: 'venue/flour-sacks', x: 1, y: 19 },
+  ],
+  staffLooks: { GrillCook: 'PizzaChef', FryCook: 'PizzaChef', SauteCook: 'PizzaChef' },
+  menu: [...PIZZA_MENU, 'pizza', 'spaghetti', 'salad', 'breadbasket', 'soup', 'calamari', 'tiramisu', 'cake',
+    'wine', 'whitewine', 'beer', 'soda', 'lemonade', 'water', 'espresso'],
+  cfg: { lunchShare: 0.4, familyChance: 0.6, bigParties: true, takeoutShare: 0.2, dateChance: 0.2, partyMult: 1.05 },
+  mods: { eatMult: 0.95 },
+});
+EXCLUSIVE_ITEMS_ADD(PIZZA_MENU);
+
+/** The Prime Cut: a steakhouse. Pair a wine with every main (src/game/pairing.js). */
+const STEAK_MENU = ['ribeye', 'filet', 'lobstertail', 'wedge', 'rosewine', 'champagne'];
+RESTAURANTS.push({
+  id: 'steakhouse', name: 'The Prime Cut', icon: '🥩',
+  blurb: 'An old-school steakhouse. Steaks cooked to order, a wine for every main, slow dinners and the biggest checks in town.',
+  unlock: { day: 15, cost: 1300 },
+  afterFranchise: true,
+  lateNight: true,
+  pairing: true,
+  theme: {
+    floors: { dining: [66, 402], lobby: [66, 428] },
+    walls: { dining: [[72, 104], [193, 225]], bar: [[72, 104], [87, 119]] },
+    tables: [
+      [3, 12, 2, 2, 'linen', 'all'], [8, 12, 2, 2, 'wine', 'all'], [13, 12, 2, 2, 'linen', 'all'],
+      [18, 12, 2, 2, 'wine', 'all'], [23, 12, 1, 2, 'linen', 'sides'],
+      [3, 17, 1, 2, 'wine', 'sides'], [7, 17, 2, 2, 'linen', 'all'], [12, 17, 2, 2, 'wine', 'all'],
+      [17, 17, 2, 2, 'linen', 'all'], [22, 17, 1, 2, 'wine', 'sides'],
+    ],
+  },
+  decor: [
+    { name: 'venue/fireplace', x: 12, y: 9, solid: false },
+    { name: 'venue/oil-painting', x: 5, y: 9, solid: false },
+    { name: 'venue/wine-rack', x: 1, y: 19 },
+    { name: 'venue/wine-rack', x: 24, y: 19 },
+  ],
+  staffLooks: { Bartender: 'Sommelier' },
+  menu: [...STEAK_MENU, 'steak', 'salmon', 'calamari', 'salad', 'soup', 'breadbasket', 'spaghetti',
+    'cremebrulee', 'cheesecake', 'tiramisu', 'cake', 'wine', 'whitewine', 'whiskey', 'cocktail', 'water', 'espresso'],
+  cfg: { lunchShare: 0.15, dateChance: 0.5, partyMult: 0.75, reservationBonus: 2, requestChance: 0.5 },
+  mods: { tipMult: 1.35, eatMult: 1.3, patienceMult: 1.05 },
+});
+EXCLUSIVE_ITEMS_ADD(STEAK_MENU);
+
+/** Driftwood Tiki Bar: a beach bar. Blended drinks, a sunset rush (src/game/sunset.js). */
+const TIKI_MENU = ['pinacolada', 'maitai', 'margarita', 'coconutshrimp', 'pokebowl'];
+RESTAURANTS.push({
+  id: 'tiki', name: 'Driftwood Tiki Bar', icon: '🌺',
+  blurb: 'A bar on the beach. Blended drinks, sunburnt tourists and a rush at sunset. Quiet out of season, and it shuts early in a storm.',
+  unlock: { day: 19, cost: 1700 },
+  afterFranchise: true,
+  outdoor: true,
+  exposed: true,            // storms close it early (career.js dayConfig)
+  sunset: true,             // the sunset rush (src/game/sunset.js)
+  offSeason: { winter: 0.6, autumn: 0.85 },
+  theme: {
+    floors: { dining: [69, 9], lobby: [69, 9] },
+    walls: { dining: [[75, 107], [7, 39]], bar: [[75, 107], [7, 39]] },
+    tables: [
+      [2, 12, 1, 2, 'honey', 'sides'], [7, 12, 1, 2, 'honey', 'sides'], [12, 12, 2, 2, 'honey', 'all'],
+      [17, 12, 2, 2, 'honey', 'all'], [22, 12, 1, 2, 'honey', 'sides'],
+      [3, 17, 2, 2, 'honey', 'all'], [8, 17, 1, 2, 'honey', 'sides'], [12, 17, 2, 2, 'honey', 'all'],
+      [17, 17, 1, 2, 'honey', 'sides'], [21, 17, 2, 2, 'honey', 'all'],
+    ],
+  },
+  chair: 'picnic',
+  decor: [
+    { name: 'venue/tiki-mask', x: 5, y: 9, solid: false },
+    { name: 'venue/palm-tree', x: 12, y: 9, solid: false },
+    { name: 'venue/tiki-torch', x: 1, y: 19 },
+    { name: 'venue/tiki-torch', x: 24, y: 19 },
+    { name: 'venue/surfboard', x: 26, y: 19 },
+  ],
+  staffLooks: { Bartender: 'TikiBartender' },
+  menu: [...TIKI_MENU, 'mojito', 'lemonade', 'smoothie', 'beer', 'icedtea', 'water', 'soda',
+    'tacos', 'nachos', 'wings', 'burger', 'salad', 'fries', 'sundae', 'cake'],
+  cfg: { lunchShare: 0.15, barShare: 0.5, dateChance: 0.35, familyChance: 0.3, bigParties: false, noReservations: true },
+  mods: { tipMult: 1.1, patienceMult: 0.9, eatMult: 0.85 },
+});
+EXCLUSIVE_ITEMS_ADD(TIKI_MENU);
+
+// Shop order: by the day each opens.
+RESTAURANTS.sort((a, b) => (a.unlock?.day ?? 0) - (b.unlock?.day ?? 0));
 
 export const restaurantById = (id) => RESTAURANTS.find(r => r.id === id) || RESTAURANTS[0];
 

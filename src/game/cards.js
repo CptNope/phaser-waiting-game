@@ -1,5 +1,6 @@
 // The cards that pause or end a shift: pause menu, results, the day card, the daily card and the legend.
 // Mixed into GameScene at the bottom of scenes/Game.js; `this` is the scene.
+import { SCENARIOS, medalCounts, STATS, MEDAL_ICON, scenarioStat, medalFor, saveScenarioResult, tierText } from '../data/scenarios.js';
 import { runFranchiseDay, restaurantName } from '../data/franchise.js';
 import { storyDay } from '../data/story.js';
 import { Leaderboard } from '../core/Leaderboard.js';
@@ -33,13 +34,14 @@ export const CardsMixin = {
         ? `${weekdayOf(this.career.day)}, day ${this.career.day}${this.theme ? `  ·  ${this.theme.name}` : ''}  ·  $${this.score} so far  ·  ${starString(rating(this.career))}` +
           (this.career.week ? `\nWeek ${this.career.week.n}: ` + this.career.week.goals.map(g => `${goalMet(g) ? '✓' : '·'} ${goalText(g)}`).join('   ') : '')
         : this.mode === 'daily' ? `Daily Challenge ${this.dailyKey}  ·  $${this.score} so far`
+        : this.mode === 'scenario' ? `${this.scenario.icon} ${this.scenario.name}  ·  ${this.scenarioProgress()}`
         : `Free shift  ·  $${this.score} so far`,
       settings: true,
       buttons,
       escValue: 'resume',
       onChoose: (v) => {
         if (v === 'menu') this.scene.start('Menu');
-        else if (v === 'restart') this.scene.restart();
+        else if (v === 'restart') this.scene.restart(this.mode === 'scenario' ? { mode: 'scenario', scenario: this.scenario.id } : undefined);
         else if (v === 'tutorial') this.events.emit('tutorial-restart');
         else if (v === 'coop') this.time.delayedCall(50, () => this.joinPlayerTwo({ keyboard: true }));
         else if (v === 'legend') this.time.delayedCall(30, () => this.showLegend());
@@ -73,6 +75,7 @@ export const CardsMixin = {
     this.trayIcons?.forEach(i => i.setVisible(false));
     if (this.mode === 'career') this.showDayResults();
     else if (this.mode === 'daily') this.showDailyResults();
+    else if (this.mode === 'scenario') this.showScenarioResults();
     else this.showResults();
   },
 
@@ -119,6 +122,12 @@ export const CardsMixin = {
     if (this.upsells) lines.push(`Desserts and extra rounds sold: ${this.upsells}`);
     if (this.special) lines.push(`Today's special, ${this.itemName(this.special)}: ${this.specialsSold} sold`);
     if (this.lateServed) lines.push(`Late-night guests served: ${this.lateServed} (tips ×1.15)`);
+    if (this.sunsetTips) lines.push(`Sunset checks: ${this.sunsetTips} (tips ×1.1)`);
+    if (this.puddlesMopped) lines.push(`Wet floor mopped: ${this.puddlesMopped} times, +$${this.puddlesMopped * 2}`);
+    const pr = this.pairStats;
+    if (pr && pr.right + pr.wrong) lines.push(`Wine pairings: ${pr.right} right, ${pr.wrong} not quite`);
+    const ov = this.ovenStats;
+    if (ov?.pulled || ov?.burnt) lines.push(`Oven: ${ov.pulled} pulled, ${ov.golden} golden` + (ov.burnt ? ` · ${ov.burnt} burnt` : ''));
     const mx = this.mixStats;
     if (mx?.mixed) lines.push(`Drinks mixed by hand: ${mx.mixed} · ${mx.craft} perfect` + (mx.off ? ` · ${mx.off} off` : ''));
     if (dl) lines.push(`Delivery: ${dl.done}/${dl.total} orders, $${dl.paid} after the app's cut, today ${dl.avg.toFixed(1)}★ · app rating ${dl.rating}★`);
@@ -189,6 +198,53 @@ export const CardsMixin = {
       ].join('\n'),
       buttons: [{ label: 'Got it', value: 'ok', primary: true }],
       escValue: 'ok',
+    });
+  },
+
+  /** Where the scenario's goal stands: "7 parties served (gold: 10)". */
+  scenarioProgress() {
+    const sc = this.scenario;
+    const st = STATS[sc.goal.stat];
+    const v = scenarioStat(sc, this);
+    const gold = sc.tiers[sc.tiers.length - 1].at;
+    return st.money ? `$${v} ${st.label} (gold: $${gold})` : `${v} ${st.label} (gold: ${gold})`;
+  },
+
+  /** Scenario card: the medal won, every tier's target, best so far. */
+  showScenarioResults() {
+    const sc = this.scenario;
+    const value = scenarioStat(sc, this);
+    const medal = medalFor(sc, value, this.angry);
+    const prev = saveScenarioResult(sc.id, medal, value);
+    const c = medalCounts();
+    const unlocked = this.shiftAchievements({ medal, allScenarios: c.gold + c.silver + c.bronze >= SCENARIOS.length });
+    const st = STATS[sc.goal.stat];
+    const lines = [
+      medal ? `${MEDAL_ICON[medal]}  ${medal[0].toUpperCase() + medal.slice(1)} medal!` : 'No medal this time.',
+      sc.goal.stat === 'served' ? `Served ${this.served}  ·  Left unhappy ${this.angry}`
+        : `${st.money ? `$${value}` : value} ${st.label}  ·  Served ${this.served}  ·  Left unhappy ${this.angry}`,
+      ...sc.tiers.map(t => `${MEDAL_ICON[t.medal]}  ${tierText(sc, t)}${medalFor({ ...sc, tiers: [t] }, value, this.angry) ? '  ✓' : ''}`),
+    ];
+    if (prev.medal || prev.best) lines.push(`Before: ${prev.medal ? MEDAL_ICON[prev.medal] + ' ' : ''}best ${st.money ? '$' : ''}${prev.best}`);
+    lines.push(...unlocked);
+    if (medal === 'gold') Sfx.play('fanfare');
+    this.mobileControls?.setVisible(false);
+    this.scene.pause();
+    this.scene.launch('Overlay', {
+      kind: 'results',
+      title: `${sc.icon}  ${sc.name}`,
+      body: lines.join('\n'),
+      buttons: [
+        { label: 'Try again', value: 'again', primary: true },
+        { label: 'More scenarios', value: 'list' },
+        { label: 'Menu', value: 'menu' },
+      ],
+      escValue: 'list',
+      onChoose: (v) => {
+        if (v === 'again') this.scene.restart({ mode: 'scenario', scenario: sc.id });
+        else if (v === 'list') this.scene.start('Scenarios');
+        else this.scene.start('Menu');
+      }
     });
   },
 

@@ -9,6 +9,7 @@ export const INGREDIENTS = {
   redwine: '🍷 Red wine', orange: '🍊 Orange', apple: '🍎 Apple', icecream: '🍨 Ice cream', milk: '🥛 Milk',
   banana: '🍌 Banana', berries: '🫐 Berries', yogurt: '🥣 Yogurt', sugar: '🧂 Sugar', ice: '🧊 Ice',
   espresso: '☕ Espresso', cocoa: '🍫 Cocoa', cream: '🍦 Whipped cream', soda: '🫧 Soda water', tea: '🍵 Tea',
+  pineapple: '🍍 Pineapple', coconut: '🥥 Coconut cream', tequila: '🌵 Tequila',
 };
 
 export const METHODS = { shake: '🫨 Shake it', stir: '🥄 Stir it', blend: '🌀 Blend it' };
@@ -23,7 +24,29 @@ export const RECIPES = {
   icedtea:      { parts: ['tea', 'lemon', 'ice'], method: 'stir' },
   icedcoffee:   { parts: ['espresso', 'milk', 'ice'], method: 'shake' },
   hotchocolate: { parts: ['cocoa', 'milk', 'cream'], method: 'stir' },
+  pinacolada:   { parts: ['pineapple', 'coconut', 'rum'], method: 'blend' },
+  maitai:       { parts: ['rum', 'lime', 'orange'], method: 'shake' },
+  margarita:    { parts: ['tequila', 'lime', 'orange'], method: 'shake' },
 };
+
+/**
+ * Wine pairings at the steakhouse: the style that goes with each main, and
+ * what a glass of each costs (the menu's own wine, else WINE_PRICE).
+ */
+export const PAIRINGS = {
+  steak: 'red', ribeye: 'red', filet: 'red', burger: 'red', spaghetti: 'red', pizza: 'red', pepperoni: 'red',
+  salmon: 'white', lobstertail: 'white', calamari: 'white', tacos: 'white', stirfry: 'white', soup: 'white',
+  salad: 'rose', wedge: 'rose', caesar: 'rose', clubsandwich: 'rose',
+  breadbasket: 'sparkling', wings: 'sparkling', fries: 'sparkling', onionrings: 'sparkling',
+};
+export const WINES = {
+  red: { label: '🍷 Red', item: 'wine', price: 10 },
+  white: { label: '🥂 White', item: 'whitewine', price: 10 },
+  rose: { label: '🌸 Rosé', item: 'rosewine', price: 11 },
+  sparkling: { label: '🍾 Sparkling', item: 'champagne', price: 14 },
+};
+export const PAIR_TIP = 1.15;     // the right wine
+export const MISPAIR_TIP = 0.95;  // a wine, but not the right one
 
 /** Times a recipe card shows on the bar before you're expected to know it. */
 export const RECIPE_SHOWN = 2;

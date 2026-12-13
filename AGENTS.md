@@ -59,13 +59,14 @@ src/
   main.js               Phaser game config + scene registration + SW registration
   scenes/
     Boot.js             Asset loading with progress bar, creates __pixel texture, warms default-menu cache
-    Menu.js             Title screen over a live Backdrop: Continue/Start Career, Daily Challenge, Free Shift,
+    Menu.js             Title screen over a live Backdrop: Continue/Start Career, Daily Challenge, Scenarios, Free Shift,
                         Journal, Settings (Language / Idioma first); Workshop row for the four editors below,
                         New Career
     editors.js          The four editors load on first use: ensureEditor(game, key) imports, adds the scene
                         and moves it below Overlay; Menu.go() waits for it
     Shop.js             Between career days: report, week goals, upgrades, staff hiring, restaurants, Start Day N
     Journal.js          Achievements, lifetime totals, guest reviews (back to Menu or Shop)
+    Scenarios.js        Scenario challenges: a card per scenario (goal, best medal); starts Game in 'scenario' mode
     Controls.js         Settings → Controls: rebind player one's keys (core/Keys.js)
     Overlay.js          Modal card over a paused scene: pause menu, settings, allergy check, "the usual?",
                         marker legend, day / shift / daily results
@@ -97,6 +98,11 @@ src/
     mixing.js           MixingMixin: mixing drinks by hand at the shaker beside the bar (data/drinks.js)
     ballpark.js         BallparkMixin: innings, scoreboard, fans in the stands, the hawker tray and cart
     storyguests.js      StoryGuestMixin: recurring story guests (arrival lines, table tag, how the visit went)
+    campers.js          CamperMixin: the coffee shop's laptop campers (💻, nudge to wrap up, camperTip)
+    oven.js             OvenMixin: the pizzeria's oven (slots, golden window, burning, pulling, ovenTip)
+    pairing.js          PairingMixin: the steakhouse's wine cards (offerPairing, pairingBill, pairingTip)
+    weather.js          WeatherMixin: tint, rain/snow particles, lightning, wet floors at the door
+    sunset.js           SunsetMixin: the tiki bar's sunset sky and sunsetTip
   data/
     catalog.js          Spritesheet definitions, tile size, ALLERGENS, STATION_KEYS, cast names
     art.js              Which frames are painted; art(name) for sprites on the new sheets
@@ -110,12 +116,16 @@ src/
     calendar.js         Weekdays, THEMES (themed days, holidays), SEASONS, Restaurant Week, weekly goals and rewards
     story.js            STORIES and STORY_GUESTS: weekly decisions and follow-ups (storyForWeek(n, c),
                         makeChoice, storyDay, rememberGuest, guestLine)
-    drinks.js           RECIPES, INGREDIENTS, METHODS for mixing; judgeMix()
+    drinks.js           RECIPES, INGREDIENTS, METHODS for mixing; judgeMix(); PAIRINGS, WINES for wine pairing
+    weather.js          WEATHER (clear, rain, storm, snow, heat), SEASON_WEATHER, weatherFor(), careerWeather()
+    scenarios.js        SCENARIOS, STATS, scenarioConfig/Mods/Seed, medalFor(), tierText(), saved results
     franchise.js        General managers, the franchise day and ledger, prestige
     staff.js            Hired runners/bussers: candidates, wages, morale, training, runnerTuning(), endOfDay()
-    restaurants.js      RESTAURANTS (Bistro, Diner, Sushi Bar, Rooftop, food truck, hotel buffet, ballpark): rooms,
-                        menus, cfg/mods, flags (lateNight, delivery, takeout, buffet, stands), planFor()
-    achievements.js     ACHIEVEMENTS (25) and lifetime counters, recordShift()
+    restaurants.js      RESTAURANTS (Bistro, Diner, Sushi Bar, Rooftop, food truck, hotel buffet, ballpark, coffee
+                        shop, pizzeria, steakhouse, tiki bar; sorted by unlock day): rooms, menus, cfg/mods, flags
+                        (lateNight, delivery, takeout, buffet, stands, campers, oven, pairing, outdoor, exposed,
+                        sunset, offSeason), planFor()
+    achievements.js     ACHIEVEMENTS (27) and lifetime counters, recordShift()
     reviews.js          Guest review text, writeReview()
   core/
     Storage.js          localStorage + JSON export/import helpers (plan/guests/npcs/menu/components), pickImage(),
@@ -453,7 +463,7 @@ family (kid cast, 80% patience) and `regular` (`{ returning }`). In Game:
   `announce()` shows the banner; `eventsSeen` goes on the day card.
 
 **Progression** (`data/achievements.js`, `data/reviews.js`, `scenes/Journal.js`).
-- Modes: `career`, `free`, `daily`. Daily: `DAILY_MODS`, `dailyConfig(todayKey())`;
+- Modes: `career`, `free`, `daily`, `scenario` (below). Daily: `DAILY_MODS`, `dailyConfig(todayKey())`;
   `generateDay()` and `planShiftEvents()` are seeded from `dailySeed(date)`
   (`this.rand`), so guests and surprises match for everyone that day (runtime
   rolls such as upsell yeses still vary). Best score per date in
@@ -654,6 +664,53 @@ family (kid cast, 80% patience) and `regular` (`{ returning }`). In Game:
   `rememberGuest()` (`c.guestMemory`), `VIP_TIP` 2. `makeChoice()` queues
   `next` in `c.storyQueue` (never two in one week); `newWeek(n, c)` →
   `storyForWeek(n, c)` resolves `if` with `storyCondition()`.
+- Coffee shop (`src/game/campers.js`, restaurants with `campers`): the
+  counter is the takeout window (`takeoutItems` in `dayConfig()`, labels
+  read COUNTER). `GuestGen` makes `camperShare` of table parties solo
+  campers (`def.camper`); `serveFood()` stretches their meal ×`CAMPER_STAY`
+  and sets `g.eatingSince`; `camperCandidates()` (key `camper`) is
+  actionable after `CAMPER_NUDGE_S` and calls `finishCourse()` with
+  `g.nudged` (no upsell); `camperTip()` 0.85. Drinks with no station cook at
+  `dessert` (`startCookPrep()`).
+- Pizza oven (`src/game/oven.js`, restaurants with `oven` and `ovenItems`):
+  `startCookPrep()` asks `ovenTakes(order)` first; the oven tile is
+  `k.x + 3` (a separate tile from the pass and the takeout spots, because
+  `computeTarget()` takes the first candidate on a shared tile).
+  `OVEN_SLOTS` 4, `BAKE_S` 6, `READY_S` 8; pulled in the first half
+  `GOLDEN_TIP` 1.1; unpulled → burnt (−15% patience, `pizzaRemade`, cooked
+  again, the chef pulls it at the end of its window, `DARK_TIP` 0.9).
+  `ovenStats` → the day card.
+- Wine pairing (`src/game/pairing.js`, restaurants with `pairing`):
+  `handleTableInteraction()` collects `pairList`; the card chain is
+  allergies → `promptUsual(…, then)` → `offerPairing()`, one Overlay
+  (`kind: 'pairing'`, `dish`) per main with a `PAIRINGS` entry.
+  `pourPairing()` sets `g.wineCharge` (added in `payCheck()` via
+  `pairingBill()`) and `g.pairTip` (`PAIR_TIP` 1.15 / `MISPAIR_TIP` 0.95).
+- Weather (`data/weather.js`, `src/game/weather.js`): `dayConfig()` picks
+  `careerWeather(day, season)` (day 1 clear) and `dailyConfig()`
+  `weatherFor(date)`; `cfg` (or `outdoor` for `outdoor` restaurants)
+  scales parties and shift length; `exposed` restaurants (the tiki bar) get
+  their own storm numbers, `offSeason[season]` scales parties. Game applies
+  `mods` / `outdoorMods` after the theme's. `initWeather()` /
+  `tickWeather()`: UI-camera tint, particles (`wx_rain` / `wx_snow`, only
+  with `Settings.motion()`), lightning + `Sfx 'thunder'`; indoors with
+  `puddles`, a wet patch every `PUDDLE_EVERY_S` (max `PUDDLE_MAX`),
+  waiting guests drain ×`puddleDrain()`; `puddleCandidates()` mop it for
+  `PUDDLE_PAY`. `deliveryBonus` adds orders; the Shop shows the forecast.
+- Sunset (`src/game/sunset.js`, restaurants with `sunset`): from
+  `SUNSET_FROM` to `SUNSET_TO` of the shift (not in rain or storm) checks
+  tip ×`SUNSET_TIP` (`sunsetTip()` in `payCheck()`), `sunsetTips` → the
+  day card.
+- Scenarios (`data/scenarios.js`, `scenes/Scenarios.js`): mode
+  `'scenario'` with `data.scenario`. Game uses `scenarioConfig(sc)` as
+  `dayCfg` (restaurant `cfg` fills what the scenario leaves out),
+  `scenarioMods(sc)` (`DAILY_MODS` + `sc.mods`), seeds `generateDay()` and
+  `planShiftEvents()` from `scenarioSeed(sc)`. `scenarioStat()` reads the
+  goal off the scene (`STATS`); `showScenarioResults()` → `medalFor()`,
+  `saveScenarioResult()` (`waiting-game.scenarios`), achievements `medal`
+  and `allScenarios`. The HUD shows the goal against gold.
+- Effects: `loadFx()` skips textures already loading (`FX_PENDING`), so a
+  quick restart can't add one twice; `playFx()` makes a missing anim.
 - Holidays: `holidayFor()` also returns `stpatricks`, `cincodemayo`,
   `fourth`, `thanksgiving` (`thanksgivingDay(year)`) and `diwali` (`DIWALI`
   table, main day + 1). Themes can set `barShare`.

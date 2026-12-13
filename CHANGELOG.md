@@ -10,6 +10,41 @@ requests it came from.
 
 ## [Unreleased]
 
+### Added
+- **Four more restaurants** after the franchise, each with one twist:
+  - **The Daily Grind** (coffee shop, day 7, $450): half the orders are
+    taken at the counter, and laptop campers make one latte last all
+    morning; ask them to wrap up once they've camped a while.
+  - **Nonna's Pizzeria** (day 11, $850): pizzas bake in an oven beside the
+    pass. Pull them while they're golden for a better tip; leave them and
+    they burn and get remade.
+  - **The Prime Cut** (steakhouse, day 15, $1,300): a card asks which wine
+    goes with each main. The right one adds the glass and tips more.
+  - **Driftwood Tiki Bar** (day 19, $1,700): half the guests at the bar,
+    three blended or shaken cocktails to mix, and a sunset rush with better
+    tips. Quiet in winter, and a storm closes it at half time.
+  - 22 new dishes and drinks, three mixing ingredients, venue decor, four
+    staff looks and four signs are on the sprite list.
+- **Weather you can see.** Every career day has weather from the real
+  season (the Daily Challenge from its date): rain, storms, snow and
+  heatwaves change how many come, their patience and meal times, and add
+  delivery orders. Rain or snow falls across the room, storms flash and
+  thunder, and indoors wet floors appear at the door: mop them before the
+  people waiting lose patience. Outdoor places feel it most. The Shop shows
+  the forecast.
+- **Scenario challenges.** Ten set shifts from the title screen, each with
+  one goal and bronze, silver and gold medals: Opening Night, The Critic's
+  Table, Short-Handed, Storm Night, On a Roll, Morning Queue, Pizza Night,
+  The Wine Dinner, Sunset Session and Holiday Rush. The same guests every
+  try; your best medal is kept. Two achievements: Gold standard and Medal
+  cabinet.
+- Spanish for all of the above. Six more smoke checks (30).
+
+### Fixed
+- Restarting a shift while its effects were still loading threw "Texture
+  key already in use".
+- A table could show "No null? I'll have the…" when no dish was 86'd.
+
 ## [0.11.0] - 2026-12-13
 
 Seven restaurants, a franchise, late nights, delivery, a branching story,
