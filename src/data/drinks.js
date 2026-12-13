@@ -9,6 +9,7 @@ export const INGREDIENTS = {
   redwine: '🍷 Red wine', orange: '🍊 Orange', apple: '🍎 Apple', icecream: '🍨 Ice cream', milk: '🥛 Milk',
   banana: '🍌 Banana', berries: '🫐 Berries', yogurt: '🥣 Yogurt', sugar: '🧂 Sugar', ice: '🧊 Ice',
   espresso: '☕ Espresso', cocoa: '🍫 Cocoa', cream: '🍦 Whipped cream', soda: '🫧 Soda water', tea: '🍵 Tea',
+  pineapple: '🍍 Pineapple', coconut: '🥥 Coconut cream', tequila: '🌵 Tequila',
 };
 
 export const METHODS = { shake: '🫨 Shake it', stir: '🥄 Stir it', blend: '🌀 Blend it' };
@@ -23,6 +24,9 @@ export const RECIPES = {
   icedtea:      { parts: ['tea', 'lemon', 'ice'], method: 'stir' },
   icedcoffee:   { parts: ['espresso', 'milk', 'ice'], method: 'shake' },
   hotchocolate: { parts: ['cocoa', 'milk', 'cream'], method: 'stir' },
+  pinacolada:   { parts: ['pineapple', 'coconut', 'rum'], method: 'blend' },
+  maitai:       { parts: ['rum', 'lime', 'orange'], method: 'shake' },
+  margarita:    { parts: ['tequila', 'lime', 'orange'], method: 'shake' },
 };
 
 /**

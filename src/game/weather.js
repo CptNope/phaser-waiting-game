@@ -137,6 +137,6 @@ export const WeatherMixin = {
   weatherHint() {
     const w = WEATHER[this.weatherId || 'clear'];
     if (!w || this.weatherId === 'clear') return '';
-    return ` ${w.icon} ${(this.dayCfg?.outdoor && w.outdoorNote) || w.note}`;
+    return ` ${w.icon} ${(this.dayCfg?.exposed && w.exposedNote) || (this.dayCfg?.outdoor && w.outdoorNote) || w.note}`;
   },
 };

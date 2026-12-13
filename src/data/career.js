@@ -220,13 +220,19 @@ export function dayConfig(c) {
   // The weather (data/weather.js): outdoor places feel it more.
   const season = seasonFor();
   const weather = careerWeather(day, season);
-  const outdoor = !!restaurantById(c.restaurant).outdoor;
-  const wx = (outdoor && WEATHER[weather].outdoor) || WEATHER[weather].cfg || {};
+  const place = restaurantById(c.restaurant);
+  const outdoor = !!place.outdoor;
+  const wx = { ...((outdoor && WEATHER[weather].outdoor) || WEATHER[weather].cfg || {}) };
+  // A beach bar in a storm shuts early; out of season it's quiet.
+  if (place.exposed && weather === 'storm') { wx.partyMult = 0.3; wx.shiftMult = 0.5; }
+  wx.partyMult = (wx.partyMult ?? 1) * (place.offSeason?.[season] ?? 1);
   return {
     theme: themeId,
     season,
     weather,
     outdoor,
+    exposed: !!place.exposed,
+    offSeason: (place.offSeason?.[season] ?? 1) < 1,
     lateNight,
     lateShare: lateNight ? LATE_SHARE : 0,
     restaurant: c.restaurant || 'bistro',

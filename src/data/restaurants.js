@@ -371,6 +371,43 @@ RESTAURANTS.push({
 });
 EXCLUSIVE_ITEMS_ADD(STEAK_MENU);
 
+/** Driftwood Tiki Bar: a beach bar. Blended drinks, a sunset rush (src/game/sunset.js). */
+const TIKI_MENU = ['pinacolada', 'maitai', 'margarita', 'coconutshrimp', 'pokebowl'];
+RESTAURANTS.push({
+  id: 'tiki', name: 'Driftwood Tiki Bar', icon: '🌺',
+  blurb: 'A bar on the beach. Blended drinks, sunburnt tourists and a rush at sunset. Quiet out of season, and it shuts early in a storm.',
+  unlock: { day: 19, cost: 1700 },
+  afterFranchise: true,
+  outdoor: true,
+  exposed: true,            // storms close it early (career.js dayConfig)
+  sunset: true,             // the sunset rush (src/game/sunset.js)
+  offSeason: { winter: 0.6, autumn: 0.85 },
+  theme: {
+    floors: { dining: [69, 9], lobby: [69, 9] },
+    walls: { dining: [[75, 107], [7, 39]], bar: [[75, 107], [7, 39]] },
+    tables: [
+      [2, 12, 1, 2, 'honey', 'sides'], [7, 12, 1, 2, 'honey', 'sides'], [12, 12, 2, 2, 'honey', 'all'],
+      [17, 12, 2, 2, 'honey', 'all'], [22, 12, 1, 2, 'honey', 'sides'],
+      [3, 17, 2, 2, 'honey', 'all'], [8, 17, 1, 2, 'honey', 'sides'], [12, 17, 2, 2, 'honey', 'all'],
+      [17, 17, 1, 2, 'honey', 'sides'], [21, 17, 2, 2, 'honey', 'all'],
+    ],
+  },
+  chair: 'picnic',
+  decor: [
+    { name: 'venue/tiki-mask', x: 5, y: 9, solid: false },
+    { name: 'venue/palm-tree', x: 12, y: 9, solid: false },
+    { name: 'venue/tiki-torch', x: 1, y: 19 },
+    { name: 'venue/tiki-torch', x: 24, y: 19 },
+    { name: 'venue/surfboard', x: 26, y: 19 },
+  ],
+  staffLooks: { Bartender: 'TikiBartender' },
+  menu: [...TIKI_MENU, 'mojito', 'lemonade', 'smoothie', 'beer', 'icedtea', 'water', 'soda',
+    'tacos', 'nachos', 'wings', 'burger', 'salad', 'fries', 'sundae', 'cake'],
+  cfg: { lunchShare: 0.15, barShare: 0.5, dateChance: 0.35, familyChance: 0.3, bigParties: false, noReservations: true },
+  mods: { tipMult: 1.1, patienceMult: 0.9, eatMult: 0.85 },
+});
+EXCLUSIVE_ITEMS_ADD(TIKI_MENU);
+
 // Shop order: by the day each opens.
 RESTAURANTS.sort((a, b) => (a.unlock?.day ?? 0) - (b.unlock?.day ?? 0));
 
