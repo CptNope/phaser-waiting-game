@@ -14,6 +14,7 @@ import { loadCareer, newCareer, saveCareer, modsFor, dayConfig, FREE_MODS, ratin
   DAILY_MODS, dailyConfig, dailySeed, todayKey } from '../data/career.js';
 import { recordShift } from '../data/achievements.js';
 import { THEMES, SEASONAL_ITEMS, weekdayOf } from '../data/calendar.js';
+import { WEATHER } from '../data/weather.js';
 import { writeReview } from '../data/reviews.js';
 import { generateDay, rng } from '../core/GuestGen.js';
 import { Sfx } from '../core/Sfx.js';
@@ -32,6 +33,7 @@ import { StoryGuestMixin } from '../game/storyguests.js';
 import { CamperMixin, CAMPER_STAY } from '../game/campers.js';
 import { OvenMixin } from '../game/oven.js';
 import { PairingMixin } from '../game/pairing.js';
+import { WeatherMixin } from '../game/weather.js';
 import { LATE_TIP } from '../core/GuestGen.js';
 import { storyDay } from '../data/story.js';
 import { StaffMixin } from '../game/staff.js';
@@ -114,6 +116,15 @@ export class GameScene extends Phaser.Scene {
         eatMult: (this.mods.eatMult ?? 1) * (m.eatMult ?? 1),
         patienceMult: (this.mods.patienceMult ?? 1) * (m.patienceMult ?? 1),
         upsellBonus: (this.mods.upsellBonus ?? 0) + (m.upsellBonus ?? 0) };
+    }
+    // The weather (data/weather.js) nudges patience and meals too.
+    this.weatherId = this.dayCfg?.weather || 'clear';
+    const wx = WEATHER[this.weatherId];
+    const wm = { ...(wx.mods || {}), ...((this.dayCfg?.outdoor && wx.outdoorMods) || {}) };
+    if (wm.patienceMult || wm.eatMult) {
+      this.mods = { ...this.mods,
+        patienceMult: (this.mods.patienceMult ?? 1) * (wm.patienceMult ?? 1),
+        eatMult: (this.mods.eatMult ?? 1) * (wm.eatMult ?? 1) };
     }
     // Seasonal dishes join the menu on their day (once drawn), and the day
     // gets a special: the theme's, or from day 6 a chef's special.
@@ -216,6 +227,7 @@ export class GameScene extends Phaser.Scene {
     this.laptops = new Map();
     this.initOven();
     this.pairStats = { right: 0, wrong: 0, none: 0 };
+    this.initWeather();
     this.campersNudged = 0;
     this.shiftActive = true;
     this.carrying = [];        // tray: { type: 'drink'|'food'|'dirty_dish', item, guest }
@@ -268,11 +280,11 @@ export class GameScene extends Phaser.Scene {
       this.placeThemeDecor();
     }
     if (this.mode === 'daily') {
-      this.hint(`Daily Challenge ${this.dailyKey}: ${this.dayCfg.parties} parties, the same for everyone today. Doors close in ${this.formatTime(this.shiftTime)}.` + this.specialHint());
+      this.hint(`Daily Challenge ${this.dailyKey}: ${this.dayCfg.parties} parties, the same for everyone today. Doors close in ${this.formatTime(this.shiftTime)}.` + this.specialHint() + this.weatherHint());
     } else if (this.mode === 'career') {
       const criticDue = this.schedule?.some(p => p.party.some(d => d.kind === 'critic'));
       this.hint(`${this.restaurant.name}, ${weekdayOf(this.career.day)} (day ${this.career.day}) — ${this.dayCfg.parties} parties expected. Doors close in ${this.formatTime(this.shiftTime)}.` +
-        (criticDue ? ' Word is a food critic is coming in: watch for someone taking notes.' : '') + this.specialHint());
+        (criticDue ? ' Word is a food critic is coming in: watch for someone taking notes.' : '') + this.specialHint() + this.weatherHint());
       const story = storyDay(this.career, this.career.day);
       if (story.note) this.time.delayedCall(this.theme ? 4200 : 900, () => this.announce(`📣  ${story.note}`));
     }
@@ -1722,7 +1734,7 @@ export class GameScene extends Phaser.Scene {
       this.updateQuirks(g, dt);
       if (PATIENCE_STATES.has(g.state)) {
         // A spill nobody's mopped up makes the whole table restless.
-        g.patience -= dt * (this.spills.has(g.table) ? 1.6 : 1) * (g.reservation && g.state === 'waiting' ? RES_WAIT_DRAIN : 1);
+        g.patience -= dt * (this.spills.has(g.table) ? 1.6 : 1) * (g.reservation && g.state === 'waiting' ? RES_WAIT_DRAIN : 1) * this.puddleDrain(g);
         if (g.patience <= 0) {
           this.guestLeavesAngry(g);
         } else if (g.patienceBar) {
@@ -1847,6 +1859,7 @@ export class GameScene extends Phaser.Scene {
     out.push(...this.ballparkCandidates());
     out.push(...this.camperCandidates());
     out.push(...this.ovenCandidates());
+    out.push(...this.puddleCandidates());
     return out;
   }
 
@@ -2729,6 +2742,7 @@ export class GameScene extends Phaser.Scene {
     this.tickBallpark();
     this.tickCampers();
     this.tickOven();
+    this.tickWeather();
     this.shiftTime -= 1;
     if (this.shiftTime > 0) return;
     if (this.mode === 'free') { this.endShift(); return; }
@@ -2779,4 +2793,4 @@ export class GameScene extends Phaser.Scene {
 }
 
 // Systems kept in their own files, mixed into the scene.
-Object.assign(GameScene.prototype, StaffMixin, HudMixin, CoopMixin, EventsMixin, CardsMixin, ReservationMixin, TakeoutMixin, PhoneMixin, BuffetMixin, LateNightMixin, DeliveryMixin, MixingMixin, BallparkMixin, StoryGuestMixin, CamperMixin, OvenMixin, PairingMixin);
+Object.assign(GameScene.prototype, StaffMixin, HudMixin, CoopMixin, EventsMixin, CardsMixin, ReservationMixin, TakeoutMixin, PhoneMixin, BuffetMixin, LateNightMixin, DeliveryMixin, MixingMixin, BallparkMixin, StoryGuestMixin, CamperMixin, OvenMixin, PairingMixin, WeatherMixin);

@@ -9,6 +9,7 @@ import { THEMES, weekdayOf, goalText, goalProgress, goalMet, goalReward, perfect
 import { Sfx } from '../core/Sfx.js';
 import { Pad } from '../core/Gamepad.js';
 import { UIButton, FocusGroup, panel, artImage, onRelayout, FONT, C } from '../ui/Widgets.js';
+import { WEATHER } from '../data/weather.js';
 
 /**
  * Between days in career mode: yesterday's report, the upgrade shop, and
@@ -74,6 +75,12 @@ export class ShopScene extends Phaser.Scene {
     }
     txt(w / 2, y, `Today: about ${cfg.parties} parties over ${Math.floor(cfg.shiftLength / 60)}:${String(cfg.shiftLength % 60).padStart(2, '0')}`, 13, '#9a9aae', { ox: 0.5 });
     y += 22;
+    // The forecast (data/weather.js): what today's weather does here.
+    if (cfg.weather && cfg.weather !== 'clear') {
+      const wx = WEATHER[cfg.weather];
+      txt(w / 2, y, `Forecast: ${wx.icon}  ${(cfg.outdoor && wx.outdoorNote) || wx.note}`, 13, '#9fd3ff', { ox: 0.5, align: 'center', wrap: w - 32 });
+      y += w < 560 ? 34 : 22;
+    }
     if (cfg.theme) {
       const th = THEMES[cfg.theme];
       txt(w / 2, y, `${th.icon}  ${th.name}: ${th.blurb}`, 13, '#ff9ad5', { ox: 0.5, align: 'center', wrap: w - 32 });
