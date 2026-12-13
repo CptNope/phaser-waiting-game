@@ -45,6 +45,9 @@ import { EventsMixin } from '../game/events.js';
 import { CardsMixin } from '../game/cards.js';
 import { resolveCharacterKeys, DIRS, CHAR_ORIGIN_Y, PREP_MS, EAT_MS, DRINK_MS, UPSELL_S, COMBO_MAX, COMBO_STEP, MISTAKE_CHANCE, WAITER_SPEED, WAITER_BOX, CORNER_ASSIST, REACH, charDepth, CARRY_SLOTS, DIRTY_ICON, SIT_DROP_TOP, SIT_DROP_BOTTOM, PATIENCE_STATES, INTERACTABLE_STATES } from '../game/shared.js';
 
+/** Effect textures being loaded (game-wide, like the texture manager). */
+const FX_PENDING = new Set();
+
 export class GameScene extends Phaser.Scene {
   constructor() { super('Game'); }
 
@@ -2533,7 +2536,11 @@ export class GameScene extends Phaser.Scene {
     let queued = 0;
     for (const [key, f] of Object.entries(FX)) {
       const tex = `fx_${key}`;
-      if (this.textures.exists(tex)) continue;
+      // Still loading from a shift restarted a moment ago: queuing it again
+      // would add the texture twice ("Texture key already in use").
+      if (this.textures.exists(tex) || FX_PENDING.has(tex)) continue;
+      FX_PENDING.add(tex);
+      this.textures.once(`addtexture-${tex}`, () => FX_PENDING.delete(tex));
       this.load.spritesheet(tex, f.path, { frameWidth: f.w, frameHeight: f.h });
       queued++;
     }
@@ -2545,13 +2552,16 @@ export class GameScene extends Phaser.Scene {
       }
     };
     if (!queued) { makeAnims(); return; }
-    this.load.once('complete', makeAnims);
+    this.load.once('complete', () => { FX_PENDING.clear(); makeAnims(); });   // failed files can be tried next shift
     this.load.start();
   }
 
   /** Play a one-shot effect with its ground point at (x, y), world space. */
   playFx(key, x, y, scale = 1) {
     const tex = `fx_${key}`, f = FX[key];
+    if (f && !this.anims.exists(tex) && this.textures.exists(tex)) {
+      this.anims.create({ key: tex, frames: this.anims.generateFrameNumbers(tex, { start: 0, end: f.frames - 1 }), frameRate: 30 });
+    }
     if (!f || !this.anims.exists(tex)) return;
     // Reduced motion: keep the small pickup cues, skip bursts, poofs and confetti.
     if (!Settings.motion() && !/Pickup$/.test(key)) return;

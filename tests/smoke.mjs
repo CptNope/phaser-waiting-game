@@ -402,6 +402,103 @@ await check('holidays: real dates pick their themes', async (keep) => {
   return r.filter(Boolean).length + ' holidays';
 });
 
+const scenario = async (g, id) => { await start(g.page, 'Game', { mode: 'scenario', scenario: id }); await waitReady(g.page); await g.page.waitForTimeout(1200); };
+
+await check('coffee shop: a laptop camper is asked to wrap up', async (keep) => {
+  const g = await openGame(); keep(g);
+  await scenario(g, 'morning-queue');
+  await g.page.evaluate(() => { const s = window.__game.scene.getScene('Game'); const i = s.schedule.findIndex(e => e.party[0].camper);
+    const e = s.schedule.splice(i, 1)[0]; e.at = s.elapsed + 0.3; s.schedule.unshift(e); });
+  await g.page.waitForFunction(() => window.__game.scene.getScene('Game').guests.some(g => g.def.camper && g.state === 'seated'), null, { timeout: 60000 });
+  const r = await g.page.evaluate(() => { const s = window.__game.scene.getScene('Game'); const c = s.guests.find(g => g.def.camper);
+    c.state = 'ordered_food'; c.drink = c.def.drinkOrder; c.food = c.def.foodOrder; s.serveFood(c); c.eatingSince -= 30;
+    const cand = s.camperCandidates()[0]; const act = cand?.actionable; cand?.run();
+    return { rest: s.restaurant.id, act, state: c.state, tip: s.camperTip(c), counter: s.schedule.filter(e => e.party[0].takeout).length }; });
+  noErrors(g.errors);
+  assert(r.rest === 'coffee' && r.act && r.state === 'wants_check' && r.tip < 1 && r.counter > 0, 'coffee: ' + JSON.stringify(r));
+  return `${r.counter} counter orders, camper tip ×${r.tip}`;
+});
+
+await check('pizzeria: pizzas pulled golden from the oven', async (keep) => {
+  const g = await openGame(); keep(g);
+  await scenario(g, 'pizza-night');
+  await g.page.evaluate(() => { const s = window.__game.scene.getScene('Game'); s.schedule = [];
+    const mk = (i) => ({ def: { name: 'P' + i }, state: 'ordered_food', patience: 50, maxPatience: 60, sprite: s.waiter });
+    window.__pz = [mk(1), mk(2)]; s.guests.push(...window.__pz); for (const p of window.__pz) s.startCookPrep(p, 'pizza'); });
+  await g.page.waitForFunction(() => window.__game.scene.getScene('Game').ovenReady().length >= 2, null, { timeout: 30000 });
+  const r = await g.page.evaluate(() => { const s = window.__game.scene.getScene('Game'); s.pullFromOven();
+    return { rest: s.restaurant.id, tray: s.carrying.length, stats: s.ovenStats, goal: s.scenarioProgress() }; });
+  noErrors(g.errors);
+  assert(r.rest === 'pizzeria' && r.tray === 2 && r.stats.golden === 2, 'oven: ' + JSON.stringify(r));
+  return r.goal;
+});
+
+await check('steakhouse: a wine pairing card per dish', async (keep) => {
+  const g = await openGame(); keep(g);
+  await scenario(g, 'wine-dinner');
+  await g.page.evaluate(() => { const s = window.__game.scene.getScene('Game'); const i = s.schedule.findIndex(e => !e.party[0].prefersBar && e.party.length >= 2);
+    const e = s.schedule.splice(i, 1)[0]; e.at = s.elapsed + 0.3; s.schedule.unshift(e); });
+  await g.page.waitForFunction(() => window.__game.scene.getScene('Game').guests.filter(g => g.state === 'seated' && !g.table?.isBar).length >= 2, null, { timeout: 60000 });
+  await g.page.evaluate(() => { const s = window.__game.scene.getScene('Game'); const t = s.guests.find(g => g.state === 'seated' && !g.table?.isBar).table;
+    const at = s.guests.filter(g => g.table === t); at.forEach(g => { g.state = 'drink_served'; g.drink = 'water'; g.def.foodOrder = 'steak'; g.food = null; g.allergies = []; g.regular = null; });
+    window.__t = at; s.handleTableInteraction(t, at[0]); });
+  for (let i = 0; i < 6; i++) {
+    const open = await g.page.waitForFunction(() => window.__game.scene.isActive('Overlay') && window.__game.scene.getScene('Overlay').scene.settings.data?.kind === 'pairing', null, { timeout: 3000 }).then(() => true, () => false);
+    if (!open) break;
+    await g.page.evaluate(() => window.__game.scene.getScene('Overlay').choose('red')); await g.page.waitForTimeout(250);
+  }
+  const r = await g.page.evaluate(() => { const s = window.__game.scene.getScene('Game'); return { rest: s.restaurant.id, stats: s.pairStats, tips: window.__t.map(g => s.pairingTip(g)) }; });
+  noErrors(g.errors);
+  assert(r.rest === 'steakhouse' && r.stats.right >= 2 && r.tips.every(t => t > 1), 'pairing: ' + JSON.stringify(r));
+  return `${r.stats.right} right`;
+});
+
+await check('tiki bar: sunset tips, and a storm closes early', async (keep) => {
+  const g = await openGame(); keep(g);
+  await scenario(g, 'sunset-session');
+  const r = await g.page.evaluate(async () => { const s = window.__game.scene.getScene('Game'); s.elapsed = s.shiftTime * 0.6; s.tickSunset();
+    const tip = s.sunsetTip();
+    const { dayConfig } = await import('./src/data/career.js'); const { careerWeather } = await import('./src/data/weather.js');
+    let d = 2; while (careerWeather(d, 'autumn') !== 'storm' && d < 400) d++;
+    const calm = dayConfig({ day: d + 1, restaurant: 'tiki', ratings: [4], upgrades: {}, regulars: [], staff: [] });
+    const storm = dayConfig({ day: d, restaurant: 'tiki', ratings: [4], upgrades: {}, regulars: [], staff: [] });
+    return { rest: s.restaurant.id, sunset: s.sunset, tip, storm: storm.weather, shifts: [calm.shiftLength, storm.shiftLength] }; });
+  noErrors(g.errors);
+  assert(r.rest === 'tiki' && r.sunset === 'on' && r.tip > 1, 'sunset: ' + JSON.stringify(r));
+  assert(r.storm !== 'storm' || r.shifts[1] < r.shifts[0] * 0.7, 'storm: ' + JSON.stringify(r));
+  return `tip ×${r.tip}, storm shift ${r.shifts[1]} s`;
+});
+
+await check('weather: a storm tracks in a wet floor to mop', async (keep) => {
+  const g = await openGame(); keep(g);
+  await scenario(g, 'storm-night');
+  await g.page.evaluate(() => { const s = window.__game.scene.getScene('Game'); s.nextPuddle = s.elapsed; });
+  await g.page.waitForFunction(() => window.__game.scene.getScene('Game').puddles.length > 0, null, { timeout: 10000 });
+  const r = await g.page.evaluate(() => { const s = window.__game.scene.getScene('Game'); s.puddleCandidates()[0].run();
+    return { w: s.weatherId, fx: s.weatherFx.length, mopped: s.puddlesMopped, left: s.puddles.length }; });
+  noErrors(g.errors);
+  assert(r.w === 'storm' && r.mopped === 1 && r.left === 0, 'weather: ' + JSON.stringify(r));
+  return `${r.fx} effects, mopped ${r.mopped}`;
+});
+
+await check('scenarios: the list, a seeded shift and a medal', async (keep) => {
+  const g = await openGame(); keep(g);
+  await start(g.page, 'Scenarios'); await g.page.waitForTimeout(800);
+  const cards = await g.page.evaluate(() => window.__game.scene.getScene('Scenarios').focusGroup.buttons.filter(b => b.scenario).length);
+  await g.page.evaluate(() => window.__game.scene.getScene('Scenarios').focusGroup.buttons.find(b => b.scenario === 'opening-night').activate());
+  await waitReady(g.page);
+  const first = await g.page.evaluate(() => window.__game.scene.getScene('Game').schedule.map(e => e.party[0].name).join());
+  await g.page.evaluate(() => window.__game.scene.getScene('Game').scene.restart({ mode: 'scenario', scenario: 'opening-night' }));
+  await g.page.waitForTimeout(300); await waitReady(g.page);
+  const again = await g.page.evaluate(() => window.__game.scene.getScene('Game').schedule.map(e => e.party[0].name).join());
+  await g.page.evaluate(() => { const s = window.__game.scene.getScene('Game'); s.served = 8; s.angry = 1; s.endShift(); });
+  await g.page.waitForFunction(() => window.__game.scene.isActive('Overlay'), null, { timeout: 10000 });
+  const saved = await g.page.evaluate(() => JSON.parse(localStorage.getItem('waiting-game.scenarios')));
+  noErrors(g.errors);
+  assert(cards >= 10 && first === again && saved['opening-night']?.medal === 'silver', 'scenarios: ' + JSON.stringify({ cards, same: first === again, saved }));
+  return `${cards} scenarios, silver saved`;
+});
+
 await check('spanish: title, a shift and its prompts in Spanish', async (keep) => {
   const g = await openGame(); keep(g);
   await g.page.evaluate(() => { const s = JSON.parse(localStorage.getItem('waiting-game.settings')); s.lang = 'es'; localStorage.setItem('waiting-game.settings', JSON.stringify(s)); });
