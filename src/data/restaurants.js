@@ -338,6 +338,39 @@ RESTAURANTS.push({
 });
 EXCLUSIVE_ITEMS_ADD(PIZZA_MENU);
 
+/** The Prime Cut: a steakhouse. Pair a wine with every main (src/game/pairing.js). */
+const STEAK_MENU = ['ribeye', 'filet', 'lobstertail', 'wedge', 'rosewine', 'champagne'];
+RESTAURANTS.push({
+  id: 'steakhouse', name: 'The Prime Cut', icon: '🥩',
+  blurb: 'An old-school steakhouse. Steaks cooked to order, a wine for every main, slow dinners and the biggest checks in town.',
+  unlock: { day: 15, cost: 1300 },
+  afterFranchise: true,
+  lateNight: true,
+  pairing: true,
+  theme: {
+    floors: { dining: [66, 402], lobby: [66, 428] },
+    walls: { dining: [[72, 104], [193, 225]], bar: [[72, 104], [87, 119]] },
+    tables: [
+      [3, 12, 2, 2, 'linen', 'all'], [8, 12, 2, 2, 'wine', 'all'], [13, 12, 2, 2, 'linen', 'all'],
+      [18, 12, 2, 2, 'wine', 'all'], [23, 12, 1, 2, 'linen', 'sides'],
+      [3, 17, 1, 2, 'wine', 'sides'], [7, 17, 2, 2, 'linen', 'all'], [12, 17, 2, 2, 'wine', 'all'],
+      [17, 17, 2, 2, 'linen', 'all'], [22, 17, 1, 2, 'wine', 'sides'],
+    ],
+  },
+  decor: [
+    { name: 'venue/fireplace', x: 12, y: 9, solid: false },
+    { name: 'venue/oil-painting', x: 5, y: 9, solid: false },
+    { name: 'venue/wine-rack', x: 1, y: 19 },
+    { name: 'venue/wine-rack', x: 24, y: 19 },
+  ],
+  staffLooks: { Bartender: 'Sommelier' },
+  menu: [...STEAK_MENU, 'steak', 'salmon', 'calamari', 'salad', 'soup', 'breadbasket', 'spaghetti',
+    'cremebrulee', 'cheesecake', 'tiramisu', 'cake', 'wine', 'whitewine', 'whiskey', 'cocktail', 'water', 'espresso'],
+  cfg: { lunchShare: 0.15, dateChance: 0.5, partyMult: 0.75, reservationBonus: 2, requestChance: 0.5 },
+  mods: { tipMult: 1.35, eatMult: 1.3, patienceMult: 1.05 },
+});
+EXCLUSIVE_ITEMS_ADD(STEAK_MENU);
+
 // Shop order: by the day each opens.
 RESTAURANTS.sort((a, b) => (a.unlock?.day ?? 0) - (b.unlock?.day ?? 0));
 
