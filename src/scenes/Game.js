@@ -31,6 +31,7 @@ import { BallparkMixin } from '../game/ballpark.js';
 import { StoryGuestMixin } from '../game/storyguests.js';
 import { CamperMixin, CAMPER_STAY } from '../game/campers.js';
 import { OvenMixin } from '../game/oven.js';
+import { PairingMixin } from '../game/pairing.js';
 import { LATE_TIP } from '../core/GuestGen.js';
 import { storyDay } from '../data/story.js';
 import { StaffMixin } from '../game/staff.js';
@@ -214,6 +215,7 @@ export class GameScene extends Phaser.Scene {
     this.initBallpark();
     this.laptops = new Map();
     this.initOven();
+    this.pairStats = { right: 0, wrong: 0, none: 0 };
     this.campersNudged = 0;
     this.shiftActive = true;
     this.carrying = [];        // tray: { type: 'drink'|'food'|'dirty_dish', item, guest }
@@ -2018,7 +2020,7 @@ export class GameScene extends Phaser.Scene {
   handleTableInteraction(table, facedGuest) {
     const tableGuests = this.guests.filter(g => g.table === table && INTERACTABLE_STATES.has(g.state));
     let delivered = 0, drinksTaken = 0, foodTaken = 0, checks = 0, sold = 0, declined = 0, mopped = 0;
-    const allergyChecks = [], usualChecks = [];
+    const allergyChecks = [], usualChecks = [], pairList = [];
     // A date mid-meal doesn't want the waiter hovering.
     const interrupting = tableGuests.length && tableGuests.every(g => g.kind === 'date' && g.state === 'eating');
 
@@ -2083,6 +2085,7 @@ export class GameScene extends Phaser.Scene {
         if (g.food === this.outOf) this.reorderOutOf(g);
         this.showOrderBubble(g, g.food);
         foodTaken++;
+        if (this.restaurant?.pairing) pairList.push(g);
         const clash = this.allergyClash(g);
         if (clash.length && !g.allergyChecked) allergyChecks.push(g);
         else this.startCookPrep(g, g.food);
@@ -2125,8 +2128,9 @@ export class GameScene extends Phaser.Scene {
       this.hint('Checked in. Patience reset.');
     }
 
-    if (allergyChecks.length || usualChecks.length) {
-      this.time.delayedCall(150, () => this.promptAllergies(allergyChecks, () => this.promptUsual(usualChecks)));
+    if (allergyChecks.length || usualChecks.length || pairList.length) {
+      this.time.delayedCall(150, () => this.promptAllergies(allergyChecks,
+        () => this.promptUsual(usualChecks, () => this.offerPairing(pairList))));
     }
   }
 
@@ -2134,10 +2138,10 @@ export class GameScene extends Phaser.Scene {
    * A regular is back. "The usual?": pick their order from three. Getting it
    * right earns a much better tip; they get their usual either way.
    */
-  promptUsual(list) {
+  promptUsual(list, then = null) {
     const g = list.shift();
-    if (!g) return;
-    if (!this.guests.includes(g) || !this.shiftActive) { this.promptUsual(list); return; }
+    if (!g) { then?.(); return; }
+    if (!this.guests.includes(g) || !this.shiftActive) { this.promptUsual(list, then); return; }
     g.usualAsked = true;
     const combo = (d, f) => `${this.itemName(d)} and ${this.itemName(f)}`;
     const right = combo(g.drink, g.food);
@@ -2167,7 +2171,7 @@ export class GameScene extends Phaser.Scene {
         } else {
           this.hint(`"Actually, it's the ${right.toLowerCase()}." Better luck next time.`);
         }
-        this.time.delayedCall(120, () => this.promptUsual(list));
+        this.time.delayedCall(120, () => this.promptUsual(list, then));
       }
     });
   }
@@ -2360,7 +2364,7 @@ export class GameScene extends Phaser.Scene {
   payCheck(g) {
     const ratio = Phaser.Math.Clamp(g.patience / g.maxPatience, 0, 1);
     const bill = (g.drink ? this.itemPrice(g.drink) : 0) + (g.table?.isBar ? 0 : g.buffet ? (this.restaurant?.buffetPrice || 16) : this.itemPrice(g.food)) +
-      (g.extras || []).reduce((n, id) => n + this.itemPrice(id), 0);
+      (g.extras || []).reduce((n, id) => n + this.itemPrice(id), 0) + this.pairingBill(g);
     let tipMult = 1;
     if (g.kind === 'date') tipMult = g.interruptions ? Math.max(0.3, 1 - 0.35 * g.interruptions) : 1.25;
     if (g.knewUsual) tipMult *= 1.6;
@@ -2371,6 +2375,7 @@ export class GameScene extends Phaser.Scene {
     tipMult *= this.mixTip(g);   // a drink mixed by hand
     tipMult *= this.camperTip(g);   // a laptop camper asked to wrap up
     tipMult *= this.ovenTip(g);   // a golden (or dark) pizza
+    tipMult *= this.pairingTip(g);   // the wine pairing
     tipMult *= this.storyGuestLeaves(g, ratio);   // a recurring guest from the story
     if (!g.table?.isBar) tipMult *= 1 + COMBO_STEP * Math.min(this.combo, COMBO_MAX);
     if (g.wrongDish) tipMult = g.comped ? 0.5 : 0;   // the manager's comp wins some of it back
@@ -2774,4 +2779,4 @@ export class GameScene extends Phaser.Scene {
 }
 
 // Systems kept in their own files, mixed into the scene.
-Object.assign(GameScene.prototype, StaffMixin, HudMixin, CoopMixin, EventsMixin, CardsMixin, ReservationMixin, TakeoutMixin, PhoneMixin, BuffetMixin, LateNightMixin, DeliveryMixin, MixingMixin, BallparkMixin, StoryGuestMixin, CamperMixin, OvenMixin);
+Object.assign(GameScene.prototype, StaffMixin, HudMixin, CoopMixin, EventsMixin, CardsMixin, ReservationMixin, TakeoutMixin, PhoneMixin, BuffetMixin, LateNightMixin, DeliveryMixin, MixingMixin, BallparkMixin, StoryGuestMixin, CamperMixin, OvenMixin, PairingMixin);
