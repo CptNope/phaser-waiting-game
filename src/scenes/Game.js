@@ -294,7 +294,9 @@ export class GameScene extends Phaser.Scene {
     }
     if (this.mode === 'scenario') {
       const sc = this.scenario;
-      this.hint(`${sc.icon} ${sc.name}: ${sc.blurb} Gold: ${tierText(sc, sc.tiers[sc.tiers.length - 1])}. Doors close in ${this.formatTime(this.shiftTime)}.` + this.weatherHint());
+      // One line each, so each translates on its own.
+      this.hint([`${sc.icon} ${sc.name}`, sc.blurb, `Gold: ${tierText(sc, sc.tiers[sc.tiers.length - 1])}.`,
+        `Doors close in ${this.formatTime(this.shiftTime)}.`, this.weatherHint().trim()].filter(Boolean).join('\n'));
     } else if (this.mode === 'daily') {
       this.hint(`Daily Challenge ${this.dailyKey}: ${this.dayCfg.parties} parties, the same for everyone today. Doors close in ${this.formatTime(this.shiftTime)}.` + this.specialHint() + this.weatherHint());
     } else if (this.mode === 'career') {
@@ -2111,7 +2113,7 @@ export class GameScene extends Phaser.Scene {
     for (const g of tableGuests) {
       if (g.state === 'drink_served') {
         g.state = 'ordered_food';
-        if (g.food === this.outOf) this.reorderOutOf(g);
+        if (this.outOf && g.food === this.outOf) this.reorderOutOf(g);
         this.showOrderBubble(g, g.food);
         foodTaken++;
         if (this.restaurant?.pairing) pairList.push(g);

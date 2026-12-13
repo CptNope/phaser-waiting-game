@@ -440,16 +440,18 @@ await check('steakhouse: a wine pairing card per dish', async (keep) => {
     const e = s.schedule.splice(i, 1)[0]; e.at = s.elapsed + 0.3; s.schedule.unshift(e); });
   await g.page.waitForFunction(() => window.__game.scene.getScene('Game').guests.filter(g => g.state === 'seated' && !g.table?.isBar).length >= 2, null, { timeout: 60000 });
   await g.page.evaluate(() => { const s = window.__game.scene.getScene('Game'); const t = s.guests.find(g => g.state === 'seated' && !g.table?.isBar).table;
-    const at = s.guests.filter(g => g.table === t); at.forEach(g => { g.state = 'drink_served'; g.drink = 'water'; g.def.foodOrder = 'steak'; g.food = null; g.allergies = []; g.regular = null; });
+    const at = s.guests.filter(g => g.table === t); at.forEach(g => { g.state = 'drink_served'; g.drink = 'water'; g.def.foodOrder = 'steak'; g.food = 'steak'; g.allergies = []; g.regular = null; });
     window.__t = at; s.handleTableInteraction(t, at[0]); });
   for (let i = 0; i < 6; i++) {
     const open = await g.page.waitForFunction(() => window.__game.scene.isActive('Overlay') && window.__game.scene.getScene('Overlay').scene.settings.data?.kind === 'pairing', null, { timeout: 3000 }).then(() => true, () => false);
     if (!open) break;
-    await g.page.evaluate(() => window.__game.scene.getScene('Overlay').choose('red')); await g.page.waitForTimeout(250);
+    // The right wine for whatever they ordered (an 86'd steak gets swapped for another dish).
+    await g.page.evaluate(async () => { const { PAIRINGS } = await import('./src/data/drinks.js'); const ov = window.__game.scene.getScene('Overlay');
+      ov.choose(PAIRINGS[ov.scene.settings.data.dish] || 'none'); }); await g.page.waitForTimeout(250);
   }
   const r = await g.page.evaluate(() => { const s = window.__game.scene.getScene('Game'); return { rest: s.restaurant.id, stats: s.pairStats, tips: window.__t.map(g => s.pairingTip(g)) }; });
   noErrors(g.errors);
-  assert(r.rest === 'steakhouse' && r.stats.right >= 2 && r.tips.every(t => t > 1), 'pairing: ' + JSON.stringify(r));
+  assert(r.rest === 'steakhouse' && r.stats.right >= 2 && !r.stats.wrong, 'pairing: ' + JSON.stringify(r));
   return `${r.stats.right} right`;
 });
 
