@@ -348,6 +348,98 @@
   },
   {
    "kind": "tiles",
+   "id": "tiles/floor-terrazzo",
+   "title": "Coffee shop, warm terrazzo",
+   "sheet": "room_floors",
+   "grid": [
+    [
+     60,
+     61,
+     62
+    ],
+    [
+     75,
+     76,
+     77
+    ]
+   ],
+   "describe": "A 3×2 block of seamless floor tiles: warm cream terrazzo speckled with terracotta, brown and black chips. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/floor-terrazzo.png",
+   "size": "144×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "tiles/floor-terracotta",
+   "title": "Pizzeria, terracotta tiles",
+   "sheet": "room_floors",
+   "grid": [
+    [
+     63,
+     64,
+     65
+    ],
+    [
+     78,
+     79,
+     80
+    ]
+   ],
+   "describe": "A 3×2 block of seamless floor tiles: rustic square terracotta tiles with pale grout and a few worn, darker tiles. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/floor-terracotta.png",
+   "size": "144×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "tiles/floor-walnut",
+   "title": "Steakhouse, dark walnut planks",
+   "sheet": "room_floors",
+   "grid": [
+    [
+     66,
+     67,
+     68
+    ],
+    [
+     81,
+     82,
+     83
+    ]
+   ],
+   "describe": "A 3×2 block of seamless floor tiles: deep brown walnut planks with a satin sheen and staggered joints. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/floor-walnut.png",
+   "size": "144×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "tiles/floor-boardwalk",
+   "title": "Tiki bar, sandy boardwalk",
+   "sheet": "room_floors",
+   "grid": [
+    [
+     69,
+     70,
+     71
+    ],
+    [
+     84,
+     85,
+     86
+    ]
+   ],
+   "describe": "A 3×2 block of seamless floor tiles: sun-bleached boardwalk planks with sand drifted into the gaps. The six tiles are variants of the same floor that must tile with each other in any order; they differ by one or two small details (a knot, a scuff, a shifted seam), not colour. Low contrast: floors are the background.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/floor-boardwalk.png",
+   "size": "144×96"
+  },
+  {
+   "kind": "tiles",
    "id": "tiles/wall-ivory",
    "title": "Dining room wall, ivory wallpaper",
    "sheet": "room_walls",
@@ -572,6 +664,82 @@
    "priority": 1,
    "status": "replace",
    "file": "art-src/tiles/wall-outfield.png",
+   "size": "48×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "tiles/wall-coffee-brick",
+   "title": "Coffee shop, exposed brick",
+   "sheet": "room_walls",
+   "grid": [
+    [
+     66
+    ],
+    [
+     98
+    ]
+   ],
+   "describe": "The face of an interior wall, two tiles tall: exposed red brick with a dark steel shelf rail along the cap. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/wall-coffee-brick.png",
+   "size": "48×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "tiles/wall-stucco",
+   "title": "Pizzeria, white stucco and green trim",
+   "sheet": "room_walls",
+   "grid": [
+    [
+     69
+    ],
+    [
+     101
+    ]
+   ],
+   "describe": "The face of an interior wall, two tiles tall: rough white stucco with a dark green painted trim along the base. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/wall-stucco.png",
+   "size": "48×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "tiles/wall-wainscot",
+   "title": "Steakhouse, oxblood and dark wainscot",
+   "sheet": "room_walls",
+   "grid": [
+    [
+     72
+    ],
+    [
+     104
+    ]
+   ],
+   "describe": "The face of an interior wall, two tiles tall: deep oxblood wallpaper over dark wood wainscoting with a brass rail. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/wall-wainscot.png",
+   "size": "48×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "tiles/wall-bamboo",
+   "title": "Tiki bar, bamboo and thatch",
+   "sheet": "room_walls",
+   "grid": [
+    [
+     75
+    ],
+    [
+     107
+    ]
+   ],
+   "describe": "The face of an interior wall, two tiles tall: lashed bamboo poles with a fringe of straw thatch along the cap. Upper tile has a moulding or cap along its top; lower tile ends in a darker baseboard. Seamless left to right.",
+   "priority": 1,
+   "status": "replace",
+   "file": "art-src/tiles/wall-bamboo.png",
    "size": "48×96"
   },
   {
@@ -10063,6 +10231,1103 @@
    ],
    "file": "art-src/service/diyas.png",
    "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/latte",
+   "title": "Latte",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: tall glass mug of latte with a leaf of latte art on the foam. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (its restaurant only).",
+   "menu": {
+    "id": "latte",
+    "name": "Latte",
+    "category": "drink",
+    "price": 5,
+    "station": "dessert",
+    "allergens": [
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     83
+    ]
+   ],
+   "file": "art-src/menu/latte.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/cappuccino",
+   "title": "Cappuccino",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: cappuccino in a white cup and saucer, cocoa dusted on thick foam. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (its restaurant only).",
+   "menu": {
+    "id": "cappuccino",
+    "name": "Cappuccino",
+    "category": "drink",
+    "price": 5,
+    "station": "dessert",
+    "allergens": [
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     84
+    ]
+   ],
+   "file": "art-src/menu/cappuccino.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/muffin",
+   "title": "Blueberry Muffin",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: blueberry muffin with a domed sugary top in a paper case. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (its restaurant only).",
+   "menu": {
+    "id": "muffin",
+    "name": "Blueberry Muffin",
+    "category": "food",
+    "price": 4,
+    "station": "dessert",
+    "allergens": [
+     "Gluten",
+     "Egg",
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     85
+    ]
+   ],
+   "file": "art-src/menu/muffin.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/bagel",
+   "title": "Bagel and Cream Cheese",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: sesame bagel cut open with a thick smear of cream cheese. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (its restaurant only).",
+   "menu": {
+    "id": "bagel",
+    "name": "Bagel and Cream Cheese",
+    "category": "food",
+    "price": 5,
+    "station": "salad",
+    "allergens": [
+     "Gluten",
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     86
+    ]
+   ],
+   "file": "art-src/menu/bagel.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/avocadotoast",
+   "title": "Avocado Toast",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: thick toast topped with smashed avocado, chilli flakes and a soft egg half. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (its restaurant only).",
+   "menu": {
+    "id": "avocadotoast",
+    "name": "Avocado Toast",
+    "category": "food",
+    "price": 9,
+    "station": "salad",
+    "allergens": [
+     "Gluten"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     87
+    ]
+   ],
+   "file": "art-src/menu/avocadotoast.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/pepperoni",
+   "title": "Pepperoni Pizza",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: whole round pepperoni pizza with blistered crust on a wooden board. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (its restaurant only).",
+   "menu": {
+    "id": "pepperoni",
+    "name": "Pepperoni Pizza",
+    "category": "food",
+    "price": 15,
+    "station": "grill",
+    "allergens": [
+     "Gluten",
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     88
+    ]
+   ],
+   "file": "art-src/menu/pepperoni.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/calzone",
+   "title": "Calzone",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: golden half-moon calzone with a crimped edge and a pot of red sauce. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (its restaurant only).",
+   "menu": {
+    "id": "calzone",
+    "name": "Calzone",
+    "category": "food",
+    "price": 14,
+    "station": "grill",
+    "allergens": [
+     "Gluten",
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     89
+    ]
+   ],
+   "file": "art-src/menu/calzone.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/garlicknots",
+   "title": "Garlic Knots",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: basket of glossy garlic knots sprinkled with parsley and parmesan. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (its restaurant only).",
+   "menu": {
+    "id": "garlicknots",
+    "name": "Garlic Knots",
+    "category": "food",
+    "price": 6,
+    "station": "fry",
+    "allergens": [
+     "Gluten",
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     90
+    ]
+   ],
+   "file": "art-src/menu/garlicknots.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/caesar",
+   "title": "Caesar Salad",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: caesar salad with croutons and shaved parmesan in a wide bowl. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (its restaurant only).",
+   "menu": {
+    "id": "caesar",
+    "name": "Caesar Salad",
+    "category": "food",
+    "price": 10,
+    "station": "salad",
+    "allergens": [
+     "Gluten",
+     "Dairy",
+     "Egg",
+     "Fish"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     91
+    ]
+   ],
+   "file": "art-src/menu/caesar.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/cannoli",
+   "title": "Cannoli",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: two crisp cannoli filled with ricotta, ends dipped in chocolate chips. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (its restaurant only).",
+   "menu": {
+    "id": "cannoli",
+    "name": "Cannoli",
+    "category": "food",
+    "price": 6,
+    "station": "dessert",
+    "allergens": [
+     "Gluten",
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     92
+    ]
+   ],
+   "file": "art-src/menu/cannoli.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/gelato",
+   "title": "Gelato",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: three scoops of gelato (pistachio, strawberry, chocolate) in a glass cup. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (its restaurant only).",
+   "menu": {
+    "id": "gelato",
+    "name": "Gelato",
+    "category": "food",
+    "price": 6,
+    "station": "dessert",
+    "allergens": [
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     93
+    ]
+   ],
+   "file": "art-src/menu/gelato.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/ribeye",
+   "title": "Ribeye",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: thick charred ribeye on a dark plate with a sprig of rosemary. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (its restaurant only).",
+   "menu": {
+    "id": "ribeye",
+    "name": "Ribeye",
+    "category": "food",
+    "price": 34,
+    "station": "grill",
+    "allergens": [],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     94
+    ]
+   ],
+   "file": "art-src/menu/ribeye.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/filet",
+   "title": "Filet Mignon",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: round filet mignon with a pat of herb butter and green beans. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (its restaurant only).",
+   "menu": {
+    "id": "filet",
+    "name": "Filet Mignon",
+    "category": "food",
+    "price": 38,
+    "station": "grill",
+    "allergens": [
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     95
+    ]
+   ],
+   "file": "art-src/menu/filet.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/lobstertail",
+   "title": "Lobster Tail",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: split red lobster tail with drawn butter and a lemon wedge. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (its restaurant only).",
+   "menu": {
+    "id": "lobstertail",
+    "name": "Lobster Tail",
+    "category": "food",
+    "price": 36,
+    "station": "saute",
+    "allergens": [
+     "Shellfish",
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     96
+    ]
+   ],
+   "file": "art-src/menu/lobstertail.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/wedge",
+   "title": "Wedge Salad",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: wedge of iceberg with blue cheese dressing, bacon and tomato. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (its restaurant only).",
+   "menu": {
+    "id": "wedge",
+    "name": "Wedge Salad",
+    "category": "food",
+    "price": 12,
+    "station": "salad",
+    "allergens": [
+     "Dairy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     97
+    ]
+   ],
+   "file": "art-src/menu/wedge.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/rosewine",
+   "title": "Rosé",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: pale pink rosé in a stemmed wine glass. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (its restaurant only).",
+   "menu": {
+    "id": "rosewine",
+    "name": "Rosé",
+    "category": "drink",
+    "price": 11,
+    "station": null,
+    "allergens": [],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     98
+    ]
+   ],
+   "file": "art-src/menu/rosewine.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/champagne",
+   "title": "Champagne",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: champagne flute with rising bubbles. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (its restaurant only).",
+   "menu": {
+    "id": "champagne",
+    "name": "Champagne",
+    "category": "drink",
+    "price": 14,
+    "station": null,
+    "allergens": [],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     99
+    ]
+   ],
+   "file": "art-src/menu/champagne.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/pinacolada",
+   "title": "Piña Colada",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: creamy piña colada in a curvy glass with a pineapple wedge and a paper umbrella. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (its restaurant only).",
+   "menu": {
+    "id": "pinacolada",
+    "name": "Piña Colada",
+    "category": "drink",
+    "price": 11,
+    "station": null,
+    "allergens": [],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     100
+    ]
+   ],
+   "file": "art-src/menu/pinacolada.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/maitai",
+   "title": "Mai Tai",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: mai tai in a tiki mug with a mint sprig and a lime wheel. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (its restaurant only).",
+   "menu": {
+    "id": "maitai",
+    "name": "Mai Tai",
+    "category": "drink",
+    "price": 12,
+    "station": null,
+    "allergens": [],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     101
+    ]
+   ],
+   "file": "art-src/menu/maitai.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/margarita",
+   "title": "Margarita",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: lime margarita in a wide salt-rimmed glass with a lime wheel. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (its restaurant only).",
+   "menu": {
+    "id": "margarita",
+    "name": "Margarita",
+    "category": "drink",
+    "price": 11,
+    "station": null,
+    "allergens": [],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     102
+    ]
+   ],
+   "file": "art-src/menu/margarita.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/coconutshrimp",
+   "title": "Coconut Shrimp",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: golden coconut-crusted shrimp with a sweet chilli dip. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (its restaurant only).",
+   "menu": {
+    "id": "coconutshrimp",
+    "name": "Coconut Shrimp",
+    "category": "food",
+    "price": 14,
+    "station": "fry",
+    "allergens": [
+     "Shellfish",
+     "Gluten"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     103
+    ]
+   ],
+   "file": "art-src/menu/coconutshrimp.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "menu/pokebowl",
+   "title": "Poke Bowl",
+   "sheet": "menu",
+   "w": 1,
+   "h": 1,
+   "describe": "Menu icon: poke bowl of tuna cubes, rice, avocado, edamame and seaweed. Fills most of the tile, bold silhouette, details at least 2 art pixels thick.",
+   "priority": 2,
+   "hook": "Added to the default menu once the icon exists (its restaurant only).",
+   "menu": {
+    "id": "pokebowl",
+    "name": "Poke Bowl",
+    "category": "food",
+    "price": 15,
+    "station": "salad",
+    "allergens": [
+     "Fish",
+     "Soy"
+    ],
+    "tint": null
+   },
+   "status": "new",
+   "grid": [
+    [
+     104
+    ]
+   ],
+   "file": "art-src/menu/pokebowl.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/chalkboard-menu",
+   "title": "Chalkboard menu",
+   "sheet": "venue",
+   "w": 2,
+   "h": 1,
+   "describe": "A wide chalkboard with hand-lettered coffee prices and a doodled cup.",
+   "priority": 3,
+   "hook": "On the coffee shop wall.",
+   "notes": "The Daily Grind: a cosy neighbourhood coffee shop, brick and warm wood.",
+   "status": "new",
+   "grid": [
+    [
+     52,
+     53
+    ]
+   ],
+   "file": "art-src/venue/chalkboard-menu.png",
+   "size": "96×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/coffee-sacks",
+   "title": "Coffee sacks",
+   "sheet": "venue",
+   "w": 1,
+   "h": 1,
+   "describe": "Two burlap coffee sacks stamped with beans, slumped against each other.",
+   "priority": 3,
+   "hook": "In a coffee shop corner.",
+   "notes": "The Daily Grind: a cosy neighbourhood coffee shop, brick and warm wood.",
+   "status": "new",
+   "grid": [
+    [
+     54
+    ]
+   ],
+   "file": "art-src/venue/coffee-sacks.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/bookshelf",
+   "title": "Bookshelf",
+   "sheet": "venue",
+   "w": 1,
+   "h": 1,
+   "describe": "A short bookshelf of mismatched paperbacks and a potted fern.",
+   "priority": 3,
+   "hook": "In a coffee shop corner.",
+   "notes": "The Daily Grind: a cosy neighbourhood coffee shop, brick and warm wood.",
+   "status": "new",
+   "grid": [
+    [
+     57
+    ]
+   ],
+   "file": "art-src/venue/bookshelf.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/pizza-oven",
+   "title": "Wood-fired oven",
+   "sheet": "venue",
+   "w": 1,
+   "h": 1,
+   "describe": "A domed brick pizza oven with an arched mouth glowing orange and a peel leaning on it.",
+   "priority": 3,
+   "hook": "Beside the pass at the pizzeria: pizzas bake and are pulled here.",
+   "notes": "Nonna's Pizzeria: rustic Italian, terracotta and green.",
+   "status": "new",
+   "grid": [
+    [
+     58
+    ]
+   ],
+   "file": "art-src/venue/pizza-oven.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/flour-sacks",
+   "title": "Flour sacks",
+   "sheet": "venue",
+   "w": 1,
+   "h": 1,
+   "describe": "Stacked white flour sacks marked 00, dusted with flour.",
+   "priority": 3,
+   "hook": "In a pizzeria corner.",
+   "notes": "Nonna's Pizzeria: rustic Italian, terracotta and green.",
+   "status": "new",
+   "grid": [
+    [
+     59
+    ]
+   ],
+   "file": "art-src/venue/flour-sacks.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/chianti-shelf",
+   "title": "Chianti shelf",
+   "sheet": "venue",
+   "w": 2,
+   "h": 1,
+   "describe": "A wall shelf of straw-wrapped chianti bottles and a string of garlic.",
+   "priority": 3,
+   "hook": "On the pizzeria wall.",
+   "notes": "Nonna's Pizzeria: rustic Italian, terracotta and green.",
+   "status": "new",
+   "grid": [
+    [
+     60,
+     61
+    ]
+   ],
+   "file": "art-src/venue/chianti-shelf.png",
+   "size": "96×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/wine-rack",
+   "title": "Wine rack",
+   "sheet": "venue",
+   "w": 1,
+   "h": 1,
+   "describe": "A dark wood wine rack, a diamond lattice of red and white bottles.",
+   "priority": 3,
+   "hook": "In the steakhouse.",
+   "notes": "The Prime Cut: an old-school steakhouse, dark wood, oxblood and brass.",
+   "status": "new",
+   "grid": [
+    [
+     62
+    ]
+   ],
+   "file": "art-src/venue/wine-rack.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/fireplace",
+   "title": "Fireplace",
+   "sheet": "venue",
+   "w": 2,
+   "h": 1,
+   "describe": "A stone fireplace with a low fire and brass tools.",
+   "priority": 3,
+   "hook": "On the steakhouse wall.",
+   "notes": "The Prime Cut: an old-school steakhouse, dark wood, oxblood and brass.",
+   "status": "new",
+   "grid": [
+    [
+     68,
+     69
+    ]
+   ],
+   "file": "art-src/venue/fireplace.png",
+   "size": "96×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/oil-painting",
+   "title": "Oil painting",
+   "sheet": "venue",
+   "w": 1,
+   "h": 1,
+   "describe": "A gilt-framed oil painting of a moody landscape.",
+   "priority": 3,
+   "hook": "On the steakhouse wall.",
+   "notes": "The Prime Cut: an old-school steakhouse, dark wood, oxblood and brass.",
+   "status": "new",
+   "grid": [
+    [
+     63
+    ]
+   ],
+   "file": "art-src/venue/oil-painting.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/tiki-torch",
+   "title": "Tiki torch",
+   "sheet": "venue",
+   "w": 1,
+   "h": 1,
+   "describe": "A bamboo tiki torch with a flickering flame.",
+   "priority": 3,
+   "hook": "Around the tiki bar.",
+   "notes": "Driftwood Tiki Bar: a beach shack bar, bamboo, thatch and sunset colours.",
+   "status": "new",
+   "grid": [
+    [
+     70
+    ]
+   ],
+   "file": "art-src/venue/tiki-torch.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/surfboard",
+   "title": "Surfboard",
+   "sheet": "venue",
+   "w": 1,
+   "h": 1,
+   "describe": "A turquoise surfboard with a hibiscus decal, standing on its tail.",
+   "priority": 3,
+   "hook": "At the tiki bar.",
+   "notes": "Driftwood Tiki Bar: a beach shack bar, bamboo, thatch and sunset colours.",
+   "status": "new",
+   "grid": [
+    [
+     71
+    ]
+   ],
+   "file": "art-src/venue/surfboard.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/palm-tree",
+   "title": "Potted palm",
+   "sheet": "venue",
+   "w": 1,
+   "h": 1,
+   "describe": "A small palm in a coconut-fibre pot.",
+   "priority": 3,
+   "hook": "At the tiki bar.",
+   "notes": "Driftwood Tiki Bar: a beach shack bar, bamboo, thatch and sunset colours.",
+   "status": "new",
+   "grid": [
+    [
+     72
+    ]
+   ],
+   "file": "art-src/venue/palm-tree.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "venue/tiki-mask",
+   "title": "Tiki mask",
+   "sheet": "venue",
+   "w": 1,
+   "h": 1,
+   "describe": "A carved wooden tiki mask with big eyes and a grin.",
+   "priority": 3,
+   "hook": "On the tiki bar wall.",
+   "notes": "Driftwood Tiki Bar: a beach shack bar, bamboo, thatch and sunset colours.",
+   "status": "new",
+   "grid": [
+    [
+     73
+    ]
+   ],
+   "file": "art-src/venue/tiki-mask.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "service/laptop",
+   "title": "Laptop",
+   "sheet": "service",
+   "w": 1,
+   "h": 1,
+   "describe": "An open laptop seen from 3/4 above, screen glowing, a sticker on the lid.",
+   "priority": 3,
+   "hook": "On a laptop camper's table at the coffee shop.",
+   "status": "new",
+   "grid": [
+    [
+     57
+    ]
+   ],
+   "file": "art-src/service/laptop.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "service/pizza-burnt",
+   "title": "Burnt pizza",
+   "sheet": "service",
+   "w": 1,
+   "h": 1,
+   "describe": "A charred black pizza with wisps of smoke.",
+   "priority": 3,
+   "hook": "Pops up when a pizza is left in the oven too long.",
+   "status": "new",
+   "grid": [
+    [
+     58
+    ]
+   ],
+   "file": "art-src/service/pizza-burnt.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "service/wine-bottle",
+   "title": "Wine bottle",
+   "sheet": "service",
+   "w": 1,
+   "h": 1,
+   "describe": "A dark wine bottle and a full glass beside it.",
+   "priority": 3,
+   "hook": "On a steakhouse table after a wine pairing.",
+   "status": "new",
+   "grid": [
+    [
+     59
+    ]
+   ],
+   "file": "art-src/service/wine-bottle.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/sign-coffee",
+   "title": "Restaurant sign: The Daily Grind",
+   "sheet": "ui",
+   "w": 4,
+   "h": 2,
+   "describe": "A sign reading THE DAILY GRIND in cream letters on a dark green board, a coffee cup for the O. Lettering must be readable at 64×32 art px.",
+   "priority": 2,
+   "hook": "The restaurant's card in the Shop.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     160,
+     161,
+     162,
+     163
+    ],
+    [
+     176,
+     177,
+     178,
+     179
+    ]
+   ],
+   "file": "art-src/ui/sign-coffee.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/sign-pizzeria",
+   "title": "Restaurant sign: Nonna's Pizzeria",
+   "sheet": "ui",
+   "w": 4,
+   "h": 2,
+   "describe": "A sign reading NONNA'S in red script over PIZZERIA, a green, white and red stripe under it. Lettering must be readable at 64×32 art px.",
+   "priority": 2,
+   "hook": "The restaurant's card in the Shop.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     164,
+     165,
+     166,
+     167
+    ],
+    [
+     180,
+     181,
+     182,
+     183
+    ]
+   ],
+   "file": "art-src/ui/sign-pizzeria.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/sign-steakhouse",
+   "title": "Restaurant sign: The Prime Cut",
+   "sheet": "ui",
+   "w": 4,
+   "h": 2,
+   "describe": "A sign reading THE PRIME CUT in brass serif capitals on a black board. Lettering must be readable at 64×32 art px.",
+   "priority": 2,
+   "hook": "The restaurant's card in the Shop.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     184,
+     185,
+     186,
+     187
+    ],
+    [
+     200,
+     201,
+     202,
+     203
+    ]
+   ],
+   "file": "art-src/ui/sign-steakhouse.png",
+   "size": "192×96"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/sign-tiki",
+   "title": "Restaurant sign: Driftwood Tiki Bar",
+   "sheet": "ui",
+   "w": 4,
+   "h": 2,
+   "describe": "A sign reading DRIFTWOOD in carved wooden letters on a plank, a little tiki face at the end. Lettering must be readable at 64×32 art px.",
+   "priority": 2,
+   "hook": "The restaurant's card in the Shop.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     188,
+     189,
+     190,
+     191
+    ],
+    [
+     204,
+     205,
+     206,
+     207
+    ]
+   ],
+   "file": "art-src/ui/sign-tiki.png",
+   "size": "192×96"
   },
   {
    "kind": "layer",

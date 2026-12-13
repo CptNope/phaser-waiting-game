@@ -264,6 +264,50 @@ RESTAURANTS.push({
 });
 EXCLUSIVE_ITEMS_ADD(BALLPARK_MENU);
 
+// ------------------------------------------------------------------------
+// The second wave of restaurants: four more places, each with one twist of
+// its own. None is needed to start the franchise (afterFranchise).
+
+/** The Daily Grind: a coffee shop. Most people order at the counter (takeout). */
+const COFFEE_MENU = ['latte', 'cappuccino', 'muffin', 'bagel', 'avocadotoast'];
+RESTAURANTS.push({
+  id: 'coffee', name: 'The Daily Grind', icon: '☕',
+  blurb: 'A neighbourhood coffee shop. A morning queue at the counter, pastries, and laptop campers who make one latte last all morning.',
+  unlock: { day: 7, cost: 450 },
+  afterFranchise: true,
+  takeout: true,           // the counter: order, wait beside it, go (src/game/takeout.js)
+  // What people order at the counter (drinks are made by the barista, at the pastry station).
+  takeoutItems: ['latte', 'cappuccino', 'coffee', 'espresso', 'icedcoffee', 'croissant', 'muffin', 'bagel'],
+  campers: true,           // laptop campers (src/game/campers.js)
+  theme: {
+    // Warm terrazzo, exposed brick. Two-tops and a long shared table,
+    // the strip below the counter kept clear for the queue.
+    floors: { dining: [60, 180], lobby: [60, 428] },
+    walls: { dining: [[66, 98], [193, 225]] },
+    tables: [
+      [2, 12, 1, 2, 'honey', 'sides'], [12, 12, 1, 2, 'honey', 'sides'], [16, 12, 1, 2, 'honey', 'sides'],
+      [20, 12, 1, 2, 'honey', 'sides'], [23, 12, 1, 2, 'honey', 'sides'],
+      [3, 17, 1, 2, 'honey', 'sides'], [7, 17, 1, 2, 'honey', 'sides'], [11, 17, 2, 2, 'dark', 'all'],
+      [16, 17, 2, 2, 'dark', 'all'], [21, 17, 1, 2, 'honey', 'sides'],
+    ],
+  },
+  decor: [
+    { name: 'venue/chalkboard-menu', x: 12, y: 9, solid: false },
+    { name: 'venue/coffee-sacks', x: 1, y: 19 },
+    { name: 'venue/bookshelf', x: 24, y: 19 },
+  ],
+  staffLooks: { Bartender: 'Barista' },
+  menu: [...COFFEE_MENU, 'coffee', 'espresso', 'icedcoffee', 'hotchocolate', 'tea', 'oj', 'smoothie', 'water',
+    'croissant', 'cake', 'brownie', 'cheesecake', 'clubsandwich', 'soup', 'salad'],
+  cfg: { lunchShare: 0.9, barShare: 0.12, takeoutShare: 0.5, dateChance: 0.15, familyChance: 0.2, bigParties: false,
+    noReservations: true, camperShare: 0.3 },
+  mods: { tipMult: 0.85, eatMult: 0.85 },
+});
+EXCLUSIVE_ITEMS_ADD(COFFEE_MENU);
+
+// Shop order: by the day each opens.
+RESTAURANTS.sort((a, b) => (a.unlock?.day ?? 0) - (b.unlock?.day ?? 0));
+
 export const restaurantById = (id) => RESTAURANTS.find(r => r.id === id) || RESTAURANTS[0];
 
 /** True once enough of a restaurant's own menu is drawn to open it. */
