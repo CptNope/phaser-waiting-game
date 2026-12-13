@@ -11330,6 +11330,106 @@
    "size": "192×96"
   },
   {
+   "kind": "tiles",
+   "id": "ui/icon-scenarios",
+   "title": "Icon: Scenarios",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A 12×12 art px icon centred in the tile: a clipboard with a gold medal clipped to it. Cream and gold on transparent, dark outline.",
+   "priority": 2,
+   "hook": "The Scenarios button on the title screen.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     148
+    ]
+   ],
+   "file": "art-src/ui/icon-scenarios.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/medal-bronze",
+   "title": "Medal: bronze",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A round medal on a short red-and-white ribbon, warm bronze, about 12×14 art px, a star stamped in the middle.",
+   "priority": 2,
+   "hook": "Scenario list and results card.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     149
+    ]
+   ],
+   "file": "art-src/ui/medal-bronze.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/medal-silver",
+   "title": "Medal: silver",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A round medal on a short red-and-white ribbon, cool silver, about 12×14 art px, a star stamped in the middle.",
+   "priority": 2,
+   "hook": "Scenario list and results card.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     150
+    ]
+   ],
+   "file": "art-src/ui/medal-silver.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/medal-gold",
+   "title": "Medal: gold",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A round medal on a short red-and-white ribbon, bright gold, about 12×14 art px, a star stamped in the middle.",
+   "priority": 2,
+   "hook": "Scenario list and results card.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     159
+    ]
+   ],
+   "file": "art-src/ui/medal-gold.png",
+   "size": "48×48"
+  },
+  {
+   "kind": "tiles",
+   "id": "ui/medal-none",
+   "title": "Medal: none",
+   "sheet": "ui",
+   "w": 1,
+   "h": 1,
+   "describe": "A round medal on a short red-and-white ribbon, a dim grey outline with no fill, about 12×14 art px, a star stamped in the middle.",
+   "priority": 2,
+   "hook": "Scenario list and results card.",
+   "notes": "Interface art: crisp 1 px dark outline (#1b1b22), flat colours with one highlight and one shadow tone, no gradients or anti-aliasing. Warm palette: cream #ffe9a8, teal #2f6f73, berry #a83f5c, wood #8a5a3b.",
+   "status": "new",
+   "grid": [
+    [
+     168
+    ]
+   ],
+   "file": "art-src/ui/medal-none.png",
+   "size": "48×48"
+  },
+  {
    "kind": "layer",
    "id": "layers/adult-body/01",
    "title": "Adult. Bare body (skin, outline, no hair or clothes)",

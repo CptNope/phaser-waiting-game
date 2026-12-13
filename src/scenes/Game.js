@@ -34,6 +34,7 @@ import { CamperMixin, CAMPER_STAY } from '../game/campers.js';
 import { OvenMixin } from '../game/oven.js';
 import { PairingMixin } from '../game/pairing.js';
 import { WeatherMixin } from '../game/weather.js';
+import { scenarioById, scenarioConfig, scenarioMods, scenarioSeed, tierText } from '../data/scenarios.js';
 import { SunsetMixin } from '../game/sunset.js';
 import { LATE_TIP } from '../core/GuestGen.js';
 import { storyDay } from '../data/story.js';
@@ -50,7 +51,10 @@ export class GameScene extends Phaser.Scene {
   async create(data) {
     // Career (default): a generated day with upgrades and a rating. Free
     // Shift: the Guests & Staff roster exactly as written, full staff.
-    this.mode = ['free', 'daily'].includes(data?.mode) ? data.mode : 'career';
+    this.mode = ['free', 'daily', 'scenario'].includes(data?.mode) ? data.mode : 'career';
+    // A scenario challenge (data/scenarios.js): a fixed shift with a goal and medals.
+    this.scenario = this.mode === 'scenario' ? scenarioById(data?.scenario) : null;
+    if (this.mode === 'scenario' && !this.scenario) this.mode = 'daily';
     // Phaser reuses this scene object across restarts, so anything set on
     // `this` last shift is still here. Clear the flags update() keys off and
     // the per-map caches (the plan may have been edited in between).
@@ -75,7 +79,7 @@ export class GameScene extends Phaser.Scene {
     this.menuItems = await loadMenuItems();
     // Career at another restaurant: its own room and menu (the Floor Plan and
     // Menu editors shape the Bistro and Free Shift).
-    this.restaurant = restaurantById(this.mode === 'career' ? loadCareer()?.restaurant : 'bistro');
+    this.restaurant = restaurantById(this.mode === 'career' ? loadCareer()?.restaurant : this.scenario?.restaurant || 'bistro');
     if (this.restaurant.theme) {
       const own = (await loadDefaultMenuItems()).filter(m => this.restaurant.menu.includes(m.id));
       if (own.some(m => m.category === 'food') && restaurantReady(this.restaurant, own)) {
@@ -97,6 +101,10 @@ export class GameScene extends Phaser.Scene {
       const here = { ...this.career, restaurant: this.restaurant.id };
       this.mods = modsFor(here);
       this.dayCfg = dayConfig(here);
+    } else if (this.mode === 'scenario') {
+      this.career = null;
+      this.mods = scenarioMods(this.scenario);
+      this.dayCfg = { ...scenarioConfig(this.scenario), restaurant: this.restaurant.id };
     } else if (this.mode === 'daily') {
       // Same guests and surprises for everyone today; nothing is saved but the best score.
       this.career = null;
@@ -208,8 +216,8 @@ export class GameScene extends Phaser.Scene {
       // Arrivals come from a generated schedule; in career the Guests & Staff
       // roster lends some of its names and looks. The daily challenge is
       // seeded by the date, so everyone gets the same day.
-      const seed = this.mode === 'daily' ? dailySeed(this.dailyKey) : Date.now();
-      this.rand = this.mode === 'daily' ? rng(seed ^ 0x5eed) : Math.random;
+      const seed = this.mode === 'daily' ? dailySeed(this.dailyKey) : this.mode === 'scenario' ? scenarioSeed(this.scenario) : Date.now();
+      this.rand = this.mode === 'daily' || this.mode === 'scenario' ? rng(seed ^ 0x5eed) : Math.random;
       this.schedule = generateDay(this.dayCfg, this.menuItems, this.mode === 'career' ? this.guestDefs : [], seed);
       this.planShiftEvents();
       this.queue = [];
@@ -281,7 +289,10 @@ export class GameScene extends Phaser.Scene {
       this.time.delayedCall(900, () => this.announce(`${this.theme.icon}  ${this.theme.name}: ${this.theme.blurb}`));
       this.placeThemeDecor();
     }
-    if (this.mode === 'daily') {
+    if (this.mode === 'scenario') {
+      const sc = this.scenario;
+      this.hint(`${sc.icon} ${sc.name}: ${sc.blurb} Gold: ${tierText(sc, sc.tiers[sc.tiers.length - 1])}. Doors close in ${this.formatTime(this.shiftTime)}.` + this.weatherHint());
+    } else if (this.mode === 'daily') {
       this.hint(`Daily Challenge ${this.dailyKey}: ${this.dayCfg.parties} parties, the same for everyone today. Doors close in ${this.formatTime(this.shiftTime)}.` + this.specialHint() + this.weatherHint());
     } else if (this.mode === 'career') {
       const criticDue = this.schedule?.some(p => p.party.some(d => d.kind === 'critic'));

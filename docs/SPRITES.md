@@ -4,7 +4,7 @@
 
 Every sprite the Waiting Game draws, and the new ones it is ready for. Each row says **where the PNG goes**, its **size**, and what to draw. Follow [ART_SPEC.md](ART_SPEC.md) for the style (16 px per tile, 3/4 view, chibi characters, 4-tone ramps, light from the top left).
 
-619 sprites: 232 replace art that is on screen now, 223 are new and used by the game as soon as they exist, 164 are extras.
+624 sprites: 232 replace art that is on screen now, 228 are new and used by the game as soon as they exist, 164 are extras.
 
 ## How to deliver
 
@@ -537,3 +537,8 @@ Each character has its own folder. Frames are 48×96 (two tiles tall). Strips pe
 | `ui/sign-pizzeria.png` | 192×96 | 2 | **Restaurant sign: Nonna's Pizzeria.** A sign reading NONNA'S in red script over PIZZERIA, a green, white and red stripe under it. Lettering must be readable at 64×32 art px. | The restaurant's card in the Shop. |
 | `ui/sign-steakhouse.png` | 192×96 | 2 | **Restaurant sign: The Prime Cut.** A sign reading THE PRIME CUT in brass serif capitals on a black board. Lettering must be readable at 64×32 art px. | The restaurant's card in the Shop. |
 | `ui/sign-tiki.png` | 192×96 | 2 | **Restaurant sign: Driftwood Tiki Bar.** A sign reading DRIFTWOOD in carved wooden letters on a plank, a little tiki face at the end. Lettering must be readable at 64×32 art px. | The restaurant's card in the Shop. |
+| `ui/icon-scenarios.png` | 48×48 | 2 | **Icon: Scenarios.** A 12×12 art px icon centred in the tile: a clipboard with a gold medal clipped to it. Cream and gold on transparent, dark outline. | The Scenarios button on the title screen. |
+| `ui/medal-bronze.png` | 48×48 | 2 | **Medal: bronze.** A round medal on a short red-and-white ribbon, warm bronze, about 12×14 art px, a star stamped in the middle. | Scenario list and results card. |
+| `ui/medal-silver.png` | 48×48 | 2 | **Medal: silver.** A round medal on a short red-and-white ribbon, cool silver, about 12×14 art px, a star stamped in the middle. | Scenario list and results card. |
+| `ui/medal-gold.png` | 48×48 | 2 | **Medal: gold.** A round medal on a short red-and-white ribbon, bright gold, about 12×14 art px, a star stamped in the middle. | Scenario list and results card. |
+| `ui/medal-none.png` | 48×48 | 2 | **Medal: none.** A round medal on a short red-and-white ribbon, a dim grey outline with no fill, about 12×14 art px, a star stamped in the middle. | Scenario list and results card. |
