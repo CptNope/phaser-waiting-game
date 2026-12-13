@@ -21,7 +21,7 @@ export const PairingMixin = {
     for (const g of these) g.paired = true;
     this.scene.pause();
     this.scene.launch('Overlay', {
-      resume: 'Game', kind: 'pairing',
+      resume: 'Game', kind: 'pairing', dish,
       title: `Wine with the ${this.itemName(dish)}?`,
       body: (these.length > 1 ? `${these.length} guests ordered it.` : `${these[0].def.name} ordered it.`)
         // The rule of thumb, for the first few cards of a shift.
