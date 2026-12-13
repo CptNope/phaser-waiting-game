@@ -7,6 +7,7 @@ import { GameScene } from './scenes/Game.js';
 import { ShopScene } from './scenes/Shop.js';
 import { OverlayScene } from './scenes/Overlay.js';
 import { JournalScene } from './scenes/Journal.js';
+import { ScenariosScene } from './scenes/Scenarios.js';
 import { ControlsScene } from './scenes/Controls.js';
 
 const config = {
@@ -21,7 +22,7 @@ const config = {
   },
   // Overlay last: launched scenes draw in this order, so it sits on top.
   // The four editors are added when first opened (scenes/editors.js).
-  scene: [BootScene, MenuScene, GameScene, ShopScene, JournalScene, ControlsScene, OverlayScene],
+  scene: [BootScene, MenuScene, GameScene, ShopScene, JournalScene, ScenariosScene, ControlsScene, OverlayScene],
   dom: { createContainer: true },
   input: { activePointers: 3 }
 };

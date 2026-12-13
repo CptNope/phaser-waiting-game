@@ -84,13 +84,14 @@ export const EventsMixin = {
     const want = this.theme?.special || [];
     const hit = want.find(id => this.menuById.has(id));
     if (hit) return hit;
-    const day = this.mode === 'career' ? this.career?.day : this.mode === 'daily' ? 6 : 0;
+    const day = this.mode === 'career' ? this.career?.day : this.mode === 'daily' || this.mode === 'scenario' ? 6 : 0;
     if (!day || day < 6) return null;
     // In season, the chef cooks the season's dishes.
     const inSeason = this.menuItems.filter(m => m.category === 'food' && SEASONAL_ITEMS[m.id] && SEASONAL_ITEMS[m.id] === this.dayCfg?.season);
     const mains = inSeason.length ? inSeason : this.menuItems.filter(m => m.category === 'food' && m.station !== 'dessert');
     if (!mains.length) return null;
-    const seed = this.mode === 'daily' ? [...this.dailyKey].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) : day * 2654435761;
+    const key = this.mode === 'daily' ? this.dailyKey : this.mode === 'scenario' ? this.scenario.id : null;
+    const seed = key ? [...key].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) : day * 2654435761;
     return mains[Math.abs(seed) % mains.length].id;
   },
 

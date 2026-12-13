@@ -276,7 +276,12 @@ export const ART_NAMES = {
   'ui/sign-coffee': ['ui', 160, 4, 2],
   'ui/sign-pizzeria': ['ui', 164, 4, 2],
   'ui/sign-steakhouse': ['ui', 184, 4, 2],
-  'ui/sign-tiki': ['ui', 188, 4, 2]
+  'ui/sign-tiki': ['ui', 188, 4, 2],
+  'ui/icon-scenarios': ['ui', 148],
+  'ui/medal-bronze': ['ui', 149],
+  'ui/medal-silver': ['ui', 150],
+  'ui/medal-gold': ['ui', 159],
+  'ui/medal-none': ['ui', 168]
 };
 
 export const NEW_SHEETS = {

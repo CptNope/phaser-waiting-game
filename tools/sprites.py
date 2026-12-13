@@ -1106,6 +1106,16 @@ for rid, title, look in [
         f'A sign reading {look}. Lettering must be readable at 64×32 art px.',
         priority=2, notes=UI_NOTE, hook="The restaurant's card in the Shop.")
 
+# Scenario challenges (src/data/scenarios.js, src/scenes/Scenarios.js).
+new('ui/icon-scenarios', 'Icon: Scenarios', 'ui', 1, 1,
+    'A 12×12 art px icon centred in the tile: a clipboard with a gold medal clipped to it. '
+    'Cream and gold on transparent, dark outline.',
+    priority=2, notes=UI_NOTE, hook='The Scenarios button on the title screen.')
+for slug, look in [('bronze', 'warm bronze'), ('silver', 'cool silver'), ('gold', 'bright gold'), ('none', 'a dim grey outline with no fill')]:
+    new(f'ui/medal-{slug}', f'Medal: {slug}', 'ui', 1, 1,
+        f'A round medal on a short red-and-white ribbon, {look}, about 12×14 art px, a star stamped in the middle.',
+        priority=2, notes=UI_NOTE, hook='Scenario list and results card.')
+
 
 # --------------------------------------------------------------------------
 # Packing new sprites and building outputs

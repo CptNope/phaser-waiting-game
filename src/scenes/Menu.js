@@ -1,3 +1,4 @@
+import { SCENARIOS, MEDAL_ICON, medalCounts } from '../data/scenarios.js';
 import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js';
 import { loadCareer, newCareer, saveCareer, rating, starString, todayKey } from '../data/career.js';
 import { Settings } from '../core/Settings.js';
@@ -80,6 +81,9 @@ export class MenuScene extends Phaser.Scene {
         action: () => { saveCareer(newCareer()); this.go('Game', { mode: 'career' }); } });
     }
     items.push({ label: 'Daily Challenge', sub: dailyBest ? `Your best today: $${dailyBest}` : 'The same day for everyone', icon: 'daily', action: () => this.go('Game', { mode: 'daily' }) });
+    const medals = medalCounts();
+    const won = medals.gold + medals.silver + medals.bronze;
+    items.push({ label: 'Scenarios', sub: won ? `${MEDAL_ICON.gold} ${medals.gold}  ${MEDAL_ICON.silver} ${medals.silver}  ${MEDAL_ICON.bronze} ${medals.bronze} of ${SCENARIOS.length}` : `${SCENARIOS.length} challenges with medals`, icon: 'scenarios', action: () => this.go('Scenarios') });
     items.push({ label: 'Free Shift', sub: 'Your guest roster, no stakes', icon: 'free', action: () => this.go('Game', { mode: 'free' }) });
     items.push({ label: 'Journal', sub: `${got}/${ACHIEVEMENTS.length} achievements · reviews`, icon: 'journal', action: () => this.go('Journal') });
     items.push({ label: 'Settings', icon: 'settings', action: () => this.openSettings() });

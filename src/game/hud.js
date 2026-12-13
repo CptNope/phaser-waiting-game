@@ -1,5 +1,6 @@
 // What the player reads: the HUD, table markers, attention bubbles, emotes and off-screen arrows.
 // Mixed into GameScene at the bottom of scenes/Game.js; `this` is the scene.
+import { scenarioStat } from '../data/scenarios.js';
 import * as Phaser from 'https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.esm.min.js';
 import { TILE } from '../data/catalog.js';
 import { art } from '../data/art.js';
@@ -105,6 +106,7 @@ export const HudMixin = {
     const parts = [`$${this.score}`, `Served ${this.served}`, `Tables ${activeTables}/${this.maxActiveTables}`];
     if (this.mode === 'career') parts.unshift(narrow ? `D${this.career.day}` : `Day ${this.career.day} ${starString(rating(this.career))}`);
     if (this.mode === 'daily') parts.unshift('Daily');
+    if (this.mode === 'scenario') parts.unshift(`${this.scenario.icon} ${scenarioStat(this.scenario, this)}/${this.scenario.tiers[this.scenario.tiers.length - 1].at}`);
     const optional = [];
     if (!narrow) {
       parts.splice(parts.indexOf(`Served ${this.served}`) + 1, 0, `Unhappy ${this.angry}`);

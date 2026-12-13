@@ -22,6 +22,8 @@ export const ACHIEVEMENTS = [
   { id: 'expansion', icon: '🏙️', name: 'Under new management', desc: 'Open a second restaurant.', test: (s) => s.restaurants >= 2 },
   { id: 'perfect-week', icon: '🏅', name: 'Perfect week', desc: 'Meet all three of a week\'s goals.', test: (s) => !!s.perfectWeek },
   { id: 'daily', icon: '🗓️', name: 'Challenger', desc: 'Finish a Daily Challenge.', test: (s) => s.mode === 'daily' },
+  { id: 'gold-medal', icon: '🥇', name: 'Gold standard', desc: 'Win a gold medal in a scenario.', test: (s) => s.medal === 'gold' },
+  { id: 'medal-cabinet', icon: '🏅', name: 'Medal cabinet', desc: 'Win a medal in every scenario.', test: (s) => !!s.allScenarios },
   { id: 'right-this-way', icon: '📖', name: 'Right this way', desc: 'Seat 10 reservations on time.', test: (_s, l) => l.reservations >= 10 },
   { id: 'street-food', icon: '🚚', name: 'Street food', desc: 'Hand over 40 takeout orders at the food truck.', test: (_s, l) => l.takeout >= 40 },
   { id: 'fully-stocked', icon: '🥞', name: 'Fully stocked', desc: 'Restock 40 buffet pans at the hotel.', test: (_s, l) => l.pans >= 40 },
