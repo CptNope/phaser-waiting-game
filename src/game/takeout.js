@@ -24,7 +24,7 @@ export const TakeoutMixin = {
     this.takeoutLabel = null;
     if (!this.restaurant?.takeout || !this.plan.kitchen) return;
     const k = this.plan.kitchen;
-    this.takeoutLabel = this.add.text((k.x + 0.5) * TILE, (k.y + 1) * TILE + 30, 'ORDER WINDOW', {
+    this.takeoutLabel = this.add.text((k.x + 0.5) * TILE, (k.y + 1) * TILE + 30, this.restaurant?.campers ? 'COUNTER' : 'ORDER WINDOW', {
       fontFamily: 'system-ui', fontSize: '10px', fontStyle: 'bold', color: '#1b1b22', backgroundColor: '#ffcf9e', padding: { x: 4, y: 2 },
     }).setOrigin(0.5).setDepth(58);
     this.worldOnly(this.takeoutLabel);
@@ -99,7 +99,7 @@ export const TakeoutMixin = {
   updateTakeoutLabel() {
     if (!this.takeoutLabel) return;
     const n = this.takeoutLine.length, w = this.takeoutWaiting.length;
-    this.takeoutLabel.setText('ORDER WINDOW' + (n ? ` · ${n} IN LINE` : '') + (w ? ` · ${w} WAITING` : ''));
+    this.takeoutLabel.setText((this.restaurant?.campers ? 'COUNTER' : 'ORDER WINDOW') + (n ? ` · ${n} IN LINE` : '') + (w ? ` · ${w} WAITING` : ''));
     this.takeoutLabel.setBackgroundColor(this.takeoutLine[0]?.atFront ? '#ffe36b' : '#ffcf9e');
   },
 
@@ -121,7 +121,7 @@ export const TakeoutMixin = {
     if (canOrder) parts.push(`Take ${front.def.name}'s order`);
     return {
       key: 'window', tiles: [line[0], ...pickup.slice(0, 4)],
-      actionable: parts.length > 0, label: parts.join(' + ') || 'Order window',
+      actionable: parts.length > 0, label: parts.join(' + ') || (this.restaurant?.campers ? 'Counter' : 'Order window'),
       run: () => this.takeoutInteract(),
     };
   },

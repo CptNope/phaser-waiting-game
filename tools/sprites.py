@@ -103,6 +103,15 @@ for slug, title, frames, look in [
     # Riverside Ballpark.
     ('floor-stands', 'Ballpark stands, painted concrete', (42, 43, 44, 57, 58, 59),
      'grey painted concrete of a ballpark stand, faint yellow aisle-number stencils and a few peanut shells'),
+    # The second wave: coffee shop, pizzeria, steakhouse, tiki bar.
+    ('floor-terrazzo', 'Coffee shop, warm terrazzo', (60, 61, 62, 75, 76, 77),
+     'warm cream terrazzo speckled with terracotta, brown and black chips'),
+    ('floor-terracotta', 'Pizzeria, terracotta tiles', (63, 64, 65, 78, 79, 80),
+     'rustic square terracotta tiles with pale grout and a few worn, darker tiles'),
+    ('floor-walnut', 'Steakhouse, dark walnut planks', (66, 67, 68, 81, 82, 83),
+     'deep brown walnut planks with a satin sheen and staggered joints'),
+    ('floor-boardwalk', 'Tiki bar, sandy boardwalk', (69, 70, 71, 84, 85, 86),
+     'sun-bleached boardwalk planks with sand drifted into the gaps'),
 ]:
     obj(f'tiles/{slug}', title, 'room_floors', [list(frames[:3]), list(frames[3:])],
         f'A 3×2 block of seamless floor tiles: {look}. The six tiles are variants '
@@ -132,6 +141,14 @@ for slug, title, cap, base, look in [
      'warm walnut panelling with a thin brass rail along the cap'),
     ('wall-outfield', 'Ballpark, outfield wall', 28, 60,
      'dark green padded outfield wall with a yellow line along the cap and faded sponsor panels'),
+    ('wall-coffee-brick', 'Coffee shop, exposed brick', 66, 98,
+     'exposed red brick with a dark steel shelf rail along the cap'),
+    ('wall-stucco', 'Pizzeria, white stucco and green trim', 69, 101,
+     'rough white stucco with a dark green painted trim along the base'),
+    ('wall-wainscot', 'Steakhouse, oxblood and dark wainscot', 72, 104,
+     'deep oxblood wallpaper over dark wood wainscoting with a brass rail'),
+    ('wall-bamboo', 'Tiki bar, bamboo and thatch', 75, 107,
+     'lashed bamboo poles with a fringe of straw thatch along the cap'),
 ]:
     obj(f'tiles/{slug}', title, 'room_walls', [[cap], [base]],
         f'The face of an interior wall, two tiles tall: {look}. Upper tile has a '
@@ -1000,6 +1017,94 @@ for slug, title, look, hook in [
     ('diyas', 'Diyas', 'three small clay oil lamps with flames, on a rangoli pattern of coloured powder', 'Around the room for Diwali.'),
 ]:
     new(f'service/{slug}', title, 'service', 1, 1, f'{look[0].upper()}{look[1:]}.', priority=3, hook=hook)
+
+
+# --------------------------------------------------------------------------
+# The second wave of restaurants: The Daily Grind (coffee shop), Nonna's
+# Pizzeria, The Prime Cut (steakhouse) and the Driftwood Tiki Bar. Appended.
+
+WAVE2_MENU = [
+    ('latte', 'Latte', 'drink', 5, 'dessert', ['Dairy'], 'tall glass mug of latte with a leaf of latte art on the foam'),
+    ('cappuccino', 'Cappuccino', 'drink', 5, 'dessert', ['Dairy'], 'cappuccino in a white cup and saucer, cocoa dusted on thick foam'),
+    ('muffin', 'Blueberry Muffin', 'food', 4, 'dessert', ['Gluten', 'Egg', 'Dairy'], 'blueberry muffin with a domed sugary top in a paper case'),
+    ('bagel', 'Bagel and Cream Cheese', 'food', 5, 'salad', ['Gluten', 'Dairy'], 'sesame bagel cut open with a thick smear of cream cheese'),
+    ('avocadotoast', 'Avocado Toast', 'food', 9, 'salad', ['Gluten'], 'thick toast topped with smashed avocado, chilli flakes and a soft egg half'),
+    ('pepperoni', 'Pepperoni Pizza', 'food', 15, 'grill', ['Gluten', 'Dairy'], 'whole round pepperoni pizza with blistered crust on a wooden board'),
+    ('calzone', 'Calzone', 'food', 14, 'grill', ['Gluten', 'Dairy'], 'golden half-moon calzone with a crimped edge and a pot of red sauce'),
+    ('garlicknots', 'Garlic Knots', 'food', 6, 'fry', ['Gluten', 'Dairy'], 'basket of glossy garlic knots sprinkled with parsley and parmesan'),
+    ('caesar', 'Caesar Salad', 'food', 10, 'salad', ['Gluten', 'Dairy', 'Egg', 'Fish'], 'caesar salad with croutons and shaved parmesan in a wide bowl'),
+    ('cannoli', 'Cannoli', 'food', 6, 'dessert', ['Gluten', 'Dairy'], 'two crisp cannoli filled with ricotta, ends dipped in chocolate chips'),
+    ('gelato', 'Gelato', 'food', 6, 'dessert', ['Dairy'], 'three scoops of gelato (pistachio, strawberry, chocolate) in a glass cup'),
+    ('ribeye', 'Ribeye', 'food', 34, 'grill', [], 'thick charred ribeye on a dark plate with a sprig of rosemary'),
+    ('filet', 'Filet Mignon', 'food', 38, 'grill', ['Dairy'], 'round filet mignon with a pat of herb butter and green beans'),
+    ('lobstertail', 'Lobster Tail', 'food', 36, 'saute', ['Shellfish', 'Dairy'], 'split red lobster tail with drawn butter and a lemon wedge'),
+    ('wedge', 'Wedge Salad', 'food', 12, 'salad', ['Dairy'], 'wedge of iceberg with blue cheese dressing, bacon and tomato'),
+    ('rosewine', 'Rosé', 'drink', 11, None, [], 'pale pink rosé in a stemmed wine glass'),
+    ('champagne', 'Champagne', 'drink', 14, None, [], 'champagne flute with rising bubbles'),
+    ('pinacolada', 'Piña Colada', 'drink', 11, None, [], 'creamy piña colada in a curvy glass with a pineapple wedge and a paper umbrella'),
+    ('maitai', 'Mai Tai', 'drink', 12, None, [], 'mai tai in a tiki mug with a mint sprig and a lime wheel'),
+    ('margarita', 'Margarita', 'drink', 11, None, [], 'lime margarita in a wide salt-rimmed glass with a lime wheel'),
+    ('coconutshrimp', 'Coconut Shrimp', 'food', 14, 'fry', ['Shellfish', 'Gluten'], 'golden coconut-crusted shrimp with a sweet chilli dip'),
+    ('pokebowl', 'Poke Bowl', 'food', 15, 'salad', ['Fish', 'Soy'], 'poke bowl of tuna cubes, rice, avocado, edamame and seaweed'),
+]
+MENU_NEW += WAVE2_MENU
+for mid, name, cat, price, station, allergens, look in WAVE2_MENU:
+    new(f'menu/{mid}', name, 'menu', 1, 1,
+        f'Menu icon: {look}. Fills most of the tile, bold silhouette, details at '
+        'least 2 art pixels thick.',
+        hook='Added to the default menu once the icon exists (its restaurant only).',
+        menu=dict(id=mid, name=name, category=cat, price=price, station=station,
+                  allergens=allergens, tint=None))
+
+for slug, title, w, h, look, hook, note in [
+    ('chalkboard-menu', 'Chalkboard menu', 2, 1, 'a wide chalkboard with hand-lettered coffee prices and a doodled cup', 'On the coffee shop wall.', 'coffee'),
+    ('coffee-sacks', 'Coffee sacks', 1, 1, 'two burlap coffee sacks stamped with beans, slumped against each other', 'In a coffee shop corner.', 'coffee'),
+    ('bookshelf', 'Bookshelf', 1, 1, 'a short bookshelf of mismatched paperbacks and a potted fern', 'In a coffee shop corner.', 'coffee'),
+    ('pizza-oven', 'Wood-fired oven', 1, 1, 'a domed brick pizza oven with an arched mouth glowing orange and a peel leaning on it', 'Beside the pass at the pizzeria: pizzas bake and are pulled here.', 'pizza'),
+    ('flour-sacks', 'Flour sacks', 1, 1, 'stacked white flour sacks marked 00, dusted with flour', 'In a pizzeria corner.', 'pizza'),
+    ('chianti-shelf', 'Chianti shelf', 2, 1, 'a wall shelf of straw-wrapped chianti bottles and a string of garlic', 'On the pizzeria wall.', 'pizza'),
+    ('wine-rack', 'Wine rack', 1, 1, 'a dark wood wine rack, a diamond lattice of red and white bottles', 'In the steakhouse.', 'steak'),
+    ('fireplace', 'Fireplace', 2, 1, 'a stone fireplace with a low fire and brass tools', 'On the steakhouse wall.', 'steak'),
+    ('oil-painting', 'Oil painting', 1, 1, 'a gilt-framed oil painting of a moody landscape', 'On the steakhouse wall.', 'steak'),
+    ('tiki-torch', 'Tiki torch', 1, 1, 'a bamboo tiki torch with a flickering flame', 'Around the tiki bar.', 'tiki'),
+    ('surfboard', 'Surfboard', 1, 1, 'a turquoise surfboard with a hibiscus decal, standing on its tail', 'At the tiki bar.', 'tiki'),
+    ('palm-tree', 'Potted palm', 1, 1, 'a small palm in a coconut-fibre pot', 'At the tiki bar.', 'tiki'),
+    ('tiki-mask', 'Tiki mask', 1, 1, 'a carved wooden tiki mask with big eyes and a grin', 'On the tiki bar wall.', 'tiki'),
+]:
+    new(f'venue/{slug}', title, 'venue', w, h, f'{look[0].upper()}{look[1:]}.', priority=3, hook=hook,
+        notes={'coffee': 'The Daily Grind: a cosy neighbourhood coffee shop, brick and warm wood.',
+               'pizza': "Nonna's Pizzeria: rustic Italian, terracotta and green.",
+               'steak': 'The Prime Cut: an old-school steakhouse, dark wood, oxblood and brass.',
+               'tiki': 'Driftwood Tiki Bar: a beach shack bar, bamboo, thatch and sunset colours.'}[note])
+
+new('service/laptop', 'Laptop', 'service', 1, 1,
+    'An open laptop seen from 3/4 above, screen glowing, a sticker on the lid.',
+    priority=3, hook='On a laptop camper\'s table at the coffee shop.')
+new('service/pizza-burnt', 'Burnt pizza', 'service', 1, 1,
+    'A charred black pizza with wisps of smoke.',
+    priority=3, hook='Pops up when a pizza is left in the oven too long.')
+new('service/wine-bottle', 'Wine bottle', 'service', 1, 1,
+    'A dark wine bottle and a full glass beside it.',
+    priority=3, hook='On a steakhouse table after a wine pairing.')
+
+for name, look in [
+    ('Barista', 'barista: dark green apron over a striped shirt, rolled sleeves, a pencil behind the ear'),
+    ('PizzaChef', 'pizza chef: white chef jacket, red neckerchief, flour on the forearms'),
+    ('Sommelier', 'sommelier: black waistcoat, white shirt, a silver tastevin on a chain'),
+    ('TikiBartender', 'tiki bartender: bright hibiscus shirt, a flower lei, sunglasses pushed up'),
+]:
+    CAST.append((name, 'staff', look))
+    NEW_CAST.add(name)
+
+for rid, title, look in [
+    ('coffee', 'The Daily Grind', 'THE DAILY GRIND in cream letters on a dark green board, a coffee cup for the O'),
+    ('pizzeria', "Nonna's Pizzeria", "NONNA'S in red script over PIZZERIA, a green, white and red stripe under it"),
+    ('steakhouse', 'The Prime Cut', 'THE PRIME CUT in brass serif capitals on a black board'),
+    ('tiki', 'Driftwood Tiki Bar', 'DRIFTWOOD in carved wooden letters on a plank, a little tiki face at the end'),
+]:
+    new(f'ui/sign-{rid}', f'Restaurant sign: {title}', 'ui', 4, 2,
+        f'A sign reading {look}. Lettering must be readable at 64×32 art px.',
+        priority=2, notes=UI_NOTE, hook="The restaurant's card in the Shop.")
 
 
 # --------------------------------------------------------------------------

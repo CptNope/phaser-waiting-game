@@ -225,6 +225,8 @@ export function dayConfig(c) {
     criticForce: !!(story.criticForce || theme.criticForce),
     requestChance: rest.requestChance,
     takeoutShare: rest.takeoutShare,
+    takeoutItems: restaurantById(c.restaurant).takeoutItems,
+    camperShare: rest.camperShare,
     innings: rest.innings,
     // A recurring guest from the story comes in today (data/story.js STORY_GUESTS).
     storyGuest: storyDay(c, day).visit,

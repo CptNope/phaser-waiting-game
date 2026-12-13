@@ -29,6 +29,7 @@ import { DeliveryMixin } from '../game/delivery.js';
 import { MixingMixin } from '../game/mixing.js';
 import { BallparkMixin } from '../game/ballpark.js';
 import { StoryGuestMixin } from '../game/storyguests.js';
+import { CamperMixin, CAMPER_STAY } from '../game/campers.js';
 import { LATE_TIP } from '../core/GuestGen.js';
 import { storyDay } from '../data/story.js';
 import { StaffMixin } from '../game/staff.js';
@@ -210,6 +211,8 @@ export class GameScene extends Phaser.Scene {
     this.initDelivery();
     this.initMixing();
     this.initBallpark();
+    this.laptops = new Map();
+    this.campersNudged = 0;
     this.shiftActive = true;
     this.carrying = [];        // tray: { type: 'drink'|'food'|'dirty_dish', item, guest }
     this.readyDrinks = [];     // { guest, item } dine-in drinks ready to fetch from the bar
@@ -1246,7 +1249,9 @@ export class GameScene extends Phaser.Scene {
    */
   startCookPrep(g, food) {
     if (!g.course) g.mainFood = food;
-    const stationKey = this.menuById.get(food)?.station || 'grill';
+    const it = this.menuById.get(food);
+    // A drink ordered at a counter is made at the pastry station (the barista).
+    const stationKey = it?.station || (it?.category === 'drink' ? 'dessert' : 'grill');
     const stationPost = this.plan.stations?.[stationKey] || this.plan.kitchen;
     const ms = PREP_MS * this.mods.prepMult * this.prepSlow * Phaser.Math.FloatBetween(0.85, 1.2);
     // A special request the kitchen might get wrong (spotted at the pass).
@@ -1834,6 +1839,7 @@ export class GameScene extends Phaser.Scene {
     out.push(...this.deliveryCandidates());
     out.push(...this.mixCandidates());
     out.push(...this.ballparkCandidates());
+    out.push(...this.camperCandidates());
     return out;
   }
 
@@ -2249,7 +2255,9 @@ export class GameScene extends Phaser.Scene {
       });
       return;
     }
-    const ms = EAT_MS * (this.mods.eatMult ?? 1) * (g.course ? 0.6 : 1) * Phaser.Math.FloatBetween(0.75, 1.25);
+    const ms = EAT_MS * (this.mods.eatMult ?? 1) * (g.course ? 0.6 : 1) * Phaser.Math.FloatBetween(0.75, 1.25)
+      * (g.def.camper && !g.course ? CAMPER_STAY : 1);   // a laptop camper makes it last
+    g.eatingSince = this.elapsed;
     this.time.delayedCall(ms, () => this.finishCourse(g));
   }
 
@@ -2260,7 +2268,7 @@ export class GameScene extends Phaser.Scene {
    */
   finishCourse(g) {
     if (!this.guests.includes(g) || g.state !== 'eating') return;
-    if (!g.course && !g.table?.isBar && !this.tutorial?.active && (g.dessert || g.drink)) {
+    if (!g.course && !g.nudged && !g.table?.isBar && !this.tutorial?.active && (g.dessert || g.drink)) {
       g.state = 'finished';
       g.upsellLeft = UPSELL_S;
       if (!this._upsellHinted) {
@@ -2356,6 +2364,7 @@ export class GameScene extends Phaser.Scene {
     if (g.table && this.buffetPlates?.get(g.table)?.length) tipMult *= PLATE_TIP;   // used plates still on the table
     if (g.def.late) { tipMult *= LATE_TIP; this.lateServed++; }   // the late-night crowd
     tipMult *= this.mixTip(g);   // a drink mixed by hand
+    tipMult *= this.camperTip(g);   // a laptop camper asked to wrap up
     tipMult *= this.storyGuestLeaves(g, ratio);   // a recurring guest from the story
     if (!g.table?.isBar) tipMult *= 1 + COMBO_STEP * Math.min(this.combo, COMBO_MAX);
     if (g.wrongDish) tipMult = g.comped ? 0.5 : 0;   // the manager's comp wins some of it back
@@ -2707,6 +2716,7 @@ export class GameScene extends Phaser.Scene {
     this.tickLateNight();
     this.tickDelivery();
     this.tickBallpark();
+    this.tickCampers();
     this.shiftTime -= 1;
     if (this.shiftTime > 0) return;
     if (this.mode === 'free') { this.endShift(); return; }
@@ -2757,4 +2767,4 @@ export class GameScene extends Phaser.Scene {
 }
 
 // Systems kept in their own files, mixed into the scene.
-Object.assign(GameScene.prototype, StaffMixin, HudMixin, CoopMixin, EventsMixin, CardsMixin, ReservationMixin, TakeoutMixin, PhoneMixin, BuffetMixin, LateNightMixin, DeliveryMixin, MixingMixin, BallparkMixin, StoryGuestMixin);
+Object.assign(GameScene.prototype, StaffMixin, HudMixin, CoopMixin, EventsMixin, CardsMixin, ReservationMixin, TakeoutMixin, PhoneMixin, BuffetMixin, LateNightMixin, DeliveryMixin, MixingMixin, BallparkMixin, StoryGuestMixin, CamperMixin);
