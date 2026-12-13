@@ -133,10 +133,10 @@ src/
     Leaderboard.js      Daily leaderboard client: available(), enabled(), top(), submit(), cleanName()
     Tutorial.js         First-shift tips + arrow, driven by the Game scene's 'tut' events
     i18n.js             Translations: translate()/t(), lang(), LANGUAGES; patches Phaser Text.setText
-  i18n/
-    es.js               The Spanish dictionary (keyed by the English text)
     Gamepad.js          Pad: per-controller polling, edge-triggered pressed(name, i), move(i), rumble(),
                         layout(i) (xbox / playstation / nintendo), glyph(name, i), anyPressed()
+  i18n/
+    es.js               The Spanish dictionary (keyed by the English text)
   ui/
     Widgets.js          UIButton, panel(), pixelText(), FocusGroup, artImage()
     Backdrop.js         The career's restaurant drawn behind the title screen
@@ -169,7 +169,7 @@ game-assets/
   art/                    Original tiles, props, cast, layers, effects and app icons
   asset-index.json        Editor sheet manifest
   asset-index/<key>.json  Frame labels and occupancy
-  default-menu.json       Default menu: 83 items; an item appears once its icon is painted, and
+  default-menu.json       Default menu: 100 items; an item appears once its icon is painted, and
                           restaurant-exclusive dishes (sushi) stay off the Bistro menu
 README.md, CHANGELOG.md, CONTRIBUTING.md  Player overview, milestone history, contributor guide
 ```
@@ -208,7 +208,7 @@ lists in the asset index) and uses a sprite only once it's drawn; for a
 multi-tile one, `artImage(scene, name)` (`src/ui/Widgets.js`) composites its
 tiles into one texture. New cast members (`NEW_CAST` in `tools/sprites.py`:
 Inspector, DinerCook, SushiChef, SkyBartender, Busser, Manager delivered;
-TruckCook and Concierge not yet) join the character atlas only
+TruckCook, Concierge and Courier delivered too) join the character atlas only
 once their idle strip is delivered; the game checks the texture exists.
 The `ui` sheet is kept out of the editors' palettes (`PLACEABLE_SHEETS`).
 
