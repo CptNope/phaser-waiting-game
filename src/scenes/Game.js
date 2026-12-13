@@ -30,6 +30,7 @@ import { MixingMixin } from '../game/mixing.js';
 import { BallparkMixin } from '../game/ballpark.js';
 import { StoryGuestMixin } from '../game/storyguests.js';
 import { CamperMixin, CAMPER_STAY } from '../game/campers.js';
+import { OvenMixin } from '../game/oven.js';
 import { LATE_TIP } from '../core/GuestGen.js';
 import { storyDay } from '../data/story.js';
 import { StaffMixin } from '../game/staff.js';
@@ -212,6 +213,7 @@ export class GameScene extends Phaser.Scene {
     this.initMixing();
     this.initBallpark();
     this.laptops = new Map();
+    this.initOven();
     this.campersNudged = 0;
     this.shiftActive = true;
     this.carrying = [];        // tray: { type: 'drink'|'food'|'dirty_dish', item, guest }
@@ -1260,7 +1262,9 @@ export class GameScene extends Phaser.Scene {
     this.time.delayedCall(ms, () => {
       this.setCooking(stationKey, -1);
       if (g.state !== 'ordered_food' || !this.guests.includes(g)) return; // left angry meanwhile
-      this.readyFood.push({ guest: g, item: food, stationPost, wrong });
+      const order = { guest: g, item: food, stationPost, wrong };
+      if (this.ovenTakes(order)) return;   // pizzas bake in the oven first (src/game/oven.js)
+      this.readyFood.push(order);
       Sfx.play('blip');
     });
   }
@@ -1840,6 +1844,7 @@ export class GameScene extends Phaser.Scene {
     out.push(...this.mixCandidates());
     out.push(...this.ballparkCandidates());
     out.push(...this.camperCandidates());
+    out.push(...this.ovenCandidates());
     return out;
   }
 
@@ -2365,6 +2370,7 @@ export class GameScene extends Phaser.Scene {
     if (g.def.late) { tipMult *= LATE_TIP; this.lateServed++; }   // the late-night crowd
     tipMult *= this.mixTip(g);   // a drink mixed by hand
     tipMult *= this.camperTip(g);   // a laptop camper asked to wrap up
+    tipMult *= this.ovenTip(g);   // a golden (or dark) pizza
     tipMult *= this.storyGuestLeaves(g, ratio);   // a recurring guest from the story
     if (!g.table?.isBar) tipMult *= 1 + COMBO_STEP * Math.min(this.combo, COMBO_MAX);
     if (g.wrongDish) tipMult = g.comped ? 0.5 : 0;   // the manager's comp wins some of it back
@@ -2717,6 +2723,7 @@ export class GameScene extends Phaser.Scene {
     this.tickDelivery();
     this.tickBallpark();
     this.tickCampers();
+    this.tickOven();
     this.shiftTime -= 1;
     if (this.shiftTime > 0) return;
     if (this.mode === 'free') { this.endShift(); return; }
@@ -2767,4 +2774,4 @@ export class GameScene extends Phaser.Scene {
 }
 
 // Systems kept in their own files, mixed into the scene.
-Object.assign(GameScene.prototype, StaffMixin, HudMixin, CoopMixin, EventsMixin, CardsMixin, ReservationMixin, TakeoutMixin, PhoneMixin, BuffetMixin, LateNightMixin, DeliveryMixin, MixingMixin, BallparkMixin, StoryGuestMixin, CamperMixin);
+Object.assign(GameScene.prototype, StaffMixin, HudMixin, CoopMixin, EventsMixin, CardsMixin, ReservationMixin, TakeoutMixin, PhoneMixin, BuffetMixin, LateNightMixin, DeliveryMixin, MixingMixin, BallparkMixin, StoryGuestMixin, CamperMixin, OvenMixin);
