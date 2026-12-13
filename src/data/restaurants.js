@@ -305,6 +305,39 @@ RESTAURANTS.push({
 });
 EXCLUSIVE_ITEMS_ADD(COFFEE_MENU);
 
+/** Nonna's Pizzeria: pizzas bake in a wood-fired oven you pull them from (src/game/oven.js). */
+const PIZZA_MENU = ['pepperoni', 'calzone', 'garlicknots', 'caesar', 'cannoli', 'gelato'];
+RESTAURANTS.push({
+  id: 'pizzeria', name: "Nonna's Pizzeria", icon: '🍕',
+  blurb: 'A family pizzeria with a wood-fired oven. Pull each pizza out while it\'s golden, before it burns. Big family tables and slices to go.',
+  unlock: { day: 11, cost: 850 },
+  afterFranchise: true,
+  oven: true,
+  ovenItems: ['pizza', 'pepperoni', 'calzone', 'garlicknots'],
+  takeout: true,           // slices to go at the window
+  takeoutItems: ['pizza', 'pepperoni', 'calzone', 'garlicknots'],
+  theme: {
+    floors: { dining: [63, 180] },
+    walls: { dining: [[69, 101], [193, 225]] },
+    tables: [
+      [2, 12, 1, 2, 'checker', 'sides'], [11, 12, 2, 2, 'checker', 'all'], [16, 12, 2, 2, 'red', 'all'],
+      [21, 12, 2, 2, 'checker', 'all'],
+      [3, 17, 2, 2, 'red', 'all'], [8, 17, 2, 2, 'checker', 'all'], [13, 17, 2, 2, 'red', 'all'],
+      [18, 17, 2, 2, 'checker', 'all'], [23, 17, 1, 2, 'red', 'sides'],
+    ],
+  },
+  decor: [
+    { name: 'venue/chianti-shelf', x: 12, y: 9, solid: false },
+    { name: 'venue/flour-sacks', x: 1, y: 19 },
+  ],
+  staffLooks: { GrillCook: 'PizzaChef', FryCook: 'PizzaChef', SauteCook: 'PizzaChef' },
+  menu: [...PIZZA_MENU, 'pizza', 'spaghetti', 'salad', 'breadbasket', 'soup', 'calamari', 'tiramisu', 'cake',
+    'wine', 'whitewine', 'beer', 'soda', 'lemonade', 'water', 'espresso'],
+  cfg: { lunchShare: 0.4, familyChance: 0.6, bigParties: true, takeoutShare: 0.2, dateChance: 0.2, partyMult: 1.05 },
+  mods: { eatMult: 0.95 },
+});
+EXCLUSIVE_ITEMS_ADD(PIZZA_MENU);
+
 // Shop order: by the day each opens.
 RESTAURANTS.sort((a, b) => (a.unlock?.day ?? 0) - (b.unlock?.day ?? 0));
 
